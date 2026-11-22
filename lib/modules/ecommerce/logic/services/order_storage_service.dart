@@ -2,12 +2,13 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:petanitech_mobile/core/config.dart';
+import 'package:petanitech_mobile/utils/client/api_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/order_model.dart';
 
 class OrderStorageService {
   static const String _storageKey = 'petanitech_orders_history_v1';
-  final Dio _dio = Dio();
+  final ApiClient _apiClient = ApiClient();
 
   /// Memuat riwayat pesanan dari cache lokal (SharedPreferences).
   Future<List<OrderModel>> loadOrders() async {
@@ -34,7 +35,7 @@ class OrderStorageService {
   /// Sekaligus memperbarui cache lokal untuk performa dan offline fallback.
   Future<List<OrderModel>> fetchOrdersFromBackend() async {
     try {
-      final response = await _dio.get(
+      final response = await _apiClient.dio.get(
         '$appUrl/orders',
         options: Options(
           receiveTimeout: const Duration(seconds: 8),
@@ -77,7 +78,7 @@ class OrderStorageService {
   Future<bool> createOrderToBackend(OrderModel order) async {
     try {
       final payload = order.toBackendPayload();
-      final response = await _dio.post(
+      final response = await _apiClient.dio.post(
         '$appUrl/orders',
         data: payload,
         options: Options(
@@ -97,7 +98,7 @@ class OrderStorageService {
   /// Membatalkan pesanan di backend Go (PUT /api/v1/orders/:id/cancel).
   Future<bool> cancelOrderToBackend(String orderId, {String? reason}) async {
     try {
-      final response = await _dio.put(
+      final response = await _apiClient.dio.put(
         '$appUrl/orders/$orderId/cancel',
         data: {'reason': reason ?? 'Dibatalkan oleh pembeli'},
         options: Options(
@@ -120,7 +121,7 @@ class OrderStorageService {
     double? grossAmount,
   }) async {
     try {
-      final response = await _dio.post(
+      final response = await _apiClient.dio.post(
         '$appUrl/payments/midtrans/charge',
         data: {
           'orderId': orderId,
@@ -148,7 +149,7 @@ class OrderStorageService {
   /// Sinkronisasi / cek status pembayaran secara manual ke backend Go
   Future<OrderModel?> syncMidtransStatus(String orderId) async {
     try {
-      final response = await _dio.get(
+      final response = await _apiClient.dio.get(
         '$appUrl/payments/midtrans/status/$orderId',
         options: Options(
           receiveTimeout: const Duration(seconds: 15),

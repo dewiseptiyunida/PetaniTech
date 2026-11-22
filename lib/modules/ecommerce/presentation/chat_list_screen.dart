@@ -239,7 +239,13 @@ class _ChatListScreenState extends State<ChatListScreen> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => ChatScreen(storeName: chat['name'] as String),
+            builder:
+                (_) => ChatScreen(
+                  storeName: chat['name'] as String,
+                  isStoreActive: chat['active'] == true,
+                  storePhoto: chat['storePhoto']?.toString(),
+                  storeLocation: chat['storeLocation']?.toString(),
+                ),
           ),
         );
       },

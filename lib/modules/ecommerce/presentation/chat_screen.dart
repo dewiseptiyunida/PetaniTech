@@ -1,13 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:petanitech_mobile/utils/client/api_client.dart';
+import 'store_screen.dart';
 
 class ChatScreen extends StatefulWidget {
   final String storeName;
   final String? productName;
+  final bool isStoreActive;
+  final String? storePhoto;
+  final String? storeLocation;
 
   const ChatScreen({
     super.key,
     this.storeName = 'Toko PetaniTech',
     this.productName,
+    this.isStoreActive = false,
+    this.storePhoto,
+    this.storeLocation,
   });
 
   @override
@@ -60,6 +68,20 @@ class _ChatScreenState extends State<ChatScreen> {
         '${now.minute.toString().padLeft(2, '0')}';
   }
 
+  void _openStore() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder:
+            (_) => StoreScreen(
+              storeName: widget.storeName,
+              storePhoto: widget.storePhoto,
+              storeLocation: widget.storeLocation,
+            ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -110,49 +132,80 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
               const SizedBox(width: 6),
 
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Icon(
-                  Icons.storefront_rounded,
-                  color: primaryGreen,
-                  size: 27,
+              InkWell(
+                onTap: _openStore,
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child:
+                      widget.storePhoto != null && widget.storePhoto!.isNotEmpty
+                          ? Image.network(
+                            ApiClient.getAsset(widget.storePhoto!),
+                            fit: BoxFit.cover,
+                            errorBuilder:
+                                (_, __, ___) => const Icon(
+                                  Icons.storefront_rounded,
+                                  color: primaryGreen,
+                                  size: 27,
+                                ),
+                          )
+                          : const Icon(
+                            Icons.storefront_rounded,
+                            color: primaryGreen,
+                            size: 27,
+                          ),
                 ),
               ),
 
               const SizedBox(width: 12),
 
               Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.storeName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                child: InkWell(
+                  onTap: _openStore,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.storeName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 5),
-                    const Row(
-                      children: [
-                        Icon(Icons.circle, size: 8, color: Color(0xFFB9F6CA)),
-                        SizedBox(width: 6),
-                        Text(
-                          'Penjual PetaniTech',
-                          style: TextStyle(fontSize: 12, color: Colors.white70),
+                      if (widget.isStoreActive) ...[
+                        const SizedBox(height: 4),
+                        const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.circle,
+                              size: 8,
+                              color: Color(0xFFB9F6CA),
+                            ),
+                            SizedBox(width: 6),
+                            Text(
+                              'Sedang aktif',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.white70,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],

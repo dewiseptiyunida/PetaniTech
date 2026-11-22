@@ -109,7 +109,11 @@ class _ShippingInfoSheet extends StatelessWidget {
                         children: [
                           Text(
                             estimate.deliveryWindow,
-                            style: const TextStyle(color: Color(0xFF2A9D8F), fontSize: 14,fontWeight: FontWeight.w600),
+                            style: const TextStyle(
+                              color: Color(0xFF2A9D8F),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -1729,19 +1733,45 @@ class _ProductScreenState extends State<ProductScreen> {
   }
 
   void _openChat() {
+    final storeName =
+        widget.product['shopName']?.toString() ??
+        widget.product['store_name']?.toString() ??
+        'Toko Tani Sejahtera';
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => const ChatScreen(storeName: 'Toko Tani Sejahtera'),
+        builder:
+            (_) => ChatScreen(
+              storeName: storeName,
+              productName: widget.product['name']?.toString(),
+              storePhoto:
+                  widget.product['shopPhoto']?.toString() ??
+                  widget.product['store_photo']?.toString() ??
+                  widget.product['shop_photo']?.toString(),
+              storeLocation: widget.product['location']?.toString(),
+            ),
       ),
     );
   }
 
   void _openStore() {
+    final storeName =
+        widget.product['shopName']?.toString() ??
+        widget.product['store_name']?.toString() ??
+        'Toko Tani Sejahtera';
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => const StoreScreen(storeName: 'Toko Tani Sejahtera'),
+        builder:
+            (_) => StoreScreen(
+              storeName: storeName,
+              storePhoto:
+                  widget.product['shopPhoto']?.toString() ??
+                  widget.product['store_photo']?.toString() ??
+                  widget.product['shop_photo']?.toString(),
+              storeLocation: widget.product['location']?.toString(),
+              initialProduct: widget.product,
+            ),
       ),
     );
   }
