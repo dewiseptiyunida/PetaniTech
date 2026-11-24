@@ -7,6 +7,7 @@ export type MainTabParamList = {
   Promotions: undefined;
   Analytics: undefined;
   Profile: undefined;
+  Invoices: undefined;
 };
 
 export type RootStackParamList = {
@@ -18,4 +19,4 @@ export type AuthStackParamList = {
   Splash: undefined;
   Login: { initialTab?: 'login' | 'register' } | undefined;
   Register: undefined;
-};
+};

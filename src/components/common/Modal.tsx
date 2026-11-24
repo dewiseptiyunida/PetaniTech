@@ -22,14 +22,30 @@ export interface ModalProps {
   maxWidth?: 'sm' | 'md' | 'lg' | 'xl';
 }
 
+const getMaxWidth = (maxWidth?: 'sm' | 'md' | 'lg' | 'xl') => {
+  switch (maxWidth) {
+    case 'sm':
+      return 360;
+    case 'md':
+      return 420;
+    case 'lg':
+      return 500;
+    case 'xl':
+      return 560;
+    default:
+      return 480;
+  }
+};
+
 export const Modal: React.FC<ModalProps> = ({
   isOpen,
   onClose,
   title,
   description,
   children,
+  maxWidth,
 }) => {
-  const { colors, isDark } = useTheme();
+  const { isDark } = useTheme();
 
   return (
     <RNModal
@@ -44,8 +60,8 @@ export const Modal: React.FC<ModalProps> = ({
           styles.backdrop,
           {
             backgroundColor: isDark
-              ? 'rgba(0, 0, 0, 0.75)'
-              : 'rgba(27, 38, 29, 0.55)',
+              ? 'rgba(11, 32, 20, 0.78)'
+              : 'rgba(24, 51, 38, 0.55)',
           },
         ]}
       >
@@ -59,27 +75,55 @@ export const Modal: React.FC<ModalProps> = ({
           style={[
             styles.dialog,
             {
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
+              maxWidth: getMaxWidth(maxWidth),
+              backgroundColor: isDark ? 'rgba(22, 58, 38, 0.98)' : '#FFFFFF',
+              borderColor: isDark ? 'rgba(209, 245, 232, 0.22)' : '#DDE8E0',
             },
           ]}
         >
+          {/* Top Hairline Sheen Line */}
+          <View
+            style={[
+              styles.sheenLine,
+              {
+                backgroundColor: isDark
+                  ? 'rgba(255, 255, 255, 0.18)'
+                  : 'rgba(255, 255, 255, 0.95)',
+              },
+            ]}
+          />
+
           {/* Header */}
           <View
             style={[
               styles.header,
-              { borderBottomColor: colors.borderSubtle },
+              {
+                borderBottomColor:
+                  title || description
+                    ? isDark
+                      ? 'rgba(209, 245, 232, 0.14)'
+                      : '#EFF4F0'
+                    : 'transparent',
+              },
             ]}
           >
             <View style={styles.headerText}>
               {title ? (
-                <Text style={[styles.title, { color: colors.text }]}>
+                <Text
+                  style={[
+                    styles.title,
+                    { color: isDark ? '#FFFFFF' : '#183326' },
+                  ]}
+                >
                   {title}
                 </Text>
               ) : null}
               {description ? (
                 <Text
-                  style={[styles.description, { color: colors.textSecondary }]}
+                  style={[
+                    styles.description,
+                    { color: isDark ? '#D1F5E8' : '#64746A' },
+                  ]}
                 >
                   {description}
                 </Text>
@@ -92,12 +136,13 @@ export const Modal: React.FC<ModalProps> = ({
                 styles.closeButton,
                 {
                   backgroundColor: isDark
-                    ? 'rgba(255, 255, 255, 0.12)'
-                    : '#F0F5F1',
+                    ? 'rgba(255, 255, 255, 0.10)'
+                    : '#F2FBF5',
                 },
               ]}
+              activeOpacity={0.75}
             >
-              <X size={18} color={colors.textSecondary} />
+              <X size={18} color={isDark ? '#D1F5E8' : '#64746A'} />
             </TouchableOpacity>
           </View>
 
@@ -132,47 +177,66 @@ const styles = StyleSheet.create({
   },
   dialog: {
     width: '100%',
-    maxWidth: 480,
-    maxHeight: '85%',
+    maxHeight: '88%',
     borderRadius: 24,
     overflow: 'hidden',
-    shadowColor: '#000000',
+    position: 'relative',
+    shadowColor: '#183326',
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.25,
+    shadowOpacity: 0.18,
     shadowRadius: 18,
     elevation: 8,
     borderWidth: 1.5,
+  },
+  sheenLine: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 1.5,
+    zIndex: 1,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
-    padding: 18,
+    paddingHorizontal: 20,
+    paddingTop: 18,
+    paddingBottom: 14,
     borderBottomWidth: 1,
+    gap: 8,
   },
   headerText: {
     flex: 1,
-    paddingRight: 12,
-    gap: 4,
+    gap: 3,
+    minWidth: 0,
   },
   title: {
-    fontSize: 16,
+    fontSize: 16.5,
     fontWeight: '800',
     fontFamily: typography.fontFamily.bold,
+    letterSpacing: -0.2,
   },
   description: {
     fontSize: 12,
     fontFamily: typography.fontFamily.regular,
-    lineHeight: 18,
+    lineHeight: 17,
   },
   closeButton: {
-    padding: 6,
-    borderRadius: 9999,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
   },
   body: {
-    maxHeight: 520,
+    flexShrink: 1,
+    width: '100%',
   },
   bodyContent: {
-    padding: 18,
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 22,
   },
 });

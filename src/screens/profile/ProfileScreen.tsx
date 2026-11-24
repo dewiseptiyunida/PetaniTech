@@ -246,17 +246,45 @@ export function ProfileScreen() {
         />
       </View>
 
-      {/* 3. Screen Header */}
+      {/* 3. Screen Header — Compact Premium Organic Bubble Header */}
       <FadeInUp delay={0}>
         <View
           style={[
-            styles.header,
+            styles.bubbleHeroHeader,
             {
-              backgroundColor: isDark ? 'rgba(22, 58, 38, 0.85)' : '#FFFFFF',
-              borderBottomColor: isDark ? 'rgba(209, 245, 232, 0.14)' : '#DDE8E0',
+              backgroundColor: isDark ? 'rgba(20, 52, 35, 0.95)' : '#FFFFFF',
+              borderBottomColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DCEAE1',
             },
           ]}
         >
+          {/* Subtle curved inner gradient */}
+          <LinearGradient
+            colors={
+              isDark
+                ? ['rgba(25, 68, 45, 0.96)', 'rgba(16, 44, 29, 0.98)']
+                : ['#FFFFFF', '#F5FAF7']
+            }
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+
+          {/* Organic Background Bubble Accent in Header */}
+          <View
+            style={[
+              styles.headerDecorBubble,
+              {
+                backgroundColor: isDark
+                  ? 'rgba(209, 245, 232, 0.05)'
+                  : 'rgba(64, 145, 108, 0.04)',
+                borderColor: isDark
+                  ? 'rgba(209, 245, 232, 0.10)'
+                  : 'rgba(64, 145, 108, 0.07)',
+              },
+            ]}
+            pointerEvents="none"
+          />
+
           {/* Top Hairline Sheen Line */}
           <View
             style={[
@@ -268,29 +296,36 @@ export function ProfileScreen() {
               },
             ]}
           />
-          <View style={styles.titleCol}>
-            <View style={styles.eyebrowRow}>
-              <View
-                style={[
-                  styles.eyebrowDot,
-                  { backgroundColor: isDark ? themeColors.mint : themeColors.primary },
-                ]}
-              />
+
+          <View style={styles.headerContentRow}>
+            <View style={styles.headerTitleWrap}>
               <Text
                 style={[
-                  styles.eyebrow,
-                  { color: isDark ? themeColors.mint : themeColors.primary },
+                  styles.bubbleHeaderTitle,
+                  { color: isDark ? '#FFFFFF' : '#143826' },
                 ]}
+                numberOfLines={1}
               >
-                PENGATURAN & TOKO
+                Profil & Pengaturan Toko
               </Text>
             </View>
-            <Text style={[styles.screenTitle, { color: isDark ? '#FFFFFF' : '#183326' }]}>
-              Profil & Pengaturan Toko
-            </Text>
-            <Text style={[styles.screenSubtitle, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
-              Kelola identitas toko, alamat gudang pengiriman, dan preferensi akun
-            </Text>
+
+            <View style={styles.headerBubbleActions}>
+              <PressableScale
+                onPress={() => setIsEditModalOpen(true)}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                style={[
+                  styles.headerBubbleBtn,
+                  {
+                    backgroundColor: isDark ? 'rgba(209, 245, 232, 0.10)' : '#F2F8F4',
+                    borderColor: isDark ? 'rgba(209, 245, 232, 0.18)' : '#D6E5DC',
+                  },
+                ]}
+                accessibilityLabel="Ubah Profil Toko"
+              >
+                <Edit3 size={16} color={isDark ? themeColors.mint : themeColors.primary} />
+              </PressableScale>
+            </View>
           </View>
         </View>
       </FadeInUp>
@@ -348,6 +383,8 @@ export function ProfileScreen() {
                 <Text
                   style={[styles.storeName, { color: isDark ? '#FFFFFF' : '#183326' }]}
                   numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.85}
                 >
                   {user?.storeName || 'Toko Tani Makmur Fahda'}
                 </Text>
@@ -921,13 +958,57 @@ const styles = StyleSheet.create({
     borderRadius: 120,
     overflow: 'hidden',
   },
-  header: {
+  bubbleHeroHeader: {
     paddingHorizontal: 16,
-    paddingTop: 10,
+    paddingTop: 8,
     paddingBottom: 14,
-    borderBottomWidth: 1,
+    borderBottomLeftRadius: 26,
+    borderBottomRightRadius: 26,
+    borderBottomWidth: 1.2,
     position: 'relative',
     overflow: 'hidden',
+    shadowColor: '#183326',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  headerDecorBubble: {
+    position: 'absolute',
+    top: -12,
+    right: 40,
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    borderWidth: 1,
+  },
+  headerTitleWrap: {
+    flex: 1,
+    minWidth: 0,
+  },
+  bubbleHeaderTitle: {
+    fontSize: 22,
+    fontFamily: typography.fontFamily.extrabold,
+    letterSpacing: -0.4,
+  },
+  headerBubbleActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    flexShrink: 0,
+  },
+  headerBubbleBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#183326',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03,
+    shadowRadius: 3,
+    elevation: 1,
   },
   sheenLine: {
     position: 'absolute',
@@ -936,33 +1017,11 @@ const styles = StyleSheet.create({
     right: 0,
     height: 1.5,
   },
-  titleCol: {
-    gap: 3,
-  },
-  eyebrowRow: {
+  headerContentRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-  },
-  eyebrowDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-  },
-  eyebrow: {
-    fontSize: 10.5,
-    fontFamily: typography.fontFamily.bold,
-    letterSpacing: 0.8,
-  },
-  screenTitle: {
-    fontSize: 21,
-    fontFamily: typography.fontFamily.extrabold,
-    letterSpacing: -0.4,
-  },
-  screenSubtitle: {
-    fontSize: 12,
-    fontFamily: typography.fontFamily.regular,
-    lineHeight: 16,
+    justifyContent: 'space-between',
+    gap: 12,
   },
   scrollContent: {
     padding: 16,
@@ -1026,6 +1085,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     marginTop: 1,
+    flexWrap: 'wrap',
   },
   storeIdText: {
     fontSize: 10.5,
@@ -1194,10 +1254,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 6,
   },
   payoutBankName: {
     fontSize: 13,
     fontFamily: typography.fontFamily.bold,
+    flexShrink: 1,
   },
   payoutAccountNumber: {
     fontSize: 12,

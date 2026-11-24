@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { Order, OrderFilterTab } from '@/types';
 import { orderService } from '@/services/orderService';
+import { invoiceService } from '@/services/invoiceService';
 
 interface OrderState {
   orders: Order[];
@@ -33,6 +34,8 @@ export const useOrderStore = create<OrderState>((set, get) => ({
         search: searchQuery,
       });
       set({ orders: data, isLoading: false });
+      // Synchronize eligible orders with invoices
+      void invoiceService.syncInvoicesWithOrders(data);
     } catch (err: unknown) {
       set({ isLoading: false, error: err instanceof Error ? err.message : 'Gagal memuat pesanan' });
     }
@@ -51,11 +54,13 @@ export const useOrderStore = create<OrderState>((set, get) => ({
   shipOrder: async (id, trackingNumber) => {
     await orderService.shipOrder(id, trackingNumber);
     await get().fetchOrders();
+    void invoiceService.syncInvoicesWithOrders();
   },
 
   completeOrder: async (id) => {
     await orderService.completeOrder(id);
     await get().fetchOrders();
+    void invoiceService.syncInvoicesWithOrders();
   },
 
   cancelOrder: async (id, reason) => {

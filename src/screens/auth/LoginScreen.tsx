@@ -37,7 +37,7 @@ import { useTheme } from '@/theme';
 const { width } = Dimensions.get('window');
 
 export function LoginScreen() {
-  const { themeColors, isDarkMode } = useTheme();
+  const { colors: themeColors, isDark: isDarkMode } = useTheme();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
 

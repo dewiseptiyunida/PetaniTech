@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Image,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -9,11 +10,13 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
+import { BlurView } from 'expo-blur';
 import { useSellerNavigation, useBottomTabSpace } from '@/navigation/hooks';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useProductStore } from '@/store/useProductStore';
 import { useOrderStore } from '@/store/useOrderStore';
 import { useFinanceStore } from '@/store/useFinanceStore';
+import { useInvoiceStore } from '@/store/useInvoiceStore';
 import { formatRupiah } from '@/constants';
 import { resolveProductImage } from '@/utils/productImage';
 import { typography } from '@/theme/typography';
@@ -40,6 +43,7 @@ import {
   Bell,
   Store,
   MapPin,
+  Receipt,
   Sun,
   Moon,
   Settings,
@@ -52,6 +56,7 @@ export function DashboardScreen() {
   const { products, fetchProducts } = useProductStore();
   const { orders, fetchOrders } = useOrderStore();
   const { summary: financeSummary, fetchFinance } = useFinanceStore();
+  const { invoices, fetchInvoices } = useInvoiceStore();
   const { colors: themeColors, isDark, toggleTheme } = useTheme();
 
   const [showRecommendation, setShowRecommendation] = useState(true);
@@ -60,7 +65,8 @@ export function DashboardScreen() {
     fetchProducts();
     fetchOrders();
     fetchFinance();
-  }, [fetchProducts, fetchOrders, fetchFinance]);
+    fetchInvoices();
+  }, [fetchProducts, fetchOrders, fetchFinance, fetchInvoices]);
 
   const activeProductsCount = products.filter((p) => p.status === 'Aktif').length || 38;
   const lowStockCount = products.filter((p) => p.stock > 0 && p.stock <= p.minStockAlert).length;
@@ -77,7 +83,7 @@ export function DashboardScreen() {
       tileBorder: isDark ? 'rgba(209, 245, 232, 0.35)' : '#C6E2D0',
     },
     {
-      name: 'Semua Produk',
+      name: 'Manajemen Produk',
       screen: 'Products' as const,
       icon: Package,
       iconColor: isDark ? '#ECF39E' : '#40916C',
@@ -85,7 +91,7 @@ export function DashboardScreen() {
       tileBorder: isDark ? 'rgba(236, 243, 158, 0.35)' : '#D6E6CC',
     },
     {
-      name: 'Pesanan Masuk',
+      name: 'Manajemen Pesanan',
       screen: 'Orders' as const,
       icon: ShoppingCart,
       iconColor: isDark ? '#7DD3FC' : '#0284C7',
@@ -94,7 +100,7 @@ export function DashboardScreen() {
       count: processingOrdersCount ? String(processingOrdersCount) : undefined,
     },
     {
-      name: 'Kelola Stok',
+      name: 'Persediaan & Stok',
       screen: 'Inventory' as const,
       icon: Boxes,
       iconColor: isDark ? '#FCD34D' : '#D97706',
@@ -103,7 +109,7 @@ export function DashboardScreen() {
       count: lowStockCount ? String(lowStockCount) : undefined,
     },
     {
-      name: 'Dompet Toko',
+      name: 'Keuangan & Pencairan',
       screen: 'Finance' as const,
       icon: Wallet,
       iconColor: isDark ? '#6EE7B7' : '#059669',
@@ -111,7 +117,7 @@ export function DashboardScreen() {
       tileBorder: isDark ? 'rgba(16, 185, 129, 0.38)' : '#B6ECD7',
     },
     {
-      name: 'Voucher Promo',
+      name: 'Promosi Toko',
       screen: 'Promotions' as const,
       icon: Tags,
       iconColor: isDark ? '#FDA4AF' : '#E11D48',
@@ -119,7 +125,7 @@ export function DashboardScreen() {
       tileBorder: isDark ? 'rgba(244, 63, 94, 0.38)' : '#FECDD3',
     },
     {
-      name: 'Analitik Bisnis',
+      name: 'Analisis Penjualan',
       screen: 'Analytics' as const,
       icon: BarChart3,
       iconColor: isDark ? '#D8B4FE' : '#7C3AED',
@@ -127,7 +133,16 @@ export function DashboardScreen() {
       tileBorder: isDark ? 'rgba(168, 85, 247, 0.38)' : '#DDD6FE',
     },
     {
-      name: 'Profil Toko',
+      name: 'Dokumen Transaksi',
+      screen: 'Invoices' as const,
+      icon: Receipt,
+      iconColor: isDark ? '#A7F3D0' : '#047857',
+      tileBg: isDark ? 'rgba(16, 185, 129, 0.28)' : '#ECFDF5',
+      tileBorder: isDark ? 'rgba(52, 211, 153, 0.38)' : '#A7F3D0',
+      count: invoices.length ? String(invoices.length) : undefined,
+    },
+    {
+      name: 'Profil & Pengaturan',
       screen: 'Profile' as const,
       icon: Store,
       iconColor: isDark ? '#BEF264' : '#65A30D',
@@ -213,11 +228,16 @@ export function DashboardScreen() {
               style={[
                 styles.profileHeroCard,
                 {
-                  borderColor: isDark ? 'rgba(209, 245, 232, 0.25)' : '#E0ECE3',
-                  backgroundColor: isDark ? 'transparent' : '#FFFFFF',
+                  borderColor: themeColors.cardBorder,
+                  backgroundColor: isDark ? 'transparent' : themeColors.card,
                 },
               ]}
             >
+              <BlurView
+                intensity={Platform.OS === 'ios' ? 45 : 60}
+                tint={isDark ? 'dark' : 'light'}
+                style={StyleSheet.absoluteFill}
+              />
               <LinearGradient
                 colors={themeColors.gradients.header}
                 start={{ x: 0, y: 0 }}
@@ -328,7 +348,7 @@ export function DashboardScreen() {
                     source={{
                       uri:
                         user?.avatar ||
-                        'src/assets/fhd.jpeg',
+                        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
                     }}
                     style={[
                       styles.avatar,
@@ -397,6 +417,11 @@ export function DashboardScreen() {
                 },
               ]}
             >
+              <BlurView
+                intensity={Platform.OS === 'ios' ? 45 : 60}
+                tint={isDark ? 'dark' : 'light'}
+                style={StyleSheet.absoluteFill}
+              />
               <View
                 style={[
                   styles.cardTopSheen,
@@ -522,6 +547,8 @@ export function DashboardScreen() {
                       styles.pipelineLabel,
                       { color: themeColors.textSecondary },
                     ]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
                   >
                     Pengembalian
                   </Text>
@@ -575,7 +602,11 @@ export function DashboardScreen() {
                   <ArrowUpRight size={16} color="#ECF39E" style={styles.arrowTopRight} />
                 </View>
 
-                <Text style={styles.balanceValue}>
+                <Text
+                  style={styles.balanceValue}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                >
                   {formatRupiah(financeSummary?.availableBalance || 12850000)}
                 </Text>
 
@@ -595,16 +626,26 @@ export function DashboardScreen() {
           {/* 4. Statistik: 2-Column Pure White KPI Cards */}
           <FadeInUp delay={160}>
             <View style={styles.kpiRow}>
-              {/* Penjualan Bulan Ini */}
+              {/*  Rekap Bulanan */}
               <View
                 style={[
                   styles.kpiCardHalf,
                   {
-                    backgroundColor: themeColors.card,
+                    backgroundColor: 'transparent',
                     borderColor: themeColors.cardBorder,
                   },
                 ]}
               >
+                <LinearGradient
+                  colors={
+                    isDark
+                      ? ['rgba(22, 58, 38, 0.80)', 'rgba(14, 38, 25, 0.86)']
+                      : ['rgba(255, 255, 255, 0.88)', 'rgba(236, 246, 239, 0.75)']
+                  }
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={StyleSheet.absoluteFill}
+                />
                 <View
                   style={[
                     styles.cardTopSheen,
@@ -617,6 +658,9 @@ export function DashboardScreen() {
                       styles.kpiMiniTitle,
                       { color: themeColors.textSecondary },
                     ]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}
                   >
                     Penjualan Bulan Ini
                   </Text>
@@ -686,11 +730,21 @@ export function DashboardScreen() {
                 style={[
                   styles.kpiCardHalf,
                   {
-                    backgroundColor: themeColors.card,
+                    backgroundColor: 'transparent',
                     borderColor: themeColors.cardBorder,
                   },
                 ]}
               >
+                <LinearGradient
+                  colors={
+                    isDark
+                      ? ['rgba(22, 58, 38, 0.80)', 'rgba(14, 38, 25, 0.86)']
+                      : ['rgba(255, 255, 255, 0.88)', 'rgba(236, 246, 239, 0.75)']
+                  }
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={StyleSheet.absoluteFill}
+                />
                 <View
                   style={[
                     styles.cardTopSheen,
@@ -703,6 +757,7 @@ export function DashboardScreen() {
                       styles.kpiMiniTitle,
                       { color: themeColors.textSecondary },
                     ]}
+                    numberOfLines={1}
                   >
                     Produk Aktif
                   </Text>
@@ -758,6 +813,11 @@ export function DashboardScreen() {
                 },
               ]}
             >
+              <BlurView
+                intensity={Platform.OS === 'ios' ? 45 : 60}
+                tint={isDark ? 'dark' : 'light'}
+                style={StyleSheet.absoluteFill}
+              />
               <View
                 style={[
                   styles.cardTopSheen,
@@ -835,6 +895,11 @@ export function DashboardScreen() {
                   colors={themeColors.gradients.recommendation}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
+                  style={StyleSheet.absoluteFill}
+                />
+                <BlurView
+                  intensity={Platform.OS === 'ios' ? 45 : 60}
+                  tint={isDark ? 'dark' : 'light'}
                   style={StyleSheet.absoluteFill}
                 />
                 <View
@@ -920,6 +985,11 @@ export function DashboardScreen() {
                 },
               ]}
             >
+              <BlurView
+                intensity={Platform.OS === 'ios' ? 45 : 60}
+                tint={isDark ? 'dark' : 'light'}
+                style={StyleSheet.absoluteFill}
+              />
               <View
                 style={[
                   styles.cardTopSheen,
@@ -1024,6 +1094,11 @@ export function DashboardScreen() {
                 },
               ]}
             >
+              <BlurView
+                intensity={Platform.OS === 'ios' ? 45 : 60}
+                tint={isDark ? 'dark' : 'light'}
+                style={StyleSheet.absoluteFill}
+              />
               <View
                 style={[
                   styles.cardTopSheen,
@@ -1175,17 +1250,16 @@ const styles = StyleSheet.create({
   orbFill: {
     ...StyleSheet.absoluteFill,
   },
-  // Universal Pure White Card
+  // Universal Milky Frosted Glass Card
   whiteCard: {
-    borderRadius: 22,
-    borderWidth: 1.5,
+    borderRadius: 24,
+    borderWidth: 1.2,
     padding: 16,
     overflow: 'hidden',
-    shadowColor: '#183326',
+    shadowColor: '#2D6A4F',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 12,
-    elevation: 2,
+    shadowOpacity: 0.07,
+    shadowRadius: 14,
     position: 'relative',
   },
   cardTopSheen: {
@@ -1195,17 +1269,16 @@ const styles = StyleSheet.create({
     right: 0,
     height: 1.5,
   },
-  // 1. Profile Hero Card (Soft Mint / White Glass Card)
+  // 1. Profile Hero Card (Soft Mint / Milky Glass Card)
   profileHeroCard: {
-    borderRadius: 22,
-    borderWidth: 1.5,
+    borderRadius: 24,
+    borderWidth: 1.2,
     padding: 16,
     overflow: 'hidden',
-    shadowColor: '#183326',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 14,
-    elevation: 3,
+    shadowColor: '#2D6A4F',
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
     position: 'relative',
   },
   headerTopBar: {
@@ -1386,6 +1459,8 @@ const styles = StyleSheet.create({
   pipelineCol: {
     alignItems: 'center',
     flex: 1,
+    minWidth: 0,
+    paddingHorizontal: 2,
   },
   pipelineIconBox: {
     width: 48,
@@ -1552,27 +1627,30 @@ const styles = StyleSheet.create({
   },
   kpiCardHalf: {
     flex: 1,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    padding: 14,
+    borderRadius: 22,
+    borderWidth: 1.2,
+    padding: 12,
     position: 'relative',
     overflow: 'hidden',
-    shadowColor: '#183326',
+    shadowColor: '#2D6A4F',
     shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 2,
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
   },
   kpiHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 8,
+    gap: 6,
   },
   kpiMiniTitle: {
-    fontSize: 11.5,
+    fontSize: 11,
     fontWeight: '600',
     fontFamily: typography.fontFamily.semibold,
+    flex: 1,
+    flexShrink: 1,
+    minWidth: 0,
   },
   kpiMiniIcon: {
     width: 26,
@@ -1581,6 +1659,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   kpiMainNumber: {
     fontSize: 19,
@@ -1621,8 +1700,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   quickMenuItem: {
-    width: '22.5%',
+    width: '30%',
     alignItems: 'center',
+    marginBottom: 8,
   },
   quickMenuIcon: {
     width: 52,

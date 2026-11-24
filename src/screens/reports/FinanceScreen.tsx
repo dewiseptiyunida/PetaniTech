@@ -8,6 +8,8 @@ import {
   Alert,
   ActivityIndicator,
   RefreshControl,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -23,7 +25,7 @@ import { Input } from '@/components/forms/Input';
 import { formatRupiah } from '@/utils/formatters';
 import { typography } from '@/theme/typography';
 import { useTheme } from '@/theme/ThemeContext';
-import { useBottomTabSpace } from '@/navigation/hooks';
+import { useSellerNavigation, useBottomTabSpace } from '@/navigation/hooks';
 import {
   Wallet,
   ArrowUpRight,
@@ -39,12 +41,14 @@ import {
   Receipt,
   RotateCw,
   Sparkles,
+  Settings,
 } from 'lucide-react-native';
 
 type FilterType = 'all' | 'Penjualan' | 'Pencairan';
 
 export function FinanceScreen() {
   const { colors: themeColors, isDark } = useTheme();
+  const navigation = useSellerNavigation();
   const bottomSpace = useBottomTabSpace(28);
 
   const { summary, transactions, isLoading, fetchFinance, withdrawBalance } = useFinanceStore();
@@ -187,17 +191,45 @@ export function FinanceScreen() {
         />
       </View>
 
-      {/* 3. Screen Header */}
+      {/* 3. Screen Header — Soft Bubble Header */}
       <FadeInUp delay={0}>
         <View
           style={[
-            styles.header,
+            styles.bubbleHeroHeader,
             {
-              backgroundColor: isDark ? 'rgba(22, 58, 38, 0.85)' : '#FFFFFF',
-              borderBottomColor: isDark ? 'rgba(209, 245, 232, 0.14)' : '#DDE8E0',
+              backgroundColor: isDark ? 'rgba(20, 52, 35, 0.95)' : '#FFFFFF',
+              borderBottomColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DCEAE1',
             },
           ]}
         >
+          {/* Subtle curved inner gradient */}
+          <LinearGradient
+            colors={
+              isDark
+                ? ['rgba(25, 68, 45, 0.96)', 'rgba(16, 44, 29, 0.98)']
+                : ['#FFFFFF', '#F4FAF6']
+            }
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+
+          {/* Organic Background Bubble Accent in Header */}
+          <View
+            style={[
+              styles.headerDecorBubble,
+              {
+                backgroundColor: isDark
+                  ? 'rgba(209, 245, 232, 0.05)'
+                  : 'rgba(64, 145, 108, 0.04)',
+                borderColor: isDark
+                  ? 'rgba(209, 245, 232, 0.10)'
+                  : 'rgba(64, 145, 108, 0.07)',
+              },
+            ]}
+            pointerEvents="none"
+          />
+
           {/* Top Hairline Sheen Line */}
           <View
             style={[
@@ -209,57 +241,61 @@ export function FinanceScreen() {
               },
             ]}
           />
-          <View style={styles.headerContentRow}>
-            <View style={styles.titleCol}>
-              <View style={styles.eyebrowRow}>
-                <View
-                  style={[
-                    styles.eyebrowDot,
-                    { backgroundColor: isDark ? themeColors.mint : themeColors.primary },
-                  ]}
-                />
-                <Text
-                  style={[
-                    styles.eyebrow,
-                    { color: isDark ? themeColors.mint : themeColors.primary },
-                  ]}
-                >
-                  KEUANGAN & DOMPET
-                </Text>
-              </View>
-              <Text style={[styles.screenTitle, { color: isDark ? '#FFFFFF' : '#183326' }]}>
-                Keuangan & Saldo
-              </Text>
-              <Text style={[styles.screenSubtitle, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
-                Pantau saldo hasil penjualan produk dan riwayat mutasi rekening
-              </Text>
-            </View>
 
-            <PressableScale
-              onPress={handleRefresh}
-              disabled={isRefreshing || isLoading}
+          <View style={styles.headerContentRow}>
+            <Text
               style={[
-                styles.refreshButton,
-                {
-                  backgroundColor: isDark ? 'rgba(209, 245, 232, 0.12)' : '#F2FBF5',
-                  borderColor: isDark ? 'rgba(209, 245, 232, 0.20)' : '#DDE8E0',
-                },
+                styles.bubbleHeaderTitle,
+                { color: isDark ? '#FFFFFF' : '#183326' },
               ]}
-              accessibilityLabel="Segarkan data keuangan"
+              numberOfLines={1}
             >
-              {isRefreshing ? (
-                <ActivityIndicator size="small" color={isDark ? themeColors.mint : themeColors.primary} />
-              ) : (
-                <RotateCw size={17} color={isDark ? themeColors.mint : themeColors.primary} />
-              )}
-            </PressableScale>
+              Keuangan
+            </Text>
+
+            <View style={styles.headerBubbleActions}>
+              <PressableScale
+                onPress={() => navigation.navigate('Profile')}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                style={[
+                  styles.headerBubbleBtn,
+                  {
+                    backgroundColor: isDark ? 'rgba(209, 245, 232, 0.12)' : '#FFFFFF',
+                    borderColor: isDark ? 'rgba(209, 245, 232, 0.22)' : '#D8E5DC',
+                  },
+                ]}
+                accessibilityLabel="Pengaturan Toko & Keuangan"
+              >
+                <Settings size={18} color={isDark ? themeColors.mint : themeColors.primary} />
+              </PressableScale>
+
+              <PressableScale
+                onPress={handleRefresh}
+                disabled={isRefreshing || isLoading}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                style={[
+                  styles.headerBubbleBtn,
+                  {
+                    backgroundColor: isDark ? 'rgba(209, 245, 232, 0.12)' : '#FFFFFF',
+                    borderColor: isDark ? 'rgba(209, 245, 232, 0.22)' : '#D8E5DC',
+                  },
+                ]}
+                accessibilityLabel="Segarkan data keuangan"
+              >
+                {isRefreshing ? (
+                  <ActivityIndicator size="small" color={isDark ? themeColors.mint : themeColors.primary} />
+                ) : (
+                  <RotateCw size={18} color={isDark ? themeColors.mint : themeColors.primary} />
+                )}
+              </PressableScale>
+            </View>
           </View>
         </View>
       </FadeInUp>
 
       {/* Scrollable Content */}
       <ScrollView
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomSpace }]}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomSpace + 16 }]}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -270,41 +306,122 @@ export function FinanceScreen() {
           />
         }
       >
-        {/* 1. HERO BALANCE CARD (Saldo Tersedia Focal Point) */}
+        {/* 1. HERO BALANCE CARD (Premium Fintech Balance Card) */}
         <FadeInUp delay={50}>
           <View style={styles.heroCardContainer}>
             <LinearGradient
               colors={
                 isDark
-                  ? ['#143526', '#1D4533', '#275B44']
-                  : ['#225A41', '#2D6E50', '#3D8C67']
+                  ? ['#133825', '#1B4B32', '#153A27']
+                  : ['#E4F6ED', '#D4F0E2', '#C6EAD7']
               }
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
-              style={styles.heroCardGradient}
+              style={[
+                styles.heroCardGradient,
+                {
+                  borderColor: isDark
+                    ? 'rgba(209, 245, 232, 0.22)'
+                    : 'rgba(64, 145, 108, 0.25)',
+                },
+              ]}
             >
-              {/* Top Sheen */}
-              <View style={styles.heroSheen} />
+              {/* Organic Translucent Bubble Shapes */}
+              <View
+                style={[
+                  styles.balanceCardOrbTop,
+                  {
+                    backgroundColor: isDark
+                      ? 'rgba(209, 245, 232, 0.08)'
+                      : 'rgba(45, 106, 79, 0.08)',
+                    borderColor: isDark
+                      ? 'rgba(209, 245, 232, 0.12)'
+                      : 'rgba(45, 106, 79, 0.10)',
+                  },
+                ]}
+                pointerEvents="none"
+              />
+              <View
+                style={[
+                  styles.balanceCardOrbBottom,
+                  {
+                    backgroundColor: isDark
+                      ? 'rgba(236, 243, 158, 0.06)'
+                      : 'rgba(64, 145, 108, 0.06)',
+                  },
+                ]}
+                pointerEvents="none"
+              />
+
+              {/* Top Hairline Sheen */}
+              <View
+                style={[
+                  styles.heroSheen,
+                  {
+                    backgroundColor: isDark
+                      ? 'rgba(255, 255, 255, 0.22)'
+                      : 'rgba(255, 255, 255, 0.85)',
+                  },
+                ]}
+              />
 
               {/* Header: Label + Eye Privacy Toggle */}
               <View style={styles.heroTopRow}>
-                <View style={styles.heroLabelBox}>
-                  <View style={styles.heroWalletIconWrap}>
-                    <Wallet size={15} color="#D1F5E8" />
+                <View
+                  style={[
+                    styles.heroLabelBox,
+                    {
+                      backgroundColor: isDark
+                        ? 'rgba(209, 245, 232, 0.12)'
+                        : 'rgba(255, 255, 255, 0.75)',
+                      borderColor: isDark
+                        ? 'rgba(209, 245, 232, 0.18)'
+                        : 'rgba(45, 106, 79, 0.14)',
+                    },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.heroWalletIconWrap,
+                      {
+                        backgroundColor: isDark
+                          ? 'rgba(209, 245, 232, 0.16)'
+                          : '#EAF5EE',
+                      },
+                    ]}
+                  >
+                    <Wallet size={14} color={isDark ? themeColors.mint : '#2D6A4F'} />
                   </View>
-                  <Text style={styles.heroLabelText}>SALDO TERSEDIA</Text>
+                  <Text
+                    style={[
+                      styles.heroLabelText,
+                      { color: isDark ? '#D1F5E8' : '#18432C' },
+                    ]}
+                  >
+                    SALDO TERSEDIA
+                  </Text>
                 </View>
 
                 <PressableScale
                   onPress={() => setIsBalanceHidden(!isBalanceHidden)}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                  style={styles.heroEyeButton}
+                  style={[
+                    styles.heroEyeButton,
+                    {
+                      backgroundColor: isDark
+                        ? 'rgba(209, 245, 232, 0.12)'
+                        : 'rgba(255, 255, 255, 0.75)',
+                      borderColor: isDark
+                        ? 'rgba(209, 245, 232, 0.18)'
+                        : 'rgba(45, 106, 79, 0.14)',
+                    },
+                  ]}
                   accessibilityLabel="Sembunyikan saldo"
                 >
                   {isBalanceHidden ? (
-                    <EyeOff size={16} color="rgba(255, 255, 255, 0.85)" />
+                    <EyeOff size={16} color={isDark ? '#D1F5E8' : '#18432C'} />
                   ) : (
-                    <Eye size={16} color="rgba(255, 255, 255, 0.85)" />
+                    <Eye size={16} color={isDark ? '#D1F5E8' : '#18432C'} />
                   )}
                 </PressableScale>
               </View>
@@ -312,38 +429,74 @@ export function FinanceScreen() {
               {/* Main Balance Value */}
               <View style={styles.heroBalanceRow}>
                 <Text
-                  style={styles.heroBalanceValue}
+                  style={[
+                    styles.heroBalanceValue,
+                    { color: isDark ? '#FFFFFF' : '#143D26' },
+                  ]}
                   numberOfLines={1}
                   adjustsFontSizeToFit
+                  minimumFontScale={0.70}
                 >
                   {availableBalanceDisplay}
                 </Text>
               </View>
 
-              {/* Pending Balance Indicator (Context) */}
+              {/* Pending Balance Indicator in Mini Translucent Bubble Card */}
               {summary?.pendingBalance ? (
-                <View style={styles.pendingRow}>
-                  <Clock size={12} color="#D1F5E8" />
-                  <Text style={styles.pendingText}>
-                    {formatRupiah(summary.pendingBalance)} sedang diproses penyelesaian pesanan
+                <View
+                  style={[
+                    styles.pendingBubbleCard,
+                    {
+                      backgroundColor: isDark
+                        ? 'rgba(209, 245, 232, 0.10)'
+                        : 'rgba(255, 255, 255, 0.75)',
+                      borderColor: isDark
+                        ? 'rgba(209, 245, 232, 0.18)'
+                        : 'rgba(45, 106, 79, 0.14)',
+                    },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.pendingIconWrap,
+                      {
+                        backgroundColor: isDark
+                          ? 'rgba(209, 245, 232, 0.15)'
+                          : '#EAF5EE',
+                      },
+                    ]}
+                  >
+                    <Clock size={13} color={isDark ? themeColors.mint : '#2D6A4F'} />
+                  </View>
+                  <Text
+                    style={[
+                      styles.pendingText,
+                      { color: isDark ? '#D1F5E8' : '#18432C' },
+                    ]}
+                    numberOfLines={2}
+                  >
+                    <Text style={{ fontFamily: typography.fontFamily.bold }}>
+                      {formatRupiah(summary.pendingBalance)}
+                    </Text>{' '}
+                    sedang diproses penyelesaian pesanan
                   </Text>
                 </View>
               ) : null}
 
-              {/* Tarik Saldo Primary Action */}
+              {/* Tarik Saldo Primary Action Button */}
               <PressableScale
                 onPress={() => setIsWithdrawModalOpen(true)}
                 style={[
                   styles.withdrawHeroButton,
                   {
-                    backgroundColor: isDark ? '#D1F5E8' : '#FFFFFF',
+                    backgroundColor: isDark ? '#D1F5E8' : '#18432C',
                   },
                 ]}
               >
                 <Text
                   style={[
                     styles.withdrawHeroButtonText,
-                    { color: isDark ? '#143526' : '#1D4A34' },
+                    { color: isDark ? '#0F2E1E' : '#FFFFFF' },
                   ]}
                 >
                   Tarik Saldo ke Rekening
@@ -353,12 +506,12 @@ export function FinanceScreen() {
                     styles.withdrawHeroIconCircle,
                     {
                       backgroundColor: isDark
-                        ? 'rgba(20, 53, 38, 0.15)'
-                        : 'rgba(29, 74, 52, 0.10)',
+                        ? 'rgba(15, 46, 30, 0.18)'
+                        : 'rgba(255, 255, 255, 0.20)',
                     },
                   ]}
                 >
-                  <ArrowUpRight size={15} color={isDark ? '#143526' : '#1D4A34'} />
+                  <ArrowUpRight size={15} color={isDark ? '#0F2E1E' : '#FFFFFF'} />
                 </View>
               </PressableScale>
             </LinearGradient>
@@ -421,6 +574,7 @@ export function FinanceScreen() {
                 style={[styles.metricValue, { color: isDark ? '#FFFFFF' : '#183326' }]}
                 numberOfLines={1}
                 adjustsFontSizeToFit
+                minimumFontScale={0.75}
               >
                 {formatRupiah(summary?.monthlyRevenue || 15200000)}
               </Text>
@@ -482,6 +636,7 @@ export function FinanceScreen() {
                 style={[styles.metricValue, { color: isDark ? '#FFFFFF' : '#183326' }]}
                 numberOfLines={1}
                 adjustsFontSizeToFit
+                minimumFontScale={0.75}
               >
                 {formatRupiah(summary?.totalWithdrawn || 34500000)}
               </Text>
@@ -492,7 +647,7 @@ export function FinanceScreen() {
           </View>
         </FadeInUp>
 
-        {/* 3. REGISTERED PAYOUT ACCOUNT (Clean & Trustworthy) */}
+        {/* 3. REGISTERED PAYOUT ACCOUNT */}
         <FadeInUp delay={130}>
           <Card
             sheen
@@ -505,9 +660,9 @@ export function FinanceScreen() {
               },
             ]}
           >
-            {/* Header Row */}
+            {/* Header Row: Bank Icon + Title + Verified Badge */}
             <View style={styles.payoutHeaderRow}>
-              <View style={styles.payoutTitleWrap}>
+              <View style={styles.payoutHeaderLeft}>
                 <View
                   style={[
                     styles.payoutIconCircle,
@@ -518,22 +673,22 @@ export function FinanceScreen() {
                     },
                   ]}
                 >
-                  <Building2 size={17} color={isDark ? themeColors.mint : themeColors.primary} />
+                  <Building2 size={16} color={isDark ? themeColors.mint : themeColors.primary} />
                 </View>
-                <View style={styles.payoutTitleCol}>
-                  <Text style={[styles.payoutHeaderTitle, { color: isDark ? '#FFFFFF' : '#183326' }]}>
-                    Rekening Pencairan Terdaftar
-                  </Text>
-                  <Text style={[styles.payoutHeaderSub, { color: isDark ? '#8BA899' : '#7E9180' }]}>
-                    Pencairan instan tanpa biaya admin
-                  </Text>
-                </View>
+                <Text
+                  style={[styles.payoutHeaderTitle, { color: isDark ? '#FFFFFF' : '#183326' }]}
+                  numberOfLines={1}
+                >
+                  Rekening Pencairan
+                </Text>
               </View>
 
               {/* Verification Status Badge */}
-              <Badge variant="brand" size="sm" dot>
-                Terverifikasi
-              </Badge>
+              <View style={styles.payoutBadgeWrap}>
+                <Badge variant="brand" size="sm" dot>
+                  Terverifikasi
+                </Badge>
+              </View>
             </View>
 
             {/* Account Details Box */}
@@ -550,29 +705,55 @@ export function FinanceScreen() {
                 },
               ]}
             >
-              <View style={styles.payoutBankRow}>
-                <Text style={[styles.payoutBankName, { color: isDark ? '#FFFFFF' : '#183326' }]}>
+              <View style={styles.payoutInfoBlock}>
+                <Text style={[styles.payoutFieldLabel, { color: isDark ? '#8BA899' : '#7E9180' }]}>
+                  Bank Tujuan
+                </Text>
+                <Text
+                  style={[styles.payoutBankName, { color: isDark ? '#FFFFFF' : '#183326' }]}
+                  numberOfLines={1}
+                >
                   {user?.bankAccount?.bankName || 'Bank Rakyat Indonesia (BRI)'}
                 </Text>
-                <Text style={[styles.payoutAccountNumber, { color: isDark ? '#D1F5E8' : '#2D6A4F' }]}>
+              </View>
+
+              <View style={styles.payoutInfoBlock}>
+                <Text style={[styles.payoutFieldLabel, { color: isDark ? '#8BA899' : '#7E9180' }]}>
+                  Nomor Rekening
+                </Text>
+                <Text
+                  style={[styles.payoutAccountNumber, { color: isDark ? themeColors.mint : '#2D6A4F' }]}
+                  numberOfLines={1}
+                >
                   {maskedAccountNumber}
                 </Text>
               </View>
 
-              <View style={styles.payoutHolderRow}>
-                <Text style={[styles.payoutHolderLabel, { color: isDark ? '#8BA899' : '#7E9180' }]}>
-                  Atas Nama:
+              <View style={styles.payoutInfoBlock}>
+                <Text style={[styles.payoutFieldLabel, { color: isDark ? '#8BA899' : '#7E9180' }]}>
+                  Atas Nama
                 </Text>
-                <Text style={[styles.payoutHolderName, { color: isDark ? '#FFFFFF' : '#183326' }]}>
+                <Text
+                  style={[styles.payoutHolderName, { color: isDark ? '#FFFFFF' : '#183326' }]}
+                  numberOfLines={1}
+                >
                   {user?.bankAccount?.accountHolder || user?.name || 'Mitra Petani Terdaftar'}
                 </Text>
               </View>
             </View>
 
             {/* Security Guarantee Note */}
-            <View style={styles.payoutSecurityRow}>
-              <ShieldCheck size={13} color={isDark ? themeColors.mint : '#40916C'} />
-              <Text style={[styles.payoutSecurityText, { color: isDark ? '#8BA899' : '#7E9180' }]}>
+            <View
+              style={[
+                styles.payoutSecurityRow,
+                {
+                  backgroundColor: isDark ? 'rgba(209, 245, 232, 0.06)' : '#F2FBF5',
+                  borderColor: isDark ? 'rgba(209, 245, 232, 0.12)' : '#E2EFE6',
+                },
+              ]}
+            >
+              <ShieldCheck size={14} color={isDark ? themeColors.mint : '#40916C'} style={styles.securityIcon} />
+              <Text style={[styles.payoutSecurityText, { color: isDark ? '#A3CBB9' : '#52796F' }]}>
                 Dilindungi verifikasi biometrik & notifikasi mutasi otomatis
               </Text>
             </View>
@@ -667,8 +848,8 @@ export function FinanceScreen() {
                     },
                   ]}
                 >
-                  <View style={styles.txRow}>
-                    {/* Left: Directional Icon Box */}
+                  {/* Top Row: Icon + Description + Amount */}
+                  <View style={styles.txTopRow}>
                     <View
                       style={[
                         styles.txIconBox,
@@ -678,12 +859,12 @@ export function FinanceScreen() {
                               ? 'rgba(64, 145, 108, 0.25)'
                               : '#EAF4EE'
                             : isPencairan
-                            ? isDark
-                              ? 'rgba(239, 68, 68, 0.18)'
-                              : '#FEF2F2'
-                            : isDark
-                            ? 'rgba(255, 255, 255, 0.08)'
-                            : '#F1F5F9',
+                              ? isDark
+                                ? 'rgba(239, 68, 68, 0.18)'
+                                : '#FEF2F2'
+                              : isDark
+                                ? 'rgba(255, 255, 255, 0.08)'
+                                : '#F1F5F9',
                         },
                       ]}
                     >
@@ -698,61 +879,70 @@ export function FinanceScreen() {
                       )}
                     </View>
 
-                    {/* Middle: Description & Metadata */}
-                    <View style={styles.txInfoCol}>
+                    <View style={styles.txDescCol}>
                       <Text
                         style={[styles.txTitle, { color: isDark ? '#FFFFFF' : '#183326' }]}
                         numberOfLines={1}
                       >
                         {tx.description}
                       </Text>
-
-                      <View style={styles.txMetaRow}>
-                        <Clock size={11} color={isDark ? '#8BA899' : '#7E9180'} />
-                        <Text style={[styles.txDateText, { color: isDark ? '#8BA899' : '#7E9180' }]}>
-                          {tx.date}
-                        </Text>
-                        <Text style={[styles.txDividerBullet, { color: isDark ? '#8BA899' : '#7E9180' }]}>
-                          •
-                        </Text>
-                        <Text style={[styles.txRefText, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
-                          Ref: {tx.referenceNo}
-                        </Text>
-                      </View>
+                      <Text style={[styles.txTypeTag, { color: isDark ? '#D1F5E8' : '#40916C' }]}>
+                        {tx.type}
+                      </Text>
                     </View>
 
-                    {/* Right: Amount & Status Badge */}
-                    <View style={styles.txRightCol}>
-                      <Text
-                        style={[
-                          styles.txAmountText,
-                          {
-                            color: isNegative
-                              ? isDark
-                                ? '#F87171'
-                                : '#DC2626'
-                              : isDark
+                    <Text
+                      style={[
+                        styles.txAmountText,
+                        {
+                          color: isNegative
+                            ? isDark
+                              ? '#F87171'
+                              : '#DC2626'
+                            : isDark
                               ? themeColors.mint
                               : '#2D6A4F',
-                          },
-                        ]}
-                      >
-                        {isNegative ? '-' : '+'}{formatRupiah(Math.abs(tx.amount))}
-                      </Text>
+                        },
+                      ]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                    >
+                      {isNegative ? '-' : '+'}{formatRupiah(Math.abs(tx.amount))}
+                    </Text>
+                  </View>
 
-                      <Badge
-                        variant={
-                          tx.status === 'Berhasil'
-                            ? 'brand'
-                            : tx.status === 'Diproses'
+                  {/* Bottom Row: Date & Ref + Status Badge */}
+                  <View
+                    style={[
+                      styles.txBottomRow,
+                      { borderTopColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F0' },
+                    ]}
+                  >
+                    <View style={styles.txMetaRow}>
+                      <Clock size={11} color={isDark ? '#8BA899' : '#7E9180'} />
+                      <Text style={[styles.txDateText, { color: isDark ? '#8BA899' : '#7E9180' }]}>
+                        {tx.date}
+                      </Text>
+                      <Text style={[styles.txDividerBullet, { color: isDark ? '#8BA899' : '#7E9180' }]}>
+                        •
+                      </Text>
+                      <Text style={[styles.txRefText, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
+                        Ref: {tx.referenceNo}
+                      </Text>
+                    </View>
+
+                    <Badge
+                      variant={
+                        tx.status === 'Berhasil'
+                          ? 'brand'
+                          : tx.status === 'Diproses'
                             ? 'warning'
                             : 'danger'
-                        }
-                        size="sm"
-                      >
-                        {tx.status}
-                      </Badge>
-                    </View>
+                      }
+                      size="sm"
+                    >
+                      {tx.status}
+                    </Badge>
                   </View>
                 </Card>
               </FadeInUp>
@@ -770,7 +960,10 @@ export function FinanceScreen() {
           if (!isSubmitting) setIsWithdrawModalOpen(false);
         }}
       >
-        <View style={styles.modalOverlay}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={styles.modalOverlay}
+        >
           <View
             style={[
               styles.modalCard,
@@ -806,119 +999,126 @@ export function FinanceScreen() {
               </PressableScale>
             </View>
 
-            {/* Available Balance Indicator */}
-            <View
-              style={[
-                styles.modalBalanceBanner,
-                {
-                  backgroundColor: isDark ? 'rgba(64, 145, 108, 0.18)' : '#EAF4EE',
-                  borderColor: isDark ? 'rgba(209, 245, 232, 0.25)' : '#C3DBC7',
-                },
-              ]}
+            <ScrollView
+              style={{ maxHeight: 420 }}
+              contentContainerStyle={{ gap: 12, paddingBottom: 4 }}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
             >
-              <View style={styles.modalBalanceLabelRow}>
-                <Wallet size={14} color={isDark ? themeColors.mint : themeColors.primary} />
-                <Text style={[styles.modalBalanceLabel, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
-                  Saldo Tersedia Saat Ini:
-                </Text>
-              </View>
-              <Text
+              {/* Available Balance Indicator */}
+              <View
                 style={[
-                  styles.modalBalanceAmount,
-                  { color: isDark ? themeColors.mint : '#183D2A' },
+                  styles.modalBalanceBanner,
+                  {
+                    backgroundColor: isDark ? 'rgba(64, 145, 108, 0.18)' : '#EAF4EE',
+                    borderColor: isDark ? 'rgba(209, 245, 232, 0.25)' : '#C3DBC7',
+                  },
                 ]}
               >
-                {formatRupiah(summary?.availableBalance || 0)}
-              </Text>
-            </View>
+                <View style={styles.modalBalanceLabelRow}>
+                  <Wallet size={14} color={isDark ? themeColors.mint : themeColors.primary} />
+                  <Text style={[styles.modalBalanceLabel, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
+                    Saldo Tersedia Saat Ini:
+                  </Text>
+                </View>
+                <Text
+                  style={[
+                    styles.modalBalanceAmount,
+                    { color: isDark ? themeColors.mint : '#183D2A' },
+                  ]}
+                >
+                  {formatRupiah(summary?.availableBalance || 0)}
+                </Text>
+              </View>
 
-            {/* Input Nominal Penarikan */}
-            <Input
-              label="Nominal Penarikan (Rp)"
-              value={withdrawAmount}
-              onChangeText={setWithdrawAmount}
-              keyboardType="numeric"
-              placeholder="Contoh: 1000000"
-              hint="Minimal penarikan dana Rp 50.000"
-            />
+              {/* Input Nominal Penarikan */}
+              <Input
+                label="Nominal Penarikan (Rp)"
+                value={withdrawAmount}
+                onChangeText={setWithdrawAmount}
+                keyboardType="numeric"
+                placeholder="Contoh: 1000000"
+                hint="Minimal penarikan dana Rp 50.000"
+              />
 
-            {/* Quick Amount Chips */}
-            <View style={styles.quickAmountRow}>
-              {[500000, 1000000, 2000000, summary?.availableBalance || 0].map((amt, idx) => {
-                const label = idx === 3 ? 'Semua Saldo' : `${amt / 1000}rb`;
-                const isSelected = withdrawAmount === String(amt);
+              {/* Quick Amount Chips */}
+              <View style={styles.quickAmountRow}>
+                {[500000, 1000000, 2000000, summary?.availableBalance || 0].map((amt, idx) => {
+                  const label = idx === 3 ? 'Semua Saldo' : `${amt / 1000}rb`;
+                  const isSelected = withdrawAmount === String(amt);
 
-                return (
-                  <PressableScale
-                    key={idx}
-                    onPress={() => setWithdrawAmount(String(amt))}
-                    style={[
-                      styles.quickChip,
-                      {
-                        backgroundColor: isSelected
-                          ? isDark
-                            ? 'rgba(64, 145, 108, 0.35)'
-                            : '#D1F5E8'
-                          : isDark
-                          ? 'rgba(255, 255, 255, 0.08)'
-                          : '#FAF9F6',
-                        borderColor: isSelected
-                          ? isDark
-                            ? themeColors.mint
-                            : '#40916C'
-                          : isDark
-                          ? 'rgba(209, 245, 232, 0.18)'
-                          : '#E6EDE7',
-                      },
-                    ]}
-                  >
-                    <Text
+                  return (
+                    <PressableScale
+                      key={idx}
+                      onPress={() => setWithdrawAmount(String(amt))}
                       style={[
-                        styles.quickChipText,
+                        styles.quickChip,
                         {
-                          color: isSelected
+                          backgroundColor: isSelected
                             ? isDark
-                              ? '#FFFFFF'
-                              : '#183D2A'
+                              ? 'rgba(64, 145, 108, 0.35)'
+                              : '#D1F5E8'
                             : isDark
-                            ? '#FFFFFF'
-                            : '#183326',
-                          fontFamily: isSelected
-                            ? typography.fontFamily.bold
-                            : typography.fontFamily.medium,
+                              ? 'rgba(255, 255, 255, 0.08)'
+                              : '#FAF9F6',
+                          borderColor: isSelected
+                            ? isDark
+                              ? themeColors.mint
+                              : '#40916C'
+                            : isDark
+                              ? 'rgba(209, 245, 232, 0.18)'
+                              : '#E6EDE7',
                         },
                       ]}
                     >
-                      {label}
-                    </Text>
-                  </PressableScale>
-                );
-              })}
-            </View>
+                      <Text
+                        style={[
+                          styles.quickChipText,
+                          {
+                            color: isSelected
+                              ? isDark
+                                ? '#FFFFFF'
+                                : '#183D2A'
+                              : isDark
+                                ? '#FFFFFF'
+                                : '#183326',
+                            fontFamily: isSelected
+                              ? typography.fontFamily.bold
+                              : typography.fontFamily.medium,
+                          },
+                        ]}
+                      >
+                        {label}
+                      </Text>
+                    </PressableScale>
+                  );
+                })}
+              </View>
 
-            {/* Target Account Summary Box */}
-            <View
-              style={[
-                styles.modalBankBox,
-                {
-                  backgroundColor: isDark ? 'rgba(11, 32, 20, 0.70)' : '#FAF9F6',
-                  borderColor: isDark ? 'rgba(209, 245, 232, 0.14)' : '#EDF2EE',
-                },
-              ]}
-            >
-              <View style={styles.modalBankHeader}>
-                <Building2 size={15} color={isDark ? themeColors.mint : themeColors.primary} />
-                <Text style={[styles.modalBankTitle, { color: isDark ? '#FFFFFF' : '#183326' }]}>
-                  {user?.bankAccount?.bankName || 'Bank Rakyat Indonesia (BRI)'}
+              {/* Target Account Summary Box */}
+              <View
+                style={[
+                  styles.modalBankBox,
+                  {
+                    backgroundColor: isDark ? 'rgba(11, 32, 20, 0.70)' : '#FAF9F6',
+                    borderColor: isDark ? 'rgba(209, 245, 232, 0.14)' : '#EDF2EE',
+                  },
+                ]}
+              >
+                <View style={styles.modalBankHeader}>
+                  <Building2 size={15} color={isDark ? themeColors.mint : themeColors.primary} />
+                  <Text style={[styles.modalBankTitle, { color: isDark ? '#FFFFFF' : '#183326' }]}>
+                    {user?.bankAccount?.bankName || 'Bank Rakyat Indonesia (BRI)'}
+                  </Text>
+                </View>
+                <Text style={[styles.modalBankAcc, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
+                  {maskedAccountNumber} • a.n. {user?.bankAccount?.accountHolder || user?.name || 'Mitra Penjual'}
+                </Text>
+                <Text style={[styles.modalBankGuarantee, { color: isDark ? '#8BA899' : '#7E9180' }]}>
+                  ✓ Transfer otomatis diproses dalam 1-5 menit
                 </Text>
               </View>
-              <Text style={[styles.modalBankAcc, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
-                {maskedAccountNumber} • a.n. {user?.bankAccount?.accountHolder || user?.name || 'Mitra Penjual'}
-              </Text>
-              <Text style={[styles.modalBankGuarantee, { color: isDark ? '#8BA899' : '#7E9180' }]}>
-                ✓ Transfer otomatis diproses dalam 1-5 menit
-              </Text>
-            </View>
+            </ScrollView>
 
             {/* Action Buttons */}
             <View style={styles.modalActionRow}>
@@ -942,7 +1142,7 @@ export function FinanceScreen() {
               </Button>
             </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );
@@ -971,13 +1171,55 @@ const styles = StyleSheet.create({
     borderRadius: 120,
     overflow: 'hidden',
   },
-  header: {
+  bubbleHeroHeader: {
     paddingHorizontal: 16,
     paddingTop: 10,
-    paddingBottom: 14,
-    borderBottomWidth: 1,
+    paddingBottom: 16,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    borderBottomWidth: 1.2,
     position: 'relative',
     overflow: 'hidden',
+    shadowColor: '#183326',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.06,
+    shadowRadius: 14,
+    elevation: 4,
+  },
+  headerDecorBubble: {
+    position: 'absolute',
+    top: -20,
+    right: 80,
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+    borderWidth: 1,
+  },
+  bubbleHeaderTitle: {
+    fontSize: 24,
+    fontFamily: typography.fontFamily.extrabold,
+    letterSpacing: -0.5,
+    flex: 1,
+    minWidth: 0,
+  },
+  headerBubbleActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flexShrink: 0,
+  },
+  headerBubbleBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#183326',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 1,
   },
   sheenLine: {
     position: 'absolute',
@@ -992,62 +1234,45 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
   },
-  titleCol: {
-    flex: 1,
-    gap: 3,
-  },
-  eyebrowRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  eyebrowDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-  },
-  eyebrow: {
-    fontSize: 10.5,
-    fontFamily: typography.fontFamily.bold,
-    letterSpacing: 0.8,
-  },
-  screenTitle: {
-    fontSize: 21,
-    fontFamily: typography.fontFamily.extrabold,
-    letterSpacing: -0.4,
-  },
-  screenSubtitle: {
-    fontSize: 12,
-    fontFamily: typography.fontFamily.regular,
-    lineHeight: 16,
-  },
-  refreshButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   scrollContent: {
     padding: 16,
     gap: 16,
   },
 
-  // 1. Hero Balance Card
+  // 1. Hero Balance Card (Premium Fintech Balance Card)
   heroCardContainer: {
-    borderRadius: 24,
+    borderRadius: 28,
     overflow: 'hidden',
     shadowColor: '#183D2A',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.22,
-    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.16,
+    shadowRadius: 16,
     elevation: 5,
   },
   heroCardGradient: {
     padding: 20,
-    gap: 14,
+    gap: 16,
     position: 'relative',
+    overflow: 'hidden',
+    borderRadius: 28,
+    borderWidth: 1.2,
+  },
+  balanceCardOrbTop: {
+    position: 'absolute',
+    top: -40,
+    right: -40,
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    borderWidth: 1,
+  },
+  balanceCardOrbBottom: {
+    position: 'absolute',
+    bottom: -50,
+    left: -30,
+    width: 140,
+    height: 140,
+    borderRadius: 70,
   },
   heroSheen: {
     position: 'absolute',
@@ -1055,37 +1280,39 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 1.5,
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
   },
   heroTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 10,
   },
   heroLabelBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 9999,
+    borderWidth: 1,
   },
   heroWalletIconWrap: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    width: 22,
+    height: 22,
+    borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
   },
   heroLabelText: {
-    fontSize: 11,
+    fontSize: 10.5,
     fontFamily: typography.fontFamily.bold,
-    color: '#D1F5E8',
-    letterSpacing: 0.8,
+    letterSpacing: 0.6,
   },
   heroEyeButton: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1093,50 +1320,111 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   heroBalanceValue: {
-    fontSize: 30,
+    fontSize: 32,
     fontFamily: typography.fontFamily.extrabold,
-    color: '#FFFFFF',
-    letterSpacing: -0.6,
+    letterSpacing: -0.8,
+    lineHeight: 40,
   },
-  pendingRow: {
+  pendingBubbleCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-    alignSelf: 'flex-start',
+    gap: 9,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: 16,
+    borderWidth: 1,
+  },
+  pendingIconWrap: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
   },
   pendingText: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontFamily: typography.fontFamily.medium,
-    color: '#D1F5E8',
+    lineHeight: 16,
+    flex: 1,
   },
   withdrawHeroButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    backgroundColor: '#D1F5E8',
     paddingVertical: 13,
     paddingHorizontal: 18,
-    borderRadius: 16,
-    marginTop: 4,
+    borderRadius: 18,
+    gap: 8,
+    shadowColor: '#183326',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.10,
+    shadowRadius: 8,
+    elevation: 2,
   },
   withdrawHeroButtonText: {
     fontSize: 13.5,
     fontFamily: typography.fontFamily.bold,
-    color: '#183D2A',
     letterSpacing: -0.2,
   },
   withdrawHeroIconCircle: {
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: 'rgba(24, 61, 42, 0.12)',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  headerTitleWrap: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  headerBubbleChip: {
+    display: 'none',
+  },
+  headerBubbleDot: {
+    display: 'none',
+  },
+  headerBubbleLabel: {
+    display: 'none',
+  },
+  curvedHeaderTitle: {
+    fontSize: 24,
+    fontFamily: typography.fontFamily.extrabold,
+    letterSpacing: -0.5,
+  },
+  compactHeader: {
+    position: 'relative',
+  },
+  compactScreenTitle: {
+    fontSize: 22,
+    fontFamily: typography.fontFamily.extrabold,
+  },
+  headerActions: {
+    flexDirection: 'row',
+  },
+  headerActionButton: {
+    width: 38,
+    height: 38,
+  },
+  header: {
+    position: 'relative',
+  },
+  screenTitle: {
+    fontSize: 22,
+    fontFamily: typography.fontFamily.extrabold,
+  },
+  screenSubtitle: {
+    fontSize: 12,
+  },
+  refreshButton: {
+    width: 38,
+    height: 38,
+  },
+  pendingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
 
   // 2. Metrics Row
@@ -1146,9 +1434,10 @@ const styles = StyleSheet.create({
   },
   metricCard: {
     flex: 1,
+    minWidth: 130,
     padding: 14,
     gap: 4,
-    borderRadius: 20,
+    borderRadius: 22,
     borderWidth: 1.5,
     shadowColor: '#183326',
     shadowOffset: { width: 0, height: 3 },
@@ -1206,7 +1495,7 @@ const styles = StyleSheet.create({
   // 3. Payout Card
   payoutCard: {
     padding: 16,
-    borderRadius: 20,
+    borderRadius: 22,
     borderWidth: 1.5,
     gap: 12,
     shadowColor: '#183326',
@@ -1220,76 +1509,77 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 10,
+    gap: 8,
   },
-  payoutTitleWrap: {
+  payoutHeaderLeft: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     flex: 1,
+    minWidth: 0,
   },
   payoutIconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
+    width: 34,
+    height: 34,
+    borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  payoutTitleCol: {
-    flex: 1,
-    gap: 2,
+    flexShrink: 0,
   },
   payoutHeaderTitle: {
-    fontSize: 13,
+    fontSize: 14.5,
     fontFamily: typography.fontFamily.bold,
     letterSpacing: -0.2,
+    flexShrink: 1,
   },
-  payoutHeaderSub: {
-    fontSize: 10.5,
-    fontFamily: typography.fontFamily.regular,
+  payoutBadgeWrap: {
+    flexShrink: 0,
   },
   payoutDetailBox: {
-    padding: 12,
+    padding: 14,
     borderRadius: 14,
     borderWidth: 1,
-    gap: 6,
+    gap: 10,
   },
-  payoutBankRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  payoutInfoBlock: {
+    gap: 2,
+  },
+  payoutFieldLabel: {
+    fontSize: 10.5,
+    fontFamily: typography.fontFamily.medium,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   payoutBankName: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontFamily: typography.fontFamily.bold,
+    letterSpacing: -0.1,
   },
   payoutAccountNumber: {
-    fontSize: 12,
-    fontFamily: typography.fontFamily.semibold,
-    letterSpacing: 0.4,
-  },
-  payoutHolderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  payoutHolderLabel: {
-    fontSize: 11,
-    fontFamily: typography.fontFamily.regular,
+    fontSize: 14,
+    fontFamily: typography.fontFamily.bold,
+    letterSpacing: 0.8,
   },
   payoutHolderName: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: typography.fontFamily.semibold,
   },
   payoutSecurityRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 2,
+    gap: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  securityIcon: {
+    flexShrink: 0,
   },
   payoutSecurityText: {
-    fontSize: 10.5,
+    fontSize: 11,
     fontFamily: typography.fontFamily.regular,
+    lineHeight: 15,
     flex: 1,
   },
 
@@ -1325,7 +1615,7 @@ const styles = StyleSheet.create({
   },
   txCard: {
     padding: 14,
-    borderRadius: 18,
+    borderRadius: 20,
     borderWidth: 1.5,
     shadowColor: '#183326',
     shadowOffset: { width: 0, height: 2 },
@@ -1333,32 +1623,57 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
     overflow: 'hidden',
+    gap: 10,
   },
-  txRow: {
+  txTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
   },
   txIconBox: {
-    width: 38,
-    height: 38,
+    width: 36,
+    height: 36,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
-  txInfoCol: {
+  txDescCol: {
     flex: 1,
-    gap: 3,
+    minWidth: 0,
+    gap: 2,
   },
   txTitle: {
     fontSize: 12.5,
     fontFamily: typography.fontFamily.bold,
     letterSpacing: -0.2,
   },
+  txTypeTag: {
+    fontSize: 10,
+    fontFamily: typography.fontFamily.medium,
+  },
+  txAmountText: {
+    fontSize: 13.5,
+    fontFamily: typography.fontFamily.bold,
+    letterSpacing: -0.2,
+    flexShrink: 0,
+    textAlign: 'right',
+  },
+  txBottomRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 8,
+    borderTopWidth: 1,
+    gap: 8,
+  },
   txMetaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
+    flex: 1,
+    minWidth: 0,
+    flexWrap: 'wrap',
   },
   txDateText: {
     fontSize: 10.5,
@@ -1370,15 +1685,6 @@ const styles = StyleSheet.create({
   txRefText: {
     fontSize: 10.5,
     fontFamily: typography.fontFamily.medium,
-  },
-  txRightCol: {
-    alignItems: 'flex-end',
-    gap: 4,
-  },
-  txAmountText: {
-    fontSize: 13.5,
-    fontFamily: typography.fontFamily.bold,
-    letterSpacing: -0.2,
   },
   loadingContainer: {
     paddingVertical: 36,

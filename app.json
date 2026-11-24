@@ -11,7 +11,8 @@
       "package": "com.anonymous.petanitechseller"
     },
     "plugins": [
-      "expo-font"
+      "expo-font",
+      "expo-sharing"
     ]
   }
 }

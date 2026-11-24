@@ -27,6 +27,11 @@ export const brand = {
   mint: '#D1F5E8',
   leaf: '#ECF39E',
   softBorder: '#DDE8E0',
+  // Soft Botanical & Sage Palette (Ref: Natural Organic Glassmorphism)
+  sage: '#629D70',
+  softSage: '#E2EDE4',
+  milkyWhite: 'rgba(255, 255, 255, 0.75)',
+  forestDark: '#1A3828',
 } as const;
 
 export const colors = {
@@ -42,25 +47,27 @@ export const colors = {
     leaf: '#ECF39E',    // Leaf
     forest: '#31572C',  // Forest
     mint: '#D1F5E8',    // Mint Green
+    sage: '#629D70',    // Natural Sage Green
     light: '#ECF39E',   // Leaf aksen lembut
     border: '#E3EDE6',  // Soft border
     soft: '#F4F7F2',    // Background badge & icon container ultra soft
     tint: '#E5EFE2',    // Tint lembut
-    gradient: ['#40916C', '#31572C'] as [string, string], // Grass to Forest
+    gradient: ['#5E9B6C', '#457F53'] as [string, string], // Natural Leaf Green
     gradientLight: ['#FAF9F6', '#FFFFFF'] as [string, string],
     gradientHero: ['#40916C', '#90A955'] as [string, string], // Hero dashboard: Grass to Moss
     gradientLeaf: ['#ECF39E', '#90A955'] as [string, string],
     gradientHeader: ['#D1F5E8', '#FFFFFF'] as [string, string], // Header: Mint to White
     gradientMint: ['#FAF9F6', '#D1F5E8'] as [string, string], // Background section: Soft White to Mint
     gradientCard: ['#FFFFFF', '#F9FAF7'] as [string, string],
-    gradientButton: ['#40916C', '#31572C'] as [string, string], // Tombol utama: Grass to Forest
+    gradientButton: ['#5E9B6C', '#457F53'] as [string, string], // Tombol utama: Natural Sage Leaf Pill
+    gradientSage: ['#6EA77B', '#4D855B'] as [string, string],
     gradientSplash: ['#0A1D10', '#13351C', '#224D2B'] as [string, string, string],
     gradientAuthBg: ['#0B1F11', '#14381D', '#1D4928'] as [string, string, string],
     gradientAuthCard: ['rgba(255, 255, 255, 0.95)', 'rgba(250, 249, 246, 0.88)'] as [string, string],
     gradientBubble: ['rgba(209, 245, 232, 0.35)', 'rgba(255, 255, 255, 0.05)'] as [string, string],
   },
 
-  // Glassmorphism & Translucent Design Tokens (Watery / Liquid / Bubble)
+  // Glassmorphism & Translucent Design Tokens (Soft Sage Milky Glass)
   glass: {
     background: 'rgba(255, 255, 255, 0.90)',
     backgroundSubtle: 'rgba(255, 255, 255, 0.12)',
@@ -71,6 +78,12 @@ export const colors = {
     bubbleMint: 'rgba(209, 245, 232, 0.28)',
     bubbleWhite: 'rgba(255, 255, 255, 0.15)',
     highlight: 'rgba(255, 255, 255, 0.90)',
+    // Soft Sage & Milky Glass specific
+    milkyBackground: 'rgba(255, 255, 255, 0.68)',
+    milkyBorder: 'rgba(255, 255, 255, 0.85)',
+    dockMilky: 'rgba(244, 250, 246, 0.78)',
+    dockBorder: 'rgba(255, 255, 255, 0.90)',
+    activeGlow: 'rgba(94, 155, 108, 0.25)',
   },
 
   // Netral, Surface & Latar Belakang (Dominan Putih/Off-white #FAF9F6 & #F2FBF5)

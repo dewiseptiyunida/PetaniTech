@@ -10,16 +10,22 @@ import {
 import { Order, OrderStatus } from '@/types/order';
 import { Card } from './Card';
 import { Badge } from '@/components/common/Badge';
-import { PressableScale } from '@/components/common/Motion';
+import { Button } from '@/components/common/Button';
 import { formatRupiah, formatDate } from '@/utils/formatters';
 import { resolveProductImage } from '@/utils/productImage';
 import { typography } from '@/theme/typography';
 import { useTheme } from '@/theme/ThemeContext';
-import { Truck, MapPin, ChevronRight, User, Phone } from 'lucide-react-native';
+import { Truck, MapPin, User, Phone, CheckCircle2, Clock } from 'lucide-react-native';
 
 export interface OrderCardProps {
   order: Order;
   onPress?: () => void;
+  // Specific contextual action handlers
+  onShipPress?: () => void;
+  onCompletePress?: () => void;
+  onDetailPress?: () => void;
+  onCancelPress?: () => void;
+  // Backward compatibility legacy props
   onActionPress?: () => void;
   actionLabel?: string;
   style?: StyleProp<ViewStyle>;
@@ -47,6 +53,10 @@ const getOrderStatusBadgeVariant = (
 export const OrderCard: React.FC<OrderCardProps> = ({
   order,
   onPress,
+  onShipPress,
+  onCompletePress,
+  onDetailPress,
+  onCancelPress,
   onActionPress,
   actionLabel,
   style,
@@ -59,6 +69,9 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     : 0;
   const extraItemsCount = order.items ? order.items.length - 1 : 0;
 
+  // Resolve detail press handler
+  const handleDetail = onDetailPress || onPress;
+
   return (
     <Card
       onPress={onPress}
@@ -67,8 +80,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       style={[
         styles.card,
         {
-          backgroundColor: isDark ? 'rgba(22, 58, 38, 0.72)' : '#FFFFFF',
-          borderColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DDE8E0',
+          backgroundColor: isDark ? 'rgba(20, 52, 35, 0.88)' : '#FFFFFF',
+          borderColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DCE8E0',
         },
         style,
       ]}
@@ -79,14 +92,18 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           <Text
             style={[
               styles.orderNumber,
-              { color: isDark ? '#FFFFFF' : '#183326' },
+              { color: isDark ? '#FFFFFF' : '#143826' },
             ]}
+            numberOfLines={1}
           >
             {order.orderNumber || order.id}
           </Text>
-          <Text style={[styles.dateText, { color: isDark ? '#8BA899' : '#7E9180' }]}>
-            {formatDate(order.createdAt)}
-          </Text>
+          <View style={styles.dateRow}>
+            <Clock size={11} color={isDark ? '#8BA899' : '#7E9180'} />
+            <Text style={[styles.dateText, { color: isDark ? '#8BA899' : '#7E9180' }]}>
+              {formatDate(order.createdAt)}
+            </Text>
+          </View>
         </View>
 
         <Badge variant={getOrderStatusBadgeVariant(order.status)} size="sm" dot>
@@ -94,17 +111,17 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         </Badge>
       </View>
 
-      {/* 2. Buyer & Logistics Block — Clear Separated Regions */}
+      {/* 2. Buyer Information Block (Structured, No Text Overlap) */}
       <View
         style={[
           styles.buyerInfoBlock,
           {
-            backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#F9FAF7',
-            borderColor: isDark ? 'rgba(209, 245, 232, 0.12)' : '#EAF0EB',
+            backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#F7FAF8',
+            borderColor: isDark ? 'rgba(209, 245, 232, 0.10)' : '#E8F0EA',
           },
         ]}
       >
-        {/* Region 1: Buyer Identity */}
+        {/* Buyer Identity: Name and Phone */}
         <View style={styles.buyerIdentityRow}>
           <View style={styles.buyerIdentityLeft}>
             <View
@@ -146,7 +163,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           ) : null}
         </View>
 
-        {/* Region 2: Delivery Address */}
+        {/* Delivery Address (Max 2 lines with clean ellipsis) */}
         <View style={styles.buyerAddressRow}>
           <View style={styles.addressIconWrap}>
             <MapPin size={11} color={isDark ? '#8BA899' : '#7E9180'} />
@@ -154,9 +171,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           <Text
             style={[
               styles.addressText,
-              { color: isDark ? '#D1F5E8' : '#55655B' },
+              { color: isDark ? '#D1F5E8' : '#526359' },
             ]}
-            numberOfLines={1}
+            numberOfLines={2}
+            ellipsizeMode="tail"
           >
             {order.buyerAddress}
           </Text>
@@ -178,13 +196,13 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             resizeMode="cover"
           />
 
-          <View style={styles.productDetails}>
+          <View style={styles.productDetailsCol}>
             <Text
               style={[
                 styles.productName,
                 { color: isDark ? '#FFFFFF' : '#183326' },
               ]}
-              numberOfLines={1}
+              numberOfLines={2}
             >
               {firstItem.productName}
             </Text>
@@ -194,69 +212,160 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             </Text>
 
             {extraItemsCount > 0 ? (
-              <Text style={[styles.extraCount, { color: isDark ? colors.mint : colors.primary }]}>
-                +{extraItemsCount} produk pertanian lainnya
+              <Text style={[styles.extraItemsText, { color: isDark ? colors.mint : colors.primary }]}>
+                +{extraItemsCount} produk lainnya
               </Text>
             ) : null}
-          </View>
-
-          <View style={styles.courierBadge}>
-            <Truck size={12} color={isDark ? '#D1F5E8' : '#31572C'} />
-            <Text
-              style={[
-                styles.courierText,
-                { color: isDark ? '#D1F5E8' : '#31572C' },
-              ]}
-              numberOfLines={1}
-            >
-              {order.courier.split(' ')[0]}
-            </Text>
           </View>
         </View>
       ) : null}
 
-      {/* 4. Footer: Total Amount & Action CTA */}
+      {/* 4. Shipping Information — Clean 2-Row Layout */}
       <View
         style={[
-          styles.footerRow,
-          { borderTopColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#EFF4F0' },
+          styles.shippingInfoBox,
+          {
+            backgroundColor: isDark ? 'rgba(64, 145, 108, 0.15)' : '#F2F9F5',
+            borderColor: isDark ? 'rgba(209, 245, 232, 0.14)' : '#E0EFE5',
+          },
         ]}
       >
-        <View style={styles.totalCol}>
-          <Text style={[styles.totalLabel, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
-            Total Tagihan ({totalItemCount} barang)
-          </Text>
+        {/* Row 1: Vehicle Icon + Ekspedisi Name */}
+        <View style={styles.shippingCourierRow}>
+          <Truck size={13} color={isDark ? '#D1F5E8' : '#2D6A4F'} />
           <Text
             style={[
-              styles.totalAmount,
-              { color: isDark ? '#ECF39E' : colors.primaryDark },
+              styles.shippingCourierName,
+              { color: isDark ? '#FFFFFF' : '#183326' },
             ]}
+            numberOfLines={1}
           >
-            {formatRupiah(order.totalAmount)}
+            {order.courier}
           </Text>
         </View>
 
-        {onActionPress && actionLabel ? (
-          <PressableScale
-            onPress={onActionPress}
-            style={[
-              styles.actionButton,
-              {
-                backgroundColor: isDark ? 'rgba(64, 145, 108, 0.30)' : '#EAF4EE',
-                borderColor: isDark ? 'rgba(209, 245, 232, 0.30)' : '#C6E2D0',
-              },
-            ]}
-          >
+        {/* Row 2: Label Resi + Nomor Resi */}
+        <View style={styles.shippingResiRow}>
+          <Text style={[styles.shippingResiLabel, { color: isDark ? '#A7C4B5' : '#64746A' }]}>
+            Resi:
+          </Text>
+          {order.trackingNumber ? (
             <Text
               style={[
-                styles.actionBtnText,
-                { color: isDark ? '#D1F5E8' : '#31572C' },
+                styles.shippingResiNumber,
+                { color: isDark ? '#D1F5E8' : '#1B4332' },
               ]}
+              numberOfLines={1}
+              selectable
             >
-              {actionLabel}
+              {order.trackingNumber}
             </Text>
-            <ChevronRight size={14} color={isDark ? '#D1F5E8' : '#31572C'} />
-          </PressableScale>
+          ) : (
+            <Text
+              style={[
+                styles.shippingPendingStatus,
+                { color: isDark ? '#FBBF24' : '#D97706' },
+              ]}
+              numberOfLines={1}
+            >
+              {order.status === 'Menunggu Pembayaran' ? 'Menunggu Pembayaran' : 'Siap Dikirim (Belum Ada Resi)'}
+            </Text>
+          )}
+        </View>
+      </View>
+
+      {/* 5. Transaction Summary (Strict Horizontal Row - NEVER Vertical) */}
+      <View
+        style={[
+          styles.totalRow,
+          { borderTopColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#EFF4F0' },
+        ]}
+      >
+        <View style={styles.totalLabelWrap}>
+          <Text style={[styles.totalLabel, { color: isDark ? '#A7C4B5' : '#64746A' }]}>
+            TOTAL PESANAN
+          </Text>
+          {totalItemCount > 0 ? (
+            <Text style={[styles.totalItemsCount, { color: isDark ? '#8BA899' : '#8A9A90' }]}>
+              ({totalItemCount} barang)
+            </Text>
+          ) : null}
+        </View>
+
+        <Text
+          style={[
+            styles.totalAmount,
+            { color: isDark ? '#ECF39E' : colors.primaryDark },
+          ]}
+          numberOfLines={1}
+        >
+          {formatRupiah(order.totalAmount)}
+        </Text>
+      </View>
+
+      {/* 6. Contextual Action Buttons Row */}
+      <View style={styles.actionBtnGroup}>
+        {/* Kirim Pesanan (Diproses) */}
+        {order.status === 'Diproses' && onShipPress ? (
+          <Button
+            variant="primary"
+            size="sm"
+            leftIcon={<Truck size={12} color="#FFFFFF" />}
+            onPress={onShipPress}
+            style={styles.actionBtn}
+          >
+            Kirim
+          </Button>
+        ) : null}
+
+        {/* Selesaikan Pesanan (Dikirim) */}
+        {order.status === 'Dikirim' && onCompletePress ? (
+          <Button
+            variant="primary"
+            size="sm"
+            leftIcon={<CheckCircle2 size={12} color="#FFFFFF" />}
+            onPress={onCompletePress}
+            style={styles.actionBtn}
+          >
+            Selesaikan
+          </Button>
+        ) : null}
+
+        {/* Legacy onActionPress Support */}
+        {actionLabel && onActionPress && !onShipPress && !onCompletePress ? (
+          <Button
+            variant="primary"
+            size="sm"
+            onPress={onActionPress}
+            style={styles.actionBtn}
+          >
+            {actionLabel}
+          </Button>
+        ) : null}
+
+        {/* Detail Button */}
+        {handleDetail ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            onPress={handleDetail}
+            style={styles.actionBtn}
+          >
+            Detail
+          </Button>
+        ) : null}
+
+        {/* Batalkan Pesanan (Diproses) */}
+        {order.status === 'Diproses' && onCancelPress ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onPress={onCancelPress}
+            textStyle={{ color: '#EF4444' }}
+            style={styles.actionBtn}
+          >
+            Batal
+          </Button>
         ) : null}
       </View>
     </Card>
@@ -265,172 +374,247 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
 const styles = StyleSheet.create({
   card: {
-    padding: 15,
+    padding: 13,
     marginBottom: 10,
-    borderRadius: 20,
-    borderWidth: 1,
-    gap: 10,
+    borderRadius: 18,
+    borderWidth: 1.2,
+    gap: 9,
     shadowColor: '#183326',
     shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
     elevation: 2,
   },
   headerRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 8,
   },
   idGroup: {
+    flex: 1,
+    minWidth: 0,
     gap: 2,
   },
   orderNumber: {
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: 13.5,
     fontFamily: typography.fontFamily.bold,
+    letterSpacing: -0.2,
+  },
+  dateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   dateText: {
-    fontSize: 11,
+    fontSize: 10.5,
     fontFamily: typography.fontFamily.regular,
   },
+
+  // 2. Customer Info Block
   buyerInfoBlock: {
-    paddingHorizontal: 11,
-    paddingVertical: 8,
-    borderRadius: 14,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 12,
     borderWidth: 1,
-    gap: 6,
+    gap: 5,
+    overflow: 'hidden',
   },
   buyerIdentityRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
+    minWidth: 0,
   },
   buyerIdentityLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: 6,
     flex: 1,
     minWidth: 0,
   },
   buyerIconWrap: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
   },
   buyerName: {
-    fontSize: 12.5,
-    fontWeight: '700',
+    fontSize: 12,
     fontFamily: typography.fontFamily.bold,
-    flexShrink: 1,
+    flex: 1,
+    minWidth: 0,
   },
   buyerPhoneBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 3,
     flexShrink: 0,
+    maxWidth: '45%',
   },
   buyerPhoneText: {
     fontSize: 10.5,
-    fontFamily: typography.fontFamily.medium,
+    fontFamily: typography.fontFamily.regular,
+    flexShrink: 1,
   },
   buyerAddressRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 5,
+    minWidth: 0,
+  },
+  addressIconWrap: {
+    width: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 2,
+    flexShrink: 0,
+  },
+  addressText: {
+    fontSize: 11,
+    fontFamily: typography.fontFamily.regular,
+    flex: 1,
+    minWidth: 0,
+    lineHeight: 15,
+  },
+
+  // 3. Product Row
+  productRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    minWidth: 0,
+  },
+  productImage: {
+    width: 50,
+    height: 50,
+    borderRadius: 10,
+    borderWidth: 1,
+    flexShrink: 0,
+  },
+  productDetailsCol: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  productName: {
+    fontSize: 12.5,
+    fontFamily: typography.fontFamily.bold,
+    letterSpacing: -0.1,
+    flexShrink: 1,
+  },
+  productMeta: {
+    fontSize: 11,
+    fontFamily: typography.fontFamily.regular,
+    flexShrink: 1,
+  },
+  extraItemsText: {
+    fontSize: 10.5,
+    fontFamily: typography.fontFamily.semibold,
+    flexShrink: 1,
+  },
+
+  // 4. Shipping Information Box (Clean 2-Row Layout)
+  shippingInfoBox: {
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 11,
+    borderWidth: 1,
+    gap: 4,
+    minWidth: 0,
+    overflow: 'hidden',
+  },
+  shippingCourierRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     minWidth: 0,
   },
-  addressIconWrap: {
-    width: 16,
+  shippingCourierName: {
+    fontSize: 12,
+    fontFamily: typography.fontFamily.bold,
+    flex: 1,
+    minWidth: 0,
+  },
+  shippingResiRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 5,
+    paddingLeft: 19,
+    minWidth: 0,
+  },
+  shippingResiLabel: {
+    fontSize: 11,
+    fontFamily: typography.fontFamily.medium,
     flexShrink: 0,
   },
-  addressText: {
+  shippingResiNumber: {
     fontSize: 11.5,
-    fontFamily: typography.fontFamily.regular,
-    flex: 1,
-    flexShrink: 1,
-    lineHeight: 15,
-  },
-  productRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  productImage: {
-    width: 52,
-    height: 52,
-    borderRadius: 12,
-    borderWidth: 1,
-  },
-  productDetails: {
-    flex: 1,
-    gap: 2,
-  },
-  productName: {
-    fontSize: 13,
-    fontWeight: '700',
     fontFamily: typography.fontFamily.bold,
+    letterSpacing: 0.2,
+    flex: 1,
+    minWidth: 0,
   },
-  productMeta: {
-    fontSize: 11.5,
-    fontFamily: typography.fontFamily.regular,
+  shippingPendingStatus: {
+    fontSize: 11,
+    fontFamily: typography.fontFamily.medium,
+    fontStyle: 'italic',
+    flex: 1,
+    minWidth: 0,
   },
-  extraCount: {
-    fontSize: 10.5,
-    fontWeight: '600',
-    fontFamily: typography.fontFamily.semibold,
-  },
-  courierBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 10,
-    backgroundColor: 'rgba(64, 145, 108, 0.12)',
-  },
-  courierText: {
-    fontSize: 10.5,
-    fontWeight: '600',
-    fontFamily: typography.fontFamily.semibold,
-  },
-  footerRow: {
+
+  // 5. Total Row (Strictly One Horizontal Line)
+  totalRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: 10,
+    paddingTop: 8,
     borderTopWidth: 1,
+    gap: 8,
+    minWidth: 0,
   },
-  totalCol: {
-    gap: 2,
-  },
-  totalLabel: {
-    fontSize: 11,
-    fontFamily: typography.fontFamily.regular,
-  },
-  totalAmount: {
-    fontSize: 15.5,
-    fontWeight: '800',
-    fontFamily: typography.fontFamily.extrabold,
-    letterSpacing: -0.3,
-  },
-  actionButton: {
+  totalLabelWrap: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 12,
-    borderWidth: 1,
+    flex: 1,
+    minWidth: 0,
   },
-  actionBtnText: {
-    fontSize: 12,
-    fontWeight: '700',
-    fontFamily: typography.fontFamily.bold,
+  totalLabel: {
+    fontSize: 10.5,
+    fontFamily: typography.fontFamily.semibold,
+    textTransform: 'uppercase',
+    letterSpacing: 0.3,
+    flexShrink: 0,
+  },
+  totalItemsCount: {
+    fontSize: 10,
+    fontFamily: typography.fontFamily.regular,
+    flexShrink: 1,
+  },
+  totalAmount: {
+    fontSize: 15,
+    fontFamily: typography.fontFamily.extrabold,
+    letterSpacing: -0.3,
+    flexShrink: 0,
+    textAlign: 'right',
+  },
+
+  // 6. Action Button Group
+  actionBtnGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    flexWrap: 'wrap',
+    gap: 6,
+    paddingTop: 2,
+  },
+  actionBtn: {
+    minHeight: 34,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
   },
 });

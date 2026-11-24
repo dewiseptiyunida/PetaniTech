@@ -133,19 +133,19 @@ export const Button: React.FC<ButtonProps> = ({
 
 const styles = StyleSheet.create({
   touchableWrapper: {
-    borderRadius: 16,
+    borderRadius: 999,
     overflow: 'hidden',
-    shadowColor: '#31572C',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.18,
-    shadowRadius: 8,
+    shadowColor: '#2D6A4F',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.16,
+    shadowRadius: 10,
     elevation: 3,
   },
   base: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 16,
+    borderRadius: 999,
     gap: 8,
   },
   gradientBase: {
@@ -155,11 +155,12 @@ const styles = StyleSheet.create({
   },
   btnTopSheen: {
     position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
+    top: 1,
+    left: 12,
+    right: 12,
     height: 1.5,
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    backgroundColor: 'rgba(255, 255, 255, 0.32)',
+    borderRadius: 1,
   },
   sm: {
     paddingHorizontal: 12,

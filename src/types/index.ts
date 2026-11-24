@@ -6,3 +6,4 @@ export * from './analytics';
 export * from './promotion';
 export * from './inventory';
 export * from './toast';
+export * from './invoice';

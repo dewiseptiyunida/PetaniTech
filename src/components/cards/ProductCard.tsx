@@ -117,6 +117,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               styles.price,
               { color: isDark ? '#ECF39E' : colors.primaryDark },
             ]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
           >
             {formatRupiah(product.price)}
           </Text>
@@ -164,22 +166,41 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           { borderTopColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#EFF4F0' },
         ]}
       >
-        <Text style={[styles.stockText, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
+
+        <Text
+          style={[
+            styles.stockText,
+            { color: isDark ? '#D1F5E8' : '#64746A' },
+          ]}
+          numberOfLines={1}
+        >
           Stok:{' '}
-          <Text style={[styles.stockBold, { color: isDark ? '#FFFFFF' : '#183326' }]}>
+          <Text
+            style={[
+              styles.stockBold,
+              { color: isDark ? '#FFFFFF' : '#183326' },
+            ]}
+          >
             {product.stock}
-          </Text>{' '}
-          · Terjual:{' '}
-          <Text style={[styles.stockBold, { color: isDark ? '#FFFFFF' : '#183326' }]}>
+          </Text>
+          {' · Terjual: '}
+          <Text
+            style={[
+              styles.stockBold,
+              { color: isDark ? '#FFFFFF' : '#183326' },
+            ]}
+          >
             {product.soldCount}
           </Text>
         </Text>
+
 
         {/* Grouped Management Action Buttons */}
         <View style={styles.actionButtonsRow}>
           {onUpdateStock ? (
             <PressableScale
               onPress={onUpdateStock}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               style={[
                 styles.actionBtn,
                 {
@@ -196,6 +217,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           {onEdit ? (
             <PressableScale
               onPress={onEdit}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               style={[
                 styles.actionBtn,
                 {
@@ -212,6 +234,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           {onDelete ? (
             <PressableScale
               onPress={onDelete}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               style={[
                 styles.actionBtn,
                 {
@@ -250,24 +273,27 @@ const styles = StyleSheet.create({
   image: {
     width: 78,
     height: 78,
-    borderRadius: 15,
+    borderRadius: 14,
     borderWidth: 1,
   },
   content: {
     flex: 1,
+    minWidth: 0,
     justifyContent: 'space-between',
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 2,
+    marginBottom: 3,
+    gap: 6,
   },
   category: {
     fontSize: 11,
     fontFamily: typography.fontFamily.medium,
     flex: 1,
-    marginRight: 6,
+    minWidth: 0,
+    marginRight: 4,
   },
   name: {
     fontSize: 13.5,
@@ -279,10 +305,10 @@ const styles = StyleSheet.create({
   skuText: {
     fontSize: 11,
     fontFamily: typography.fontFamily.regular,
-    marginBottom: 4,
+    marginBottom: 3,
   },
   price: {
-    fontSize: 15,
+    fontSize: 15.5,
     fontWeight: '800',
     fontFamily: typography.fontFamily.extrabold,
     letterSpacing: -0.2,
@@ -311,13 +337,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: 10,
-    marginTop: 10,
+    paddingTop: 9,
+    marginTop: 9,
     borderTopWidth: 1,
+    gap: 8,
   },
   stockText: {
     fontSize: 11.5,
     fontFamily: typography.fontFamily.regular,
+    flex: 1,
+    minWidth: 0,
   },
   stockBold: {
     fontWeight: '700',
@@ -326,7 +355,8 @@ const styles = StyleSheet.create({
   actionButtonsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
+    flexShrink: 0,
   },
   actionBtn: {
     width: 32,

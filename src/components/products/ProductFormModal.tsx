@@ -545,6 +545,7 @@ const styles = StyleSheet.create({
   deviceButtonRow: {
     flexDirection: 'row',
     gap: 8,
+    flexWrap: 'wrap',
   },
   devicePickerBtn: {
     flexDirection: 'row',

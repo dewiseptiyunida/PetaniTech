@@ -5,6 +5,7 @@ import {
   View,
   ScrollView,
   Modal,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -14,13 +15,13 @@ import { InventoryItem } from '@/types';
 import { Card } from '@/components/cards/Card';
 import { Button } from '@/components/common/Button';
 import { Badge } from '@/components/common/Badge';
-import { StatCard } from '@/components/cards/StatCard';
 import { EmptyState } from '@/components/common/EmptyState';
 import { FilterChip, FilterChipGroup } from '@/components/common/FilterChip';
 import { FadeInUp, PressableScale } from '@/components/common/Motion';
 import { SearchInput } from '@/components/forms/SearchInput';
 import { Input } from '@/components/forms/Input';
 import { formatRupiah, PRODUCT_CATEGORIES } from '@/constants';
+import { resolveProductImage } from '@/utils/productImage';
 import { typography } from '@/theme/typography';
 import { useTheme } from '@/theme/ThemeContext';
 import { useBottomTabSpace } from '@/navigation/hooks';
@@ -36,6 +37,7 @@ import {
   X,
   MapPin,
   Building2,
+  Wallet,
 } from 'lucide-react-native';
 
 type ModalMode = 'add' | 'remove' | 'movement' | null;
@@ -153,7 +155,7 @@ export function InventoryScreen() {
         />
       </View>
 
-      {/* 3. Screen Header */}
+      {/* 3. Screen Header — Professional Botanical Pattern */}
       <FadeInUp delay={0}>
         <View
           style={[
@@ -175,21 +177,42 @@ export function InventoryScreen() {
               },
             ]}
           />
-          <View style={styles.titleCol}>
-            <Text
+          <View style={styles.headerContentRow}>
+            <View style={styles.titleCol}>
+              <View style={styles.eyebrowRow}>
+                <View
+                  style={[
+                    styles.eyebrowDot,
+                    { backgroundColor: isDark ? themeColors.mint : themeColors.primary },
+                  ]}
+                />
+                <Text
+                  style={[
+                    styles.eyebrow,
+                    { color: isDark ? themeColors.mint : themeColors.primary },
+                  ]}
+                >
+                  PERSEDIAAN & GUDANG
+                </Text>
+              </View>
+              <Text style={[styles.screenTitle, { color: isDark ? '#FFFFFF' : '#183326' }]}>
+                Persediaan & Stok
+              </Text>
+              <Text style={[styles.screenSubtitle, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
+                Pantau ketersediaan barang dan atur peringatan stok menipis.
+              </Text>
+            </View>
+            <View
               style={[
-                styles.eyebrow,
-                { color: isDark ? themeColors.mint : themeColors.primary },
+                styles.headerIconBadge,
+                {
+                  backgroundColor: isDark ? 'rgba(64, 145, 108, 0.20)' : '#EAF5EE',
+                  borderColor: isDark ? 'rgba(209, 245, 232, 0.24)' : '#D0E6D8',
+                },
               ]}
             >
-              PENGELOLAAN GUDANG
-            </Text>
-            <Text style={[styles.screenTitle, { color: isDark ? '#FFFFFF' : '#183326' }]}>
-              Inventori & Gudang
-            </Text>
-            <Text style={[styles.screenSubtitle, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
-              Pantau stok produk, batas minimum, dan pencatatan mutasi barang
-            </Text>
+              <Boxes size={20} color={isDark ? '#D1F5E8' : '#2D6A4F'} />
+            </View>
           </View>
         </View>
       </FadeInUp>
@@ -198,46 +221,223 @@ export function InventoryScreen() {
         contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomSpace }]}
         showsVerticalScrollIndicator={false}
       >
-        {/* KPI Summary Cards */}
+        {/* KPI Summary Cards — 2x2 Grid with Protected Text Layout */}
         {summary ? (
           <FadeInUp delay={40}>
             <View style={styles.kpiContainer}>
               <View style={styles.kpiRow}>
-                <StatCard
-                  title="Total Item"
-                  value={`${summary.totalItems} Produk`}
-                  icon={Boxes}
-                  iconBgColor={isDark ? 'rgba(64,145,108,0.25)' : '#EAF5EE'}
-                  iconColor={isDark ? '#D1F5E8' : '#2D6A4F'}
-                  style={styles.kpiCard}
-                />
-                <StatCard
-                  title="Nilai Inventori"
-                  value={formatRupiah(summary.totalStockValue)}
-                  icon={Boxes}
-                  iconBgColor={isDark ? 'rgba(37,99,235,0.22)' : '#EFF6FF'}
-                  iconColor="#3B82F6"
-                  style={styles.kpiCard}
-                />
+                {/* Total Item */}
+                <Card
+                  style={[
+                    styles.kpiCardCustom,
+                    {
+                      backgroundColor: isDark ? 'rgba(22, 58, 38, 0.72)' : '#FFFFFF',
+                      borderColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DDE8E0',
+                    },
+                  ]}
+                >
+                  <View style={styles.kpiCardTop}>
+                    <View
+                      style={[
+                        styles.kpiIconBox,
+                        {
+                          backgroundColor: isDark ? 'rgba(64,145,108,0.25)' : '#EAF5EE',
+                        },
+                      ]}
+                    >
+                      <Boxes size={18} color={isDark ? '#D1F5E8' : '#2D6A4F'} />
+                    </View>
+                    <View
+                      style={[
+                        styles.kpiBadge,
+                        {
+                          backgroundColor: isDark ? 'rgba(64,145,108,0.20)' : '#EAF5EE',
+                          borderColor: isDark ? 'rgba(209, 245, 232, 0.25)' : '#CBE5D4',
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.kpiBadgeText,
+                          { color: isDark ? '#D1F5E8' : themeColors.primaryDark },
+                        ]}
+                      >
+                        Katalog
+                      </Text>
+                    </View>
+                  </View>
+                  <View style={styles.kpiTextCol}>
+                    <Text
+                      style={[styles.kpiLabel, { color: isDark ? '#8BA899' : '#64746A' }]}
+                      numberOfLines={1}
+                    >
+                      Total Item
+                    </Text>
+                    <Text
+                      style={[styles.kpiValue, { color: isDark ? '#FFFFFF' : '#183326' }]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.75}
+                    >
+                      {summary.totalItems} Produk
+                    </Text>
+                  </View>
+                </Card>
+
+                {/* Nilai Inventori */}
+                <Card
+                  style={[
+                    styles.kpiCardCustom,
+                    {
+                      backgroundColor: isDark ? 'rgba(22, 58, 38, 0.72)' : '#FFFFFF',
+                      borderColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DDE8E0',
+                    },
+                  ]}
+                >
+                  <View style={styles.kpiCardTop}>
+                    <View
+                      style={[
+                        styles.kpiIconBox,
+                        {
+                          backgroundColor: isDark ? 'rgba(37,99,235,0.22)' : '#EFF6FF',
+                        },
+                      ]}
+                    >
+                      <Wallet size={18} color="#3B82F6" />
+                    </View>
+                    <View
+                      style={[
+                        styles.kpiBadge,
+                        {
+                          backgroundColor: isDark ? 'rgba(37,99,235,0.18)' : '#EFF6FF',
+                          borderColor: isDark ? 'rgba(59,130,246,0.30)' : '#BFDBFE',
+                        },
+                      ]}
+                    >
+                      <Text style={[styles.kpiBadgeText, { color: '#3B82F6' }]}>Aset</Text>
+                    </View>
+                  </View>
+                  <View style={styles.kpiTextCol}>
+                    <Text
+                      style={[styles.kpiLabel, { color: isDark ? '#8BA899' : '#64746A' }]}
+                      numberOfLines={1}
+                    >
+                      Nilai Inventori
+                    </Text>
+                    <Text
+                      style={[styles.kpiValue, { color: isDark ? '#FFFFFF' : '#183326' }]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.75}
+                    >
+                      {formatRupiah(summary.totalStockValue)}
+                    </Text>
+                  </View>
+                </Card>
               </View>
 
               <View style={styles.kpiRow}>
-                <StatCard
-                  title="Stok Menipis"
-                  value={`${summary.lowItems} Produk`}
-                  icon={AlertTriangle}
-                  iconBgColor={isDark ? 'rgba(245,158,11,0.22)' : '#FFFBEB'}
-                  iconColor="#F59E0B"
-                  style={styles.kpiCard}
-                />
-                <StatCard
-                  title="Stok Habis"
-                  value={`${summary.emptyItems} Produk`}
-                  icon={XCircle}
-                  iconBgColor={isDark ? 'rgba(239,68,68,0.22)' : '#FFF1F2'}
-                  iconColor="#EF4444"
-                  style={styles.kpiCard}
-                />
+                {/* Stok Menipis */}
+                <Card
+                  style={[
+                    styles.kpiCardCustom,
+                    {
+                      backgroundColor: isDark ? 'rgba(22, 58, 38, 0.72)' : '#FFFFFF',
+                      borderColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DDE8E0',
+                    },
+                  ]}
+                >
+                  <View style={styles.kpiCardTop}>
+                    <View
+                      style={[
+                        styles.kpiIconBox,
+                        {
+                          backgroundColor: isDark ? 'rgba(245,158,11,0.22)' : '#FFFBEB',
+                        },
+                      ]}
+                    >
+                      <AlertTriangle size={18} color="#F59E0B" />
+                    </View>
+                    <View
+                      style={[
+                        styles.kpiBadge,
+                        {
+                          backgroundColor: isDark ? 'rgba(245,158,11,0.18)' : '#FFFBEB',
+                          borderColor: isDark ? 'rgba(245,158,11,0.30)' : '#FDE68A',
+                        },
+                      ]}
+                    >
+                      <Text style={[styles.kpiBadgeText, { color: '#F59E0B' }]}>Perlu Restok</Text>
+                    </View>
+                  </View>
+                  <View style={styles.kpiTextCol}>
+                    <Text
+                      style={[styles.kpiLabel, { color: isDark ? '#8BA899' : '#64746A' }]}
+                      numberOfLines={1}
+                    >
+                      Stok Menipis
+                    </Text>
+                    <Text
+                      style={[styles.kpiValue, { color: isDark ? '#FCD34D' : '#D97706' }]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.75}
+                    >
+                      {summary.lowItems} Produk
+                    </Text>
+                  </View>
+                </Card>
+
+                {/* Stok Habis */}
+                <Card
+                  style={[
+                    styles.kpiCardCustom,
+                    {
+                      backgroundColor: isDark ? 'rgba(22, 58, 38, 0.72)' : '#FFFFFF',
+                      borderColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DDE8E0',
+                    },
+                  ]}
+                >
+                  <View style={styles.kpiCardTop}>
+                    <View
+                      style={[
+                        styles.kpiIconBox,
+                        {
+                          backgroundColor: isDark ? 'rgba(239,68,68,0.22)' : '#FFF1F2',
+                        },
+                      ]}
+                    >
+                      <XCircle size={18} color="#EF4444" />
+                    </View>
+                    <View
+                      style={[
+                        styles.kpiBadge,
+                        {
+                          backgroundColor: isDark ? 'rgba(239,68,68,0.18)' : '#FFF1F2',
+                          borderColor: isDark ? 'rgba(239,68,68,0.30)' : '#FECDD3',
+                        },
+                      ]}
+                    >
+                      <Text style={[styles.kpiBadgeText, { color: '#EF4444' }]}>Kosong</Text>
+                    </View>
+                  </View>
+                  <View style={styles.kpiTextCol}>
+                    <Text
+                      style={[styles.kpiLabel, { color: isDark ? '#8BA899' : '#64746A' }]}
+                      numberOfLines={1}
+                    >
+                      Stok Habis
+                    </Text>
+                    <Text
+                      style={[styles.kpiValue, { color: isDark ? '#FDA4AF' : '#E11D48' }]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.75}
+                    >
+                      {summary.emptyItems} Produk
+                    </Text>
+                  </View>
+                </Card>
               </View>
             </View>
           </FadeInUp>
@@ -308,144 +508,245 @@ export function InventoryScreen() {
             description="Tidak ada item gudang yang cocok dengan kriteria filter Anda."
           />
         ) : (
-          items.map((item, index) => (
-            <FadeInUp key={item.id} delay={100 + Math.min(index, 6) * 35}>
-              <Card
-                sheen
-                variant="elevated"
-                style={[
-                  styles.inventoryCard,
-                  {
-                    backgroundColor: isDark ? 'rgba(22, 58, 38, 0.72)' : '#FFFFFF',
-                    borderColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DDE8E0',
-                  },
-                ]}
-              >
-                <View style={styles.cardHeader}>
-                  <View style={styles.cardHeaderLeft}>
-                    <Text style={[styles.itemSku, { color: isDark ? '#8BA899' : '#7E9180' }]}>
-                      SKU: {item.sku}
-                    </Text>
-                    <Text style={[styles.itemName, { color: isDark ? '#FFFFFF' : '#183326' }]}>
-                      {item.productName}
-                    </Text>
-                    <Text style={[styles.itemCategory, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
-                      {item.category}
-                    </Text>
-                  </View>
-                  <Badge
-                    variant={
-                      item.status === 'Aman'
-                        ? 'brand'
-                        : item.status === 'Menipis'
-                        ? 'warning'
-                        : 'danger'
-                    }
-                    size="sm"
-                    dot
-                  >
-                    {item.status}
-                  </Badge>
-                </View>
+          items.map((item, index) => {
+            const productImg = resolveProductImage(undefined, item.productName);
 
-                {/* Stock Numbers Details Grid */}
-                <View
+            return (
+              <FadeInUp key={item.id} delay={100 + Math.min(index, 6) * 35}>
+                <Card
+                  sheen
+                  variant="elevated"
                   style={[
-                    styles.stockDetailsGrid,
+                    styles.inventoryCard,
                     {
-                      backgroundColor: isDark
-                        ? 'rgba(255, 255, 255, 0.04)'
-                        : '#F8FAF8',
-                      borderColor: isDark ? 'rgba(209, 245, 232, 0.14)' : '#EFF4F0',
+                      backgroundColor: isDark ? 'rgba(22, 58, 38, 0.72)' : '#FFFFFF',
+                      borderColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DDE8E0',
                     },
                   ]}
                 >
-                  <View style={styles.stockCol}>
-                    <Text style={[styles.stockColLabel, { color: isDark ? '#8BA899' : '#7E9180' }]}>
-                      Stok Saat Ini
-                    </Text>
-                    <Text style={[styles.stockColVal, { color: isDark ? '#FFFFFF' : '#183326' }]}>
-                      {item.currentStock} {item.unit}
-                    </Text>
-                  </View>
-                  <View style={styles.stockCol}>
-                    <Text style={[styles.stockColLabel, { color: isDark ? '#8BA899' : '#7E9180' }]}>
-                      Batas Minimum
-                    </Text>
-                    <Text style={[styles.stockColVal, { color: isDark ? '#FFFFFF' : '#183326' }]}>
-                      {item.minimumStock} {item.unit}
-                    </Text>
-                  </View>
-                  <View style={styles.stockCol}>
-                    <Text style={[styles.stockColLabel, { color: isDark ? '#8BA899' : '#7E9180' }]}>
-                      Harga Beli
-                    </Text>
-                    <Text style={[styles.stockColVal, { color: isDark ? '#ECF39E' : themeColors.primaryDark }]}>
-                      {formatRupiah(item.purchasePrice)}
-                    </Text>
-                  </View>
-                </View>
+                  {/* Top: Product Image + Info + Status Badge */}
+                  <View style={styles.cardHeader}>
+                    <View
+                      style={[
+                        styles.productImgContainer,
+                        {
+                          backgroundColor: isDark
+                            ? 'rgba(255, 255, 255, 0.05)'
+                            : '#F4F7F4',
+                          borderColor: isDark
+                            ? 'rgba(209, 245, 232, 0.18)'
+                            : '#DDE8E0',
+                        },
+                      ]}
+                    >
+                      <Image
+                        source={productImg}
+                        style={styles.productImg}
+                        resizeMode="cover"
+                      />
+                    </View>
 
-                {/* Warehouse Location & Supplier */}
-                <View
-                  style={[
-                    styles.supplierLocBox,
-                    {
-                      backgroundColor: isDark
-                        ? 'rgba(255, 255, 255, 0.03)'
-                        : '#F2FBF5',
-                    },
-                  ]}
-                >
-                  <View style={styles.locRow}>
-                    <MapPin size={12} color={isDark ? '#D1F5E8' : '#40916C'} />
-                    <Text style={[styles.locText, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
-                      Lokasi: {item.warehouseLocation}
-                    </Text>
-                  </View>
-                  <View style={styles.locRow}>
-                    <Building2 size={12} color={isDark ? '#ECF39E' : '#2D6A4F'} />
-                    <Text style={[styles.locText, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
-                      Supplier: {item.supplierName}
-                    </Text>
-                  </View>
-                </View>
+                    <View style={styles.cardHeaderLeft}>
+                      <View style={styles.skuRow}>
+                        <Text
+                          style={[styles.itemSku, { color: isDark ? '#8BA899' : '#7E9180' }]}
+                          numberOfLines={1}
+                        >
+                          SKU: {item.sku}
+                        </Text>
+                      </View>
+                      <Text
+                        style={[styles.itemName, { color: isDark ? '#FFFFFF' : '#183326' }]}
+                        numberOfLines={2}
+                      >
+                        {item.productName}
+                      </Text>
+                      <Text
+                        style={[styles.itemCategory, { color: isDark ? '#D1F5E8' : '#64746A' }]}
+                        numberOfLines={1}
+                      >
+                        {item.category}
+                      </Text>
+                    </View>
 
-                {/* Management Actions */}
-                <View
-                  style={[
-                    styles.actionsRow,
-                    { borderTopColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#EFF4F0' },
-                  ]}
-                >
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    leftIcon={<Plus size={14} color="#FFFFFF" />}
-                    onPress={() => openModal(item, 'add')}
+                    <Badge
+                      variant={
+                        item.status === 'Aman'
+                          ? 'brand'
+                          : item.status === 'Menipis'
+                          ? 'warning'
+                          : 'danger'
+                      }
+                      size="sm"
+                      dot
+                    >
+                      {item.status}
+                    </Badge>
+                  </View>
+
+                  {/* Stock Numbers Details Grid */}
+                  <View
+                    style={[
+                      styles.stockDetailsGrid,
+                      {
+                        backgroundColor: isDark
+                          ? 'rgba(255, 255, 255, 0.04)'
+                          : '#F8FAF8',
+                        borderColor: isDark
+                          ? 'rgba(209, 245, 232, 0.14)'
+                          : '#EFF4F0',
+                      },
+                    ]}
                   >
-                    Masuk
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    leftIcon={<Minus size={14} color={isDark ? '#D1F5E8' : themeColors.primaryDark} />}
-                    onPress={() => openModal(item, 'remove')}
+                    <View style={styles.stockCol}>
+                      <Text
+                        style={[styles.stockColLabel, { color: isDark ? '#8BA899' : '#7E9180' }]}
+                        numberOfLines={1}
+                      >
+                        Stok Tersedia
+                      </Text>
+                      <Text
+                        style={[
+                          styles.stockColVal,
+                          {
+                            color:
+                              item.status === 'Habis'
+                                ? '#EF4444'
+                                : item.status === 'Menipis'
+                                ? isDark
+                                  ? '#FCD34D'
+                                  : '#D97706'
+                                : isDark
+                                ? '#FFFFFF'
+                                : '#183326',
+                          },
+                        ]}
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.8}
+                      >
+                        {item.currentStock} {item.unit}
+                      </Text>
+                    </View>
+
+                    <View style={styles.stockCol}>
+                      <Text
+                        style={[styles.stockColLabel, { color: isDark ? '#8BA899' : '#7E9180' }]}
+                        numberOfLines={1}
+                      >
+                        Batas Minimum
+                      </Text>
+                      <Text
+                        style={[styles.stockColVal, { color: isDark ? '#8BA899' : '#64746A' }]}
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.8}
+                      >
+                        {item.minimumStock} {item.unit}
+                      </Text>
+                    </View>
+
+                    <View style={styles.stockCol}>
+                      <Text
+                        style={[styles.stockColLabel, { color: isDark ? '#8BA899' : '#7E9180' }]}
+                        numberOfLines={1}
+                      >
+                        Harga Beli
+                      </Text>
+                      <Text
+                        style={[
+                          styles.stockColVal,
+                          { color: isDark ? '#ECF39E' : themeColors.primaryDark },
+                        ]}
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.8}
+                      >
+                        {formatRupiah(item.purchasePrice)}
+                      </Text>
+                    </View>
+                  </View>
+
+                  {/* Warehouse Location & Supplier Box */}
+                  <View
+                    style={[
+                      styles.supplierLocBox,
+                      {
+                        backgroundColor: isDark
+                          ? 'rgba(255, 255, 255, 0.03)'
+                          : '#F2FBF5',
+                      },
+                    ]}
                   >
-                    Keluar
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    leftIcon={<History size={14} color={isDark ? '#D1F5E8' : '#64746A'} />}
-                    onPress={() => openModal(item, 'movement')}
+                    <View style={styles.locRow}>
+                      <MapPin size={12} color={isDark ? '#D1F5E8' : '#40916C'} />
+                      <Text
+                        style={[styles.locText, { color: isDark ? '#D1F5E8' : '#64746A' }]}
+                        numberOfLines={1}
+                      >
+                        Lokasi: {item.warehouseLocation}
+                      </Text>
+                    </View>
+                    <View style={styles.locRow}>
+                      <Building2 size={12} color={isDark ? '#ECF39E' : '#2D6A4F'} />
+                      <Text
+                        style={[styles.locText, { color: isDark ? '#D1F5E8' : '#64746A' }]}
+                        numberOfLines={1}
+                      >
+                        Supplier: {item.supplierName}
+                      </Text>
+                    </View>
+                  </View>
+
+                  {/* Stock Management Actions */}
+                  <View
+                    style={[
+                      styles.actionsRow,
+                      { borderTopColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#EFF4F0' },
+                    ]}
                   >
-                    Riwayat
-                  </Button>
-                </View>
-              </Card>
-            </FadeInUp>
-          ))
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      style={styles.actionBtn}
+                      leftIcon={<Plus size={14} color="#FFFFFF" />}
+                      onPress={() => openModal(item, 'add')}
+                    >
+                      Masuk
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      style={styles.actionBtn}
+                      leftIcon={
+                        <Minus
+                          size={14}
+                          color={isDark ? '#D1F5E8' : themeColors.primaryDark}
+                        />
+                      }
+                      onPress={() => openModal(item, 'remove')}
+                    >
+                      Keluar
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      style={styles.actionBtn}
+                      leftIcon={
+                        <History
+                          size={14}
+                          color={isDark ? '#D1F5E8' : '#64746A'}
+                        />
+                      }
+                      onPress={() => openModal(item, 'movement')}
+                    >
+                      Riwayat
+                    </Button>
+                  </View>
+                </Card>
+              </FadeInUp>
+            );
+          })
         )}
       </ScrollView>
 
@@ -466,29 +767,49 @@ export function InventoryScreen() {
               },
             ]}
           >
-            <Text style={[styles.modalTitle, { color: isDark ? '#FFFFFF' : '#183326' }]}>
-              {modalMode === 'add' ? 'Tambah Stok Masuk' : 'Kurangi Stok Keluar'}
-            </Text>
+            <View style={styles.movementHeader}>
+              <Text style={[styles.modalTitle, { color: isDark ? '#FFFFFF' : '#183326' }]}>
+                {modalMode === 'add' ? 'Tambah Stok Masuk' : 'Kurangi Stok Keluar'}
+              </Text>
+              <PressableScale
+                onPress={closeModal}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                style={[
+                  styles.closeCircleBtn,
+                  { backgroundColor: isDark ? 'rgba(255,255,255,0.10)' : '#F2FBF5' },
+                ]}
+              >
+                <X size={18} color={isDark ? '#D1F5E8' : '#64746A'} />
+              </PressableScale>
+            </View>
+
             <Text style={[styles.modalSub, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
               {selectedItem?.productName} (Sisa saat ini: {selectedItem?.currentStock}{' '}
               {selectedItem?.unit})
             </Text>
 
-            <Input
-              label={`Jumlah (${selectedItem?.unit})`}
-              value={qty}
-              onChangeText={setQty}
-              keyboardType="numeric"
-              placeholder="0"
-              autoFocus
-            />
+            <ScrollView
+              style={{ maxHeight: 320 }}
+              contentContainerStyle={{ gap: 12 }}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+            >
+              <Input
+                label={`Jumlah (${selectedItem?.unit || 'Item'})`}
+                value={qty}
+                onChangeText={setQty}
+                keyboardType="numeric"
+                placeholder="0"
+                autoFocus
+              />
 
-            <Input
-              label="Keterangan / Alasan"
-              value={reason}
-              onChangeText={setReason}
-              placeholder="Contoh: Kiriman dari distributor / Retur pembeli"
-            />
+              <Input
+                label="Keterangan / Alasan"
+                value={reason}
+                onChangeText={setReason}
+                placeholder="Contoh: Kiriman dari distributor / Retur pembeli"
+              />
+            </ScrollView>
 
             <View style={styles.modalActions}>
               <Button variant="ghost" size="sm" onPress={closeModal} disabled={isSubmitting}>
@@ -519,7 +840,7 @@ export function InventoryScreen() {
             style={[
               styles.modalBox,
               {
-                maxHeight: '80%',
+                maxHeight: '82%',
                 backgroundColor: isDark ? 'rgba(22, 58, 38, 0.98)' : '#FFFFFF',
                 borderColor: isDark ? 'rgba(209, 245, 232, 0.20)' : '#DDE8E0',
               },
@@ -544,10 +865,16 @@ export function InventoryScreen() {
               {selectedItem?.productName}
             </Text>
 
-            <ScrollView style={{ marginTop: 12 }}>
+            <ScrollView
+              style={styles.movementScroll}
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{ paddingBottom: 8 }}
+            >
               {movements.length === 0 ? (
-                <Text style={[styles.emptyMovementText, { color: isDark ? '#8BA899' : '#7E9180' }]}>
-                  Belum ada riwayat mutasi.
+                <Text
+                  style={[styles.emptyMovementText, { color: isDark ? '#8BA899' : '#7E9180' }]}
+                >
+                  Belum ada riwayat mutasi barang.
                 </Text>
               ) : (
                 movements.map((mov) => (
@@ -555,7 +882,11 @@ export function InventoryScreen() {
                     key={mov.id}
                     style={[
                       styles.movementRow,
-                      { borderBottomColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#EFF4F0' },
+                      {
+                        borderBottomColor: isDark
+                          ? 'rgba(255, 255, 255, 0.08)'
+                          : '#EFF4F0',
+                      },
                     ]}
                   >
                     <View
@@ -580,10 +911,14 @@ export function InventoryScreen() {
                       )}
                     </View>
                     <View style={styles.movementDetails}>
-                      <Text style={[styles.movementReason, { color: isDark ? '#FFFFFF' : '#183326' }]}>
+                      <Text
+                        style={[styles.movementReason, { color: isDark ? '#FFFFFF' : '#183326' }]}
+                      >
                         {mov.reason}
                       </Text>
-                      <Text style={[styles.movementMeta, { color: isDark ? '#8BA899' : '#7E9180' }]}>
+                      <Text
+                        style={[styles.movementMeta, { color: isDark ? '#8BA899' : '#7E9180' }]}
+                      >
                         {mov.date} · oleh {mov.performedBy}
                       </Text>
                     </View>
@@ -637,8 +972,36 @@ const styles = StyleSheet.create({
     right: 0,
     height: 1.5,
   },
+  headerContentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  headerIconBadge: {
+    width: 42,
+    height: 42,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    flexShrink: 0,
+  },
   titleCol: {
+    flex: 1,
     gap: 2,
+    minWidth: 0,
+  },
+  eyebrowRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginBottom: 2,
+  },
+  eyebrowDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 3,
   },
   eyebrow: {
     fontSize: 10,
@@ -669,8 +1032,50 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
   },
-  kpiCard: {
+  kpiCardCustom: {
     flex: 1,
+    minWidth: 0,
+    padding: 13,
+    borderRadius: 18,
+    borderWidth: 1,
+    gap: 8,
+  },
+  kpiCardTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 6,
+  },
+  kpiIconBox: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  kpiBadge: {
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  kpiBadgeText: {
+    fontSize: 9.5,
+    fontWeight: '700',
+    fontFamily: typography.fontFamily.bold,
+  },
+  kpiTextCol: {
+    gap: 2,
+  },
+  kpiLabel: {
+    fontSize: 11,
+    fontFamily: typography.fontFamily.medium,
+  },
+  kpiValue: {
+    fontSize: 16,
+    fontWeight: '800',
+    fontFamily: typography.fontFamily.bold,
+    letterSpacing: -0.2,
   },
   searchRow: {
     paddingHorizontal: 16,
@@ -686,9 +1091,9 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginBottom: 12,
     borderRadius: 20,
-    borderWidth: 1.5,
+    borderWidth: 1,
     padding: 14,
-    gap: 10,
+    gap: 12,
     shadowColor: '#183326',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.05,
@@ -700,24 +1105,43 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
+    gap: 10,
+  },
+  productImgContainer: {
+    width: 52,
+    height: 52,
+    borderRadius: 14,
+    overflow: 'hidden',
+    borderWidth: 1,
+    flexShrink: 0,
+  },
+  productImg: {
+    width: '100%',
+    height: '100%',
   },
   cardHeaderLeft: {
     flex: 1,
     gap: 2,
-    marginRight: 8,
+    minWidth: 0,
+  },
+  skuRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   itemSku: {
-    fontSize: 11,
-    fontFamily: typography.fontFamily.regular,
+    fontSize: 10.5,
+    fontFamily: typography.fontFamily.medium,
+    letterSpacing: 0.2,
   },
   itemName: {
-    fontSize: 14,
+    fontSize: 13.5,
     fontWeight: '700',
     fontFamily: typography.fontFamily.bold,
+    lineHeight: 18,
   },
   itemCategory: {
     fontSize: 11,
-    fontFamily: typography.fontFamily.medium,
+    fontFamily: typography.fontFamily.regular,
   },
   stockDetailsGrid: {
     flexDirection: 'row',
@@ -725,18 +1149,20 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 10,
     justifyContent: 'space-between',
+    gap: 6,
   },
   stockCol: {
     flex: 1,
     gap: 2,
+    minWidth: 0,
   },
   stockColLabel: {
     fontSize: 10,
     fontFamily: typography.fontFamily.medium,
   },
   stockColVal: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 12.5,
+    fontWeight: '800',
     fontFamily: typography.fontFamily.bold,
   },
   supplierLocBox: {
@@ -752,6 +1178,7 @@ const styles = StyleSheet.create({
   locText: {
     fontSize: 11,
     fontFamily: typography.fontFamily.regular,
+    flexShrink: 1,
   },
   actionsRow: {
     flexDirection: 'row',
@@ -759,6 +1186,11 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingTop: 8,
     borderTopWidth: 1,
+    flexWrap: 'wrap',
+  },
+  actionBtn: {
+    flex: 1,
+    minWidth: 80,
   },
   modalBackdrop: {
     flex: 1,
@@ -770,6 +1202,7 @@ const styles = StyleSheet.create({
   modalBox: {
     width: '100%',
     maxWidth: 400,
+    maxHeight: '85%',
     borderRadius: 24,
     borderWidth: 1,
     padding: 22,
@@ -784,6 +1217,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '800',
     fontFamily: typography.fontFamily.bold,
+    flex: 1,
   },
   modalSub: {
     fontSize: 12,
@@ -799,6 +1233,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
   },
   closeCircleBtn: {
     width: 32,
@@ -806,6 +1241,11 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
+  },
+  movementScroll: {
+    marginTop: 12,
+    flexGrow: 0,
   },
   emptyMovementText: {
     fontSize: 12,
@@ -826,10 +1266,12 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   movementDetails: {
     flex: 1,
     gap: 2,
+    minWidth: 0,
   },
   movementReason: {
     fontSize: 12,
@@ -844,6 +1286,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '800',
     fontFamily: typography.fontFamily.bold,
+    flexShrink: 0,
   },
   qtyRed: {
     color: '#EF4444',

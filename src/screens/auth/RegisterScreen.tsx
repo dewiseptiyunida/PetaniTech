@@ -29,12 +29,13 @@ import {
 import { useAuthStore } from '@/store/useAuthStore';
 import { Input } from '@/components/forms/Input';
 import { assets } from '@/assets';
-import { colors } from '@/theme/colors';
 import { typography } from '@/theme/typography';
+import { useTheme } from '@/theme';
 
 const { width } = Dimensions.get('window');
 
 export function RegisterScreen() {
+  const { colors: themeColors, isDark } = useTheme();
   const navigation = useNavigation<any>();
   const register = useAuthStore((state) => state.register);
   const isLoading = useAuthStore((state) => state.isLoading);
@@ -74,7 +75,11 @@ export function RegisterScreen() {
     <View style={styles.container}>
       {/* Rich Deep Botanical Gradient Canvas (No Flat White!) */}
       <LinearGradient
-        colors={['#07190D', '#0F2F19', '#1C4927', '#255431']}
+        colors={
+          isDark
+            ? ['#07190D', '#0F2F19', '#1C4927', '#255431']
+            : ['#F5FAF6', '#EAF5ED', '#DDF0E2', '#CCE7D2']
+        }
         locations={[0, 0.35, 0.7, 1]}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
@@ -84,7 +89,11 @@ export function RegisterScreen() {
       {/* Floating Translucent Ambient Orbs */}
       <View style={styles.bubbleTopRight}>
         <LinearGradient
-          colors={['rgba(209, 245, 232, 0.30)', 'rgba(64, 145, 108, 0.05)', 'transparent']}
+          colors={
+            isDark
+              ? ['rgba(209, 245, 232, 0.30)', 'rgba(64, 145, 108, 0.05)', 'transparent']
+              : ['rgba(64, 145, 108, 0.15)', 'rgba(209, 245, 232, 0.05)', 'transparent']
+          }
           start={{ x: 0.2, y: 0.2 }}
           end={{ x: 1, y: 1 }}
           style={styles.orbFill}
@@ -93,7 +102,11 @@ export function RegisterScreen() {
 
       <View style={styles.bubbleBottomLeft}>
         <LinearGradient
-          colors={['rgba(236, 243, 158, 0.22)', 'rgba(144, 169, 85, 0.05)', 'transparent']}
+          colors={
+            isDark
+              ? ['rgba(236, 243, 158, 0.22)', 'rgba(144, 169, 85, 0.05)', 'transparent']
+              : ['rgba(144, 169, 85, 0.15)', 'rgba(236, 243, 158, 0.05)', 'transparent']
+          }
           start={{ x: 0.3, y: 0.3 }}
           end={{ x: 1, y: 1 }}
           style={styles.orbFill}
@@ -114,44 +127,128 @@ export function RegisterScreen() {
             <View style={styles.topNavRow}>
               <TouchableOpacity
                 onPress={() => navigation.goBack()}
-                style={styles.glassBackBtn}
+                style={[
+                  styles.glassBackBtn,
+                  {
+                    backgroundColor: isDark
+                      ? 'rgba(255, 255, 255, 0.12)'
+                      : 'rgba(255, 255, 255, 0.85)',
+                    borderColor: isDark
+                      ? 'rgba(255, 255, 255, 0.22)'
+                      : '#DCE8DF',
+                  },
+                ]}
                 activeOpacity={0.75}
                 accessibilityLabel="Kembali"
               >
-                <ChevronLeft size={20} color="#FFFFFF" />
+                <ChevronLeft size={20} color={isDark ? '#FFFFFF' : '#183326'} />
               </TouchableOpacity>
 
-              <View style={styles.miniLogoBadge}>
+              <View
+                style={[
+                  styles.miniLogoBadge,
+                  {
+                    backgroundColor: isDark
+                      ? 'rgba(255, 255, 255, 0.12)'
+                      : 'rgba(255, 255, 255, 0.85)',
+                    borderColor: isDark
+                      ? 'rgba(255, 255, 255, 0.22)'
+                      : '#DCE8DF',
+                  },
+                ]}
+              >
                 <Image source={assets.logo} style={styles.miniLogoImg} resizeMode="contain" />
-                <Text style={styles.miniLogoText}>Petani Tech</Text>
+                <Text
+                  style={[
+                    styles.miniLogoText,
+                    { color: isDark ? '#FFFFFF' : '#183326' },
+                  ]}
+                >
+                  Petani Tech
+                </Text>
               </View>
 
               <View style={styles.badgeOfficial}>
-                <Sparkles size={11} color="#ECF39E" />
-                <Text style={styles.badgeOfficialText}>RESMI</Text>
+                <Sparkles size={11} color={isDark ? '#ECF39E' : '#31572C'} />
+                <Text
+                  style={[
+                    styles.badgeOfficialText,
+                    !isDark && { color: '#31572C' },
+                  ]}
+                >
+                  RESMI
+                </Text>
               </View>
             </View>
 
             {/* Header Title Section */}
             <View style={styles.headerTitleSection}>
-              <Text style={styles.screenHeading}>Buka Toko Pertanian</Text>
-              <Text style={styles.screenSubheading}>
+              <Text
+                style={[
+                  styles.screenHeading,
+                  {
+                    color: isDark ? '#FFFFFF' : '#183326',
+                    textShadowColor: isDark
+                      ? 'rgba(0, 0, 0, 0.4)'
+                      : 'transparent',
+                  },
+                ]}
+              >
+                Buka Toko Pertanian
+              </Text>
+              <Text
+                style={[
+                  styles.screenSubheading,
+                  { color: isDark ? '#D1F5E8' : '#64776B' },
+                ]}
+              >
                 Gabung bersama ribuan distributor dan toko tani modern di Petani Tech
               </Text>
             </View>
 
             {/* Translucent Glassmorphism Auth Card */}
-            <View style={styles.glassAuthCard}>
+            <View
+              style={[
+                styles.glassAuthCard,
+                {
+                  backgroundColor: isDark
+                    ? 'rgba(18, 61, 43, 0.90)'
+                    : 'rgba(255, 255, 255, 0.95)',
+                  borderColor: isDark
+                    ? 'rgba(255, 255, 255, 0.18)'
+                    : 'rgba(220, 232, 223, 0.8)',
+                },
+              ]}
+            >
               <View style={styles.cardTopSheen} />
 
               {/* Segmented Auth Switch: Bubble Capsule Style */}
-              <View style={styles.segmentedCapsule}>
+              <View
+                style={[
+                  styles.segmentedCapsule,
+                  {
+                    backgroundColor: isDark
+                      ? 'rgba(6, 31, 22, 0.65)'
+                      : '#F0F6F2',
+                    borderColor: isDark
+                      ? 'rgba(255, 255, 255, 0.12)'
+                      : '#E3EDE6',
+                  },
+                ]}
+              >
                 <TouchableOpacity
                   onPress={handleGoToLogin}
                   style={styles.segmentOption}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.segmentTextInactive}>Masuk Akun</Text>
+                  <Text
+                    style={[
+                      styles.segmentTextInactive,
+                      { color: isDark ? '#D2E5D8' : '#5F7061' },
+                    ]}
+                  >
+                    Masuk Akun
+                  </Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -177,7 +274,7 @@ export function RegisterScreen() {
                   placeholder="Contoh: Fahda Febriya"
                   value={name}
                   onChangeText={setName}
-                  leftIcon={<User size={18} color={colors.primary.DEFAULT} />}
+                  leftIcon={<User size={18} color={themeColors.primary} />}
                   returnKeyType="next"
                   required
                 />
@@ -187,7 +284,7 @@ export function RegisterScreen() {
                   placeholder="Contoh: Toko Tani Makmur Fahda"
                   value={storeName}
                   onChangeText={setStoreName}
-                  leftIcon={<Store size={18} color={colors.primary.DEFAULT} />}
+                  leftIcon={<Store size={18} color={themeColors.primary} />}
                   returnKeyType="next"
                   required
                 />
@@ -197,7 +294,7 @@ export function RegisterScreen() {
                   placeholder="0812-3456-7890"
                   value={phone}
                   onChangeText={setPhone}
-                  leftIcon={<Phone size={18} color={colors.primary.DEFAULT} />}
+                  leftIcon={<Phone size={18} color={themeColors.primary} />}
                   keyboardType="phone-pad"
                   returnKeyType="next"
                   required
@@ -208,7 +305,7 @@ export function RegisterScreen() {
                   placeholder="seller@petanitech.id"
                   value={email}
                   onChangeText={setEmail}
-                  leftIcon={<Mail size={18} color={colors.primary.DEFAULT} />}
+                  leftIcon={<Mail size={18} color={themeColors.primary} />}
                   keyboardType="email-address"
                   autoCapitalize="none"
                   returnKeyType="next"
@@ -220,17 +317,17 @@ export function RegisterScreen() {
                   placeholder="Indramayu, Jawa Barat"
                   value={storeAddress}
                   onChangeText={setStoreAddress}
-                  leftIcon={<MapPin size={18} color={colors.primary.DEFAULT} />}
+                  leftIcon={<MapPin size={18} color={themeColors.primary} />}
                   returnKeyType="next"
                   required
                 />
 
                 <Input
-                  label="Kata Sandi Toko Baru"
+                  label="Kata Sandi Baru"
                   placeholder="Minimal 6 karakter"
                   value={password}
                   onChangeText={setPassword}
-                  leftIcon={<Lock size={18} color={colors.primary.DEFAULT} />}
+                  leftIcon={<Lock size={18} color={themeColors.primary} />}
                   secureTextEntry
                   type="password"
                   returnKeyType="done"
@@ -259,22 +356,44 @@ export function RegisterScreen() {
                   </LinearGradient>
                 </TouchableOpacity>
 
-                {/* Footer Switch Prompt */}
-                <TouchableOpacity
-                  onPress={handleGoToLogin}
-                  style={styles.switchPromptRow}
-                  activeOpacity={0.75}
-                >
-                  <Text style={styles.switchPromptText}>Sudah memiliki akun toko?</Text>
-                  <Text style={styles.switchPromptAction}>Masuk di sini</Text>
-                </TouchableOpacity>
+                {/* Switch to Login link */}
+                <View style={styles.switchPromptRow}>
+                  <Text
+                    style={[
+                      styles.switchPromptText,
+                      { color: isDark ? '#D2E5D8' : '#5F7061' },
+                    ]}
+                  >
+                    Sudah punya akun seller?
+                  </Text>
+                  <TouchableOpacity onPress={handleGoToLogin} activeOpacity={0.75}>
+                    <Text
+                      style={[
+                        styles.switchPromptAction,
+                        { color: isDark ? '#ECF39E' : '#40916C' },
+                      ]}
+                    >
+                      Masuk Disini
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               </View>
 
               {/* Security Trust Footer */}
-              <View style={styles.securityTrustRow}>
-                <ShieldCheck size={14} color="#5F7061" />
-                <Text style={styles.securityTrustText}>
-                  Data toko aman & terenkripsi oleh Petani Tech
+              <View
+                style={[
+                  styles.securityTrustRow,
+                  { borderTopColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F0F6F2' },
+                ]}
+              >
+                <ShieldCheck size={14} color={isDark ? '#90A955' : '#5F7061'} />
+                <Text
+                  style={[
+                    styles.securityTrustText,
+                    { color: isDark ? '#D2E5D8' : '#5F7061' },
+                  ]}
+                >
+                  Enkripsi Keamanan 256-bit Petani Tech Marketplace
                 </Text>
               </View>
             </View>
@@ -334,9 +453,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.28)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -347,9 +464,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 9999,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
   },
   miniLogoImg: {
     width: 20,
@@ -359,7 +474,6 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     fontWeight: '700',
     fontFamily: typography.fontFamily.bold,
-    color: '#FFFFFF',
     letterSpacing: 0.2,
   },
   badgeOfficial: {
@@ -389,26 +503,21 @@ const styles = StyleSheet.create({
     fontSize: 25,
     fontWeight: '800',
     fontFamily: typography.fontFamily.bold,
-    color: '#FFFFFF',
     letterSpacing: -0.4,
     marginBottom: 6,
-    textShadowColor: 'rgba(0, 0, 0, 0.4)',
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 6,
   },
   screenSubheading: {
     fontSize: 13,
     fontFamily: typography.fontFamily.regular,
-    color: '#D1F5E8',
     lineHeight: 19,
     opacity: 0.9,
   },
   // Glass Auth Card
   glassAuthCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
     borderRadius: 26,
     borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.85)',
     padding: 20,
     overflow: 'hidden',
     shadowColor: '#000000',
@@ -430,9 +539,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#F0F6F2',
     borderWidth: 1,
-    borderColor: '#E3EDE6',
     padding: 4,
     marginBottom: 20,
   },
@@ -474,7 +581,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
     fontFamily: typography.fontFamily.semibold,
-    color: '#5F7061',
   },
   // Form Content
   formContent: {
@@ -523,12 +629,10 @@ const styles = StyleSheet.create({
   },
   switchPromptText: {
     fontSize: 12.5,
-    color: '#5F7061',
     fontFamily: typography.fontFamily.regular,
   },
   switchPromptAction: {
     fontSize: 12.5,
-    color: '#40916C',
     fontWeight: '700',
     fontFamily: typography.fontFamily.bold,
   },
@@ -541,11 +645,9 @@ const styles = StyleSheet.create({
     marginTop: 18,
     paddingTop: 14,
     borderTopWidth: 1,
-    borderTopColor: '#F0F6F2',
   },
   securityTrustText: {
     fontSize: 11,
     fontFamily: typography.fontFamily.regular,
-    color: '#5F7061',
   },
 });

@@ -7,12 +7,16 @@ import {
   ScrollView,
   Image,
   Modal,
+  KeyboardAvoidingView,
+  Platform,
+  RefreshControl,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useOrderStore } from '@/store/useOrderStore';
 import { OrderFilterTab, Order, OrderStatus } from '@/types';
-import { Card } from '@/components/cards/Card';
+import { OrderCard } from '@/components/cards/OrderCard';
 import { Button } from '@/components/common/Button';
 import { Badge } from '@/components/common/Badge';
 import { FilterChip, FilterChipGroup } from '@/components/common/FilterChip';
@@ -21,12 +25,14 @@ import { LoadingState } from '@/components/common/LoadingState';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { SearchInput } from '@/components/forms/SearchInput';
 import { Input } from '@/components/forms/Input';
-import { FadeInUp } from '@/components/common/Motion';
+import { FadeInUp, PressableScale } from '@/components/common/Motion';
 import { formatRupiah, formatDate } from '@/utils/formatters';
 import { resolveProductImage } from '@/utils/productImage';
 import { typography } from '@/theme/typography';
 import { useTheme } from '@/theme/ThemeContext';
-import { useBottomTabSpace } from '@/navigation/hooks';
+import { useSellerNavigation, useBottomTabSpace } from '@/navigation/hooks';
+import { invoiceService, isOrderEligibleForInvoice } from '@/services/invoiceService';
+import { useInvoiceStore } from '@/store/useInvoiceStore';
 import {
   Truck,
   Phone,
@@ -39,6 +45,9 @@ import {
   CreditCard,
   FileText,
   Copy,
+  Settings,
+  RotateCw,
+  Package,
 } from 'lucide-react-native';
 
 const TABS: { key: OrderFilterTab; label: string }[] = [
@@ -51,6 +60,7 @@ const TABS: { key: OrderFilterTab; label: string }[] = [
 ];
 
 export function OrdersScreen() {
+  const navigation = useSellerNavigation();
   const { colors: themeColors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const bottomSpace = useBottomTabSpace(28);
@@ -77,10 +87,20 @@ export function OrdersScreen() {
   // Cancel order confirmation modal state
   const [cancelTargetOrder, setCancelTargetOrder] = useState<Order | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   useEffect(() => {
     fetchOrders();
   }, [fetchOrders]);
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      await fetchOrders();
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
 
   // Dynamic counts for each filter tab
   const unpaidCount = useMemo(
@@ -189,40 +209,43 @@ export function OrdersScreen() {
         style={StyleSheet.absoluteFill}
       />
 
-      {/* 2. Soft Ambient Mint Orb Top Right */}
-      <View
-        style={[
-          styles.decorativeOrbTopRight,
-          {
-            borderColor: isDark ? 'rgba(209, 245, 232, 0.12)' : 'rgba(64, 145, 108, 0.06)',
-          },
-        ]}
-        pointerEvents="none"
-      >
-        <LinearGradient
-          colors={
-            isDark
-              ? ['rgba(209, 245, 232, 0.18)', 'rgba(64, 145, 108, 0.04)', 'transparent']
-              : ['rgba(209, 245, 232, 0.40)', 'rgba(255, 255, 255, 0.15)', 'transparent']
-          }
-          start={{ x: 0.2, y: 0.2 }}
-          end={{ x: 1, y: 1 }}
-          style={StyleSheet.absoluteFill}
-        />
-      </View>
-
-      {/* 3. Screen Header */}
+      {/* 2. Screen Header — Compact Premium Organic Header */}
       <FadeInUp delay={0}>
         <View
           style={[
-            styles.header,
+            styles.bubbleHeroHeader,
             {
-              backgroundColor: isDark ? 'rgba(22, 58, 38, 0.85)' : '#FFFFFF',
-              borderBottomColor: isDark ? 'rgba(209, 245, 232, 0.14)' : '#DDE8E0',
+              backgroundColor: isDark ? 'rgba(20, 52, 35, 0.95)' : '#FFFFFF',
+              borderBottomColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DCEAE1',
             },
           ]}
         >
-          {/* Hairline top sheen */}
+          {/* Subtle curved inner gradient */}
+          <LinearGradient
+            colors={
+              isDark
+                ? ['rgba(25, 68, 45, 0.96)', 'rgba(16, 44, 29, 0.98)']
+                : ['#FFFFFF', '#F5FAF7']
+            }
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+
+          {/* Organic Background Bubble Accent in Header */}
+          <View
+            style={[
+              styles.headerDecorBubble,
+              {
+                backgroundColor: isDark
+                  ? 'rgba(209, 245, 232, 0.05)'
+                  : 'rgba(64, 145, 108, 0.04)',
+              },
+            ]}
+            pointerEvents="none"
+          />
+
+          {/* Top Hairline Sheen Line */}
           <View
             style={[
               styles.sheenLine,
@@ -233,37 +256,73 @@ export function OrdersScreen() {
               },
             ]}
           />
-          <View style={styles.titleCol}>
-            <Text
-              style={[
-                styles.eyebrow,
-                { color: isDark ? themeColors.mint : themeColors.primary },
-              ]}
-            >
-              TRANSAKSI & PENGIRIMAN
-            </Text>
-            <Text style={[styles.screenTitle, { color: isDark ? '#FFFFFF' : '#183326' }]}>
-              Pesanan Masuk
-            </Text>
-            <Text style={[styles.screenSubtitle, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
-              Pantau pesanan, proses resi pengiriman, & konfirmasi transaksi
-            </Text>
+
+          <View style={styles.headerContentRow}>
+            <View style={styles.headerTitleWrap}>
+              <Text
+                style={[
+                  styles.bubbleHeaderTitle,
+                  { color: isDark ? '#FFFFFF' : '#143826' },
+                ]}
+                numberOfLines={1}
+              >
+                Pesanan
+              </Text>
+            </View>
+
+            <View style={styles.headerBubbleActions}>
+              <PressableScale
+                onPress={() => navigation.navigate('Profile')}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                style={[
+                  styles.headerBubbleBtn,
+                  {
+                    backgroundColor: isDark ? 'rgba(209, 245, 232, 0.10)' : '#F2F8F4',
+                    borderColor: isDark ? 'rgba(209, 245, 232, 0.18)' : '#D6E5DC',
+                  },
+                ]}
+                accessibilityLabel="Pengaturan Toko & Pesanan"
+              >
+                <Settings size={16} color={isDark ? themeColors.mint : themeColors.primary} />
+              </PressableScale>
+
+              <PressableScale
+                onPress={handleRefresh}
+                disabled={isRefreshing || isLoading}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                style={[
+                  styles.headerBubbleBtn,
+                  {
+                    backgroundColor: isDark ? 'rgba(209, 245, 232, 0.10)' : '#F2F8F4',
+                    borderColor: isDark ? 'rgba(209, 245, 232, 0.18)' : '#D6E5DC',
+                  },
+                ]}
+                accessibilityLabel="Segarkan data pesanan"
+              >
+                {isRefreshing ? (
+                  <ActivityIndicator size="small" color={isDark ? themeColors.mint : themeColors.primary} />
+                ) : (
+                  <RotateCw size={16} color={isDark ? themeColors.mint : themeColors.primary} />
+                )}
+              </PressableScale>
+            </View>
           </View>
         </View>
       </FadeInUp>
 
-      {/* 4. Search Input */}
+      {/* 3. Search Input */}
       <FadeInUp delay={40}>
         <View style={styles.searchContainer}>
           <SearchInput
             value={searchQuery}
             onChangeText={setSearchQuery}
-            placeholder="Cari no. pesanan, nama pembeli, produk..."
+            placeholder="Cari pesanan, pembeli, atau produk..."
             variant="glass"
+            style={styles.searchBarInput}
           />
         </View>
 
-        {/* 5. Status Filter Tabs */}
+        {/* 4. Status Filter Tabs */}
         <View style={styles.tabsSection}>
           <FilterChipGroup contentContainerStyle={styles.chipsRowPadding}>
             {TABS.map((tab) => {
@@ -283,45 +342,125 @@ export function OrdersScreen() {
         </View>
       </FadeInUp>
 
-      {/* 6. Quick Orders KPI Summary Bar */}
+      {/* 5. Quick Orders KPI Compact Summary Bar (Responsive on 320dp) */}
       <FadeInUp delay={70}>
-        <View style={styles.summaryBar}>
-          <View
+        <View
+          style={[
+            styles.summaryStrip,
+            {
+              backgroundColor: isDark ? 'rgba(20, 52, 35, 0.75)' : '#FFFFFF',
+              borderColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DCE8E0',
+            },
+          ]}
+        >
+          {/* Segment 1: Total */}
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => setActiveTab('all')}
             style={[
-              styles.summaryPill,
-              {
-                backgroundColor: isDark ? 'rgba(22, 58, 38, 0.65)' : '#FFFFFF',
-                borderColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DDE8E0',
-              },
+              styles.summaryItem,
+              activeTab === 'all' && (isDark ? styles.summaryItemActiveDark : styles.summaryItemActiveLight),
             ]}
           >
-            <Text style={[styles.summaryLabel, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
-              Total: <Text style={[styles.summaryValue, { color: isDark ? '#FFFFFF' : '#183326' }]}>{orders.length}</Text>
-            </Text>
-            <Text style={[styles.summaryDivider, { color: isDark ? 'rgba(255,255,255,0.2)' : '#DDE8E0' }]}>|</Text>
-            <Text style={[styles.summaryLabel, { color: isDark ? '#93C5FD' : '#2563EB' }]}>
-              Diproses: <Text style={[styles.summaryValue, { color: isDark ? '#93C5FD' : '#2563EB' }]}>{processingCount}</Text>
-            </Text>
-            <Text style={[styles.summaryDivider, { color: isDark ? 'rgba(255,255,255,0.2)' : '#DDE8E0' }]}>|</Text>
-            <Text style={[styles.summaryLabel, { color: isDark ? '#D1F5E8' : '#31572C' }]}>
-              Dikirim: <Text style={[styles.summaryValue, { color: isDark ? '#D1F5E8' : '#31572C' }]}>{shippedCount}</Text>
-            </Text>
-            {unpaidCount > 0 ? (
-              <>
-                <Text style={[styles.summaryDivider, { color: isDark ? 'rgba(255,255,255,0.2)' : '#DDE8E0' }]}>|</Text>
-                <Text style={[styles.summaryLabel, { color: '#D97706' }]}>
-                  Unpaid: <Text style={[styles.summaryValue, { color: '#D97706' }]}>{unpaidCount}</Text>
-                </Text>
-              </>
-            ) : null}
-          </View>
+            <View style={[styles.summaryDot, { backgroundColor: isDark ? 'rgba(209, 245, 232, 0.18)' : '#EAF5EE' }]}>
+              <Package size={12} color={isDark ? themeColors.mint : themeColors.primary} />
+            </View>
+            <View style={styles.summaryTextWrap}>
+              <Text style={[styles.summaryNum, { color: isDark ? '#FFFFFF' : '#143826' }]}>
+                {orders.length}
+              </Text>
+              <Text style={[styles.summaryName, { color: isDark ? '#A7C4B5' : '#64746A' }]}>
+                Total
+              </Text>
+            </View>
+          </TouchableOpacity>
+
+          <View style={[styles.summaryDivider, { backgroundColor: isDark ? 'rgba(209, 245, 232, 0.12)' : '#E5EDE7' }]} />
+
+          {/* Segment 2: Diproses */}
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => setActiveTab('processing')}
+            style={[
+              styles.summaryItem,
+              activeTab === 'processing' && (isDark ? styles.summaryItemActiveDark : styles.summaryItemActiveLight),
+            ]}
+          >
+            <View style={[styles.summaryDot, { backgroundColor: isDark ? 'rgba(82, 183, 136, 0.20)' : '#E8F5EE' }]}>
+              <Clock size={12} color={isDark ? '#74C69D' : '#2D6A4F'} />
+            </View>
+            <View style={styles.summaryTextWrap}>
+              <Text style={[styles.summaryNum, { color: isDark ? '#74C69D' : '#2D6A4F' }]}>
+                {processingCount}
+              </Text>
+              <Text style={[styles.summaryName, { color: isDark ? '#A7C4B5' : '#64746A' }]}>
+                Diproses
+              </Text>
+            </View>
+          </TouchableOpacity>
+
+          <View style={[styles.summaryDivider, { backgroundColor: isDark ? 'rgba(209, 245, 232, 0.12)' : '#E5EDE7' }]} />
+
+          {/* Segment 3: Dikirim */}
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => setActiveTab('shipped')}
+            style={[
+              styles.summaryItem,
+              activeTab === 'shipped' && (isDark ? styles.summaryItemActiveDark : styles.summaryItemActiveLight),
+            ]}
+          >
+            <View style={[styles.summaryDot, { backgroundColor: isDark ? 'rgba(45, 106, 79, 0.35)' : '#E2F3E9' }]}>
+              <Truck size={12} color={isDark ? '#95D5B2' : '#1B4332'} />
+            </View>
+            <View style={styles.summaryTextWrap}>
+              <Text style={[styles.summaryNum, { color: isDark ? '#95D5B2' : '#1B4332' }]}>
+                {shippedCount}
+              </Text>
+              <Text style={[styles.summaryName, { color: isDark ? '#A7C4B5' : '#64746A' }]}>
+                Dikirim
+              </Text>
+            </View>
+          </TouchableOpacity>
+
+          <View style={[styles.summaryDivider, { backgroundColor: isDark ? 'rgba(209, 245, 232, 0.12)' : '#E5EDE7' }]} />
+
+          {/* Segment 4: Unpaid */}
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => setActiveTab('unpaid')}
+            style={[
+              styles.summaryItem,
+              activeTab === 'unpaid' && (isDark ? styles.summaryItemActiveDark : styles.summaryItemActiveLight),
+            ]}
+          >
+            <View style={[styles.summaryDot, { backgroundColor: isDark ? 'rgba(217, 119, 6, 0.18)' : '#FEF3C7' }]}>
+              <CreditCard size={12} color={isDark ? '#FBBF24' : '#D97706'} />
+            </View>
+            <View style={styles.summaryTextWrap}>
+              <Text style={[styles.summaryNum, { color: isDark ? '#FBBF24' : '#D97706' }]}>
+                {unpaidCount}
+              </Text>
+              <Text style={[styles.summaryName, { color: isDark ? '#A7C4B5' : '#64746A' }]}>
+                Unpaid
+              </Text>
+            </View>
+          </TouchableOpacity>
         </View>
       </FadeInUp>
 
-      {/* 7. Orders List */}
+      {/* 6. Orders List (Using Refactored Responsive OrderCard) */}
       <ScrollView
-        contentContainerStyle={[styles.listContent, { paddingBottom: bottomSpace }]}
+        contentContainerStyle={[styles.listContent, { paddingBottom: bottomSpace + 40 }]}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={handleRefresh}
+            tintColor={isDark ? themeColors.mint : themeColors.primary}
+            colors={[isDark ? themeColors.mint : themeColors.primary]}
+          />
+        }
       >
         {isLoading && orders.length === 0 ? (
           <LoadingState message="Memuat pesanan masuk..." style={styles.loadingState} />
@@ -332,248 +471,35 @@ export function OrdersScreen() {
             description="Tidak ada pesanan yang sesuai dengan filter atau kata kunci pencarian yang dipilih."
           />
         ) : (
-          orders.map((order, index) => {
-            const firstItem = order.items && order.items.length > 0 ? order.items[0] : null;
-            const extraItemsCount = order.items ? order.items.length - 1 : 0;
-
-            return (
-              <FadeInUp key={order.id} delay={100 + Math.min(index, 6) * 35}>
-                <Card
-                  sheen
-                  variant="elevated"
-                  style={[
-                    styles.orderCard,
-                    {
-                      backgroundColor: isDark ? 'rgba(22, 58, 38, 0.72)' : '#FFFFFF',
-                      borderColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DDE8E0',
-                    },
-                  ]}
-                  onPress={() => setSelectedOrderReceipt(order)}
-                >
-                  {/* Header: ID, Date & Status */}
-                  <View style={styles.orderCardHeader}>
-                    <View style={styles.orderHeaderLeft}>
-                      <Text
-                        style={[
-                          styles.orderNumber,
-                          { color: isDark ? '#FFFFFF' : '#183326' },
-                        ]}
-                      >
-                        {order.orderNumber || order.id}
-                      </Text>
-                      <View style={styles.clockRow}>
-                        <Clock size={11} color={isDark ? '#8BA899' : '#7E9180'} />
-                        <Text style={[styles.orderDate, { color: isDark ? '#8BA899' : '#7E9180' }]}>
-                          {formatDate(order.createdAt)}
-                        </Text>
-                      </View>
-                    </View>
-
-                    <Badge variant={getStatusBadgeVariant(order.status)} size="sm" dot>
-                      {order.status}
-                    </Badge>
-                  </View>
-
-                  {/* Buyer & Logistics Block — Clear Separated Regions */}
-                  <View
-                    style={[
-                      styles.buyerInfoBlock,
-                      {
-                        backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#F9FAF7',
-                        borderColor: isDark ? 'rgba(209, 245, 232, 0.12)' : '#EAF0EB',
-                      },
-                    ]}
-                  >
-                    {/* Region 1: Buyer Identity */}
-                    <View style={styles.buyerIdentityRow}>
-                      <View style={styles.buyerIdentityLeft}>
-                        <View
-                          style={[
-                            styles.buyerIconWrap,
-                            {
-                              backgroundColor: isDark
-                                ? 'rgba(64, 145, 108, 0.22)'
-                                : '#EAF5EE',
-                            },
-                          ]}
-                        >
-                          <User size={12} color={isDark ? '#D1F5E8' : '#2D6A4F'} />
-                        </View>
-                        <Text
-                          style={[
-                            styles.buyerName,
-                            { color: isDark ? '#FFFFFF' : '#183326' },
-                          ]}
-                          numberOfLines={1}
-                        >
-                          {order.buyerName}
-                        </Text>
-                      </View>
-
-                      {order.buyerPhone ? (
-                        <View style={styles.buyerPhoneBadge}>
-                          <Phone size={10} color={isDark ? '#8BA899' : '#64746A'} />
-                          <Text
-                            style={[
-                              styles.buyerPhoneText,
-                              { color: isDark ? '#8BA899' : '#64746A' },
-                            ]}
-                            numberOfLines={1}
-                          >
-                            {order.buyerPhone}
-                          </Text>
-                        </View>
-                      ) : null}
-                    </View>
-
-                    {/* Region 2: Delivery Address */}
-                    <View style={styles.buyerAddressRow}>
-                      <View style={styles.addressIconWrap}>
-                        <MapPin size={11} color={isDark ? '#8BA899' : '#7E9180'} />
-                      </View>
-                      <Text
-                        style={[
-                          styles.addressText,
-                          { color: isDark ? '#D1F5E8' : '#55655B' },
-                        ]}
-                        numberOfLines={1}
-                      >
-                        {order.buyerAddress}
-                      </Text>
-                    </View>
-                  </View>
-
-                {/* Product Summary Row */}
-                {firstItem ? (
-                  <View style={styles.productSummaryRow}>
-                    <Image
-                      source={resolveProductImage(firstItem.productImage, firstItem.productName)}
-                      style={[
-                        styles.productThumb,
-                        {
-                          backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F8FAF8',
-                          borderColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DDE8E0',
-                        },
-                      ]}
-                      resizeMode="cover"
-                    />
-
-                    <View style={styles.productSummaryDetails}>
-                      <Text
-                        style={[
-                          styles.productSummaryName,
-                          { color: isDark ? '#FFFFFF' : '#183326' },
-                        ]}
-                        numberOfLines={1}
-                      >
-                        {firstItem.productName}
-                      </Text>
-
-                      <Text style={[styles.productSummaryMeta, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
-                        {firstItem.quantity} {firstItem.unit || 'unit'} × {formatRupiah(firstItem.unitPrice)}
-                      </Text>
-
-                      {extraItemsCount > 0 ? (
-                        <Text style={[styles.extraItemsLabel, { color: isDark ? themeColors.mint : themeColors.primary }]}>
-                          +{extraItemsCount} produk pertanian lainnya
-                        </Text>
-                      ) : null}
-                    </View>
-
-                    <View
-                      style={[
-                        styles.courierTag,
-                        {
-                          backgroundColor: isDark ? 'rgba(64, 145, 108, 0.20)' : 'rgba(64, 145, 108, 0.10)',
-                        },
-                      ]}
-                    >
-                      <Truck size={12} color={isDark ? '#D1F5E8' : '#31572C'} />
-                      <Text
-                        style={[
-                          styles.courierTagText,
-                          { color: isDark ? '#D1F5E8' : '#31572C' },
-                        ]}
-                        numberOfLines={1}
-                      >
-                        {order.courier.split(' ')[0]}
-                      </Text>
-                    </View>
-                  </View>
-                ) : null}
-
-                {/* Card Action Footer */}
-                <View
-                  style={[
-                    styles.orderFooter,
-                    { borderTopColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#EFF4F0' },
-                  ]}
-                >
-                  <View style={styles.totalCol}>
-                    <Text style={[styles.totalLabel, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
-                      Total Pembayaran
-                    </Text>
-                    <Text
-                      style={[
-                        styles.totalAmount,
-                        { color: isDark ? '#ECF39E' : themeColors.primaryDark },
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {formatRupiah(order.totalAmount)}
-                    </Text>
-                  </View>
-
-                  <View style={styles.actionBtnGroup}>
-                    {order.status === 'Diproses' ? (
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        leftIcon={<Truck size={13} color="#FFFFFF" />}
-                        onPress={() => {
-                          setSelectedOrderForShip(order);
-                          setTrackingNumberInput(`AGRO-${Math.floor(1000000 + Math.random() * 9000000)}`);
-                        }}
-                      >
-                        Kirim
-                      </Button>
-                    ) : order.status === 'Dikirim' ? (
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        leftIcon={<CheckCircle2 size={13} color="#FFFFFF" />}
-                        onPress={async () => {
-                          await completeOrder(order.id);
-                        }}
-                      >
-                        Selesaikan
-                      </Button>
-                    ) : null}
-
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onPress={() => setSelectedOrderReceipt(order)}
-                    >
-                      Detail
-                    </Button>
-
-                    {order.status === 'Diproses' ? (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onPress={() => setCancelTargetOrder(order)}
-                        textStyle={{ color: '#EF4444' }}
-                      >
-                        Batal
-                      </Button>
-                    ) : null}
-                  </View>
-                </View>
-              </Card>
+          orders.map((order, index) => (
+            <FadeInUp key={order.id} delay={100 + Math.min(index, 6) * 35}>
+              <OrderCard
+                order={order}
+                onPress={() => setSelectedOrderReceipt(order)}
+                onShipPress={
+                  order.status === 'Diproses'
+                    ? () => {
+                        setSelectedOrderForShip(order);
+                        setTrackingNumberInput(`AGRO-${Math.floor(1000000 + Math.random() * 9000000)}`);
+                      }
+                    : undefined
+                }
+                onCompletePress={
+                  order.status === 'Dikirim'
+                    ? async () => {
+                        await completeOrder(order.id);
+                      }
+                    : undefined
+                }
+                onDetailPress={() => setSelectedOrderReceipt(order)}
+                onCancelPress={
+                  order.status === 'Diproses'
+                    ? () => setCancelTargetOrder(order)
+                    : undefined
+                }
+              />
             </FadeInUp>
-          );
-        })
+          ))
         )}
       </ScrollView>
 
@@ -584,7 +510,10 @@ export function OrdersScreen() {
         animationType="fade"
         onRequestClose={() => setSelectedOrderForShip(null)}
       >
-        <View style={styles.modalBackdrop}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={styles.modalBackdrop}
+        >
           <View
             style={[
               styles.shipModalBox,
@@ -661,7 +590,7 @@ export function OrdersScreen() {
               </Button>
             </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* MODAL: RINCIAN DETAIL PESANAN */}
@@ -813,12 +742,18 @@ export function OrdersScreen() {
                   </View>
 
                   <View style={styles.logisticsRow}>
-                    <Text style={[styles.logisticsCourier, { color: isDark ? '#FFFFFF' : '#183326' }]}>
+                    <Text
+                      style={[styles.logisticsCourier, { color: isDark ? '#FFFFFF' : '#183326' }]}
+                      numberOfLines={2}
+                    >
                       {selectedOrderReceipt.courier}
                     </Text>
                     {selectedOrderReceipt.trackingNumber ? (
                       <View style={styles.resiBadge}>
-                        <Text style={[styles.resiText, { color: isDark ? '#D1F5E8' : '#31572C' }]}>
+                        <Text
+                          style={[styles.resiText, { color: isDark ? '#D1F5E8' : '#31572C' }]}
+                          numberOfLines={1}
+                        >
                           Resi: {selectedOrderReceipt.trackingNumber}
                         </Text>
                       </View>
@@ -928,7 +863,10 @@ export function OrdersScreen() {
                     <Text style={[styles.paymentLineLabel, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
                       Metode Pembayaran
                     </Text>
-                    <Text style={[styles.paymentLineValue, { color: isDark ? '#D1F5E8' : '#31572C' }]}>
+                    <Text
+                      style={[styles.paymentLineValue, { color: isDark ? '#D1F5E8' : '#31572C' }]}
+                      numberOfLines={2}
+                    >
                       {selectedOrderReceipt.paymentMethod}
                     </Text>
                   </View>
@@ -1006,6 +944,27 @@ export function OrdersScreen() {
                     </Button>
                   )}
                 </View>
+
+                {/* 7. Shortcut to Nota Penjualan */}
+                {isOrderEligibleForInvoice(selectedOrderReceipt) && (
+                  <Button
+                    variant="outline"
+                    size="md"
+                    style={{ marginTop: 10, width: '100%' }}
+                    leftIcon={<Receipt size={15} color={themeColors.primary} />}
+                    onPress={async () => {
+                      const currentOrder = selectedOrderReceipt;
+                      setSelectedOrderReceipt(null);
+                      const inv = await invoiceService.getInvoiceByOrderId(currentOrder.id);
+                      if (inv) {
+                        useInvoiceStore.getState().setSelectedInvoice(inv);
+                      }
+                      navigation.navigate('Invoices');
+                    }}
+                  >
+                    Lihat Nota Penjualan
+                  </Button>
+                )}
               </ScrollView>
             ) : null}
           </View>
@@ -1032,26 +991,57 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
   },
-  decorativeOrbTopRight: {
-    position: 'absolute',
-    top: -80,
-    right: -100,
-    width: 300,
-    height: 300,
-    borderRadius: 150,
-    overflow: 'hidden',
-    borderWidth: 1,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  // 1. Header Styles — Compact Premium Organic Header
+  bubbleHeroHeader: {
     paddingHorizontal: 16,
-    paddingTop: 12,
+    paddingTop: 8,
     paddingBottom: 14,
-    borderBottomWidth: 1,
+    borderBottomLeftRadius: 26,
+    borderBottomRightRadius: 26,
+    borderBottomWidth: 1.2,
     position: 'relative',
     overflow: 'hidden',
+    shadowColor: '#183326',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  headerDecorBubble: {
+    position: 'absolute',
+    top: -12,
+    right: 40,
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+  },
+  headerTitleWrap: {
+    flex: 1,
+    minWidth: 0,
+  },
+  bubbleHeaderTitle: {
+    fontSize: 22,
+    fontFamily: typography.fontFamily.extrabold,
+    letterSpacing: -0.4,
+  },
+  headerBubbleActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    flexShrink: 0,
+  },
+  headerBubbleBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#183326',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03,
+    shadowRadius: 3,
+    elevation: 1,
   },
   sheenLine: {
     position: 'absolute',
@@ -1060,129 +1050,64 @@ const styles = StyleSheet.create({
     right: 0,
     height: 1.5,
   },
-  titleCol: {
-    flex: 1,
-    gap: 2,
+  headerContentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
   },
-  eyebrow: {
-    fontSize: 10,
-    fontWeight: '700',
-    fontFamily: typography.fontFamily.bold,
-    letterSpacing: 1,
-  },
-  screenTitle: {
-    fontSize: 20,
-    fontWeight: '800',
-    fontFamily: typography.fontFamily.bold,
-    letterSpacing: -0.3,
-  },
-  screenSubtitle: {
-    fontSize: 11.5,
-    fontFamily: typography.fontFamily.regular,
-    marginTop: 1,
-  },
+
+  // 2. Search & Filter
   searchContainer: {
     paddingHorizontal: 16,
-    marginTop: 12,
-    marginBottom: 8,
+    marginTop: 10,
+    marginBottom: 6,
+  },
+  searchBarInput: {
+    borderRadius: 16,
+    height: 42,
   },
   tabsSection: {
-    marginBottom: 10,
+    marginBottom: 8,
   },
   chipsRowPadding: {
     paddingHorizontal: 16,
   },
-  summaryBar: {
-    paddingHorizontal: 16,
-    marginBottom: 10,
-  },
-  summaryPill: {
+
+  // 3. Compact Horizontal Summary Bar (Responsive)
+  summaryStrip: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 14,
+    marginHorizontal: 16,
+    marginBottom: 10,
+    borderRadius: 16,
     borderWidth: 1,
+    paddingVertical: 7,
+    paddingHorizontal: 8,
     shadowColor: '#183326',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
     elevation: 1,
   },
-  summaryLabel: {
-    fontSize: 11.5,
-    fontFamily: typography.fontFamily.medium,
-  },
-  summaryValue: {
-    fontWeight: '700',
-    fontFamily: typography.fontFamily.bold,
-  },
-  summaryDivider: {
-    fontSize: 12,
-  },
-  listContent: {
-    paddingHorizontal: 16,
-    gap: 12,
-    paddingTop: 2,
-  },
-  loadingState: {
-    paddingVertical: 40,
-  },
-  orderCard: {
-    borderRadius: 20,
-    borderWidth: 1,
-    padding: 15,
-    gap: 10,
-    shadowColor: '#183326',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    elevation: 2,
-  },
-  orderCardHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-  },
-  orderHeaderLeft: {
-    gap: 2,
-  },
-  orderNumber: {
-    fontSize: 14,
-    fontWeight: '700',
-    fontFamily: typography.fontFamily.bold,
-  },
-  clockRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  orderDate: {
-    fontSize: 11,
-    fontFamily: typography.fontFamily.regular,
-  },
-  buyerInfoBlock: {
-    paddingHorizontal: 11,
-    paddingVertical: 8,
-    borderRadius: 14,
-    borderWidth: 1,
-    gap: 6,
-  },
-  buyerIdentityRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-  },
-  buyerIdentityLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
+  summaryItem: {
     flex: 1,
     minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingVertical: 3,
+    borderRadius: 10,
   },
-  buyerIconWrap: {
+  summaryItemActiveDark: {
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+  },
+  summaryItemActiveLight: {
+    backgroundColor: '#F0F8F3',
+  },
+  summaryDot: {
     width: 22,
     height: 22,
     borderRadius: 11,
@@ -1190,137 +1115,55 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
-  buyerName: {
-    fontSize: 12.5,
-    fontWeight: '700',
-    fontFamily: typography.fontFamily.bold,
-    flexShrink: 1,
-  },
-  buyerPhoneBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    flexShrink: 0,
-  },
-  buyerPhoneText: {
-    fontSize: 10.5,
-    fontFamily: typography.fontFamily.medium,
-  },
-  buyerAddressRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
+  summaryTextWrap: {
+    gap: 1,
     minWidth: 0,
   },
-  addressIconWrap: {
-    width: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  addressText: {
-    fontSize: 11.5,
-    fontFamily: typography.fontFamily.regular,
-    flex: 1,
-    flexShrink: 1,
-    lineHeight: 15,
-  },
-  productSummaryRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  productThumb: {
-    width: 52,
-    height: 52,
-    borderRadius: 12,
-    borderWidth: 1,
-  },
-  productSummaryDetails: {
-    flex: 1,
-    gap: 2,
-  },
-  productSummaryName: {
+  summaryNum: {
     fontSize: 13,
-    fontWeight: '700',
-    fontFamily: typography.fontFamily.bold,
-  },
-  productSummaryMeta: {
-    fontSize: 11.5,
-    fontFamily: typography.fontFamily.regular,
-  },
-  extraItemsLabel: {
-    fontSize: 10.5,
-    fontWeight: '600',
-    fontFamily: typography.fontFamily.semibold,
-  },
-  courierTag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 10,
-  },
-  courierTagText: {
-    fontSize: 10.5,
-    fontWeight: '600',
-    fontFamily: typography.fontFamily.semibold,
-  },
-  orderFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: 10,
-    borderTopWidth: 1,
-    gap: 8,
-  },
-  totalCol: {
-    flex: 1,
-    minWidth: 0,
-    gap: 2,
-  },
-  totalLabel: {
-    fontSize: 10.5,
-    fontFamily: typography.fontFamily.regular,
-  },
-  totalAmount: {
-    fontSize: 15.5,
-    fontWeight: '800',
     fontFamily: typography.fontFamily.extrabold,
-    letterSpacing: -0.3,
+    letterSpacing: -0.2,
   },
-  actionBtnGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
+  summaryName: {
+    fontSize: 9,
+    fontFamily: typography.fontFamily.semibold,
+    textTransform: 'uppercase',
+    letterSpacing: 0.2,
+  },
+  summaryDivider: {
+    width: 1,
+    height: 18,
     flexShrink: 0,
   },
+
+  // 4. Orders List & Cards
+  listContent: {
+    paddingHorizontal: 16,
+    paddingTop: 2,
+  },
+  loadingState: {
+    paddingVertical: 40,
+  },
+
+  // 5. Modal Styles: Input Resi
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(24, 51, 38, 0.55)',
+    backgroundColor: 'rgba(0, 0, 0, 0.60)',
     justifyContent: 'flex-end',
   },
   shipModalBox: {
-    margin: 20,
-    marginBottom: 40,
-    borderRadius: 24,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     borderWidth: 1,
-    padding: 22,
-    gap: 12,
+    padding: 20,
+    gap: 14,
     position: 'relative',
     overflow: 'hidden',
-    shadowColor: '#183326',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.18,
-    shadowRadius: 18,
-    elevation: 8,
   },
   shipModalHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    marginBottom: 2,
   },
   shipIconCircle: {
     width: 44,
@@ -1331,8 +1174,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   shipModalTitle: {
-    fontSize: 17,
-    fontWeight: '700',
+    fontSize: 16,
     fontFamily: typography.fontFamily.bold,
   },
   shipModalDesc: {
@@ -1348,8 +1190,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   autoResiText: {
-    fontSize: 11.5,
-    fontWeight: '600',
+    fontSize: 12,
     fontFamily: typography.fontFamily.semibold,
   },
   shipModalActions: {
@@ -1357,21 +1198,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-end',
     gap: 10,
-    marginTop: 10,
+    marginTop: 8,
   },
+
+  // 6. Modal Styles: Detail Rincian Pesanan
   detailModalBox: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     borderWidth: 1,
-    borderBottomWidth: 0,
-    maxHeight: '85%',
-    overflow: 'hidden',
+    maxHeight: '90%',
   },
   detailModalHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
+    paddingHorizontal: 18,
     paddingVertical: 14,
     borderBottomWidth: 1,
   },
@@ -1382,7 +1223,6 @@ const styles = StyleSheet.create({
   },
   detailModalTitle: {
     fontSize: 16,
-    fontWeight: '700',
     fontFamily: typography.fontFamily.bold,
   },
   closeBtn: {
@@ -1393,23 +1233,24 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   detailContent: {
-    padding: 18,
+    padding: 16,
     gap: 12,
   },
   statusBannerCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: 14,
-    borderRadius: 16,
+    padding: 12,
+    borderRadius: 14,
     borderWidth: 1,
   },
   statusBannerLeft: {
     gap: 2,
+    flex: 1,
+    minWidth: 0,
   },
   statusBannerNo: {
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: 13.5,
     fontFamily: typography.fontFamily.bold,
   },
   statusBannerDate: {
@@ -1417,44 +1258,43 @@ const styles = StyleSheet.create({
     fontFamily: typography.fontFamily.regular,
   },
   infoSectionCard: {
-    borderRadius: 18,
-    borderWidth: 1,
     padding: 14,
+    borderRadius: 14,
+    borderWidth: 1,
     gap: 10,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 7,
   },
   sectionCardTitle: {
     fontSize: 13,
-    fontWeight: '700',
     fontFamily: typography.fontFamily.bold,
   },
   buyerDetailRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 8,
   },
   buyerNameLarge: {
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: 13.5,
     fontFamily: typography.fontFamily.bold,
+    flexShrink: 1,
   },
   phoneTag: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 10,
+    paddingVertical: 3,
+    borderRadius: 8,
     backgroundColor: 'rgba(64, 145, 108, 0.12)',
   },
   phoneTagText: {
     fontSize: 11,
-    fontWeight: '600',
-    fontFamily: typography.fontFamily.semibold,
+    fontFamily: typography.fontFamily.medium,
   },
   addressBox: {
     flexDirection: 'row',
@@ -1463,112 +1303,126 @@ const styles = StyleSheet.create({
   },
   addressDetailText: {
     fontSize: 12,
-    lineHeight: 17,
     fontFamily: typography.fontFamily.regular,
     flex: 1,
+    lineHeight: 17,
   },
   noteBox: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 6,
     padding: 8,
-    borderRadius: 10,
+    borderRadius: 8,
     borderWidth: 1,
   },
   noteText: {
     fontSize: 11.5,
     fontFamily: typography.fontFamily.regular,
-    fontStyle: 'italic',
     flex: 1,
+    lineHeight: 16,
   },
   logisticsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 10,
+    minWidth: 0,
   },
   logisticsCourier: {
     fontSize: 13,
-    fontWeight: '600',
     fontFamily: typography.fontFamily.semibold,
+    flex: 1,
+    minWidth: 0,
   },
   resiBadge: {
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
-    backgroundColor: 'rgba(64, 145, 108, 0.15)',
+    backgroundColor: 'rgba(64, 145, 108, 0.12)',
+    flexShrink: 0,
+    maxWidth: '50%',
   },
   resiText: {
     fontSize: 11,
-    fontWeight: '700',
     fontFamily: typography.fontFamily.bold,
+    flexShrink: 1,
   },
   orderItemsList: {
-    gap: 8,
+    gap: 6,
   },
   receiptItemRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+    minWidth: 0,
   },
   receiptItemThumb: {
     width: 44,
     height: 44,
-    borderRadius: 10,
+    borderRadius: 8,
     borderWidth: 1,
+    flexShrink: 0,
   },
   receiptItemName: {
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 12.5,
     fontFamily: typography.fontFamily.semibold,
+    flexShrink: 1,
   },
   receiptItemUnit: {
     fontSize: 11,
     fontFamily: typography.fontFamily.regular,
+    flexShrink: 1,
   },
   receiptItemPrice: {
     fontSize: 13,
-    fontWeight: '700',
     fontFamily: typography.fontFamily.bold,
+    flexShrink: 0,
+    textAlign: 'right',
   },
   paymentLineRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 2,
+    gap: 10,
+    minWidth: 0,
   },
   paymentLineLabel: {
     fontSize: 12,
     fontFamily: typography.fontFamily.regular,
+    flexShrink: 0,
   },
   paymentLineValue: {
     fontSize: 12.5,
-    fontWeight: '600',
     fontFamily: typography.fontFamily.semibold,
+    flex: 1,
+    minWidth: 0,
+    textAlign: 'right',
   },
   receiptTotalRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: 8,
-    marginTop: 6,
+    paddingTop: 10,
     borderTopWidth: 1,
+    marginTop: 4,
+    gap: 8,
+    minWidth: 0,
   },
   receiptTotalLabel: {
     fontSize: 13,
-    fontWeight: '700',
     fontFamily: typography.fontFamily.bold,
+    flexShrink: 0,
   },
   receiptTotalVal: {
-    fontSize: 17,
-    fontWeight: '800',
+    fontSize: 16,
     fontFamily: typography.fontFamily.extrabold,
-    letterSpacing: -0.3,
+    flexShrink: 0,
+    textAlign: 'right',
   },
   detailActionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    marginTop: 6,
-    marginBottom: 8,
+    marginTop: 4,
   },
 });

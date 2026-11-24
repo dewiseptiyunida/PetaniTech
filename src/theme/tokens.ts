@@ -90,9 +90,9 @@ export const darkThemeColors: ThemeColors = {
   // Gradients
   gradients: {
     main: ['#0B2014', '#102B1C', '#163A26', '#1E4A32'] as const,
-    balance: ['#31572C', '#40916C', '#225B3E'] as const,
+    balance: ['#2E5B3C', '#396F49', '#234930'] as const,
     header: ['rgba(209, 245, 232, 0.15)', 'rgba(22, 58, 38, 0.75)'] as const,
-    button: ['#40916C', '#31572C'] as const,
+    button: ['#5E9B6C', '#457F53'] as const,
     recommendation: ['rgba(28, 73, 49, 0.90)', 'rgba(22, 58, 38, 0.78)'] as const,
   },
   headerGradient: ['#0B2014', '#102B1C'] as const,
@@ -102,24 +102,24 @@ export const lightThemeColors: ThemeColors = {
   mode: 'light',
   isDark: false,
 
-  // Backgrounds & Surfaces (Blend: White, Soft White, Light Mint, Accents)
-  background: '#FAF9F6',
-  backgroundSecondary: '#F2FBF5',
-  surface: '#FFFFFF',
-  card: '#FFFFFF',
-  cardBorder: '#DDE8E0',
-  cardSheen: 'rgba(255, 255, 255, 0.95)',
+  // Backgrounds & Surfaces (Blend: Soft Sage, Milky Frosted Glass, Accents)
+  background: '#EAF2EC',
+  backgroundSecondary: '#E2ECE5',
+  surface: 'rgba(255, 255, 255, 0.80)',
+  card: 'rgba(255, 255, 255, 0.72)',
+  cardBorder: 'rgba(255, 255, 255, 0.92)',
+  cardSheen: 'rgba(255, 255, 255, 0.98)',
 
   // Aliases for convenience across screens
-  cardBackground: '#FFFFFF',
-  cardBackgroundSecondary: '#FAF9F6',
-  modalBackground: '#FFFFFF',
-  modalBorder: '#DDE8E0',
+  cardBackground: 'rgba(255, 255, 255, 0.72)',
+  cardBackgroundSecondary: '#EAF2EC',
+  modalBackground: 'rgba(255, 255, 255, 0.95)',
+  modalBorder: 'rgba(255, 255, 255, 0.92)',
 
   // Borders & Dividers
-  border: '#DDE8E0',
-  borderSubtle: '#EFF4F0',
-  borderGlass: '#D1F5E8',
+  border: 'rgba(255, 255, 255, 0.88)',
+  borderSubtle: 'rgba(255, 255, 255, 0.65)',
+  borderGlass: 'rgba(255, 255, 255, 0.90)',
   divider: '#DDE8E0',
 
   // Typography
@@ -187,11 +187,11 @@ export const lightThemeColors: ThemeColors = {
 
   // Gradients
   gradients: {
-    main: ['#F2FBF5', '#FAF9F6', '#FFFFFF', '#FAF9F6'] as const,
-    balance: ['#31572C', '#40916C', '#90A955'] as const,
-    header: ['#D1F5E8', '#FFFFFF'] as const,
-    button: ['#40916C', '#31572C'] as const,
-    recommendation: ['#FFFFFF', '#F2FBF5'] as const,
+    main: ['#E5EEE8', '#ECF4EE', '#F4FAF6', '#E8F2EB'] as const,
+    balance: ['#4A8A5C', '#396F49', '#2E5B3C'] as const,
+    header: ['rgba(255, 255, 255, 0.90)', 'rgba(235, 246, 239, 0.75)'] as const,
+    button: ['#5E9B6C', '#457F53'] as const,
+    recommendation: ['rgba(255, 255, 255, 0.92)', 'rgba(236, 247, 240, 0.80)'] as const,
   },
-  headerGradient: ['#F2FBF5', '#FAF9F6'] as const,
+  headerGradient: ['#E5EEE8', '#ECF4EE'] as const,
 };

@@ -1,0 +1,261 @@
+import { Invoice, InvoiceFilterPeriod } from '@/types/invoice';
+import { Order } from '@/types/order';
+import { simulateDelay } from '@/api/client';
+import { storage } from '@/services/storage';
+import { authService } from '@/services/authService';
+import orderService from '@/services/orderService';
+
+const STORAGE_KEY_INVOICES = 'petani_tech_invoices';
+
+/**
+ * Validates whether an order qualifies for a final sales invoice.
+ *
+ * Rules:
+ * 1. Unpaid ('Menunggu Pembayaran') and Cancelled ('Dibatalkan') NEVER produce a final invoice.
+ * 2. COD / 'Bayar di Tempat': payment is collected upon handover, so only 'Selesai' qualifies.
+ * 3. Electronic / Pre-paid (Transfer, VA, Saldo, QRIS): 'Diproses', 'Dikirim', and 'Selesai' qualify
+ *    because buyer payment has already settled.
+ */
+export function isOrderEligibleForInvoice(order: Order): boolean {
+  if (order.status === 'Menunggu Pembayaran' || order.status === 'Dibatalkan') {
+    return false;
+  }
+
+  const paymentLower = (order.paymentMethod || '').toLowerCase();
+  const isCOD = paymentLower.includes('cod') || paymentLower.includes('bayar di tempat');
+
+  if (isCOD) {
+    return order.status === 'Selesai';
+  }
+
+  return ['Diproses', 'Dikirim', 'Selesai'].includes(order.status);
+}
+
+/**
+ * Formats a consistent, unique invoice number based on order date and ID
+ * Example: NOTA/PT/20261007/1001
+ */
+export function formatInvoiceNumber(order: Order): string {
+  // Extract digits for sequence from order.id or orderNumber
+  const cleanedId = (order.id || order.orderNumber).replace(/\D/g, '');
+  const seq = cleanedId ? cleanedId.slice(-4) : '0001';
+
+  // Extract or parse date YYYYMMDD
+  let datePart = '20261007';
+  if (order.createdAt) {
+    const rawClean = order.createdAt.replace(/\D/g, '');
+    if (rawClean.length >= 8) {
+      datePart = rawClean.slice(0, 8);
+    }
+  }
+
+  return `NOTA/PT/${datePart}/${seq}`;
+}
+
+class InvoiceService {
+  /**
+   * Retrieves raw invoices stored in local persistence
+   */
+  private async getLocalInvoices(): Promise<Invoice[]> {
+    const raw = await storage.getItem(STORAGE_KEY_INVOICES);
+    if (!raw) {
+      return [];
+    }
+    try {
+      return JSON.parse(raw) as Invoice[];
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * Persists invoices list to local storage
+   */
+  private async saveLocalInvoices(invoices: Invoice[]): Promise<void> {
+    await storage.setItem(STORAGE_KEY_INVOICES, JSON.stringify(invoices));
+  }
+
+  /**
+   * Builds an immutable snapshot invoice from an order and current seller profile
+   */
+  private async buildInvoiceSnapshot(order: Order): Promise<Invoice> {
+    const currentUser = await authService.getCurrentUser().catch(() => null);
+
+    const subtotal = order.items.reduce((acc, it) => acc + (it.subtotal || it.unitPrice * it.quantity), 0);
+    const invoiceNumber = formatInvoiceNumber(order);
+    const cleanId = order.id.replace(/[^a-zA-Z0-9]/g, '');
+
+    // Format current timestamp for issuance
+    const now = new Date();
+    const issuedAt = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+      now.getDate()
+    ).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+    return {
+      id: `INV-${cleanId}`,
+      invoiceNumber,
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      transactionDate: order.createdAt,
+      issuedAt,
+      paymentStatus: 'Lunas',
+      paymentMethod: order.paymentMethod,
+      courier: order.courier,
+      trackingNumber: order.trackingNumber,
+      note: order.note,
+
+      seller: {
+        storeName: currentUser?.storeName || 'Toko Tani Makmur Fahda',
+        storeAddress:
+          currentUser?.storeAddress ||
+          'Jl. Raya Indramayu - Cirebon No. 88, Kec. Jatibarang, Kab. Indramayu, Jawa Barat 45214',
+        storePhone: currentUser?.phone || '0812-3456-7890',
+        storeEmail: currentUser?.email || 'fahda@petanitech.id',
+        storeId: currentUser?.storeId || 'ID-AGRO-INDRAMAYU-01',
+        sellerName: currentUser?.name || 'Fahda Febriya',
+      },
+
+      buyer: {
+        buyerName: order.buyerName,
+        buyerPhone: order.buyerPhone,
+        buyerAddress: order.buyerAddress,
+      },
+
+      items: order.items.map((it) => ({
+        productId: it.productId,
+        productName: it.productName,
+        category: it.category,
+        unit: it.unit || 'Pcs',
+        quantity: it.quantity,
+        unitPrice: it.unitPrice,
+        subtotal: it.subtotal || it.unitPrice * it.quantity,
+      })),
+
+      subtotal,
+      discount: 0,
+      shippingFee: order.shippingFee || 0,
+      additionalFee: 0,
+      totalAmount: order.totalAmount,
+      thankYouNote: `Terima kasih telah berbelanja kebutuhan pertanian di ${
+        currentUser?.storeName || 'Toko Tani Makmur Fahda'
+      } - Petani Tech!`,
+    };
+  }
+
+  /**
+   * Synchronizes invoices with orders list:
+   * - Automatically creates an invoice for qualifying orders that don't have one yet.
+   * - Preserves existing snapshots to maintain historical integrity.
+   * - Never duplicates invoices for the same order.
+   */
+  async syncInvoicesWithOrders(orders?: Order[]): Promise<Invoice[]> {
+    const orderList = orders || (await orderService.getOrders());
+    const existingInvoices = await this.getLocalInvoices();
+    const existingMap = new Map<string, Invoice>();
+
+    for (const inv of existingInvoices) {
+      existingMap.set(inv.orderId, inv);
+    }
+
+    let hasChanges = false;
+    const updatedInvoices: Invoice[] = [...existingInvoices];
+
+    for (const order of orderList) {
+      const eligible = isOrderEligibleForInvoice(order);
+
+      if (eligible && !existingMap.has(order.id)) {
+        // Auto-generate invoice snapshot
+        const newInvoice = await this.buildInvoiceSnapshot(order);
+        updatedInvoices.push(newInvoice);
+        existingMap.set(order.id, newInvoice);
+        hasChanges = true;
+      }
+    }
+
+    if (hasChanges) {
+      // Sort invoices by transactionDate descending
+      updatedInvoices.sort((a, b) => (b.transactionDate > a.transactionDate ? 1 : -1));
+      await this.saveLocalInvoices(updatedInvoices);
+    }
+
+    return updatedInvoices;
+  }
+
+  /**
+   * Retrieves list of invoices with optional search & period filter
+   */
+  async getInvoices(params?: {
+    search?: string;
+    period?: InvoiceFilterPeriod;
+  }): Promise<Invoice[]> {
+    await simulateDelay(200);
+
+    // Sync to ensure any recently processed orders have invoices
+    let items = await this.syncInvoicesWithOrders();
+
+    if (params?.search) {
+      const q = params.search.toLowerCase().trim();
+      items = items.filter(
+        (inv) =>
+          inv.invoiceNumber.toLowerCase().includes(q) ||
+          inv.orderNumber.toLowerCase().includes(q) ||
+          inv.buyer.buyerName.toLowerCase().includes(q) ||
+          inv.items.some((i) => i.productName.toLowerCase().includes(q))
+      );
+    }
+
+    if (params?.period && params.period !== 'all') {
+      const now = new Date();
+      items = items.filter((inv) => {
+        try {
+          const invDate = new Date(inv.transactionDate);
+          if (isNaN(invDate.getTime())) return true;
+
+          if (params.period === 'today') {
+            return (
+              invDate.getDate() === now.getDate() &&
+              invDate.getMonth() === now.getMonth() &&
+              invDate.getFullYear() === now.getFullYear()
+            );
+          }
+          if (params.period === 'this_week') {
+            const diffDays = (now.getTime() - invDate.getTime()) / (1000 * 3600 * 24);
+            return diffDays >= 0 && diffDays <= 7;
+          }
+          if (params.period === 'this_month') {
+            return (
+              invDate.getMonth() === now.getMonth() &&
+              invDate.getFullYear() === now.getFullYear()
+            );
+          }
+        } catch {
+          return true;
+        }
+        return true;
+      });
+    }
+
+    return items;
+  }
+
+  /**
+   * Retrieves an invoice by its unique invoice ID or invoiceNumber
+   */
+  async getInvoiceById(id: string): Promise<Invoice | undefined> {
+    await simulateDelay(100);
+    const invoices = await this.getLocalInvoices();
+    return invoices.find((inv) => inv.id === id || inv.invoiceNumber === id);
+  }
+
+  /**
+   * Retrieves an invoice associated with a specific order ID
+   */
+  async getInvoiceByOrderId(orderId: string): Promise<Invoice | undefined> {
+    await simulateDelay(100);
+    const invoices = await this.getLocalInvoices();
+    return invoices.find((inv) => inv.orderId === orderId);
+  }
+}
+
+export const invoiceService = new InvoiceService();
+export default invoiceService;

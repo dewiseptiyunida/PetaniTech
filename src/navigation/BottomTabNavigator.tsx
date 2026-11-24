@@ -1,7 +1,8 @@
-import React from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Platform, StyleSheet, View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { LinearGradient } from 'expo-linear-gradient';
+import { BlurView } from 'expo-blur';
 import {
   LayoutDashboard,
   Package,
@@ -15,11 +16,13 @@ import { OrdersScreen } from '@/screens/orders';
 import { InventoryScreen, PromotionsScreen } from '@/screens/store';
 import { FinanceScreen, AnalyticsScreen } from '@/screens/reports';
 import { ProfileScreen } from '@/screens/profile';
+import { InvoicesScreen } from '@/screens/invoices';
 import { MainTabParamList } from '@/navigation/types';
 import { useOrderStore } from '@/store/useOrderStore';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { typography } from '@/theme/typography';
 import { useTheme } from '@/theme/ThemeContext';
+import { motion, useReducedMotion } from '@/theme/motion';
 import { BOTTOM_TAB_HEIGHT } from './hooks';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -28,6 +31,215 @@ const hiddenTabOption = {
   tabBarButton: () => null,
   tabBarItemStyle: { display: 'none' as const },
 };
+
+// ============================================================================
+// Internal Component: AnimatedTabIcon
+// Renders the icon inside a spring-animated soft bubble active pill indicator
+// ============================================================================
+
+interface AnimatedTabIconProps {
+  focused: boolean;
+  color: string;
+  size: number;
+  icon: React.ComponentType<{ color: string; size: number; strokeWidth: number }>;
+  isDark: boolean;
+  activeColor: string;
+  activeBgColor: string;
+}
+
+const AnimatedTabIcon: React.FC<AnimatedTabIconProps> = ({
+  focused,
+  color,
+  size: _size,
+  icon: IconComponent,
+  isDark,
+  activeColor,
+  activeBgColor: _activeBgColor,
+}) => {
+  const isReduced = useReducedMotion();
+  const [animValue] = useState(() => new Animated.Value(focused ? 1 : 0));
+  const animRef = useRef<Animated.CompositeAnimation | null>(null);
+
+  useEffect(() => {
+    if (isReduced) {
+      animValue.setValue(focused ? 1 : 0);
+      return;
+    }
+
+    if (animRef.current) animRef.current.stop();
+
+    animRef.current = Animated.spring(animValue, {
+      toValue: focused ? 1 : 0,
+      tension: motion.spring.snappy.tension,
+      friction: motion.spring.snappy.friction,
+      useNativeDriver: true,
+    });
+    animRef.current.start();
+
+    return () => {
+      if (animRef.current) animRef.current.stop();
+    };
+  }, [focused, isReduced, animValue]);
+
+  const pillScale = animValue.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.65, 1],
+  });
+
+  const pillOpacity = animValue.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, 1],
+  });
+
+  const iconScale = animValue.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, 1.08],
+  });
+
+  return (
+    <View style={styles.iconContainer}>
+      {/* Animated Liquid Glass Active Circle Indicator (Bulat Sempurna) */}
+      <Animated.View
+        style={[
+          styles.activePill,
+          {
+            borderColor: isDark
+              ? 'rgba(209, 245, 232, 0.50)'
+              : 'rgba(64, 145, 108, 0.32)',
+            opacity: pillOpacity,
+            transform: [{ scale: pillScale }],
+          },
+        ]}
+      >
+        {/* Soft Sage Mint Liquid Glass Glow */}
+        <LinearGradient
+          colors={
+            isDark
+              ? [
+                  'rgba(98, 157, 112, 0.42)',
+                  'rgba(69, 127, 83, 0.28)',
+                  'rgba(26, 68, 45, 0.35)',
+                ]
+              : [
+                  'rgba(209, 245, 232, 0.78)',
+                  'rgba(185, 235, 210, 0.60)',
+                  'rgba(160, 220, 188, 0.45)',
+                ]
+          }
+          start={{ x: 0.15, y: 0 }}
+          end={{ x: 0.85, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+
+        {/* Specular curved gloss highlight on top dome of the glass circle */}
+        <View
+          style={[
+            styles.pillTopSheen,
+            {
+              backgroundColor: isDark
+                ? 'rgba(255, 255, 255, 0.50)'
+                : 'rgba(255, 255, 255, 0.95)',
+            },
+          ]}
+        />
+      </Animated.View>
+
+      {/* Animated Lucide Icon with dynamic stroke and scale */}
+      <Animated.View style={{ transform: [{ scale: iconScale }] }}>
+        <IconComponent
+          color={focused ? activeColor : color}
+          size={focused ? 22 : 21}
+          strokeWidth={focused ? 2.3 : 1.85}
+        />
+      </Animated.View>
+    </View>
+  );
+};
+
+// ============================================================================
+// Internal Component: AnimatedTabLabel
+// Smoothly animates opacity and subtle translateY for the active tab label
+// ============================================================================
+
+interface AnimatedTabLabelProps {
+  label: string;
+  focused: boolean;
+  activeColor: string;
+  inactiveColor: string;
+}
+
+const AnimatedTabLabel: React.FC<AnimatedTabLabelProps> = ({
+  label,
+  focused,
+  activeColor,
+  inactiveColor,
+}) => {
+  const isReduced = useReducedMotion();
+  const [animValue] = useState(() => new Animated.Value(focused ? 1 : 0));
+  const animRef = useRef<Animated.CompositeAnimation | null>(null);
+
+  useEffect(() => {
+    if (isReduced) {
+      animValue.setValue(focused ? 1 : 0);
+      return;
+    }
+
+    if (animRef.current) animRef.current.stop();
+
+    animRef.current = Animated.timing(animValue, {
+      toValue: focused ? 1 : 0,
+      duration: motion.duration.fast,
+      easing: motion.easing.easeOutCubic,
+      useNativeDriver: true,
+    });
+    animRef.current.start();
+
+    return () => {
+      if (animRef.current) animRef.current.stop();
+    };
+  }, [focused, isReduced, animValue]);
+
+  const opacity = animValue.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.72, 1],
+  });
+
+  const translateY = animValue.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1.2, 0],
+  });
+
+  return (
+    <Animated.View
+      style={[
+        styles.labelContainer,
+        {
+          opacity,
+          transform: [{ translateY }],
+        },
+      ]}
+    >
+      <Animated.Text
+        style={[
+          styles.tabLabelText,
+          {
+            color: focused ? activeColor : inactiveColor,
+            fontFamily: focused
+              ? typography.fontFamily.bold
+              : typography.fontFamily.semibold,
+          },
+        ]}
+        numberOfLines={1}
+      >
+        {label}
+      </Animated.Text>
+    </Animated.View>
+  );
+};
+
+// ============================================================================
+// Main Export: BottomTabNavigator
+// ============================================================================
 
 export function BottomTabNavigator() {
   const { colors, isDark } = useTheme();
@@ -39,8 +251,8 @@ export function BottomTabNavigator() {
     Platform.OS === 'ios'
       ? Math.max(insets.bottom, 14)
       : insets.bottom > 0
-      ? insets.bottom + 8
-      : 14;
+        ? insets.bottom + 8
+        : 14;
 
   return (
     <Tab.Navigator
@@ -50,53 +262,85 @@ export function BottomTabNavigator() {
         tabBarActiveTintColor: colors.navActive,
         tabBarInactiveTintColor: colors.navInactive,
         tabBarBackground: () => (
-          <View style={StyleSheet.absoluteFill}>
+          <View style={[StyleSheet.absoluteFill, styles.tabBarBackgroundWrapper]}>
+            {/* Native / Web Frosted Blur Backdrop */}
+            <BlurView
+              intensity={Platform.OS === 'ios' ? 75 : 85}
+              tint={isDark ? 'dark' : 'light'}
+              style={StyleSheet.absoluteFill}
+            />
+
+            {/* Translucent Milky Frosted Glass Dock Gradient */}
             <LinearGradient
               colors={
                 isDark
-                  ? ['rgba(16, 43, 28, 0.96)', 'rgba(11, 32, 20, 0.98)']
-                  : ['rgba(255, 255, 255, 0.97)', 'rgba(250, 249, 246, 0.95)']
+                  ? [
+                      'rgba(20, 50, 32, 0.82)',
+                      'rgba(12, 34, 22, 0.86)',
+                      'rgba(8, 22, 14, 0.90)',
+                    ]
+                  : [
+                      'rgba(255, 255, 255, 0.84)',
+                      'rgba(240, 248, 243, 0.78)',
+                      'rgba(232, 244, 236, 0.72)',
+                    ]
               }
-              start={{ x: 0.5, y: 0 }}
-              end={{ x: 0.5, y: 1 }}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
               style={StyleSheet.absoluteFill}
             />
+
+            {/* Specular Top Border Sheen (Garis Kilau Kaca) */}
             <View
               style={[
                 styles.tabTopGlassSheen,
                 {
                   backgroundColor: isDark
-                    ? 'rgba(255, 255, 255, 0.20)'
+                    ? 'rgba(255, 255, 255, 0.35)'
                     : 'rgba(255, 255, 255, 0.95)',
                 },
               ]}
             />
+
+            {/* Subtle Inner Glass Glow */}
+            <View
+              style={[
+                styles.glassInnerBorder,
+                {
+                  borderColor: isDark
+                    ? 'rgba(255, 255, 255, 0.08)'
+                    : 'rgba(255, 255, 255, 0.60)',
+                },
+              ]}
+              pointerEvents="none"
+            />
           </View>
         ),
+        tabBarItemStyle: {
+          paddingVertical: 2,
+          justifyContent: 'center',
+          alignItems: 'center',
+        },
         tabBarStyle: {
           position: 'absolute',
           bottom: tabBottom,
-          left: 14,
-          right: 14,
-          borderRadius: 24,
+          left: 16,
+          right: 16,
+          borderRadius: 36,
           height: BOTTOM_TAB_HEIGHT,
-          backgroundColor: isDark ? colors.navBg : '#FFFFFF',
+          backgroundColor: 'transparent',
           borderWidth: 1.2,
-          borderColor: isDark ? 'rgba(209, 245, 232, 0.20)' : '#DDE8E0',
-          paddingTop: 6,
-          paddingBottom: 6,
+          borderColor: isDark
+            ? 'rgba(209, 245, 232, 0.28)'
+            : 'rgba(255, 255, 255, 0.88)',
+          paddingTop: 5,
+          paddingBottom: 5,
           elevation: 10,
-          shadowColor: isDark ? '#000000' : '#183326',
-          shadowOffset: { width: 0, height: 6 },
-          shadowOpacity: isDark ? 0.45 : 0.08,
-          shadowRadius: 18,
+          shadowColor: isDark ? '#000000' : '#2D6A4F',
+          shadowOffset: { width: 0, height: 8 },
+          shadowOpacity: isDark ? 0.40 : 0.09,
+          shadowRadius: 20,
           overflow: 'hidden',
-        },
-        tabBarLabelStyle: {
-          fontSize: 10.5,
-          fontWeight: '700',
-          fontFamily: typography.fontFamily.semibold,
-          marginTop: -2,
         },
       }}
     >
@@ -104,28 +348,24 @@ export function BottomTabNavigator() {
         name="Dashboard"
         component={DashboardScreen}
         options={{
-          tabBarLabel: 'Beranda',
+          tabBarLabel: ({ focused }) => (
+            <AnimatedTabLabel
+              label="Beranda"
+              focused={focused}
+              activeColor={colors.navActive}
+              inactiveColor={colors.navInactive}
+            />
+          ),
           tabBarIcon: ({ color, size, focused }) => (
-            <View
-              style={[
-                styles.iconWrapper,
-                focused && [
-                  styles.iconWrapperActive,
-                  {
-                    backgroundColor: colors.navActiveBg,
-                    borderColor: isDark
-                      ? 'rgba(209, 245, 232, 0.3)'
-                      : 'rgba(64, 145, 108, 0.3)',
-                  },
-                ],
-              ]}
-            >
-              <LayoutDashboard
-                color={focused ? colors.navActive : color}
-                size={focused ? size + 1 : size}
-                strokeWidth={focused ? 2.4 : 1.8}
-              />
-            </View>
+            <AnimatedTabIcon
+              focused={focused}
+              color={color}
+              size={size}
+              icon={LayoutDashboard}
+              isDark={isDark}
+              activeColor={colors.navActive}
+              activeBgColor={colors.navActiveBg}
+            />
           ),
         }}
       />
@@ -133,28 +373,24 @@ export function BottomTabNavigator() {
         name="Products"
         component={ProductsScreen}
         options={{
-          tabBarLabel: 'Produk',
+          tabBarLabel: ({ focused }) => (
+            <AnimatedTabLabel
+              label="Produk"
+              focused={focused}
+              activeColor={colors.navActive}
+              inactiveColor={colors.navInactive}
+            />
+          ),
           tabBarIcon: ({ color, size, focused }) => (
-            <View
-              style={[
-                styles.iconWrapper,
-                focused && [
-                  styles.iconWrapperActive,
-                  {
-                    backgroundColor: colors.navActiveBg,
-                    borderColor: isDark
-                      ? 'rgba(209, 245, 232, 0.3)'
-                      : 'rgba(64, 145, 108, 0.3)',
-                  },
-                ],
-              ]}
-            >
-              <Package
-                color={focused ? colors.navActive : color}
-                size={focused ? size + 1 : size}
-                strokeWidth={focused ? 2.4 : 1.8}
-              />
-            </View>
+            <AnimatedTabIcon
+              focused={focused}
+              color={color}
+              size={size}
+              icon={Package}
+              isDark={isDark}
+              activeColor={colors.navActive}
+              activeBgColor={colors.navActiveBg}
+            />
           ),
         }}
       />
@@ -162,37 +398,38 @@ export function BottomTabNavigator() {
         name="Orders"
         component={OrdersScreen}
         options={{
-          tabBarLabel: 'Pesanan',
+          tabBarLabel: ({ focused }) => (
+            <AnimatedTabLabel
+              label="Pesanan"
+              focused={focused}
+              activeColor={colors.navActive}
+              inactiveColor={colors.navInactive}
+            />
+          ),
           tabBarBadge: pendingOrdersCount > 0 ? pendingOrdersCount : undefined,
           tabBarBadgeStyle: {
             backgroundColor: '#EF4444',
             color: '#FFFFFF',
-            fontSize: 10,
+            fontSize: 9.5,
             fontWeight: '700',
             fontFamily: typography.fontFamily.bold,
-            lineHeight: 14,
+            minWidth: 16,
+            height: 16,
+            borderRadius: 8,
+            lineHeight: 15,
+            top: 2,
+            right: -2,
           },
           tabBarIcon: ({ color, size, focused }) => (
-            <View
-              style={[
-                styles.iconWrapper,
-                focused && [
-                  styles.iconWrapperActive,
-                  {
-                    backgroundColor: colors.navActiveBg,
-                    borderColor: isDark
-                      ? 'rgba(209, 245, 232, 0.3)'
-                      : 'rgba(64, 145, 108, 0.3)',
-                  },
-                ],
-              ]}
-            >
-              <ShoppingBag
-                color={focused ? colors.navActive : color}
-                size={focused ? size + 1 : size}
-                strokeWidth={focused ? 2.4 : 1.8}
-              />
-            </View>
+            <AnimatedTabIcon
+              focused={focused}
+              color={color}
+              size={size}
+              icon={ShoppingBag}
+              isDark={isDark}
+              activeColor={colors.navActive}
+              activeBgColor={colors.navActiveBg}
+            />
           ),
         }}
       />
@@ -200,28 +437,24 @@ export function BottomTabNavigator() {
         name="Finance"
         component={FinanceScreen}
         options={{
-          tabBarLabel: 'Keuangan',
+          tabBarLabel: ({ focused }) => (
+            <AnimatedTabLabel
+              label="Keuangan"
+              focused={focused}
+              activeColor={colors.navActive}
+              inactiveColor={colors.navInactive}
+            />
+          ),
           tabBarIcon: ({ color, size, focused }) => (
-            <View
-              style={[
-                styles.iconWrapper,
-                focused && [
-                  styles.iconWrapperActive,
-                  {
-                    backgroundColor: colors.navActiveBg,
-                    borderColor: isDark
-                      ? 'rgba(209, 245, 232, 0.3)'
-                      : 'rgba(64, 145, 108, 0.3)',
-                  },
-                ],
-              ]}
-            >
-              <Wallet
-                color={focused ? colors.navActive : color}
-                size={focused ? size + 1 : size}
-                strokeWidth={focused ? 2.4 : 1.8}
-              />
-            </View>
+            <AnimatedTabIcon
+              focused={focused}
+              color={color}
+              size={size}
+              icon={Wallet}
+              isDark={isDark}
+              activeColor={colors.navActive}
+              activeBgColor={colors.navActiveBg}
+            />
           ),
         }}
       />
@@ -229,28 +462,24 @@ export function BottomTabNavigator() {
         name="Profile"
         component={ProfileScreen}
         options={{
-          tabBarLabel: 'Profil Toko',
+          tabBarLabel: ({ focused }) => (
+            <AnimatedTabLabel
+              label="Profil"
+              focused={focused}
+              activeColor={colors.navActive}
+              inactiveColor={colors.navInactive}
+            />
+          ),
           tabBarIcon: ({ color, size, focused }) => (
-            <View
-              style={[
-                styles.iconWrapper,
-                focused && [
-                  styles.iconWrapperActive,
-                  {
-                    backgroundColor: colors.navActiveBg,
-                    borderColor: isDark
-                      ? 'rgba(209, 245, 232, 0.3)'
-                      : 'rgba(64, 145, 108, 0.3)',
-                  },
-                ],
-              ]}
-            >
-              <UserRound
-                color={focused ? colors.navActive : color}
-                size={focused ? size + 1 : size}
-                strokeWidth={focused ? 2.4 : 1.8}
-              />
-            </View>
+            <AnimatedTabIcon
+              focused={focused}
+              color={color}
+              size={size}
+              icon={UserRound}
+              isDark={isDark}
+              activeColor={colors.navActive}
+              activeBgColor={colors.navActiveBg}
+            />
           ),
         }}
       />
@@ -259,20 +488,55 @@ export function BottomTabNavigator() {
       <Tab.Screen name="Inventory" component={InventoryScreen} options={hiddenTabOption} />
       <Tab.Screen name="Promotions" component={PromotionsScreen} options={hiddenTabOption} />
       <Tab.Screen name="Analytics" component={AnalyticsScreen} options={hiddenTabOption} />
+      <Tab.Screen name="Invoices" component={InvoicesScreen} options={hiddenTabOption} />
     </Tab.Navigator>
   );
 }
 
 const styles = StyleSheet.create({
+  iconContainer: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+    marginBottom: 0,
+  },
+  activePill: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1.2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+    shadowColor: '#40916C',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.20,
+    shadowRadius: 6,
+    elevation: 3,
+  },
   iconWrapper: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
   iconWrapperActive: {
     borderWidth: 1,
+  },
+  labelContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 1,
+  },
+  tabLabelText: {
+    fontSize: 9.5,
+    fontWeight: '700',
+    letterSpacing: 0.15,
+    textAlign: 'center',
+    lineHeight: 12,
   },
   tabTopGlassSheen: {
     position: 'absolute',
@@ -280,5 +544,21 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 1.5,
+  },
+  tabBarBackgroundWrapper: {
+    borderRadius: 36,
+    overflow: 'hidden',
+  },
+  glassInnerBorder: {
+    borderRadius: 36,
+    borderWidth: 1,
+  },
+  pillTopSheen: {
+    position: 'absolute',
+    top: 2.5,
+    width: 18,
+    height: 2,
+    borderRadius: 2,
+    alignSelf: 'center',
   },
 });

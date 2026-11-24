@@ -35,13 +35,13 @@ export const Card: React.FC<CardProps> = ({
     switch (variant) {
       case 'whiteGlass':
         return {
-          backgroundColor: isDark ? 'rgba(22, 58, 38, 0.65)' : '#FFFFFF',
+          backgroundColor: isDark ? 'rgba(18, 48, 30, 0.72)' : 'rgba(255, 255, 255, 0.82)',
           borderColor: bordered
             ? isDark
-              ? 'rgba(209, 245, 232, 0.20)'
-              : '#DDE8E0'
+              ? 'rgba(209, 245, 232, 0.22)'
+              : 'rgba(255, 255, 255, 0.92)'
             : 'transparent',
-          borderWidth: bordered ? 1.5 : 0,
+          borderWidth: bordered ? 1.2 : 0,
         };
       case 'greenGlass':
         return {
@@ -140,14 +140,14 @@ export const GreenGlassPanel: React.FC<CardProps> = (props) => (
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 20,
+    borderRadius: 22,
     padding: 16,
     position: 'relative',
     overflow: 'hidden',
-    shadowColor: '#183326',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
+    shadowColor: '#2D6A4F',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.07,
+    shadowRadius: 14,
     elevation: 2,
   },
   sheenLine: {

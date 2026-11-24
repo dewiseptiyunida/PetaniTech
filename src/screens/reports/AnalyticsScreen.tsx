@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   StyleSheet,
   Text,
@@ -12,10 +12,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { analyticsService } from '@/services/analyticsService';
 import { AnalyticsSummary } from '@/types';
 import { Card } from '@/components/cards/Card';
-import { StatCard } from '@/components/cards/StatCard';
 import { Badge } from '@/components/common/Badge';
 import { formatRupiah, formatNumber } from '@/constants';
-import { colors } from '@/theme/colors';
+import { typography } from '@/theme/typography';
 import { useTheme } from '@/theme';
 import { useBottomTabSpace } from '@/navigation/hooks';
 import { FadeInUp } from '@/components/common/Motion';
@@ -25,25 +24,102 @@ import {
   ShoppingCart,
   DollarSign,
   BarChart3,
+  ArrowUpRight,
+  PackageCheck,
+  Calendar,
+  Sparkles,
+  RotateCw,
+  Settings,
 } from 'lucide-react-native';
+import { useNavigation } from '@react-navigation/native';
+import { PressableScale } from '@/components/common/Motion';
 
 export function AnalyticsScreen() {
-  const { themeColors, isDarkMode } = useTheme();
+  const navigation = useNavigation<any>();
+  const { colors: themeColors, isDark } = useTheme();
   const bottomSpace = useBottomTabSpace(28);
   const [data, setData] = useState<AnalyticsSummary | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [timeframe, setTimeframe] = useState<'daily' | 'weekly' | 'monthly'>('daily');
   const [metricView, setMetricView] = useState<'revenue' | 'orders'>('revenue');
+  const [selectedBarIdx, setSelectedBarIdx] = useState<number | null>(null);
+
+  const fetchAnalyticsData = async () => {
+    try {
+      const res = await analyticsService.getAnalytics();
+      setData(res);
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
   useEffect(() => {
-    analyticsService.getAnalytics().then(setData);
+    let isMounted = true;
+    analyticsService.getAnalytics().then((res) => {
+      if (isMounted) {
+        setData(res);
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
   }, []);
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      await fetchAnalyticsData();
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  const handleTimeframeChange = (t: 'daily' | 'weekly' | 'monthly') => {
+    setTimeframe(t);
+    setSelectedBarIdx(null);
+  };
+
+  const handleMetricChange = (m: 'revenue' | 'orders') => {
+    setMetricView(m);
+    setSelectedBarIdx(null);
+  };
+
+  const currentChartData = useMemo(() => {
+    if (!data) return [];
+    return timeframe === 'daily'
+      ? data.dailyData
+      : timeframe === 'weekly'
+      ? data.weeklyData
+      : data.monthlyData;
+  }, [data, timeframe]);
+
+  const maxVal = useMemo(() => {
+    if (!currentChartData.length) return 1;
+    return Math.max(
+      ...currentChartData.map((d) => (metricView === 'revenue' ? d.penjualan : d.pesanan)),
+      1
+    );
+  }, [currentChartData, metricView]);
+
+  const totalProductsSold = useMemo(() => {
+    if (!data?.topProducts) return 0;
+    return data.topProducts.reduce((sum, p) => sum + p.soldCount, 0);
+  }, [data]);
 
   if (!data) {
     return (
-      <SafeAreaView style={[styles.safeArea, { backgroundColor: themeColors.background }]}>
+      <SafeAreaView
+        style={[styles.safeArea, { backgroundColor: isDark ? themeColors.background : '#FAF9F6' }]}
+        edges={['top']}
+      >
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={themeColors.primary} />
-          <Text style={[styles.loadingText, { color: themeColors.textSecondary }]}>
+          <Text
+            style={[
+              styles.loadingText,
+              { color: isDark ? themeColors.textSecondary : '#64746A' },
+            ]}
+          >
             Memuat analitik performa toko...
           </Text>
         </View>
@@ -51,246 +127,701 @@ export function AnalyticsScreen() {
     );
   }
 
-  const currentChartData =
-    timeframe === 'daily'
-      ? data.dailyData
-      : timeframe === 'weekly'
-      ? data.weeklyData
-      : data.monthlyData;
+  const formatBarValue = (val: number) => {
+    if (metricView === 'orders') return `${val}`;
+    if (val >= 1000000) {
+      const millions = val / 1000000;
+      return millions % 1 === 0 ? `${millions}jt` : `${millions.toFixed(1)}jt`;
+    }
+    if (val >= 1000) {
+      return `${Math.round(val / 1000)}rb`;
+    }
+    return `${val}`;
+  };
 
-  const maxVal = Math.max(
-    ...currentChartData.map((d) => (metricView === 'revenue' ? d.penjualan : d.pesanan)),
-    1
-  );
+  const periodDescription =
+    timeframe === 'daily'
+      ? '7 Hari Terakhir'
+      : timeframe === 'weekly'
+      ? '4 Minggu Terakhir'
+      : '6 Bulan Terakhir';
+
+  const selectedItemData =
+    selectedBarIdx !== null && currentChartData[selectedBarIdx]
+      ? currentChartData[selectedBarIdx]
+      : null;
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: themeColors.background }]} edges={['top']}>
-      {/* Header */}
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: isDark ? themeColors.background : '#FAF9F6' }]}
+      edges={['top']}
+    >
+      {/* 1. Subtle Botanical Canvas Gradient Background */}
       <LinearGradient
-        colors={themeColors.headerGradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 1 }}
-        style={styles.header}
+        colors={themeColors.gradients.main}
+        locations={[0, 0.22, 0.55, 1]}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
+
+      {/* 2. Soft Ambient Mint Orb */}
+      <View
+        style={[
+          styles.decorativeOrbTopRight,
+          {
+            borderColor: isDark ? 'rgba(209, 245, 232, 0.12)' : 'rgba(64, 145, 108, 0.06)',
+          },
+        ]}
+        pointerEvents="none"
       >
-        <View style={styles.titleCol}>
-          <Text style={[styles.screenTitle, { color: themeColors.textPrimary }]}>Performa Toko</Text>
-          <Text style={[styles.screenSubtitle, { color: themeColors.textSecondary }]}>
-            Metrik penjualan produk pertanian dan konversi pembeli mitra
-          </Text>
+        <LinearGradient
+          colors={
+            isDark
+              ? ['rgba(209, 245, 232, 0.18)', 'rgba(64, 145, 108, 0.04)', 'transparent']
+              : ['rgba(209, 245, 232, 0.40)', 'rgba(255, 255, 255, 0.15)', 'transparent']
+          }
+          start={{ x: 0.2, y: 0.2 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+      </View>
+
+      {/* 3. Screen Header — Soft Organic Bubble Header (Consistent with Finance & Orders) */}
+      <FadeInUp delay={0}>
+        <View
+          style={[
+            styles.bubbleHeroHeader,
+            {
+              backgroundColor: isDark ? 'rgba(20, 52, 35, 0.95)' : '#FFFFFF',
+              borderBottomColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DCEAE1',
+            },
+          ]}
+        >
+          {/* Subtle curved inner gradient */}
+          <LinearGradient
+            colors={
+              isDark
+                ? ['rgba(25, 68, 45, 0.96)', 'rgba(16, 44, 29, 0.98)']
+                : ['#FFFFFF', '#F4FAF6']
+            }
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+
+          {/* Organic Background Bubble Accent in Header */}
+          <View
+            style={[
+              styles.headerDecorBubble,
+              {
+                backgroundColor: isDark
+                  ? 'rgba(209, 245, 232, 0.05)'
+                  : 'rgba(64, 145, 108, 0.04)',
+                borderColor: isDark
+                  ? 'rgba(209, 245, 232, 0.10)'
+                  : 'rgba(64, 145, 108, 0.07)',
+              },
+            ]}
+            pointerEvents="none"
+          />
+
+          {/* Top Hairline Sheen Line */}
+          <View
+            style={[
+              styles.sheenLine,
+              {
+                backgroundColor: isDark
+                  ? 'rgba(255, 255, 255, 0.18)'
+                  : 'rgba(255, 255, 255, 0.95)',
+              },
+            ]}
+          />
+
+          <View style={styles.headerContentRow}>
+            <Text
+              style={[
+                styles.bubbleHeaderTitle,
+                { color: isDark ? '#FFFFFF' : '#183326' },
+              ]}
+              numberOfLines={1}
+            >
+              Analisis Penjualan
+            </Text>
+
+            <View style={styles.headerBubbleActions}>
+              <PressableScale
+                onPress={() => navigation.navigate('Profile')}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                style={[
+                  styles.headerBubbleBtn,
+                  {
+                    backgroundColor: isDark ? 'rgba(209, 245, 232, 0.12)' : '#FFFFFF',
+                    borderColor: isDark ? 'rgba(209, 245, 232, 0.22)' : '#D8E5DC',
+                  },
+                ]}
+                accessibilityLabel="Pengaturan Toko"
+              >
+                <Settings size={18} color={isDark ? themeColors.mint : themeColors.primary} />
+              </PressableScale>
+
+              <PressableScale
+                onPress={handleRefresh}
+                disabled={isRefreshing}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                style={[
+                  styles.headerBubbleBtn,
+                  {
+                    backgroundColor: isDark ? 'rgba(209, 245, 232, 0.12)' : '#FFFFFF',
+                    borderColor: isDark ? 'rgba(209, 245, 232, 0.22)' : '#D8E5DC',
+                  },
+                ]}
+                accessibilityLabel="Segarkan data analisis"
+              >
+                {isRefreshing ? (
+                  <ActivityIndicator size="small" color={isDark ? themeColors.mint : themeColors.primary} />
+                ) : (
+                  <RotateCw size={18} color={isDark ? themeColors.mint : themeColors.primary} />
+                )}
+              </PressableScale>
+            </View>
+          </View>
         </View>
-      </LinearGradient>
+      </FadeInUp>
 
       <ScrollView
         contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomSpace }]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Timeframe Switcher */}
+        {/* Filter Periode / Timeframe Switcher */}
         <FadeInUp delay={40}>
           <View
             style={[
               styles.timeframeRow,
               {
-                backgroundColor: themeColors.cardBackground,
-                borderColor: themeColors.cardBorder,
+                backgroundColor: isDark ? 'rgba(22, 58, 38, 0.72)' : '#FFFFFF',
+                borderColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DDE8E0',
               },
             ]}
           >
-            {(['daily', 'weekly', 'monthly'] as const).map((t) => (
-              <TouchableOpacity
-                key={t}
-                onPress={() => setTimeframe(t)}
-                style={[
-                  styles.timeframeBtn,
-                  timeframe === t && { backgroundColor: themeColors.primary },
-                ]}
-                activeOpacity={0.75}
-              >
-                <Text
+            {(['daily', 'weekly', 'monthly'] as const).map((t) => {
+              const isActive = timeframe === t;
+              return (
+                <TouchableOpacity
+                  key={t}
+                  onPress={() => handleTimeframeChange(t)}
                   style={[
-                    styles.timeframeBtnText,
-                    { color: themeColors.textSecondary },
-                    timeframe === t && styles.timeframeBtnTextActive,
+                    styles.timeframeBtn,
+                    isActive && {
+                      backgroundColor: themeColors.primary,
+                      shadowColor: '#183326',
+                      shadowOffset: { width: 0, height: 2 },
+                      shadowOpacity: 0.15,
+                      shadowRadius: 4,
+                      elevation: 2,
+                    },
                   ]}
+                  activeOpacity={0.75}
                 >
-                  {t === 'daily' ? 'Harian (7 Hari)' : t === 'weekly' ? 'Mingguan' : 'Bulanan'}
-                </Text>
-              </TouchableOpacity>
-            ))}
+                  <Text
+                    style={[
+                      styles.timeframeBtnText,
+                      { color: isDark ? '#D1F5E8' : '#64746A' },
+                      isActive && styles.timeframeBtnTextActive,
+                    ]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.85}
+                  >
+                    {t === 'daily' ? 'Harian (7 Hari)' : t === 'weekly' ? 'Mingguan' : 'Bulanan'}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </FadeInUp>
 
-        {/* 4 Summary Stat Cards */}
+        {/* 4 Summary Stat Cards — Responsive 2x2 Grid with Protected Text Layout */}
         <FadeInUp delay={80}>
           <View style={styles.statsRow}>
-            <StatCard
-              title="Total Pendapatan"
-              value={formatRupiah(data.summary.totalOrders * data.summary.averageOrderValue)}
-              icon={DollarSign}
-              iconBgColor={isDarkMode ? 'rgba(64,145,108,0.2)' : '#EAF4EE'}
-              iconColor={themeColors.accent}
-              trend={{ value: '+18.4%', isPositive: true }}
-              style={styles.statCardHalf}
-            />
-            <StatCard
-              title="Total Pesanan"
-              value={`${data.summary.totalOrders} Pesanan`}
-              icon={ShoppingCart}
-              iconBgColor={isDarkMode ? 'rgba(37,99,235,0.18)' : '#EFF6FF'}
-              iconColor="#3B82F6"
-              trend={{ value: '+12%', isPositive: true }}
-              style={styles.statCardHalf}
-            />
+            {/* Card 1: Total Penjualan */}
+            <Card
+              style={[
+                styles.statCardCustom,
+                {
+                  backgroundColor: isDark ? 'rgba(22, 58, 38, 0.72)' : '#FFFFFF',
+                  borderColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DDE8E0',
+                },
+              ]}
+            >
+              <View style={styles.statCardTop}>
+                <View
+                  style={[
+                    styles.statIconBox,
+                    {
+                      backgroundColor: isDark ? 'rgba(64,145,108,0.25)' : '#EAF4EE',
+                    },
+                  ]}
+                >
+                  <DollarSign size={18} color={isDark ? '#D1F5E8' : themeColors.primary} />
+                </View>
+                <View
+                  style={[
+                    styles.trendBadge,
+                    {
+                      backgroundColor: isDark ? 'rgba(64,145,108,0.20)' : '#EAF5EE',
+                      borderColor: isDark ? 'rgba(209, 245, 232, 0.25)' : '#CBE5D4',
+                    },
+                  ]}
+                >
+                  <ArrowUpRight size={11} color={isDark ? '#ECF39E' : themeColors.primaryDark} />
+                  <Text
+                    style={[
+                      styles.trendBadgeText,
+                      { color: isDark ? '#ECF39E' : themeColors.primaryDark },
+                    ]}
+                  >
+                    +18.4%
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.statTextCol}>
+                <Text
+                  style={[styles.statCardLabel, { color: isDark ? '#8BA899' : '#64746A' }]}
+                  numberOfLines={1}
+                >
+                  Total Penjualan
+                </Text>
+                <Text
+                  style={[styles.statCardValue, { color: isDark ? '#FFFFFF' : '#183326' }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.75}
+                >
+                  {formatRupiah(data.summary.totalOrders * data.summary.averageOrderValue)}
+                </Text>
+                <Text
+                  style={[styles.statCardSub, { color: isDark ? '#D1F5E8' : '#7E9180' }]}
+                  numberOfLines={1}
+                >
+                  Rata-rata {formatRupiah(data.summary.averageOrderValue)}/order
+                </Text>
+              </View>
+            </Card>
+
+            {/* Card 2: Jumlah Transaksi */}
+            <Card
+              style={[
+                styles.statCardCustom,
+                {
+                  backgroundColor: isDark ? 'rgba(22, 58, 38, 0.72)' : '#FFFFFF',
+                  borderColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DDE8E0',
+                },
+              ]}
+            >
+              <View style={styles.statCardTop}>
+                <View
+                  style={[
+                    styles.statIconBox,
+                    {
+                      backgroundColor: isDark ? 'rgba(37,99,235,0.22)' : '#EFF6FF',
+                    },
+                  ]}
+                >
+                  <ShoppingCart size={18} color="#3B82F6" />
+                </View>
+                <View
+                  style={[
+                    styles.trendBadge,
+                    {
+                      backgroundColor: isDark ? 'rgba(37,99,235,0.18)' : '#EFF6FF',
+                      borderColor: isDark ? 'rgba(59,130,246,0.30)' : '#BFDBFE',
+                    },
+                  ]}
+                >
+                  <ArrowUpRight size={11} color="#3B82F6" />
+                  <Text style={[styles.trendBadgeText, { color: '#3B82F6' }]}>+12%</Text>
+                </View>
+              </View>
+
+              <View style={styles.statTextCol}>
+                <Text
+                  style={[styles.statCardLabel, { color: isDark ? '#8BA899' : '#64746A' }]}
+                  numberOfLines={1}
+                >
+                  Jumlah Transaksi
+                </Text>
+                <Text
+                  style={[styles.statCardValue, { color: isDark ? '#FFFFFF' : '#183326' }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
+                  {data.summary.totalOrders} Pesanan
+                </Text>
+                <Text
+                  style={[styles.statCardSub, { color: isDark ? '#D1F5E8' : '#7E9180' }]}
+                  numberOfLines={1}
+                >
+                  {periodDescription}
+                </Text>
+              </View>
+            </Card>
           </View>
         </FadeInUp>
 
         <FadeInUp delay={120}>
           <View style={styles.statsRow}>
-            <StatCard
-              title="Pengunjung Toko"
-              value={formatNumber(data.summary.totalVisitors)}
-              icon={Users}
-              iconBgColor={isDarkMode ? 'rgba(217,119,6,0.18)' : '#FFFBEB'}
-              iconColor="#F59E0B"
-              trend={{ value: '+24%', isPositive: true }}
-              style={styles.statCardHalf}
-            />
-            <StatCard
-              title="Tingkat Konversi"
-              value={`${data.summary.conversionRate}%`}
-              icon={TrendingUp}
-              iconBgColor={isDarkMode ? 'rgba(64,145,108,0.2)' : '#EAF4EE'}
-              iconColor={themeColors.accent}
-              trend={{ value: '+1.8%', isPositive: true }}
-              style={styles.statCardHalf}
-            />
+            {/* Card 3: Produk Terjual (Dari data topProducts aktual) */}
+            <Card
+              style={[
+                styles.statCardCustom,
+                {
+                  backgroundColor: isDark ? 'rgba(22, 58, 38, 0.72)' : '#FFFFFF',
+                  borderColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DDE8E0',
+                },
+              ]}
+            >
+              <View style={styles.statCardTop}>
+                <View
+                  style={[
+                    styles.statIconBox,
+                    {
+                      backgroundColor: isDark ? 'rgba(144,169,85,0.25)' : '#F2F7ED',
+                    },
+                  ]}
+                >
+                  <PackageCheck size={18} color={isDark ? '#ECF39E' : '#40916C'} />
+                </View>
+                <View
+                  style={[
+                    styles.trendBadge,
+                    {
+                      backgroundColor: isDark ? 'rgba(144,169,85,0.20)' : '#F2F7ED',
+                      borderColor: isDark ? 'rgba(236,243,158,0.30)' : '#D6E6CC',
+                    },
+                  ]}
+                >
+                  <Sparkles size={11} color={isDark ? '#ECF39E' : themeColors.primaryDark} />
+                  <Text
+                    style={[
+                      styles.trendBadgeText,
+                      { color: isDark ? '#ECF39E' : themeColors.primaryDark },
+                    ]}
+                  >
+                    Katalog
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.statTextCol}>
+                <Text
+                  style={[styles.statCardLabel, { color: isDark ? '#8BA899' : '#64746A' }]}
+                  numberOfLines={1}
+                >
+                  Produk Terjual
+                </Text>
+                <Text
+                  style={[styles.statCardValue, { color: isDark ? '#FFFFFF' : '#183326' }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
+                  {formatNumber(totalProductsSold)} Pcs
+                </Text>
+                <Text
+                  style={[styles.statCardSub, { color: isDark ? '#D1F5E8' : '#7E9180' }]}
+                  numberOfLines={1}
+                >
+                  Dari produk unggulan toko
+                </Text>
+              </View>
+            </Card>
+
+            {/* Card 4: Pengunjung & Konversi */}
+            <Card
+              style={[
+                styles.statCardCustom,
+                {
+                  backgroundColor: isDark ? 'rgba(22, 58, 38, 0.72)' : '#FFFFFF',
+                  borderColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DDE8E0',
+                },
+              ]}
+            >
+              <View style={styles.statCardTop}>
+                <View
+                  style={[
+                    styles.statIconBox,
+                    {
+                      backgroundColor: isDark ? 'rgba(245,158,11,0.22)' : '#FFFBEB',
+                    },
+                  ]}
+                >
+                  <Users size={18} color="#F59E0B" />
+                </View>
+                <View
+                  style={[
+                    styles.trendBadge,
+                    {
+                      backgroundColor: isDark ? 'rgba(245,158,11,0.18)' : '#FFFBEB',
+                      borderColor: isDark ? 'rgba(245,158,11,0.30)' : '#FDE68A',
+                    },
+                  ]}
+                >
+                  <TrendingUp size={11} color="#F59E0B" />
+                  <Text style={[styles.trendBadgeText, { color: '#F59E0B' }]}>
+                    {data.summary.conversionRate}%
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.statTextCol}>
+                <Text
+                  style={[styles.statCardLabel, { color: isDark ? '#8BA899' : '#64746A' }]}
+                  numberOfLines={1}
+                >
+                  Pengunjung Toko
+                </Text>
+                <Text
+                  style={[styles.statCardValue, { color: isDark ? '#FFFFFF' : '#183326' }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
+                  {formatNumber(data.summary.totalVisitors)}
+                </Text>
+                <Text
+                  style={[styles.statCardSub, { color: isDark ? '#D1F5E8' : '#7E9180' }]}
+                  numberOfLines={1}
+                >
+                  Konversi {data.summary.conversionRate}% pembeli
+                </Text>
+              </View>
+            </Card>
           </View>
         </FadeInUp>
 
-        {/* Interactive Bar Chart Card */}
+        {/* Interactive Responsive Bar Chart Card */}
         <FadeInUp delay={160}>
           <Card
             style={[
               styles.chartCard,
               {
-                backgroundColor: themeColors.cardBackground,
-                borderColor: themeColors.cardBorder,
+                backgroundColor: isDark ? 'rgba(22, 58, 38, 0.72)' : '#FFFFFF',
+                borderColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DDE8E0',
               },
             ]}
           >
-          <View style={styles.chartHeader}>
-            <View>
-              <Text style={[styles.chartTitle, { color: themeColors.textPrimary }]}>
-                Grafik Tren Penjualan
-              </Text>
-              <Text style={[styles.chartSub, { color: themeColors.textMuted }]}>
-                {metricView === 'revenue' ? 'Omset Penjualan (Rp)' : 'Volume Jumlah Pesanan'}
-              </Text>
-            </View>
-
-            <View
-              style={[
-                styles.metricSwitchRow,
-                {
-                  backgroundColor: isDarkMode
-                    ? 'rgba(255,255,255,0.08)'
-                    : '#F0F5F1',
-                },
-              ]}
-            >
-              <TouchableOpacity
-                onPress={() => setMetricView('revenue')}
-                style={[
-                  styles.metricSwitchChip,
-                  metricView === 'revenue' && {
-                    backgroundColor: isDarkMode ? themeColors.surface : '#FFFFFF',
-                  },
-                ]}
-                activeOpacity={0.75}
-              >
-                <Text
-                  style={[
-                    styles.metricSwitchText,
-                    { color: themeColors.textMuted },
-                    metricView === 'revenue' && {
-                      color: themeColors.textPrimary,
-                      fontWeight: '700',
-                    },
-                  ]}
-                >
-                  Omset
+            {/* Chart Header with Metric Selector */}
+            <View style={styles.chartHeader}>
+              <View style={styles.chartHeaderLeft}>
+                <Text style={[styles.chartTitle, { color: isDark ? '#FFFFFF' : '#183326' }]}>
+                  Grafik Tren Penjualan
                 </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => setMetricView('orders')}
-                style={[
-                  styles.metricSwitchChip,
-                  metricView === 'orders' && {
-                    backgroundColor: isDarkMode ? themeColors.surface : '#FFFFFF',
-                  },
-                ]}
-                activeOpacity={0.75}
-              >
-                <Text
-                  style={[
-                    styles.metricSwitchText,
-                    { color: themeColors.textMuted },
-                    metricView === 'orders' && {
-                      color: themeColors.textPrimary,
-                      fontWeight: '700',
-                    },
-                  ]}
-                >
-                  Pesanan
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {/* Bar Chart Visualization */}
-          <View style={styles.barChartContainer}>
-            {currentChartData.map((item, idx) => {
-              const val = metricView === 'revenue' ? item.penjualan : item.pesanan;
-              const barHeightPct = Math.max(14, Math.round((val / maxVal) * 100));
-              const label =
-                'date' in item
-                  ? (item as { date: string }).date
-                  : 'week' in item
-                  ? (item as { week: string }).week
-                  : (item as { month: string }).month;
-
-              return (
-                <View key={idx} style={styles.barColumn}>
-                  <Text style={[styles.barValueText, { color: themeColors.textMuted }]}>
-                    {metricView === 'revenue' ? `${Math.round(val / 1000000)}jt` : val}
-                  </Text>
+                <View style={styles.chartSubRow}>
                   <View
                     style={[
-                      styles.barTrack,
-                      {
-                        backgroundColor: isDarkMode
-                          ? 'rgba(255,255,255,0.08)'
-                          : '#F0F5F1',
+                      styles.legendDot,
+                      { backgroundColor: isDark ? '#ECF39E' : themeColors.primary },
+                    ]}
+                  />
+                  <Text style={[styles.chartSub, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
+                    {metricView === 'revenue' ? 'Omset Penjualan (Rp)' : 'Volume Jumlah Pesanan'} · {periodDescription}
+                  </Text>
+                </View>
+              </View>
+
+              <View
+                style={[
+                  styles.metricSwitchRow,
+                  {
+                    backgroundColor: isDark
+                      ? 'rgba(255, 255, 255, 0.08)'
+                      : '#F0F5F1',
+                  },
+                ]}
+              >
+                <TouchableOpacity
+                  onPress={() => handleMetricChange('revenue')}
+                  style={[
+                    styles.metricSwitchChip,
+                    metricView === 'revenue' && {
+                      backgroundColor: isDark ? themeColors.surface : '#FFFFFF',
+                      shadowColor: '#183326',
+                      shadowOffset: { width: 0, height: 1 },
+                      shadowOpacity: 0.12,
+                      shadowRadius: 2,
+                      elevation: 1,
+                    },
+                  ]}
+                  activeOpacity={0.75}
+                >
+                  <Text
+                    style={[
+                      styles.metricSwitchText,
+                      { color: isDark ? '#8BA899' : '#64746A' },
+                      metricView === 'revenue' && {
+                        color: isDark ? '#FFFFFF' : '#183326',
+                        fontWeight: '700',
                       },
                     ]}
                   >
-                    <View
+                    Omset
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  onPress={() => handleMetricChange('orders')}
+                  style={[
+                    styles.metricSwitchChip,
+                    metricView === 'orders' && {
+                      backgroundColor: isDark ? themeColors.surface : '#FFFFFF',
+                      shadowColor: '#183326',
+                      shadowOffset: { width: 0, height: 1 },
+                      shadowOpacity: 0.12,
+                      shadowRadius: 2,
+                      elevation: 1,
+                    },
+                  ]}
+                  activeOpacity={0.75}
+                >
+                  <Text
+                    style={[
+                      styles.metricSwitchText,
+                      { color: isDark ? '#8BA899' : '#64746A' },
+                      metricView === 'orders' && {
+                        color: isDark ? '#FFFFFF' : '#183326',
+                        fontWeight: '700',
+                      },
+                    ]}
+                  >
+                    Pesanan
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Tap Detail Info Banner */}
+            {selectedItemData ? (
+              <View
+                style={[
+                  styles.selectedBarBanner,
+                  {
+                    backgroundColor: isDark ? 'rgba(64, 145, 108, 0.20)' : '#EAF5EE',
+                    borderColor: isDark ? 'rgba(209, 245, 232, 0.22)' : '#CBE5D4',
+                  },
+                ]}
+              >
+                <Calendar size={13} color={isDark ? '#ECF39E' : themeColors.primary} />
+                <Text style={[styles.selectedBarText, { color: isDark ? '#FFFFFF' : '#183326' }]}>
+                  {'date' in selectedItemData
+                    ? (selectedItemData as { date: string }).date
+                    : 'week' in selectedItemData
+                    ? (selectedItemData as { week: string }).week
+                    : (selectedItemData as { month: string }).month}
+                  : <Text style={{ fontWeight: '800' }}>{formatRupiah(selectedItemData.penjualan)}</Text> ({selectedItemData.pesanan} pesanan)
+                </Text>
+              </View>
+            ) : null}
+
+            {/* Bar Chart Visualization */}
+            <View style={styles.barChartContainer}>
+              {currentChartData.map((item, idx) => {
+                const val = metricView === 'revenue' ? item.penjualan : item.pesanan;
+                const barHeightPct = Math.max(14, Math.round((val / maxVal) * 100));
+                const isSelected = selectedBarIdx === idx;
+                const label =
+                  'date' in item
+                    ? (item as { date: string }).date
+                    : 'week' in item
+                    ? (item as { week: string }).week
+                    : (item as { month: string }).month;
+
+                return (
+                  <TouchableOpacity
+                    key={idx}
+                    style={styles.barColumn}
+                    onPress={() => setSelectedBarIdx(selectedBarIdx === idx ? null : idx)}
+                    activeOpacity={0.75}
+                  >
+                    <Text
                       style={[
-                        styles.barFill,
+                        styles.barValueText,
                         {
-                          height: `${barHeightPct}%`,
-                          backgroundColor: themeColors.accent,
+                          color: isSelected
+                            ? isDark
+                              ? '#ECF39E'
+                              : themeColors.primaryDark
+                            : isDark
+                            ? '#8BA899'
+                            : '#64746A',
+                          fontWeight: isSelected ? '800' : '600',
                         },
                       ]}
-                    />
-                  </View>
-                  <Text style={[styles.barLabelText, { color: themeColors.textSecondary }]}>
-                    {label}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
-        </Card>
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.75}
+                    >
+                      {formatBarValue(val)}
+                    </Text>
+                    <View
+                      style={[
+                        styles.barTrack,
+                        {
+                          backgroundColor: isDark
+                            ? 'rgba(255, 255, 255, 0.06)'
+                            : '#F0F5F1',
+                          borderColor: isSelected
+                            ? isDark
+                              ? '#ECF39E'
+                              : themeColors.primary
+                            : 'transparent',
+                          borderWidth: isSelected ? 1 : 0,
+                        },
+                      ]}
+                    >
+                      <View
+                        style={[
+                          styles.barFill,
+                          {
+                            height: `${barHeightPct}%`,
+                            backgroundColor: isSelected
+                              ? isDark
+                                ? '#ECF39E'
+                                : '#31572C'
+                              : isDark
+                              ? '#40916C'
+                              : themeColors.primary,
+                          },
+                        ]}
+                      />
+                    </View>
+                    <Text
+                      style={[
+                        styles.barLabelText,
+                        {
+                          color: isSelected
+                            ? isDark
+                              ? '#FFFFFF'
+                              : '#183326'
+                            : isDark
+                            ? '#D1F5E8'
+                            : '#64746A',
+                          fontWeight: isSelected ? '800' : '600',
+                        },
+                      ]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.75}
+                    >
+                      {label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </Card>
         </FadeInUp>
 
         {/* Top Selling Products List */}
@@ -299,16 +830,34 @@ export function AnalyticsScreen() {
             style={[
               styles.topProductsCard,
               {
-                backgroundColor: themeColors.cardBackground,
-                borderColor: themeColors.cardBorder,
+                backgroundColor: isDark ? 'rgba(22, 58, 38, 0.72)' : '#FFFFFF',
+                borderColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DDE8E0',
               },
             ]}
           >
             <View style={styles.topProductsHeader}>
-              <BarChart3 size={18} color={themeColors.accent} />
-              <Text style={[styles.topProductsTitle, { color: themeColors.textPrimary }]}>
-                Produk Terlaris Bulan Ini
-              </Text>
+              <View
+                style={[
+                  styles.topProductsIconBadge,
+                  {
+                    backgroundColor: isDark ? 'rgba(64,145,108,0.25)' : '#EAF4EE',
+                  },
+                ]}
+              >
+                <BarChart3 size={16} color={isDark ? '#D1F5E8' : themeColors.primary} />
+              </View>
+              <View style={styles.topProductsTitleCol}>
+                <Text
+                  style={[styles.topProductsTitle, { color: isDark ? '#FFFFFF' : '#183326' }]}
+                >
+                  Produk Terlaris Bulan Ini
+                </Text>
+                <Text
+                  style={[styles.topProductsSubtitle, { color: isDark ? '#8BA899' : '#64746A' }]}
+                >
+                  Berdasarkan volume penjualan dan pendapatan aktual
+                </Text>
+              </View>
             </View>
 
             {data.topProducts.map((prod, idx) => (
@@ -316,35 +865,79 @@ export function AnalyticsScreen() {
                 key={idx}
                 style={[
                   styles.topProductRow,
-                  { borderBottomColor: themeColors.divider },
+                  {
+                    borderBottomColor: isDark
+                      ? 'rgba(255, 255, 255, 0.08)'
+                      : '#F0F5F1',
+                  },
                 ]}
               >
                 <View
                   style={[
                     styles.rankCircle,
                     {
-                      backgroundColor: isDarkMode
-                        ? 'rgba(64,145,108,0.2)'
-                        : '#EAF4EE',
+                      backgroundColor:
+                        idx === 0
+                          ? isDark
+                            ? 'rgba(236, 243, 158, 0.25)'
+                            : '#FEF3C7'
+                          : isDark
+                          ? 'rgba(64,145,108,0.2)'
+                          : '#EAF4EE',
+                      borderColor:
+                        idx === 0
+                          ? isDark
+                            ? 'rgba(236, 243, 158, 0.40)'
+                            : '#FDE68A'
+                          : 'transparent',
+                      borderWidth: idx === 0 ? 1 : 0,
                     },
                   ]}
                 >
-                  <Text style={[styles.rankText, { color: themeColors.accent }]}>
+                  <Text
+                    style={[
+                      styles.rankText,
+                      {
+                        color:
+                          idx === 0
+                            ? isDark
+                              ? '#ECF39E'
+                              : '#D97706'
+                            : isDark
+                            ? '#D1F5E8'
+                            : themeColors.primaryDark,
+                      },
+                    ]}
+                  >
                     {idx + 1}
                   </Text>
                 </View>
 
                 <View style={styles.topProductDetails}>
-                  <Text style={[styles.topProductName, { color: themeColors.textPrimary }]}>
+                  <Text
+                    style={[styles.topProductName, { color: isDark ? '#FFFFFF' : '#183326' }]}
+                    numberOfLines={1}
+                  >
                     {prod.name}
                   </Text>
-                  <Text style={[styles.topProductSub, { color: themeColors.textMuted }]}>
+                  <Text
+                    style={[styles.topProductSub, { color: isDark ? '#8BA899' : '#64746A' }]}
+                    numberOfLines={1}
+                  >
                     {prod.category} · Terjual {prod.soldCount} pcs
                   </Text>
                 </View>
 
                 <View style={styles.topProductRight}>
-                  <Text style={[styles.topProductRevenue, { color: themeColors.accent }]}>
+                  <Text
+                    style={[
+                      styles.topProductRevenue,
+                      { color: isDark ? '#ECF39E' : themeColors.primaryDark },
+                    ]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}
+                  >
                     {formatRupiah(prod.revenue)}
                   </Text>
                   <Badge variant="brand" size="sm">
@@ -363,7 +956,6 @@ export function AnalyticsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FAF9F6',
   },
   loadingContainer: {
     flex: 1,
@@ -372,40 +964,90 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   loadingText: {
-    color: colors.neutral[600],
     fontSize: 13,
-    fontFamily: 'Poppins, sans-serif',
+    fontFamily: typography.fontFamily.regular,
   },
-  header: {
+  decorativeOrbTopRight: {
+    position: 'absolute',
+    top: -80,
+    right: -100,
+    width: 300,
+    height: 300,
+    borderRadius: 150,
+    overflow: 'hidden',
+    borderWidth: 1,
+  },
+  bubbleHeroHeader: {
     paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 8,
+    paddingTop: 10,
+    paddingBottom: 16,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    borderBottomWidth: 1.2,
+    position: 'relative',
+    overflow: 'hidden',
+    shadowColor: '#183326',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.06,
+    shadowRadius: 14,
+    elevation: 4,
   },
-  titleCol: {
-    gap: 2,
+  headerDecorBubble: {
+    position: 'absolute',
+    top: -20,
+    right: 80,
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+    borderWidth: 1,
   },
-  screenTitle: {
-    fontSize: 20,
-    fontWeight: '800',
-    fontFamily: 'Poppins, sans-serif',
-    color: colors.neutral[900],
-    letterSpacing: -0.3,
+  bubbleHeaderTitle: {
+    fontSize: 24,
+    fontFamily: typography.fontFamily.extrabold,
+    letterSpacing: -0.5,
+    flex: 1,
+    minWidth: 0,
   },
-  screenSubtitle: {
-    fontSize: 12,
-    color: colors.neutral[600],
-    fontFamily: 'Poppins, sans-serif',
+  headerBubbleActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flexShrink: 0,
+  },
+  headerBubbleBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#183326',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 1,
+  },
+  sheenLine: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 1.5,
+  },
+  headerContentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
   },
   scrollContent: {
-    padding: 16,
-    paddingBottom: 96,
+    paddingTop: 14,
+    paddingHorizontal: 16,
     gap: 14,
   },
   timeframeRow: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E6EDE7',
     borderRadius: 16,
     padding: 4,
     gap: 4,
@@ -416,14 +1058,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
   },
-  timeframeBtnActive: {
-    backgroundColor: colors.primary.DEFAULT,
-  },
   timeframeBtnText: {
     fontSize: 11,
     fontWeight: '600',
-    fontFamily: 'Poppins, sans-serif',
-    color: colors.neutral[600],
+    fontFamily: typography.fontFamily.semibold,
   },
   timeframeBtnTextActive: {
     color: '#FFFFFF',
@@ -433,37 +1071,98 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
   },
-  statCardHalf: {
+  statCardCustom: {
     flex: 1,
-  },
-  chartCard: {
-    padding: 18,
-    gap: 14,
+    minWidth: 0,
+    padding: 14,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#E6EDE7',
-    backgroundColor: '#FFFFFF',
+    gap: 10,
   },
-  chartHeader: {
+  statCardTop: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 6,
+  },
+  statIconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  trendBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  trendBadgeText: {
+    fontSize: 10,
+    fontWeight: '700',
+    fontFamily: typography.fontFamily.bold,
+  },
+  statTextCol: {
+    gap: 2,
+  },
+  statCardLabel: {
+    fontSize: 11,
+    fontFamily: typography.fontFamily.medium,
+  },
+  statCardValue: {
+    fontSize: 16,
+    fontWeight: '800',
+    fontFamily: typography.fontFamily.bold,
+    letterSpacing: -0.2,
+  },
+  statCardSub: {
+    fontSize: 10,
+    fontFamily: typography.fontFamily.regular,
+    marginTop: 1,
+  },
+  chartCard: {
+    padding: 16,
+    gap: 14,
+    borderRadius: 20,
+    borderWidth: 1,
+  },
+  chartHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  chartHeaderLeft: {
+    flex: 1,
+    minWidth: 0,
+    gap: 3,
   },
   chartTitle: {
     fontSize: 14,
     fontWeight: '700',
-    fontFamily: 'Poppins, sans-serif',
-    color: colors.neutral[900],
+    fontFamily: typography.fontFamily.bold,
+  },
+  chartSubRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  legendDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
   },
   chartSub: {
-    fontSize: 11,
-    fontFamily: 'Poppins, sans-serif',
-    color: colors.neutral[500],
-    marginTop: 1,
+    fontSize: 10.5,
+    fontFamily: typography.fontFamily.regular,
+    flexShrink: 1,
   },
   metricSwitchRow: {
     flexDirection: 'row',
-    backgroundColor: '#F0F5F1',
     borderRadius: 10,
     padding: 2,
     gap: 2,
@@ -473,30 +1172,30 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 8,
   },
-  metricSwitchChipActive: {
-    backgroundColor: '#FFFFFF',
-    shadowColor: '#1B261D',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 2,
-    elevation: 1,
-  },
   metricSwitchText: {
     fontSize: 10,
     fontWeight: '600',
-    fontFamily: 'Poppins, sans-serif',
-    color: colors.neutral[500],
+    fontFamily: typography.fontFamily.semibold,
   },
-  metricSwitchTextActive: {
-    color: colors.primary.dark,
-    fontWeight: '700',
+  selectedBarBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  selectedBarText: {
+    fontSize: 11,
+    fontFamily: typography.fontFamily.regular,
   },
   barChartContainer: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
     height: 160,
-    paddingTop: 24,
+    paddingTop: 16,
     paddingBottom: 4,
   },
   barColumn: {
@@ -505,51 +1204,59 @@ const styles = StyleSheet.create({
     height: '100%',
     justifyContent: 'flex-end',
     gap: 4,
+    minWidth: 0,
   },
   barValueText: {
     fontSize: 9.5,
-    color: colors.neutral[500],
-    fontFamily: 'Poppins, sans-serif',
-    fontWeight: '600',
+    fontFamily: typography.fontFamily.semibold,
   },
   barTrack: {
     width: 22,
     height: 110,
-    backgroundColor: '#F0F5F1',
     borderRadius: 8,
     overflow: 'hidden',
     justifyContent: 'flex-end',
   },
   barFill: {
     width: '100%',
-    backgroundColor: colors.primary.DEFAULT,
-    borderRadius: 8,
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
   },
   barLabelText: {
     fontSize: 9.5,
-    color: colors.neutral[600],
-    fontFamily: 'Poppins, sans-serif',
-    fontWeight: '600',
+    fontFamily: typography.fontFamily.semibold,
   },
   topProductsCard: {
-    padding: 18,
+    padding: 16,
     gap: 12,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#E6EDE7',
-    backgroundColor: '#FFFFFF',
   },
   topProductsHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
     paddingBottom: 4,
+  },
+  topProductsIconBadge: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  topProductsTitleCol: {
+    flex: 1,
+    gap: 1,
   },
   topProductsTitle: {
     fontSize: 14,
     fontWeight: '700',
-    fontFamily: 'Poppins, sans-serif',
-    color: colors.neutral[900],
+    fontFamily: typography.fontFamily.bold,
+  },
+  topProductsSubtitle: {
+    fontSize: 10.5,
+    fontFamily: typography.fontFamily.regular,
   },
   topProductRow: {
     flexDirection: 'row',
@@ -557,45 +1264,42 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F5F1',
   },
   rankCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#EAF4EE',
+    width: 26,
+    height: 26,
+    borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   rankText: {
-    fontSize: 11.5,
+    fontSize: 11,
     fontWeight: '800',
-    fontFamily: 'Poppins, sans-serif',
-    color: colors.primary.dark,
+    fontFamily: typography.fontFamily.bold,
   },
   topProductDetails: {
     flex: 1,
     gap: 2,
+    minWidth: 0,
   },
   topProductName: {
     fontSize: 12.5,
     fontWeight: '700',
-    fontFamily: 'Poppins, sans-serif',
-    color: colors.neutral[900],
+    fontFamily: typography.fontFamily.bold,
   },
   topProductSub: {
     fontSize: 10.5,
-    fontFamily: 'Poppins, sans-serif',
-    color: colors.neutral[500],
+    fontFamily: typography.fontFamily.regular,
   },
   topProductRight: {
     alignItems: 'flex-end',
     gap: 4,
+    flexShrink: 0,
   },
   topProductRevenue: {
     fontSize: 12.5,
     fontWeight: '700',
-    fontFamily: 'Poppins, sans-serif',
-    color: colors.primary.DEFAULT,
+    fontFamily: typography.fontFamily.bold,
   },
 });

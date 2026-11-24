@@ -6,6 +6,8 @@ import {
   ScrollView,
   Image,
   Modal,
+  TouchableOpacity,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -33,6 +35,10 @@ import {
   Boxes,
   X,
   Package,
+  RotateCw,
+  CheckCircle2,
+  AlertTriangle,
+  AlertCircle,
 } from 'lucide-react-native';
 
 const STATUS_TABS: { key: ProductFilterTab; label: string }[] = [
@@ -73,6 +79,16 @@ export function ProductsScreen() {
   // Delete confirmation state
   const [deleteTargetProduct, setDeleteTargetProduct] = useState<Product | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      await fetchProducts();
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
 
   useEffect(() => {
     fetchProducts();
@@ -142,6 +158,11 @@ export function ProductsScreen() {
     }
   };
 
+  const handleOpenAddModal = () => {
+    setEditingProduct(null);
+    setIsAddModalOpen(true);
+  };
+
   const getStatusBadgeVariant = (status: Product['status']): 'brand' | 'warning' | 'danger' | 'neutral' => {
     switch (status) {
       case 'Aktif':
@@ -205,221 +226,344 @@ export function ProductsScreen() {
         />
       </View>
 
-      {/* 3. Screen Header */}
-      <FadeInUp delay={0}>
+      {/* Main Screen ScrollView with Native Sticky Header (Indices [1]) */}
+      <ScrollView
+        style={styles.mainScrollView}
+        contentContainerStyle={[styles.mainScrollContent, { paddingBottom: bottomSpace + 40 }]}
+        showsVerticalScrollIndicator={false}
+        stickyHeaderIndices={[1]}
+      >
+        {/* Child 0: Non-sticky Top Area (Header Bubble & Search Bar scroll away) */}
+        <View style={styles.nonStickyHeaderArea}>
+          {/* 3. Screen Header — Premium Organic Bubble Header */}
+          <FadeInUp delay={0}>
+            <View
+              style={[
+                styles.bubbleHeroHeader,
+                {
+                  backgroundColor: isDark ? 'rgba(20, 52, 35, 0.95)' : '#FFFFFF',
+                  borderBottomColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DCEAE1',
+                },
+              ]}
+            >
+              {/* Subtle curved inner gradient */}
+              <LinearGradient
+                colors={
+                  isDark
+                    ? ['rgba(25, 68, 45, 0.96)', 'rgba(16, 44, 29, 0.98)']
+                    : ['#FFFFFF', '#F2F8F4']
+                }
+                start={{ x: 0.5, y: 0 }}
+                end={{ x: 0.5, y: 1 }}
+                style={StyleSheet.absoluteFill}
+              />
+
+              {/* Organic Background Bubble Accent in Header */}
+              <View
+                style={[
+                  styles.headerDecorBubble,
+                  {
+                    backgroundColor: isDark
+                      ? 'rgba(209, 245, 232, 0.05)'
+                      : 'rgba(64, 145, 108, 0.04)',
+                    borderColor: isDark
+                      ? 'rgba(209, 245, 232, 0.10)'
+                      : 'rgba(64, 145, 108, 0.06)',
+                  },
+                ]}
+                pointerEvents="none"
+              />
+
+              {/* Top Hairline Sheen Line */}
+              <View
+                style={[
+                  styles.sheenLine,
+                  {
+                    backgroundColor: isDark
+                      ? 'rgba(255, 255, 255, 0.18)'
+                      : 'rgba(255, 255, 255, 0.95)',
+                  },
+                ]}
+              />
+
+              {/* Baris 1: Label pill horizontal di kiri & Tombol refresh circular di kanan */}
+              <View style={styles.headerRowOne}>
+                <View
+                  style={[
+                    styles.eyebrowPill,
+                    {
+                      backgroundColor: isDark ? 'rgba(209, 245, 232, 0.12)' : '#EAF5EE',
+                      borderColor: isDark ? 'rgba(209, 245, 232, 0.22)' : '#CDE5D6',
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.eyebrowPillText,
+                      { color: isDark ? themeColors.mint : themeColors.primary },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    KATALOG & PRODUK
+                  </Text>
+                </View>
+
+                <PressableScale
+                  onPress={handleRefresh}
+                  disabled={isRefreshing || isLoading}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  style={[
+                    styles.refreshCircleBtn,
+                    {
+                      backgroundColor: isDark ? 'rgba(209, 245, 232, 0.10)' : '#F2F8F4',
+                      borderColor: isDark ? 'rgba(209, 245, 232, 0.18)' : '#D6E5DC',
+                    },
+                  ]}
+                  accessibilityLabel="Segarkan katalog produk"
+                >
+                  {isRefreshing ? (
+                    <ActivityIndicator size="small" color={isDark ? themeColors.mint : themeColors.primary} />
+                  ) : (
+                    <RotateCw size={15} color={isDark ? themeColors.mint : themeColors.primary} />
+                  )}
+                </PressableScale>
+              </View>
+
+              {/* Baris 2: Judul "Manajemen Produk" */}
+              <Text
+                style={[
+                  styles.bubbleHeaderTitle,
+                  { color: isDark ? '#FFFFFF' : '#143826' },
+                ]}
+              >
+                Manajemen Produk
+              </Text>
+
+              {/* Baris 3: Tombol "Tambah Produk" rata kanan bergradien hijau */}
+              <View style={styles.headerRowFour}>
+                <PressableScale
+                  onPress={handleOpenAddModal}
+                  style={styles.headerAddBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel="Tambah Produk"
+                >
+                  <LinearGradient
+                    colors={themeColors.gradients.button as unknown as [string, string, ...string[]]}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0.8 }}
+                    style={styles.headerAddBtnGradient}
+                  >
+                    <Plus size={14} color="#FFFFFF" strokeWidth={2.5} />
+                    <Text style={styles.headerAddBtnText}>Tambah Produk</Text>
+                  </LinearGradient>
+                </PressableScale>
+              </View>
+            </View>
+          </FadeInUp>
+
+          {/* Search Input Container */}
+          <FadeInUp delay={40}>
+            <View style={styles.searchContainer}>
+              <SearchInput
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                placeholder="Cari nama produk, SKU, kategori..."
+                variant="glass"
+                style={styles.searchBarInput}
+              />
+            </View>
+          </FadeInUp>
+        </View>
+
+        {/* Child 1: STICKY FILTER & STOCK SUMMARY CONTAINER */}
         <View
           style={[
-            styles.header,
+            styles.stickyFilterContainer,
             {
-              backgroundColor: isDark ? 'rgba(22, 58, 38, 0.85)' : '#FFFFFF',
-              borderBottomColor: isDark ? 'rgba(209, 245, 232, 0.14)' : '#DDE8E0',
+              backgroundColor: isDark ? themeColors.background : '#FAF9F6',
+              borderBottomColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DCEAE1',
             },
           ]}
         >
-          {/* Hairline top sheen */}
-          <View
-            style={[
-              styles.sheenLine,
-              {
-                backgroundColor: isDark
-                  ? 'rgba(255, 255, 255, 0.18)'
-                  : 'rgba(255, 255, 255, 0.95)',
-              },
-            ]}
-          />
-          <View style={styles.titleCol}>
-            <Text
-              style={[
-                styles.eyebrow,
-                { color: isDark ? themeColors.mint : themeColors.primary },
-              ]}
-            >
-              INVENTARIS & KATALOG
-            </Text>
-            <Text style={[styles.screenTitle, { color: isDark ? '#FFFFFF' : '#183326' }]}>
-              Katalog Produk
-            </Text>
-            <Text style={[styles.screenSubtitle, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
-              Kelola stok, harga, & varian sarana pertanian
-            </Text>
+          {/* 1. Status Filter Tabs */}
+          <View style={styles.tabsSection}>
+            <FilterChipGroup contentContainerStyle={styles.chipsRowPadding}>
+              {STATUS_TABS.map((tab) => {
+                const isSelected = activeTab === tab.key;
+                return (
+                  <FilterChip
+                    key={tab.key}
+                    label={tab.label}
+                    selected={isSelected}
+                    count={getTabCount(tab.key)}
+                    size="sm"
+                    onPress={() => setActiveTab(tab.key)}
+                  />
+                );
+              })}
+            </FilterChipGroup>
           </View>
 
-          <Button
-            variant="primary"
-            size="sm"
-            leftIcon={<Plus size={15} color="#FFFFFF" />}
-            onPress={() => {
-              setEditingProduct(null);
-              setIsAddModalOpen(true);
-            }}
-          >
-            Tambah
-          </Button>
-        </View>
-      </FadeInUp>
+          {/* 2. Category Filter Chips */}
+          <View style={styles.categorySection}>
+            <FilterChipGroup contentContainerStyle={styles.chipsRowPadding}>
+              {PRODUCT_CATEGORIES.map((cat) => {
+                const isSelected = selectedCategory === cat;
+                return (
+                  <FilterChip
+                    key={cat}
+                    label={cat}
+                    selected={isSelected}
+                    size="sm"
+                    onPress={() => setSelectedCategory(cat)}
+                  />
+                );
+              })}
+            </FilterChipGroup>
+          </View>
 
-      {/* 4. Search and Filter Chips */}
-      <FadeInUp delay={50}>
-        <View style={styles.searchContainer}>
-          <SearchInput
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder="Cari nama produk, SKU, kategori..."
-            variant="glass"
-          />
-        </View>
-
-        {/* Status Filter Tabs */}
-        <View style={styles.tabsSection}>
-          <FilterChipGroup contentContainerStyle={styles.chipsRowPadding}>
-            {STATUS_TABS.map((tab) => {
-              const isSelected = activeTab === tab.key;
-              return (
-                <FilterChip
-                  key={tab.key}
-                  label={tab.label}
-                  selected={isSelected}
-                  count={getTabCount(tab.key)}
-                  size="sm"
-                  onPress={() => setActiveTab(tab.key)}
-                />
-              );
-            })}
-          </FilterChipGroup>
-        </View>
-
-        {/* Category Filter Chips */}
-        <View style={styles.categorySection}>
-          <FilterChipGroup contentContainerStyle={styles.chipsRowPadding}>
-            {PRODUCT_CATEGORIES.map((cat) => {
-              const isSelected = selectedCategory === cat;
-              return (
-                <FilterChip
-                  key={cat}
-                  label={cat}
-                  selected={isSelected}
-                  size="sm"
-                  onPress={() => setSelectedCategory(cat)}
-                />
-              );
-            })}
-          </FilterChipGroup>
-        </View>
-      </FadeInUp>
-
-      {/* 5. Quick Summary KPI Bar */}
-      <FadeInUp delay={90}>
-        <View style={styles.summaryBar}>
-          <View
-            style={[
-              styles.summaryPill,
-              {
-                backgroundColor: isDark ? 'rgba(22, 58, 38, 0.65)' : '#FFFFFF',
-                borderColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DDE8E0',
-              },
-            ]}
-          >
-            <Text style={[styles.summaryLabel, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
-              Total:{' '}
-              <Text style={[styles.summaryValue, { color: isDark ? '#FFFFFF' : '#183326' }]}>
-                {products.length}
-              </Text>
-            </Text>
-            <Text
+          {/* 3. Quick Product KPI Compact Summary Strip */}
+          <View style={styles.summaryBarWrap}>
+            <View
               style={[
-                styles.summaryDivider,
-                { color: isDark ? 'rgba(255,255,255,0.2)' : '#DDE8E0' },
+                styles.summaryStrip,
+                {
+                  backgroundColor: isDark ? 'rgba(20, 52, 35, 0.75)' : '#FFFFFF',
+                  borderColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DCE8E0',
+                },
               ]}
             >
-              |
-            </Text>
-            <Text style={[styles.summaryLabel, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
-              Aktif:{' '}
-              <Text style={[styles.summaryValue, { color: isDark ? '#D1F5E8' : '#31572C' }]}>
-                {activeCount}
-              </Text>
-            </Text>
+              {/* Segment 1: Total */}
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => setActiveTab('all')}
+                style={[
+                  styles.summaryItem,
+                  activeTab === 'all' && (isDark ? styles.summaryItemActiveDark : styles.summaryItemActiveLight),
+                ]}
+              >
+                <View style={[styles.summaryDot, { backgroundColor: isDark ? 'rgba(209, 245, 232, 0.18)' : '#EAF5EE' }]}>
+                  <Package size={11} color={isDark ? themeColors.mint : themeColors.primary} />
+                </View>
+                <View style={styles.summaryTextWrap}>
+                  <Text style={[styles.summaryNum, { color: isDark ? '#FFFFFF' : '#143826' }]}>
+                    {products.length}
+                  </Text>
+                  <Text style={[styles.summaryName, { color: isDark ? '#A7C4B5' : '#64746A' }]}>
+                    Total
+                  </Text>
+                </View>
+              </TouchableOpacity>
 
-            {lowStockCount > 0 ? (
-              <>
-                <Text
-                  style={[
-                    styles.summaryDivider,
-                    { color: isDark ? 'rgba(255,255,255,0.2)' : '#DDE8E0' },
-                  ]}
-                >
-                  |
-                </Text>
-                <Text style={[styles.summaryLabel, { color: '#D97706' }]}>
-                  Menipis:{' '}
-                  <Text style={[styles.summaryValue, { color: '#D97706' }]}>
+              <View style={[styles.summaryDivider, { backgroundColor: isDark ? 'rgba(209, 245, 232, 0.12)' : '#E5EDE7' }]} />
+
+              {/* Segment 2: Aktif */}
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => setActiveTab('active')}
+                style={[
+                  styles.summaryItem,
+                  activeTab === 'active' && (isDark ? styles.summaryItemActiveDark : styles.summaryItemActiveLight),
+                ]}
+              >
+                <View style={[styles.summaryDot, { backgroundColor: isDark ? 'rgba(82, 183, 136, 0.20)' : '#E8F5EE' }]}>
+                  <CheckCircle2 size={11} color={isDark ? '#74C69D' : '#2D6A4F'} />
+                </View>
+                <View style={styles.summaryTextWrap}>
+                  <Text style={[styles.summaryNum, { color: isDark ? '#74C69D' : '#2D6A4F' }]}>
+                    {activeCount}
+                  </Text>
+                  <Text style={[styles.summaryName, { color: isDark ? '#A7C4B5' : '#64746A' }]}>
+                    Aktif
+                  </Text>
+                </View>
+              </TouchableOpacity>
+
+              <View style={[styles.summaryDivider, { backgroundColor: isDark ? 'rgba(209, 245, 232, 0.12)' : '#E5EDE7' }]} />
+
+              {/* Segment 3: Menipis */}
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => setActiveTab('low_stock')}
+                style={[
+                  styles.summaryItem,
+                  activeTab === 'low_stock' && (isDark ? styles.summaryItemActiveDark : styles.summaryItemActiveLight),
+                ]}
+              >
+                <View style={[styles.summaryDot, { backgroundColor: isDark ? 'rgba(245, 158, 11, 0.20)' : '#FEF3C7' }]}>
+                  <AlertTriangle size={11} color="#D97706" />
+                </View>
+                <View style={styles.summaryTextWrap}>
+                  <Text style={[styles.summaryNum, { color: '#D97706' }]}>
                     {lowStockCount}
                   </Text>
-                </Text>
-              </>
-            ) : null}
+                  <Text style={[styles.summaryName, { color: isDark ? '#FCD34D' : '#B45309' }]}>
+                    Menipis
+                  </Text>
+                </View>
+              </TouchableOpacity>
 
-            {outOfStockCount > 0 ? (
-              <>
-                <Text
-                  style={[
-                    styles.summaryDivider,
-                    { color: isDark ? 'rgba(255,255,255,0.2)' : '#DDE8E0' },
-                  ]}
-                >
-                  |
-                </Text>
-                <Text style={[styles.summaryLabel, { color: '#EF4444' }]}>
-                  Habis:{' '}
-                  <Text style={[styles.summaryValue, { color: '#EF4444' }]}>
+              <View style={[styles.summaryDivider, { backgroundColor: isDark ? 'rgba(209, 245, 232, 0.12)' : '#E5EDE7' }]} />
+
+              {/* Segment 4: Habis */}
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => setActiveTab('out_of_stock')}
+                style={[
+                  styles.summaryItem,
+                  activeTab === 'out_of_stock' && (isDark ? styles.summaryItemActiveDark : styles.summaryItemActiveLight),
+                ]}
+              >
+                <View style={[styles.summaryDot, { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.20)' : '#FEE2E2' }]}>
+                  <AlertCircle size={11} color="#EF4444" />
+                </View>
+                <View style={styles.summaryTextWrap}>
+                  <Text style={[styles.summaryNum, { color: '#EF4444' }]}>
                     {outOfStockCount}
                   </Text>
-                </Text>
-              </>
-            ) : null}
+                  <Text style={[styles.summaryName, { color: isDark ? '#FCA5A5' : '#B91C1C' }]}>
+                    Habis
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
-      </FadeInUp>
 
-      {/* 6. Product Cards List */}
-      <ScrollView
-        contentContainerStyle={[styles.listContent, { paddingBottom: bottomSpace }]}
-        showsVerticalScrollIndicator={false}
-      >
-        {isLoading && products.length === 0 ? (
-          <LoadingState message="Memuat katalog produk..." style={styles.loadingState} />
-        ) : products.length === 0 ? (
-          <EmptyState
-            variant="products"
-            title="Tidak Ada Produk"
-            description="Tidak ada produk pertanian yang cocok dengan pencarian atau filter yang dipilih."
-            action={{
-              label: 'Tambah Produk',
-              onPress: () => {
-                setEditingProduct(null);
-                setIsAddModalOpen(true);
-              },
-            }}
-          />
-        ) : (
-          products.map((product, index) => (
-            <FadeInUp key={product.id} delay={110 + Math.min(index, 6) * 35}>
-              <ProductCard
-                product={product}
-                onPress={() => setDetailProduct(product)}
-                onUpdateStock={() => {
-                  setStockModalProduct(product);
-                  setNewStockInput(String(product.stock));
-                }}
-                onEdit={() => {
-                  setEditingProduct(product);
-                  setIsAddModalOpen(true);
-                }}
-                onDelete={() => setDeleteTargetProduct(product)}
-              />
-            </FadeInUp>
-          ))
-        )}
+        {/* Child 2: Product Cards List (Normal scrolling underneath sticky area) */}
+        <View style={styles.listContent}>
+          {isLoading && products.length === 0 ? (
+            <LoadingState message="Memuat katalog produk..." style={styles.loadingState} />
+          ) : products.length === 0 ? (
+            <EmptyState
+              variant="products"
+              title="Tidak Ada Produk"
+              description="Tidak ada produk pertanian yang cocok dengan pencarian atau filter yang dipilih."
+              action={{
+                label: 'Tambah Produk',
+                onPress: handleOpenAddModal,
+              }}
+            />
+          ) : (
+            products.map((product, index) => (
+              <FadeInUp key={product.id} delay={110 + Math.min(index, 6) * 35}>
+                <ProductCard
+                  product={product}
+                  onPress={() => setDetailProduct(product)}
+                  onUpdateStock={() => {
+                    setStockModalProduct(product);
+                    setNewStockInput(String(product.stock));
+                  }}
+                  onEdit={() => {
+                    setEditingProduct(product);
+                    setIsAddModalOpen(true);
+                  }}
+                  onDelete={() => setDeleteTargetProduct(product)}
+                />
+              </FadeInUp>
+            ))
+          )}
+        </View>
       </ScrollView>
 
       {/* DETAIL PRODUK MODAL */}
@@ -686,6 +830,30 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
   },
+  mainScrollView: {
+    flex: 1,
+  },
+  mainScrollContent: {
+    flexGrow: 1,
+  },
+  nonStickyHeaderArea: {
+    width: '100%',
+  },
+  stickyFilterContainer: {
+    width: '100%',
+    paddingTop: 8,
+    paddingBottom: 4,
+    zIndex: 20,
+    elevation: 4,
+    borderBottomWidth: 1,
+    shadowColor: '#183326',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+  },
+  summaryBarWrap: {
+    width: '100%',
+  },
   decorativeOrbTopRight: {
     position: 'absolute',
     top: -80,
@@ -705,16 +873,30 @@ const styles = StyleSheet.create({
     borderRadius: 120,
     overflow: 'hidden',
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  // 1. Header Styles — Premium Organic Bubble Header (4-Row Layout)
+  bubbleHeroHeader: {
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 14,
-    borderBottomWidth: 1,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+    borderBottomWidth: 1.2,
     position: 'relative',
     overflow: 'hidden',
+    shadowColor: '#183326',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.04,
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  headerDecorBubble: {
+    position: 'absolute',
+    top: -18,
+    right: -10,
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+    borderWidth: 1,
   },
   sheenLine: {
     position: 'absolute',
@@ -723,32 +905,88 @@ const styles = StyleSheet.create({
     right: 0,
     height: 1.5,
   },
-  titleCol: {
-    flex: 1,
-    gap: 2,
-    marginRight: 12,
+  headerRowOne: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
   },
-  eyebrow: {
+  eyebrowPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4.5,
+    borderRadius: 20,
+    borderWidth: 1,
+    alignSelf: 'flex-start',
+  },
+  eyebrowPillText: {
     fontSize: 10,
     fontWeight: '700',
     fontFamily: typography.fontFamily.bold,
-    letterSpacing: 1,
+    letterSpacing: 0.9,
   },
-  screenTitle: {
-    fontSize: 20,
+  refreshCircleBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#183326',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03,
+    shadowRadius: 3,
+    elevation: 1,
+  },
+  bubbleHeaderTitle: {
+    fontSize: 24,
     fontWeight: '800',
+    fontFamily: typography.fontFamily.extrabold,
+    letterSpacing: -0.4,
+    lineHeight: 30,
+  },
+  headerRowFour: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+    marginTop: 8,
+  },
+  headerAddBtn: {
+    alignSelf: 'flex-end',
+    borderRadius: 20,
+    overflow: 'hidden',
+    shadowColor: '#2D6A4F',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.16,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  headerAddBtnGradient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    gap: 6,
+  },
+  headerAddBtnText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '700',
     fontFamily: typography.fontFamily.bold,
-    letterSpacing: -0.3,
+    letterSpacing: 0.2,
   },
-  screenSubtitle: {
-    fontSize: 11.5,
-    fontFamily: typography.fontFamily.regular,
-    marginTop: 1,
-  },
+
+  // 2. Search & Filter
   searchContainer: {
     paddingHorizontal: 16,
-    marginTop: 12,
-    marginBottom: 8,
+    marginTop: 10,
+    marginBottom: 6,
+  },
+  searchBarInput: {
+    borderRadius: 16,
+    height: 42,
   },
   tabsSection: {
     marginBottom: 8,
@@ -759,34 +997,65 @@ const styles = StyleSheet.create({
   chipsRowPadding: {
     paddingHorizontal: 16,
   },
-  summaryBar: {
-    paddingHorizontal: 16,
-    marginBottom: 10,
-  },
-  summaryPill: {
+
+  // 3. Compact Horizontal Summary Strip (Responsive 4 Segments on 320dp)
+  summaryStrip: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 14,
+    marginHorizontal: 16,
+    marginBottom: 10,
+    borderRadius: 16,
     borderWidth: 1,
+    paddingVertical: 7,
+    paddingHorizontal: 8,
     shadowColor: '#183326',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
     elevation: 1,
   },
-  summaryLabel: {
-    fontSize: 11.5,
-    fontFamily: typography.fontFamily.medium,
+  summaryItem: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingVertical: 3,
+    borderRadius: 10,
   },
-  summaryValue: {
-    fontWeight: '700',
-    fontFamily: typography.fontFamily.bold,
+  summaryItemActiveDark: {
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+  },
+  summaryItemActiveLight: {
+    backgroundColor: '#F0F8F3',
+  },
+  summaryDot: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  summaryTextWrap: {
+    gap: 1,
+    minWidth: 0,
+  },
+  summaryNum: {
+    fontSize: 13,
+    fontFamily: typography.fontFamily.extrabold,
+    letterSpacing: -0.2,
+  },
+  summaryName: {
+    fontSize: 9.5,
+    fontFamily: typography.fontFamily.semibold,
   },
   summaryDivider: {
-    fontSize: 12,
+    width: 1,
+    height: 20,
+    marginHorizontal: 2,
   },
   listContent: {
     paddingHorizontal: 16,

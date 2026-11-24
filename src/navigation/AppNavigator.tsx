@@ -5,12 +5,14 @@ import { BottomTabNavigator } from '@/navigation/BottomTabNavigator';
 import { RootStackParamList } from '@/navigation/types';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useTheme } from '@/theme';
+import { motion, useReducedMotion } from '@/theme/motion';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export function AppNavigator() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const { isDarkMode, themeColors } = useTheme();
+  const isReduced = useReducedMotion();
 
   const navTheme = {
     ...(isDarkMode ? DarkTheme : DefaultTheme),
@@ -26,7 +28,13 @@ export function AppNavigator() {
 
   return (
     <NavigationContainer theme={navTheme}>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Navigator
+        screenOptions={{
+          headerShown: false,
+          animation: isReduced ? 'none' : 'fade',
+          animationDuration: motion.duration.normal,
+        }}
+      >
         {isAuthenticated ? (
           <Stack.Screen name="Main" component={BottomTabNavigator} />
         ) : (

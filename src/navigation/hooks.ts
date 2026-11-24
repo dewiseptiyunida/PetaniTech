@@ -12,7 +12,7 @@ export type SellerNavigationProp = CompositeNavigationProp<
 
 export const useSellerNavigation = () => useNavigation<SellerNavigationProp>();
 
-export const BOTTOM_TAB_HEIGHT = 66;
+export const BOTTOM_TAB_HEIGHT = 68;
 
 export function useBottomTabSpace(extraPadding = 28): number {
   const insets = useSafeAreaInsets();
