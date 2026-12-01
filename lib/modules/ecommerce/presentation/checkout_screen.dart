@@ -28,11 +28,11 @@ class CheckoutScreen extends StatefulWidget {
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
-  final Color primaryGreen = const Color(0xFF7CB35A);
-  final Color lightGreen = const Color(0xFFE8F1E2);
-  final Color darkGreen = const Color(0xFF5E963F);
-  final Color bgGrey = const Color(0xFFF7F8F6);
-  final Color borderGrey = const Color(0xFFEDEFEB);
+  final Color primaryGreen = const Color(0xFF24613B);
+  final Color lightGreen = const Color(0xFFEAF5EE);
+  final Color darkGreen = const Color(0xFF24613B);
+  final Color bgGrey = const Color(0xFFF2F8F5);
+  final Color borderGrey = const Color(0xFFE2ECE6);
 
   late final CheckoutController _controller;
   late final TextEditingController noteController;
@@ -65,59 +65,89 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: bgGrey,
-    appBar: _buildAppBar(),
-    body: ListView(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 28),
-      children: [
-        _buildAddressSection(),
-        const SizedBox(height: 12),
-        _buildStoreAndProductSection(),
-        const SizedBox(height: 12),
-        _buildShippingSection(),
-        const SizedBox(height: 12),
-        _buildNoteSection(),
-        const SizedBox(height: 12),
-        _buildPaymentSection(),
-        const SizedBox(height: 12),
-        _buildPaymentSummarySection(),
-      ],
+    backgroundColor: const Color(0xFFF2F8F5),
+    body: SafeArea(
+      bottom: false,
+      child: Column(
+        children: [
+          _buildFloatingHeader(),
+          Expanded(
+            child: ListView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+              children: [
+                _buildAddressSection(),
+                const SizedBox(height: 12),
+                _buildStoreAndProductSection(),
+                const SizedBox(height: 12),
+                _buildShippingSection(),
+                const SizedBox(height: 12),
+                _buildNoteSection(),
+                const SizedBox(height: 12),
+                _buildPaymentSection(),
+                const SizedBox(height: 12),
+                _buildPaymentSummarySection(),
+              ],
+            ),
+          ),
+        ],
+      ),
     ),
     bottomNavigationBar: _buildBottomCheckoutBar(),
   );
 
-  PreferredSizeWidget _buildAppBar() => AppBar(
-    backgroundColor: Colors.white,
-    surfaceTintColor: Colors.white,
-    elevation: 0.5,
-    leading: IconButton(
-      onPressed: () => Navigator.pop(context),
-      icon: const Icon(
-        Icons.arrow_back_ios_new_rounded,
-        color: Colors.black87,
-        size: 19,
-      ),
+  Widget _buildFloatingHeader() => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+    child: Row(
+      children: [
+        Material(
+          color: Colors.white,
+          shape: const CircleBorder(side: BorderSide(color: Color(0xFFE2ECE6))),
+          child: InkWell(
+            onTap: () => Navigator.pop(context),
+            customBorder: const CircleBorder(),
+            child: const SizedBox(
+              width: 42,
+              height: 42,
+              child: Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: Color(0xFF163A24),
+                size: 18,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        const Expanded(
+          child: Text(
+            'Checkout Pembelian',
+            style: TextStyle(
+              color: Color(0xFF163A24),
+              fontSize: 19,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+      ],
     ),
-    title: const Text(
-      'Checkout Pembelian',
-      style: TextStyle(
-        color: Colors.black87,
-        fontSize: 18,
-        fontWeight: FontWeight.w800,
-      ),
-    ),
-    centerTitle: true,
   );
 
   Widget _card({
     required Widget child,
-    EdgeInsets padding = const EdgeInsets.all(14),
+    EdgeInsets padding = const EdgeInsets.all(16),
   }) => Container(
     padding: padding,
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: borderGrey),
+      borderRadius: BorderRadius.circular(24),
+      border: Border.all(color: const Color(0xFFE8EFEA)),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.04),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
+        ),
+      ],
     ),
     child: child,
   );
@@ -1010,18 +1040,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             hintText: hint,
             hintStyle: TextStyle(fontSize: 12, color: Colors.grey.shade400),
             filled: true,
-            fillColor: const Color(0xFFF7F8F5),
+            fillColor: const Color(0xFFF2F8F5),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 12,
               vertical: 10,
             ),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(16),
               borderSide: BorderSide(color: borderGrey),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(16),
               borderSide: BorderSide(color: primaryGreen, width: 1.5),
             ),
           ),

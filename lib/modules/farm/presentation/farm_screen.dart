@@ -1,9 +1,7 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
-import 'package:petanitech_mobile/core/app_theme.dart';
 import 'package:petanitech_mobile/data/models/farm_model.dart';
 import 'package:petanitech_mobile/modules/farm/logic/blocs/farm/farm_bloc.dart';
 import 'package:petanitech_mobile/modules/farm/logic/blocs/farm/farm_event.dart';
@@ -28,23 +26,47 @@ class _FarmScreenState extends State<FarmScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF2F8F5),
       appBar: AppBar(
-        title: const Text('Lahan', style: TextStyle(color: Colors.white)),
+        title: const Text(
+          'Lahan',
+          style: TextStyle(
+            color: Color(0xFF163A24),
+            fontWeight: FontWeight.w800,
+          ),
+        ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.add, color: Colors.white),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const FarmCreateScreen()),
-              ).then((_) {
-                Modular.get<FarmBloc>().add(RefreshFarms());
-              });
-            },
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Material(
+              color: Colors.white,
+              shape: const CircleBorder(
+                side: BorderSide(color: Color(0xFFE2ECE6)),
+              ),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const FarmCreateScreen()),
+                  ).then((_) {
+                    Modular.get<FarmBloc>().add(RefreshFarms());
+                  });
+                },
+                child: const SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Icon(Icons.add, color: Color(0xFF24613B)),
+                ),
+              ),
+            ),
           ),
         ],
-        backgroundColor: AppTheme.accentColor,
+        backgroundColor: const Color(0xFFF2F8F5),
+        foregroundColor: const Color(0xFF163A24),
+        surfaceTintColor: const Color(0xFFF2F8F5),
+        elevation: 0,
+        scrolledUnderElevation: 0,
       ),
       body: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -55,9 +77,20 @@ class _FarmScreenState extends State<FarmScreen> {
             TextField(
               decoration: InputDecoration(
                 hintText: 'Cari',
-                prefixIcon: const Icon(Icons.search),
+                prefixIcon: const Icon(Icons.search, color: Color(0xFF24613B)),
+                filled: true,
+                fillColor: Colors.white,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8.0),
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: const BorderSide(color: Color(0xFFE2ECE6)),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: const BorderSide(color: Color(0xFFE2ECE6)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: const BorderSide(color: Color(0xFF24613B)),
                 ),
                 contentPadding: const EdgeInsets.symmetric(vertical: 8.0),
               ),
@@ -75,6 +108,7 @@ class _FarmScreenState extends State<FarmScreen> {
                     },
                     child: PagedGridView(
                       state: state,
+                      padding: const EdgeInsets.only(bottom: 116),
                       fetchNextPage: () {
                         Modular.get<FarmBloc>().add(LoadFarms());
                       },
@@ -90,15 +124,28 @@ class _FarmScreenState extends State<FarmScreen> {
                             (context, item, index) => ItemFarm(
                               title: item.name ?? '',
                               address: item.address ?? '',
-                              size: double.tryParse(item.areaSize ?? '0')?.toStringAsFixed(2) ?? (item.areaSize ?? '0'),
-                              unit: (item.areaUnit != null && item.areaUnit!.isNotEmpty)
-                                  ? (item.areaUnit == 'm2' ? 'm²' : item.areaUnit!)
-                                  : 'm²',
-                              polygon: (item.location?.coordinates != null && item.location!.coordinates!.isNotEmpty)
-                                  ? CoordinateHelper.convertToLatLng(
-                                      item.location!.coordinates![0],
-                                    )
-                                  : [],
+                              size:
+                                  double.tryParse(
+                                    item.areaSize ?? '0',
+                                  )?.toStringAsFixed(2) ??
+                                  (item.areaSize ?? '0'),
+                              unit:
+                                  (item.areaUnit != null &&
+                                          item.areaUnit!.isNotEmpty)
+                                      ? (item.areaUnit == 'm2'
+                                          ? 'm²'
+                                          : item.areaUnit!)
+                                      : 'm²',
+                              polygon:
+                                  (item.location?.coordinates != null &&
+                                          item
+                                              .location!
+                                              .coordinates!
+                                              .isNotEmpty)
+                                      ? CoordinateHelper.convertToLatLng(
+                                        item.location!.coordinates![0],
+                                      )
+                                      : [],
                             ),
                       ),
                     ),

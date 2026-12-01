@@ -42,9 +42,16 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
                 widget.padding ??
                 const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              border: Border.all(color: CupertinoColors.white),
-              color: CupertinoColors.white,
-              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: const Color(0xFFE2ECE6)),
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF163A24).withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -60,7 +67,11 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
                   //         .child
                   //         .toString()
                   //     : widget.hintText,
-                  style: const TextStyle(fontSize: 16),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF163A24),
+                  ),
                 ),
                 AnimatedRotation(
                   duration: const Duration(milliseconds: 200),
@@ -68,7 +79,7 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
                   child: Icon(
                     CupertinoIcons.chevron_down,
                     size: 16,
-                    color: widget.iconColor ?? CupertinoColors.systemGrey,
+                    color: widget.iconColor ?? const Color(0xFF5D6F63),
                   ),
                 ),
               ],
@@ -79,12 +90,13 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
           const SizedBox(height: 4),
           Container(
             decoration: BoxDecoration(
-              color: CupertinoColors.extraLightBackgroundGray,
-              borderRadius: BorderRadius.circular(8),
+              color: const Color(0xFFF2F8F5),
+              border: Border.all(color: const Color(0xFFE2ECE6)),
+              borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: CupertinoColors.systemGrey.withOpacity(0.2),
-                  blurRadius: 6,
+                  color: const Color(0xFF163A24).withValues(alpha: 0.05),
+                  blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),
               ],
@@ -108,9 +120,7 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
                         decoration: BoxDecoration(
                           border: Border(
                             bottom: BorderSide(
-                              color: CupertinoColors.systemGrey.withOpacity(
-                                0.2,
-                              ),
+                              color: const Color(0xFFE2ECE6),
                               width: 0.5,
                             ),
                           ),

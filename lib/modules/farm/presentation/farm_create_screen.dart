@@ -63,9 +63,9 @@ class _FarmCreateScreenState extends State<FarmCreateScreen> {
 
       result.fold(
         (error) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Gagal: $error')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Gagal: $error')));
         },
         (farm) {
           Modular.get<FarmBloc>().add(RefreshFarms());
@@ -76,9 +76,9 @@ class _FarmCreateScreenState extends State<FarmCreateScreen> {
         },
       );
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Terjadi kesalahan: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Terjadi kesalahan: $e')));
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -89,94 +89,152 @@ class _FarmCreateScreenState extends State<FarmCreateScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF2F8F5),
       appBar: AppBar(
-        title: const Text('Tambah Lahan Baru', style: TextStyle(color: Colors.white)),
-        backgroundColor: AppTheme.accentColor,
-        iconTheme: const IconThemeData(color: Colors.white),
+        title: const Text(
+          'Tambah Lahan Baru',
+          style: TextStyle(
+            color: Color(0xFF163A24),
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        backgroundColor: const Color(0xFFF2F8F5),
+        foregroundColor: const Color(0xFF163A24),
+        surfaceTintColor: const Color(0xFFF2F8F5),
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        leading: Padding(
+          padding: const EdgeInsets.all(7),
+          child: Material(
+            color: Colors.white,
+            shape: const CircleBorder(
+              side: BorderSide(color: Color(0xFFE2ECE6)),
+            ),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => Navigator.maybePop(context),
+              child: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: Color(0xFF163A24),
+                size: 18,
+              ),
+            ),
+          ),
+        ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Informasi Lahan',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Masukkan data lahan pertanian Anda untuk mempermudah monitoring',
-              style: TextStyle(fontSize: 13, color: Colors.grey),
-            ),
-            const SizedBox(height: 20),
-            PTTextField(
-              hintText: 'Nama Lahan (mis: Lahan Padi Blok A)',
-              icon: Icons.landscape,
-              controller: _nameController,
-            ),
-            const SizedBox(height: 16),
-            PTTextField(
-              hintText: 'Luas Lahan (mis: 1500 atau 1.5)',
-              icon: Icons.square_foot,
-              keyboardType: TextInputType.number,
-              controller: _areaSizeController,
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              value: _areaUnit,
-              decoration: InputDecoration(
-                prefixIcon: const Padding(
-                  padding: EdgeInsets.all(10),
-                  child: Icon(Icons.straighten, color: AppTheme.accentColor),
-                ),
-                labelText: 'Satuan Luas',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        padding: const EdgeInsets.all(16),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: const Color(0xFFE2ECE6)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
               ),
-              items: const [
-                DropdownMenuItem(value: 'm2', child: Text('Meter Persegi (m²)')),
-                DropdownMenuItem(value: 'ha', child: Text('Hektar (ha)')),
-                DropdownMenuItem(value: 'bata', child: Text('Bata / Tumbak')),
-              ],
-              onChanged: (val) {
-                if (val != null) setState(() => _areaUnit = val);
-              },
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              value: _ownershipType,
-              decoration: InputDecoration(
-                prefixIcon: const Padding(
-                  padding: EdgeInsets.all(10),
-                  child: Icon(Icons.verified_user, color: AppTheme.accentColor),
-                ),
-                labelText: 'Kepemilikan',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Informasi Lahan',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
-              items: const [
-                DropdownMenuItem(value: 'Pribadi', child: Text('Milik Pribadi')),
-                DropdownMenuItem(value: 'Sewa', child: Text('Sewa')),
-                DropdownMenuItem(value: 'Bagi Hasil', child: Text('Bagi Hasil')),
-              ],
-              onChanged: (val) {
-                if (val != null) setState(() => _ownershipType = val);
-              },
-            ),
-            const SizedBox(height: 16),
-            PTTextField(
-              hintText: 'Alamat / Lokasi Lahan (Desa, Kecamatan)',
-              icon: Icons.location_on,
-              controller: _addressController,
-            ),
-            const SizedBox(height: 32),
-            _isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : PTButton(
+              const SizedBox(height: 6),
+              const Text(
+                'Masukkan data lahan pertanian Anda untuk mempermudah monitoring',
+                style: TextStyle(fontSize: 13, color: Colors.grey),
+              ),
+              const SizedBox(height: 20),
+              PTTextField(
+                hintText: 'Nama Lahan (mis: Lahan Padi Blok A)',
+                icon: Icons.landscape,
+                controller: _nameController,
+              ),
+              const SizedBox(height: 16),
+              PTTextField(
+                hintText: 'Luas Lahan (mis: 1500 atau 1.5)',
+                icon: Icons.square_foot,
+                keyboardType: TextInputType.number,
+                controller: _areaSizeController,
+              ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
+                value: _areaUnit,
+                decoration: InputDecoration(
+                  prefixIcon: const Padding(
+                    padding: EdgeInsets.all(10),
+                    child: Icon(Icons.straighten, color: AppTheme.accentColor),
+                  ),
+                  labelText: 'Satuan Luas',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                items: const [
+                  DropdownMenuItem(
+                    value: 'm2',
+                    child: Text('Meter Persegi (m²)'),
+                  ),
+                  DropdownMenuItem(value: 'ha', child: Text('Hektar (ha)')),
+                  DropdownMenuItem(value: 'bata', child: Text('Bata / Tumbak')),
+                ],
+                onChanged: (val) {
+                  if (val != null) setState(() => _areaUnit = val);
+                },
+              ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
+                value: _ownershipType,
+                decoration: InputDecoration(
+                  prefixIcon: const Padding(
+                    padding: EdgeInsets.all(10),
+                    child: Icon(
+                      Icons.verified_user,
+                      color: AppTheme.accentColor,
+                    ),
+                  ),
+                  labelText: 'Kepemilikan',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                items: const [
+                  DropdownMenuItem(
+                    value: 'Pribadi',
+                    child: Text('Milik Pribadi'),
+                  ),
+                  DropdownMenuItem(value: 'Sewa', child: Text('Sewa')),
+                  DropdownMenuItem(
+                    value: 'Bagi Hasil',
+                    child: Text('Bagi Hasil'),
+                  ),
+                ],
+                onChanged: (val) {
+                  if (val != null) setState(() => _ownershipType = val);
+                },
+              ),
+              const SizedBox(height: 16),
+              PTTextField(
+                hintText: 'Alamat / Lokasi Lahan (Desa, Kecamatan)',
+                icon: Icons.location_on,
+                controller: _addressController,
+              ),
+              const SizedBox(height: 32),
+              _isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : PTButton(
                     label: 'Simpan Lahan',
                     onPressed: _submit,
                     styleBuilder: PrimaryButtonStyleBuilder(),
                   ),
-          ],
+            ],
+          ),
         ),
       ),
     );

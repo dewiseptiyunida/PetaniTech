@@ -7,17 +7,23 @@ class PostItemShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: Colors.grey[300]!,
-      highlightColor: Colors.grey[100]!,
+      baseColor: const Color(0xFFE2ECE6),
+      highlightColor: const Color(0xFFF2F8F5),
       child: Container(
         margin: const EdgeInsets.only(
           top: 8.0,
           bottom: 8.0,
           left: 16.0,
           right: 16.0,
-        ).copyWith(top: 16.0, bottom: 16.0),
+        ).copyWith(top: 8.0, bottom: 8.0),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFE2ECE6)),
+        ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(vertical: 4),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -30,7 +36,7 @@ class PostItemShimmer extends StatelessWidget {
                       height: 30,
                       decoration: BoxDecoration(
                         color: Colors.grey[300],
-                        borderRadius: BorderRadius.circular(7),
+                        borderRadius: BorderRadius.circular(20),
                       ),
                     ),
                     SizedBox(height: 8),

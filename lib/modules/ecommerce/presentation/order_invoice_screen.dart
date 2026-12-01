@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:petanitech_mobile/logic/blocs/user/user_bloc.dart';
 import 'package:printing/printing.dart';
-
+import 'package:intl/intl.dart';
 import '../logic/models/order_model.dart';
 import 'order_invoice_pdf.dart';
 
@@ -12,11 +12,11 @@ class OrderInvoiceScreen extends StatelessWidget {
   const OrderInvoiceScreen({super.key, required this.order});
 
   // Palette warna tema PetaniTech
-  static const Color _primaryGreen = Color(0xFF4A8B2C);
-  static const Color _darkGreen = Color(0xFF2E6020);
-  static const Color _lightGreen = Color(0xFFEAF2E7);
-  static const Color _canvasBg = Color(0xFFF4F6F3);
-  static const Color _cardBorder = Color(0xFFE2E7DF);
+  static const Color _primaryGreen = Color(0xFF24613B);
+  static const Color _darkGreen = Color(0xFF163A24);
+  static const Color _lightGreen = Color(0xFFEAF5EE);
+  static const Color _canvasBg = Color(0xFFF2F8F5);
+  static const Color _cardBorder = Color(0xFFE2ECE6);
   static const Color _tableHeaderBg = Color(0xFFF1F5EE);
   static const Color _dividerColor = Color(0xFFE8ECE5);
   static const Color _textPrimary = Color(0xFF1E231C);
@@ -55,6 +55,17 @@ class OrderInvoiceScreen extends StatelessWidget {
     return null;
   }
 
+  String _generateFileName({required bool thermal}) {
+    final date = DateFormat('yyyyMMdd').format(order.createdAt);
+
+    final shopName = order.shopName.trim().replaceAll(
+      RegExp(r'[\\/:*?"<>|]'),
+      '_',
+    );
+
+    return '${date}_Shopee_${shopName}_${order.id}.pdf';
+  }
+
   // ── CETAK NOTA (BOTTOM SHEET) ──────────────────────────────────
 
   Future<void> _showPrintOptions(BuildContext context) async {
@@ -65,48 +76,49 @@ class OrderInvoiceScreen extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Pilih Format Cetak',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: _textPrimary,
-                ),
+      builder:
+          (sheetContext) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Pilih Format Cetak',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: _textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Pilih ukuran nota yang sesuai dengan kebutuhan Anda',
+                    style: TextStyle(fontSize: 11.5, color: _textSecondary),
+                  ),
+                  const SizedBox(height: 14),
+                  _formatOptionTile(
+                    sheetContext,
+                    context,
+                    thermal: false,
+                    title: 'Dokumen PDF (A4)',
+                    subtitle: '210 × 297 mm',
+                    icon: Icons.picture_as_pdf_outlined,
+                  ),
+                  const SizedBox(height: 10),
+                  _formatOptionTile(
+                    sheetContext,
+                    context,
+                    thermal: true,
+                    title: 'Struk Kasir (Thermal)',
+                    subtitle: 'Lebar 80 mm',
+                    icon: Icons.receipt_long_outlined,
+                  ),
+                ],
               ),
-              const SizedBox(height: 4),
-              const Text(
-                'Pilih ukuran nota yang sesuai dengan kebutuhan Anda',
-                style: TextStyle(fontSize: 11.5, color: _textSecondary),
-              ),
-              const SizedBox(height: 14),
-              _formatOptionTile(
-                sheetContext,
-                context,
-                thermal: false,
-                title: 'Dokumen PDF (A4)',
-                subtitle: '210 × 297 mm',
-                icon: Icons.picture_as_pdf_outlined,
-              ),
-              const SizedBox(height: 10),
-              _formatOptionTile(
-                sheetContext,
-                context,
-                thermal: true,
-                title: 'Struk Kasir (Thermal)',
-                subtitle: 'Lebar 80 mm',
-                icon: Icons.receipt_long_outlined,
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
     );
   }
 
@@ -117,95 +129,98 @@ class OrderInvoiceScreen extends StatelessWidget {
     required String title,
     required String subtitle,
     required IconData icon,
-  }) =>
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: _lightGreen,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: _primaryGreen.withValues(alpha: 0.2)),
+  }) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+    decoration: BoxDecoration(
+      color: _lightGreen,
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: _primaryGreen.withValues(alpha: 0.2)),
+    ),
+    child: Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, color: _primaryGreen, size: 22),
         ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: _textPrimary,
+                ),
               ),
-              child: Icon(icon, color: _primaryGreen, size: 22),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: _textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(fontSize: 10.5, color: _textSecondary),
-                  ),
-                ],
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: const TextStyle(fontSize: 10.5, color: _textSecondary),
               ),
-            ),
-            IconButton(
-              tooltip: 'Simpan PDF',
-              icon: const Icon(Icons.download_rounded, color: _primaryGreen, size: 20),
-              onPressed: () async {
-                Navigator.pop(sheetContext);
-                try {
-                  final bytes = await OrderInvoicePdf.generate(
-                    order,
-                    thermal: thermal,
-                    sellerAddress: _getSellerAddress(),
-                    sellerPhone: _getSellerPhone(),
-                  );
-                  await Printing.sharePdf(
-                    bytes: bytes,
-                    filename: 'nota-${order.id}-${thermal ? 'thermal' : 'a4'}.pdf',
-                  );
-                } catch (error) {
-                  if (pageContext.mounted) _showPrintError(pageContext, error);
-                }
-              },
-            ),
-            IconButton(
-              tooltip: 'Cetak Langsung',
-              icon: const Icon(Icons.print_rounded, color: _primaryGreen, size: 20),
-              onPressed: () async {
-                Navigator.pop(sheetContext);
-                try {
-                  final bytes = await OrderInvoicePdf.generate(
-                    order,
-                    thermal: thermal,
-                    sellerAddress: _getSellerAddress(),
-                    sellerPhone: _getSellerPhone(),
-                  );
-                  await Printing.layoutPdf(
-                    name: 'nota-${order.id}-${thermal ? 'thermal' : 'a4'}.pdf',
-                    onLayout: (_) async => bytes,
-                  );
-                } catch (error) {
-                  if (pageContext.mounted) _showPrintError(pageContext, error);
-                }
-              },
-            ),
-          ],
+            ],
+          ),
         ),
-      );
+        IconButton(
+          tooltip: 'Simpan PDF',
+          icon: const Icon(
+            Icons.download_rounded,
+            color: _primaryGreen,
+            size: 20,
+          ),
+          onPressed: () async {
+            Navigator.pop(sheetContext);
+            try {
+              final bytes = await OrderInvoicePdf.generate(
+                order,
+                thermal: thermal,
+                sellerAddress: _getSellerAddress(),
+                sellerPhone: _getSellerPhone(),
+              );
+              await Printing.sharePdf(
+                bytes: bytes,
+                filename: _generateFileName(thermal: thermal),
+              );
+            } catch (error) {
+              if (pageContext.mounted) _showPrintError(pageContext, error);
+            }
+          },
+        ),
+        IconButton(
+          tooltip: 'Cetak Langsung',
+          icon: const Icon(Icons.print_rounded, color: _primaryGreen, size: 20),
+          onPressed: () async {
+            Navigator.pop(sheetContext);
+            try {
+              final bytes = await OrderInvoicePdf.generate(
+                order,
+                thermal: thermal,
+                sellerAddress: _getSellerAddress(),
+                sellerPhone: _getSellerPhone(),
+              );
+              await Printing.layoutPdf(
+                name: _generateFileName(thermal: thermal),
+                onLayout: (_) async => bytes,
+              );
+            } catch (error) {
+              if (pageContext.mounted) _showPrintError(pageContext, error);
+            }
+          },
+        ),
+      ],
+    ),
+  );
 
   void _showPrintError(BuildContext context, Object error) {
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(content: Text('Nota tidak dapat dibuat: $error')),
-    );
+    ScaffoldMessenger.maybeOf(
+      context,
+    )?.showSnackBar(SnackBar(content: Text('Nota tidak dapat dibuat: $error')));
   }
 
   // ── BUILD UTAMA ────────────────────────────────────────────────
@@ -214,10 +229,11 @@ class OrderInvoiceScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final totalQty = order.items.fold(0, (sum, item) => sum + item.quantity);
     return Scaffold(
-      backgroundColor: _canvasBg,
+      backgroundColor: const Color(0xFFF2F8F5),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           child: Column(
             children: [
               // ══════════════════════════════════════════════════
@@ -228,17 +244,20 @@ class OrderInvoiceScreen extends StatelessWidget {
                 constraints: const BoxConstraints(maxWidth: 720),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: _cardBorder),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: const Color(0xFFE8EFEA)),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.04),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
                     ),
                   ],
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 18,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -254,11 +273,12 @@ class OrderInvoiceScreen extends StatelessWidget {
                                 'assets/images/logo.png',
                                 width: 32,
                                 height: 32,
-                                errorBuilder: (_, __, ___) => const Icon(
-                                  Icons.eco_rounded,
-                                  color: _primaryGreen,
-                                  size: 30,
-                                ),
+                                errorBuilder:
+                                    (_, __, ___) => const Icon(
+                                      Icons.eco_rounded,
+                                      color: _primaryGreen,
+                                      size: 30,
+                                    ),
                               ),
                               const SizedBox(width: 8),
                               const Text(
@@ -286,7 +306,11 @@ class OrderInvoiceScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    const Divider(height: 1, thickness: 1, color: _dividerColor),
+                    const Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: _dividerColor,
+                    ),
                     const SizedBox(height: 16),
 
                     // ── 2. INFORMASI PEMBELI & PENJUAL (2 Kolom) ─
@@ -348,7 +372,10 @@ class OrderInvoiceScreen extends StatelessWidget {
 
                     // ── 3. DETAIL TRANSAKSI (2x2 Grid) ───────────
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       decoration: BoxDecoration(
                         color: _canvasBg,
                         borderRadius: BorderRadius.circular(6),
@@ -376,7 +403,11 @@ class OrderInvoiceScreen extends StatelessWidget {
                           ),
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 8),
-                            child: Divider(height: 1, thickness: 0.6, color: _dividerColor),
+                            child: Divider(
+                              height: 1,
+                              thickness: 0.6,
+                              color: _dividerColor,
+                            ),
                           ),
                           Row(
                             children: [
@@ -390,7 +421,8 @@ class OrderInvoiceScreen extends StatelessWidget {
                               Expanded(
                                 child: _transactionMeta(
                                   'Jasa Kirim',
-                                  '${order.courier} ${order.courierService}'.trim(),
+                                  '${order.courier} ${order.courierService}'
+                                      .trim(),
                                 ),
                               ),
                             ],
@@ -436,13 +468,26 @@ class OrderInvoiceScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            _summaryRow('Subtotal Pesanan', _rupiah(order.productTotal)),
+                            _summaryRow(
+                              'Subtotal Pesanan',
+                              _rupiah(order.productTotal),
+                            ),
                             if (order.shippingCost > 0)
-                              _summaryRow('Biaya Pengiriman', _rupiah(order.shippingCost)),
+                              _summaryRow(
+                                'Biaya Pengiriman',
+                                _rupiah(order.shippingCost),
+                              ),
                             if (order.serviceFee > 0)
-                              _summaryRow('Biaya Layanan', _rupiah(order.serviceFee)),
+                              _summaryRow(
+                                'Biaya Layanan',
+                                _rupiah(order.serviceFee),
+                              ),
                             const SizedBox(height: 6),
-                            const Divider(height: 1, thickness: 1, color: _dividerColor),
+                            const Divider(
+                              height: 1,
+                              thickness: 1,
+                              color: _dividerColor,
+                            ),
                             const SizedBox(height: 6),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -523,7 +568,10 @@ class OrderInvoiceScreen extends StatelessWidget {
                     foregroundColor: _primaryGreen,
                     backgroundColor: Colors.white,
                     side: const BorderSide(color: _primaryGreen, width: 1.2),
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 10,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(24),
                     ),
@@ -563,52 +611,51 @@ class OrderInvoiceScreen extends StatelessWidget {
   // ── WIDGET PENDUKUNG ───────────────────────────────────────────
 
   Widget _infoItem(String label, String value) => RichText(
-        text: TextSpan(
+    text: TextSpan(
+      style: const TextStyle(fontSize: 10.5, color: _textPrimary, height: 1.35),
+      children: [
+        TextSpan(
+          text: '$label: ',
           style: const TextStyle(
-            fontSize: 10.5,
-            color: _textPrimary,
-            height: 1.35,
+            fontWeight: FontWeight.w600,
+            color: _textSecondary,
           ),
-          children: [
-            TextSpan(
-              text: '$label: ',
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                color: _textSecondary,
-              ),
-            ),
-            TextSpan(
-              text: value.trim().isNotEmpty ? value.trim() : '—',
-              style: const TextStyle(fontWeight: FontWeight.w500),
-            ),
-          ],
         ),
-      );
+        TextSpan(
+          text: value.trim().isNotEmpty ? value.trim() : '—',
+          style: const TextStyle(fontWeight: FontWeight.w500),
+        ),
+      ],
+    ),
+  );
 
-  Widget _transactionMeta(String label, String value, {bool isHighlight = false}) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 9.5,
-              fontWeight: FontWeight.w600,
-              color: _textSecondary,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            value.isNotEmpty ? value : '—',
-            style: TextStyle(
-              fontSize: 10.5,
-              fontWeight: isHighlight ? FontWeight.w700 : FontWeight.w500,
-              color: isHighlight ? _darkGreen : _textPrimary,
-              height: 1.2,
-            ),
-          ),
-        ],
-      );
+  Widget _transactionMeta(
+    String label,
+    String value, {
+    bool isHighlight = false,
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        label,
+        style: const TextStyle(
+          fontSize: 9.5,
+          fontWeight: FontWeight.w600,
+          color: _textSecondary,
+        ),
+      ),
+      const SizedBox(height: 2),
+      Text(
+        value.isNotEmpty ? value : '—',
+        style: TextStyle(
+          fontSize: 10.5,
+          fontWeight: isHighlight ? FontWeight.w700 : FontWeight.w500,
+          color: isHighlight ? _darkGreen : _textPrimary,
+          height: 1.2,
+        ),
+      ),
+    ],
+  );
 
   // Tabel 6 kolom: No. | Produk | Variasi | Harga Produk | Kuantitas | Subtotal
   Widget _buildProductTable() {
@@ -673,23 +720,26 @@ class OrderInvoiceScreen extends StatelessWidget {
   }
 
   Widget _th(String title, {TextAlign align = TextAlign.left}) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 1.5, vertical: 6),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: align == TextAlign.right
+    padding: const EdgeInsets.symmetric(horizontal: 1.5, vertical: 6),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment:
+          align == TextAlign.right
               ? Alignment.centerRight
-              : (align == TextAlign.center ? Alignment.center : Alignment.centerLeft),
-          child: Text(
-            title,
-            textAlign: align,
-            style: const TextStyle(
-              fontSize: 8.0,
-              fontWeight: FontWeight.w700,
-              color: _textPrimary,
-            ),
-          ),
+              : (align == TextAlign.center
+                  ? Alignment.center
+                  : Alignment.centerLeft),
+      child: Text(
+        title,
+        textAlign: align,
+        style: const TextStyle(
+          fontSize: 8.0,
+          fontWeight: FontWeight.w700,
+          color: _textPrimary,
         ),
-      );
+      ),
+    ),
+  );
 
   Widget _td(
     String value, {
@@ -698,59 +748,60 @@ class OrderInvoiceScreen extends StatelessWidget {
     bool scaleDown = false,
     Color color = _textPrimary,
     double fontSize = 8.0,
-  }) =>
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 1.5, vertical: 5),
-        child: scaleDown
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 1.5, vertical: 5),
+    child:
+        scaleDown
             ? FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: align == TextAlign.right
-                    ? Alignment.centerRight
-                    : (align == TextAlign.center
-                        ? Alignment.center
-                        : Alignment.centerLeft),
-                child: Text(
-                  value,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: fontSize,
-                    fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
-                    color: color,
-                  ),
-                ),
-              )
-            : Text(
+              fit: BoxFit.scaleDown,
+              alignment:
+                  align == TextAlign.right
+                      ? Alignment.centerRight
+                      : (align == TextAlign.center
+                          ? Alignment.center
+                          : Alignment.centerLeft),
+              child: Text(
                 value,
-                textAlign: align,
-                softWrap: true,
+                maxLines: 1,
                 style: TextStyle(
                   fontSize: fontSize,
-                  height: 1.25,
-                  fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
+                  fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
                   color: color,
                 ),
               ),
-      );
-
-  Widget _summaryRow(String label, String value) => Padding(
-        padding: const EdgeInsets.only(bottom: 4),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              label,
-              style: const TextStyle(fontSize: 10.5, color: _textSecondary),
-            ),
-            const SizedBox(width: 10),
-            Text(
+            )
+            : Text(
               value,
-              style: const TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w600,
-                color: _textPrimary,
+              textAlign: align,
+              softWrap: true,
+              style: TextStyle(
+                fontSize: fontSize,
+                height: 1.25,
+                fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
+                color: color,
               ),
             ),
-          ],
+  );
+
+  Widget _summaryRow(String label, String value) => Padding(
+    padding: const EdgeInsets.only(bottom: 4),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontSize: 10.5, color: _textSecondary),
         ),
-      );
+        const SizedBox(width: 10),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 10.5,
+            fontWeight: FontWeight.w600,
+            color: _textPrimary,
+          ),
+        ),
+      ],
+    ),
+  );
 }

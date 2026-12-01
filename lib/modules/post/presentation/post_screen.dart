@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:petanitech_mobile/core/app_module.dart';
-import 'package:petanitech_mobile/core/app_theme.dart';
 import 'package:petanitech_mobile/core/assets.dart';
 import 'package:petanitech_mobile/data/models/post_model.dart';
 import 'package:petanitech_mobile/modules/post/logic/blocs/post/post_bloc.dart';
@@ -25,18 +24,41 @@ class _PostScreenState extends State<PostScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF2F8F5),
       appBar: AppBar(
-        backgroundColor: AppTheme.accentColor,
-        title: Text('Berita'),
+        backgroundColor: const Color(0xFFF2F8F5),
+        foregroundColor: const Color(0xFF163A24),
+        surfaceTintColor: const Color(0xFFF2F8F5),
+        title: const Text(
+          'Berita',
+          style: TextStyle(
+            color: Color(0xFF163A24),
+            fontWeight: FontWeight.w800,
+          ),
+        ),
         centerTitle: false,
         elevation: 0,
+        scrolledUnderElevation: 0,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.search),
-            onPressed: () {
-              showSearch(context: context, delegate: PostSearchDelegate());
-            },
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Material(
+              color: Colors.white,
+              shape: const CircleBorder(
+                side: BorderSide(color: Color(0xFFE2ECE6)),
+              ),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () {
+                  showSearch(context: context, delegate: PostSearchDelegate());
+                },
+                child: const SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Icon(Icons.search, color: Color(0xFF24613B)),
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -110,8 +132,9 @@ class _PostScreenState extends State<PostScreen> {
                               Modular.get<PostBloc>().add(RefreshPosts());
                             },
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppTheme.primaryColor,
-                              overlayColor: Colors.white,
+                              backgroundColor: const Color(0xFF24613B),
+                              foregroundColor: Colors.white,
+                              shape: const StadiumBorder(),
                             ),
                             child: Text(
                               'Coba Lagi',

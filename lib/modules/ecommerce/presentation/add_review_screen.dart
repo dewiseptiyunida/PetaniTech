@@ -18,9 +18,9 @@ class AddReviewScreen extends StatefulWidget {
 }
 
 class _AddReviewScreenState extends State<AddReviewScreen> {
-  final Color primaryGreen = const Color(0xFF7CB35A);
-  final Color lightGreen = const Color(0xFFE8F1E2);
-  final Color darkGreen = const Color(0xFF5E963F);
+  final Color primaryGreen = const Color(0xFF24613B);
+  final Color lightGreen = const Color(0xFFEAF5EE);
+  final Color darkGreen = const Color(0xFF24613B);
 
   int _productRating = 5;
   int _courierRating = 5;
@@ -46,8 +46,11 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
         final docsDir = await getApplicationDocumentsDirectory();
         final reviewDir = Directory(p.join(docsDir.path, 'review_photos'));
         if (!reviewDir.existsSync()) reviewDir.createSync(recursive: true);
-        final fileName = 'review_${DateTime.now().millisecondsSinceEpoch}${p.extension(file.path)}';
-        final saved = await File(file.path).copy(p.join(reviewDir.path, fileName));
+        final fileName =
+            'review_${DateTime.now().millisecondsSinceEpoch}${p.extension(file.path)}';
+        final saved = await File(
+          file.path,
+        ).copy(p.join(reviewDir.path, fileName));
         if (mounted) {
           setState(() {
             _photoPaths.add(saved.path);
@@ -56,9 +59,9 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Gagal memilih foto.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Gagal memilih foto.')));
       }
     }
   }
@@ -70,53 +73,61 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'Pilih Sumber Foto',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 16),
-              ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: lightGreen,
-                    shape: BoxShape.circle,
+      builder:
+          (ctx) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Pilih Sumber Foto',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                   ),
-                  child: Icon(Icons.camera_alt_rounded, color: darkGreen),
-                ),
-                title: const Text('Ambil dari Kamera',
-                    style: TextStyle(fontWeight: FontWeight.w700)),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _pickImage(ImageSource.camera);
-                },
-              ),
-              ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: lightGreen,
-                    shape: BoxShape.circle,
+                  const SizedBox(height: 16),
+                  ListTile(
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: lightGreen,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(Icons.camera_alt_rounded, color: darkGreen),
+                    ),
+                    title: const Text(
+                      'Ambil dari Kamera',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _pickImage(ImageSource.camera);
+                    },
                   ),
-                  child: Icon(Icons.photo_library_rounded, color: darkGreen),
-                ),
-                title: const Text('Pilih dari Galeri',
-                    style: TextStyle(fontWeight: FontWeight.w700)),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _pickImage(ImageSource.gallery);
-                },
+                  ListTile(
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: lightGreen,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.photo_library_rounded,
+                        color: darkGreen,
+                      ),
+                    ),
+                    title: const Text(
+                      'Pilih dari Galeri',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _pickImage(ImageSource.gallery);
+                    },
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
     );
   }
 
@@ -134,18 +145,18 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
 
     setState(() => _isSubmitting = true);
 
-    final firstItem = widget.order.items.isNotEmpty
-        ? widget.order.items.first
-        : null;
+    final firstItem =
+        widget.order.items.isNotEmpty ? widget.order.items.first : null;
 
     final review = ReviewModel(
       id: 'REV-${DateTime.now().millisecondsSinceEpoch}',
       orderId: widget.order.id,
       productName: firstItem?.productName ?? 'Produk Pertanian',
       variant: firstItem?.variant,
-      userName: widget.order.receiver.isNotEmpty
-          ? widget.order.receiver
-          : 'Petani Modern',
+      userName:
+          widget.order.receiver.isNotEmpty
+              ? widget.order.receiver
+              : 'Petani Modern',
       rating: _productRating,
       courierRating: _courierRating,
       comment: comment,
@@ -177,37 +188,45 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
   }
 
   String _ratingLabel(int rating) => switch (rating) {
-        1 => 'Sangat Buruk',
-        2 => 'Buruk',
-        3 => 'Cukup',
-        4 => 'Puas',
-        5 => 'Sangat Puas!',
-        _ => '',
-      };
+    1 => 'Sangat Buruk',
+    2 => 'Buruk',
+    3 => 'Cukup',
+    4 => 'Puas',
+    5 => 'Sangat Puas!',
+    _ => '',
+  };
 
   @override
   Widget build(BuildContext context) {
-    final firstItem = widget.order.items.isNotEmpty
-        ? widget.order.items.first
-        : null;
+    final firstItem =
+        widget.order.items.isNotEmpty ? widget.order.items.first : null;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9F5),
+      backgroundColor: const Color(0xFFF2F8F5),
       appBar: AppBar(
         title: const Text(
           'Beri Penilaian',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+          style: TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: 18,
+            color: Color(0xFF163A24),
+          ),
         ),
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        elevation: 0.5,
+        backgroundColor: const Color(0xFFF2F8F5),
+        surfaceTintColor: const Color(0xFFF2F8F5),
+        elevation: 0,
+        scrolledUnderElevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: Colors.black87, size: 19),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Color(0xFF163A24),
+            size: 19,
+          ),
         ),
       ),
       body: ListView(
+        physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.all(16),
         children: [
           // Info Produk yang diulas
@@ -216,8 +235,15 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFE9EDE5)),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: const Color(0xFFE8EFEA)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
               child: Row(
                 children: [
@@ -395,8 +421,11 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
                                   color: Colors.redAccent,
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(Icons.close_rounded,
-                                    size: 14, color: Colors.white),
+                                child: const Icon(
+                                  Icons.close_rounded,
+                                  size: 14,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                           ),
@@ -421,8 +450,11 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.add_a_photo_outlined,
-                                  color: darkGreen, size: 24),
+                              Icon(
+                                Icons.add_a_photo_outlined,
+                                color: darkGreen,
+                                size: 24,
+                              ),
                               const SizedBox(height: 4),
                               Text(
                                 'Tambah',
@@ -457,13 +489,18 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.local_shipping_outlined,
-                        color: darkGreen, size: 20),
+                    Icon(
+                      Icons.local_shipping_outlined,
+                      color: darkGreen,
+                      size: 20,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       'Pelayanan Kurir (${widget.order.courier})',
                       style: const TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w800),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ],
                 ),
@@ -502,18 +539,23 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
-              child: _isSubmitting
-                  ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                          color: Colors.white, strokeWidth: 2),
-                    )
-                  : const Text(
-                      'Kirim Penilaian',
-                      style:
-                          TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
-                    ),
+              child:
+                  _isSubmitting
+                      ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                      : const Text(
+                        'Kirim Penilaian',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
             ),
           ),
           const SizedBox(height: 20),

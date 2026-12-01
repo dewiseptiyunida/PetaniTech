@@ -9,6 +9,8 @@ import 'package:petanitech_mobile/data/models/user_model.dart';
 import 'package:petanitech_mobile/data/repositories/user_repository.dart';
 import 'package:petanitech_mobile/logic/blocs/user/user_bloc.dart';
 import 'package:petanitech_mobile/utils/client/api_client.dart';
+import '../logic/controllers/order_controller.dart';
+import '../logic/controllers/review_controller.dart';
 import 'chat_screen.dart';
 import 'product_screen.dart';
 
@@ -33,9 +35,9 @@ class StoreScreen extends StatefulWidget {
 }
 
 class _StoreScreenState extends State<StoreScreen> {
-  final Color primaryGreen = const Color(0xFF7CB35A);
-  final Color lightGreen = const Color(0xFFE8F1E2);
-  final Color darkGreen = const Color(0xFF5E963F);
+  final Color primaryGreen = const Color(0xFF24613B);
+  final Color lightGreen = const Color(0xFFEAF5EE);
+  final Color darkGreen = const Color(0xFF24613B);
 
   String? _currentPhotoUrl;
   File? _localPhotoFile;
@@ -209,7 +211,7 @@ class _StoreScreenState extends State<StoreScreen> {
                   ListTile(
                     leading: const Icon(
                       Icons.photo_library_rounded,
-                      color: Color(0xFF5E963F),
+                      color: Color(0xFF24613B),
                     ),
                     title: const Text('Pilih dari Galeri'),
                     onTap: () async {
@@ -226,7 +228,7 @@ class _StoreScreenState extends State<StoreScreen> {
                   ListTile(
                     leading: const Icon(
                       Icons.camera_alt_rounded,
-                      color: Color(0xFF5E963F),
+                      color: Color(0xFF24613B),
                     ),
                     title: const Text('Ambil dari Kamera'),
                     onTap: () async {
@@ -296,7 +298,7 @@ class _StoreScreenState extends State<StoreScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Foto profil toko berhasil diperbarui!'),
-                  backgroundColor: Color(0xFF5E963F),
+                  backgroundColor: Color(0xFF24613B),
                 ),
               );
             },
@@ -316,393 +318,615 @@ class _StoreScreenState extends State<StoreScreen> {
     final canEditStore = currentUser != null && _canEditStore(currentUser);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F8F6),
-      appBar: AppBar(
-        backgroundColor: primaryGreen,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        title: const Text(
-          'Detail Toko',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-        ),
-      ),
-      body: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: primaryGreen,
-                borderRadius: const BorderRadius.vertical(
-                  bottom: Radius.circular(25),
-                ),
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      // Store profile avatar with add photo capability
-                      Stack(
-                        children: [
-                          Container(
-                            width: 76,
-                            height: 76,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(20),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.08),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child:
-                                _localPhotoFile != null
-                                    ? Image.file(
-                                      _localPhotoFile!,
-                                      fit: BoxFit.cover,
-                                    )
-                                    : (_currentPhotoUrl != null &&
-                                        _currentPhotoUrl!.isNotEmpty)
-                                    ? Image.network(
-                                      ApiClient.getAsset(_currentPhotoUrl!),
-                                      fit: BoxFit.cover,
-                                      errorBuilder:
-                                          (_, __, ___) => Icon(
-                                            Icons.storefront_rounded,
-                                            size: 42,
-                                            color: darkGreen,
-                                          ),
-                                    )
-                                    : Icon(
-                                      Icons.storefront_rounded,
-                                      size: 42,
-                                      color: darkGreen,
-                                    ),
-                          ),
-                          Positioned(
-                            right: 0,
-                            bottom: 0,
-                            child:
-                                canEditStore
-                                    ? InkWell(
-                                      onTap:
-                                          _isUpdatingStorePhoto
-                                              ? null
-                                              : () =>
-                                                  _pickStorePhoto(currentUser),
-                                      child: Container(
-                                        padding: const EdgeInsets.all(4),
-                                        decoration: BoxDecoration(
-                                          color: darkGreen,
-                                          shape: BoxShape.circle,
-                                          border: Border.all(
-                                            color: Colors.white,
-                                            width: 2,
-                                          ),
-                                        ),
-                                        child:
-                                            _isUpdatingStorePhoto
-                                                ? const SizedBox(
-                                                  width: 14,
-                                                  height: 14,
-                                                  child:
-                                                      CircularProgressIndicator(
-                                                        strokeWidth: 2,
-                                                        color: Colors.white,
-                                                      ),
-                                                )
-                                                : const Icon(
-                                                  Icons.camera_alt_rounded,
-                                                  color: Colors.white,
-                                                  size: 14,
-                                                ),
-                                      ),
-                                    )
-                                    : const SizedBox.shrink(),
-                          ),
-                        ],
+      backgroundColor: const Color(0xFFF2F8F5),
+      body: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+                child: Row(
+                  children: [
+                    Material(
+                      color: Colors.white,
+                      shape: const CircleBorder(
+                        side: BorderSide(color: Color(0xFFE2ECE6)),
                       ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              widget.storeName,
-                              style: const TextStyle(
-                                fontSize: 19,
-                                fontWeight: FontWeight.w900,
-                                color: Colors.white,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              '$storeLoc',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11.5,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            const Row(
-                              children: [
-                                Icon(
-                                  Icons.star_rounded,
-                                  color: Colors.amber,
-                                  size: 17,
-                                ),
-                                SizedBox(width: 4),
-                                Text(
-                                  '4.8  •  125 ulasan',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
+                      child: InkWell(
+                        onTap: () => Navigator.pop(context),
+                        customBorder: const CircleBorder(),
+                        child: const SizedBox(
+                          width: 42,
+                          height: 42,
+                          child: Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            color: Color(0xFF163A24),
+                            size: 18,
+                          ),
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  Container(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(.16),
-                      borderRadius: BorderRadius.circular(15),
                     ),
-                    child: Row(
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Text(
+                        'Detail Toko',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF163A24),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Container(
+                margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: const Color(0xFFE2ECE6)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF163A24).withValues(alpha: 0.05),
+                      blurRadius: 16,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Expanded(
-                          child: _StoreStat(value: '4.8', label: 'Rating'),
-                        ),
-                        Expanded(
-                          child: _StoreStat(
-                            value: '${_products.length}',
-                            label: 'Produk',
-                          ),
-                        ),
-                        const Expanded(
-                          child: _StoreStat(
-                            value: 'Aktif',
-                            label: 'Status Toko',
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 15),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 46,
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder:
-                                (_) => ChatScreen(
-                                  storeName: widget.storeName,
-                                  storePhoto: _currentPhotoUrl,
-                                  storeLocation: widget.storeLocation,
-                                ),
-                          ),
-                        );
-                      },
-                      icon: const Icon(
-                        Icons.chat_bubble_outline_rounded,
-                        size: 18,
-                      ),
-                      label: const Text(
-                        'Chat Toko',
-                        style: TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: darkGreen,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(13),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 22, 16, 12),
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Produk Toko',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    '${_products.length} produk',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: darkGreen,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          if (_isLoading)
-            const SliverToBoxAdapter(
-              child: Center(
-                child: Padding(
-                  padding: EdgeInsets.all(32),
-                  child: CircularProgressIndicator(),
-                ),
-              ),
-            )
-          else if (_products.isEmpty)
-            const SliverToBoxAdapter(
-              child: Center(
-                child: Padding(
-                  padding: EdgeInsets.all(32),
-                  child: Text(
-                    'Belum ada produk di toko ini.',
-                    style: TextStyle(color: Colors.grey),
-                  ),
-                ),
-              ),
-            )
-          else
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-              sliver: SliverGrid(
-                delegate: SliverChildBuilderDelegate((context, index) {
-                  final product = _products[index];
-                  final price =
-                      (product['price'] is num)
-                          ? (product['price'] as num).toInt()
-                          : 0;
-
-                  return InkWell(
-                    borderRadius: BorderRadius.circular(17),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => ProductScreen(product: product),
-                        ),
-                      );
-                    },
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(17),
-                        border: Border.all(color: const Color(0xFFEDEFEB)),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Container(
-                              width: double.infinity,
+                        Stack(
+                          children: [
+                            Container(
+                              width: 72,
+                              height: 72,
                               decoration: BoxDecoration(
                                 color: lightGreen,
-                                borderRadius: const BorderRadius.vertical(
-                                  top: Radius.circular(17),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: const Color(0xFFE2ECE6),
                                 ),
                               ),
                               clipBehavior: Clip.antiAlias,
                               child:
-                                  (product['image'] != null &&
-                                          product['image']
-                                              .toString()
-                                              .isNotEmpty)
-                                      ? Image.network(
-                                        ApiClient.getAsset(
-                                          product['image'].toString(),
-                                        ),
+                                  _localPhotoFile != null
+                                      ? Image.file(
+                                        _localPhotoFile!,
                                         fit: BoxFit.cover,
-                                        width: double.infinity,
-                                        height: double.infinity,
+                                      )
+                                      : (_currentPhotoUrl != null &&
+                                          _currentPhotoUrl!.isNotEmpty)
+                                      ? Image.network(
+                                        ApiClient.getAsset(_currentPhotoUrl!),
+                                        fit: BoxFit.cover,
                                         errorBuilder:
                                             (_, __, ___) => Icon(
-                                              product['icon'] as IconData? ??
-                                                  Icons.eco_rounded,
-                                              size: 55,
+                                              Icons.storefront_rounded,
+                                              size: 42,
                                               color: darkGreen,
                                             ),
                                       )
                                       : Icon(
-                                        product['icon'] as IconData? ??
-                                            Icons.eco_rounded,
-                                        size: 55,
+                                        Icons.storefront_rounded,
+                                        size: 42,
                                         color: darkGreen,
                                       ),
                             ),
+                            Positioned(
+                              right: 0,
+                              bottom: 0,
+                              child:
+                                  canEditStore
+                                      ? Material(
+                                        color: primaryGreen,
+                                        shape: const CircleBorder(
+                                          side: BorderSide(
+                                            color: Colors.white,
+                                            width: 2,
+                                          ),
+                                        ),
+                                        child: InkWell(
+                                          onTap:
+                                              _isUpdatingStorePhoto
+                                                  ? null
+                                                  : () => _pickStorePhoto(
+                                                    currentUser,
+                                                  ),
+                                          customBorder: const CircleBorder(),
+                                          child: Container(
+                                            width: 28,
+                                            height: 28,
+                                            alignment: Alignment.center,
+                                            child:
+                                                _isUpdatingStorePhoto
+                                                    ? const SizedBox(
+                                                      width: 13,
+                                                      height: 13,
+                                                      child:
+                                                          CircularProgressIndicator(
+                                                            strokeWidth: 2,
+                                                            color: Colors.white,
+                                                          ),
+                                                    )
+                                                    : const Icon(
+                                                      Icons.camera_alt_rounded,
+                                                      color: Colors.white,
+                                                      size: 13,
+                                                    ),
+                                          ),
+                                        ),
+                                      )
+                                      : const SizedBox.shrink(),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                widget.storeName,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  height: 1.2,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF163A24),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.location_on_outlined,
+                                    size: 15,
+                                    color: Color(0xFF5D6F63),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Expanded(
+                                    child: Text(
+                                      storeLoc,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Color(0xFF5D6F63),
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 9,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFFF8E8),
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(
+                                    color: const Color(0xFFF4E4BD),
+                                  ),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.star_rounded,
+                                      color: Color(0xFFE59B24),
+                                      size: 15,
+                                    ),
+                                    SizedBox(width: 4),
+                                    Text(
+                                      '4.8  •  125 ulasan',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: Color(0xFF77551A),
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  product['name'] as String? ?? 'Produk',
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  'Rp ${_formatPrice(price)}',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w900,
-                                    color: darkGreen,
-                                  ),
-                                ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  product['category'] as String? ?? 'Pertanian',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    color: Colors.grey.shade600,
-                                  ),
-                                ),
-                              ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 13,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF2F8F5),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: const Color(0xFFE2ECE6)),
+                      ),
+                      child: Row(
+                        children: [
+                          const Expanded(
+                            child: _StoreStat(value: '4.8', label: 'Rating'),
+                          ),
+                          Container(
+                            width: 1,
+                            height: 30,
+                            color: const Color(0xFFDCE8E0),
+                          ),
+                          Expanded(
+                            child: _StoreStat(
+                              value: '${_products.length}',
+                              label: 'Produk',
+                            ),
+                          ),
+                          Container(
+                            width: 1,
+                            height: 30,
+                            color: const Color(0xFFDCE8E0),
+                          ),
+                          const Expanded(
+                            child: _StoreStat(
+                              value: 'Aktif',
+                              label: 'Status Toko',
                             ),
                           ),
                         ],
                       ),
                     ),
-                  );
-                }, childCount: _products.length),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  mainAxisExtent: 225,
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder:
+                                  (_) => ChatScreen(
+                                    storeName: widget.storeName,
+                                    storePhoto: _currentPhotoUrl,
+                                    storeLocation: widget.storeLocation,
+                                  ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(
+                          Icons.chat_bubble_outline_rounded,
+                          size: 18,
+                        ),
+                        label: const Text(
+                          'Chat Toko',
+                          style: TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: primaryGreen,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-        ],
+
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 22, 16, 12),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: lightGreen,
+                        borderRadius: BorderRadius.circular(13),
+                        border: Border.all(color: const Color(0xFFE2ECE6)),
+                      ),
+                      child: Icon(
+                        Icons.inventory_2_outlined,
+                        color: darkGreen,
+                        size: 19,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    const Expanded(
+                      child: Text(
+                        'Produk Toko',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF163A24),
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: const Color(0xFFE2ECE6)),
+                      ),
+                      child: Text(
+                        '${_products.length} produk',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: darkGreen,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            if (_isLoading)
+              const SliverToBoxAdapter(
+                child: Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(32),
+                    child: CircularProgressIndicator(),
+                  ),
+                ),
+              )
+            else if (_products.isEmpty)
+              const SliverToBoxAdapter(
+                child: Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Text(
+                      'Belum ada produk di toko ini.',
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  ),
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                sliver: SliverGrid(
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final product = _products[index];
+                    final price =
+                        (product['price'] is num)
+                            ? (product['price'] as num).toInt()
+                            : 0;
+                    final productName = product['name']?.toString() ?? '';
+                    final dynamicRating = ReviewController.instance
+                        .getAverageRating(productName);
+                    final dynamicSold = OrderController.instance.getSoldCount(
+                      productName,
+                    );
+
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(18),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ProductScreen(product: product),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: const Color(0xFFE8EFEA)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.04),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Flexible(
+                              flex: 8,
+                              child: Container(
+                                width: double.infinity,
+                                margin: const EdgeInsets.fromLTRB(9, 9, 9, 5),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF4F8F5),
+                                  borderRadius: BorderRadius.circular(13),
+                                  border: Border.all(
+                                    color: const Color(0xFFE8EFEA),
+                                  ),
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    ClipRect(
+                                      child:
+                                          (product['image'] != null &&
+                                                  product['image']
+                                                      .toString()
+                                                      .isNotEmpty)
+                                              ? Transform.scale(
+                                                scale: 1.25,
+                                                child: Image.network(
+                                                  ApiClient.getAsset(
+                                                    product['image'].toString(),
+                                                  ),
+                                                  width: double.infinity,
+                                                  height: double.infinity,
+                                                  fit: BoxFit.cover,
+                                                  alignment: Alignment.center,
+                                                  filterQuality:
+                                                      FilterQuality.high,
+                                                  errorBuilder:
+                                                      (_, __, ___) => Icon(
+                                                        product['icon']
+                                                                as IconData? ??
+                                                            Icons.eco_rounded,
+                                                        size: 48,
+                                                        color: const Color(
+                                                          0xFF24613B,
+                                                        ),
+                                                      ),
+                                                ),
+                                              )
+                                              : Icon(
+                                                product['icon'] as IconData? ??
+                                                    Icons.eco_rounded,
+                                                size: 48,
+                                                color: const Color(0xFF24613B),
+                                              ),
+                                    ),
+                                    if ((product['category']?.toString() ?? '')
+                                        .isNotEmpty)
+                                      Positioned(
+                                        top: 9,
+                                        left: 9,
+                                        right: 9,
+                                        child: Align(
+                                          alignment: Alignment.topLeft,
+                                          child: Container(
+                                            constraints: const BoxConstraints(
+                                              maxWidth: 145,
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 9,
+                                              vertical: 5,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: const Color(
+                                                0xFF163A24,
+                                              ).withValues(alpha: 0.84),
+                                              borderRadius:
+                                                  BorderRadius.circular(20),
+                                            ),
+                                            child: Text(
+                                              product['category'].toString(),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              flex: 3,
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  11,
+                                  4,
+                                  11,
+                                  12,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      productName,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: Color(0xFF163A24),
+                                        height: 1.25,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      'Rp ${_formatPrice(price)}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Color(0xFF24613B),
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 5),
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.star_rounded,
+                                          color: Colors.amber.shade700,
+                                          size: 16,
+                                        ),
+                                        const SizedBox(width: 3),
+                                        Text(
+                                          dynamicRating > 0
+                                              ? dynamicRating.toStringAsFixed(1)
+                                              : '-',
+                                          style: const TextStyle(
+                                            color: Color(0xFF163A24),
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 5),
+                                        Expanded(
+                                          child: Text(
+                                            '• $dynamicSold terjual',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              color: Color(0xFF7B8B81),
+                                              fontSize: 11,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }, childCount: _products.length),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 0.75,
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -728,13 +952,20 @@ class _StoreStat extends StatelessWidget {
         Text(
           value,
           style: const TextStyle(
-            color: Colors.white,
+            color: Color(0xFF163A24),
             fontSize: 17,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w800,
           ),
         ),
         const SizedBox(height: 4),
-        Text(label, style: const TextStyle(color: Colors.white, fontSize: 10)),
+        Text(
+          label,
+          style: const TextStyle(
+            color: Color(0xFF5D6F63),
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ],
     );
   }

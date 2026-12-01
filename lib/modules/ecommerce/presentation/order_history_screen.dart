@@ -8,9 +8,9 @@ import 'add_review_screen.dart';
 import 'order_detail_screen.dart';
 import 'product_reviews_screen.dart';
 
-const _green = Color(0xFF7CB35A);
-const _lightGreen = Color(0xFFE8F1E2);
-const _darkGreen = Color(0xFF5E963F);
+const _green = Color(0xFF24613B);
+const _lightGreen = Color(0xFFEAF5EE);
+const _darkGreen = Color(0xFF24613B);
 
 class OrderHistoryScreen extends StatefulWidget {
   const OrderHistoryScreen({super.key, this.initialStatus, this.controller});
@@ -65,7 +65,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder:
           (ctx) => SafeArea(
@@ -194,7 +194,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(16),
                           ),
                         ),
                         child: const Text(
@@ -234,100 +234,136 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9F5),
-      appBar: AppBar(
-        titleSpacing: 0,
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back, color: Colors.black87, size: 20),
-        ),
-        title: const Text(
-          'Riwayat Pesanan',
-          style: TextStyle(
-            fontWeight: FontWeight.w800,
-            fontSize: 16,
-            color: Colors.black,
-          ),
-        ),
-      ),
-      body: Column(
-        children: [
-          SizedBox(
-            height: 58,
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              scrollDirection: Axis.horizontal,
-              itemCount: filters.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final filter = filters[index];
-                final active = _selected == filter.$2;
-                return ChoiceChip(
-                  label: Text(filter.$1),
-                  selected: active,
-                  showCheckmark: false,
-                  onSelected: (_) => setState(() => _selected = filter.$2),
-                  selectedColor: _green,
-                  backgroundColor: Colors.white,
-                  labelStyle: TextStyle(
-                    color: active ? Colors.white : Colors.black87,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12,
-                  ),
-                  side: BorderSide(color: active ? _green : Colors.black12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(22),
-                  ),
-                );
-              },
-            ),
-          ),
-          Expanded(
-            child: RefreshIndicator(
-              color: _green,
-              onRefresh: () => _controller.refreshOrders(),
-              child:
-                  orders.isEmpty
-                      ? ListView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        children: [
-                          SizedBox(
-                            height: MediaQuery.of(context).size.height * 0.5,
-                            child: _emptyState(),
-                          ),
-                        ],
-                      )
-                      : ListView.separated(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                        itemCount: orders.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          final order = orders[index];
-                          return _OrderCard(
-                            order: order,
-                            onTap:
-                                () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder:
-                                        (_) => OrderDetailScreen(
-                                          orderId: order.id,
-                                          controller: _controller,
-                                        ),
-                                  ),
-                                ),
-                            onAddReview: () => _openAddReview(order),
-                            onShowReview: () => _showExistingReview(order),
-                          );
-                        },
+      backgroundColor: const Color(0xFFF2F8F5),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+              child: Row(
+                children: [
+                  Material(
+                    color: Colors.white,
+                    shape: const CircleBorder(
+                      side: BorderSide(color: Color(0xFFE2ECE6)),
+                    ),
+                    child: InkWell(
+                      onTap: () => Navigator.pop(context),
+                      customBorder: const CircleBorder(),
+                      child: const SizedBox(
+                        width: 42,
+                        height: 42,
+                        child: Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          color: Color(0xFF163A24),
+                          size: 18,
+                        ),
                       ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Text(
+                      'Riwayat Pesanan',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 19,
+                        color: Color(0xFF163A24),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+            SizedBox(
+              height: 54,
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                itemCount: filters.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final filter = filters[index];
+                  final active = _selected == filter.$2;
+                  return ChoiceChip(
+                    label: Text(filter.$1),
+                    selected: active,
+                    showCheckmark: false,
+                    onSelected: (_) => setState(() => _selected = filter.$2),
+                    selectedColor: const Color(0xFFEAF5EE),
+                    backgroundColor: Colors.white,
+                    labelStyle: TextStyle(
+                      color:
+                          active
+                              ? const Color(0xFF163A24)
+                              : const Color(0xFF4B5E52),
+                      fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                      fontSize: 12.5,
+                    ),
+                    side: BorderSide(
+                      color:
+                          active
+                              ? const Color(0xFF24613B)
+                              : const Color(0xFFE2ECE6),
+                      width: active ? 1.5 : 1,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  );
+                },
+              ),
+            ),
+            Expanded(
+              child: RefreshIndicator(
+                color: _green,
+                onRefresh: () => _controller.refreshOrders(),
+                child:
+                    orders.isEmpty
+                        ? ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          children: [
+                            SizedBox(
+                              height: MediaQuery.of(context).size.height * 0.5,
+                              child: _emptyState(),
+                            ),
+                          ],
+                        )
+                        : ListView.separated(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                          itemCount: orders.length,
+                          separatorBuilder:
+                              (_, __) => const SizedBox(height: 12),
+                          itemBuilder: (context, index) {
+                            final order = orders[index];
+                            return _OrderCard(
+                              order: order,
+                              onTap:
+                                  () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder:
+                                          (_) => OrderDetailScreen(
+                                            orderId: order.id,
+                                            controller: _controller,
+                                          ),
+                                    ),
+                                  ),
+                              onAddReview: () => _openAddReview(order),
+                              onShowReview: () => _showExistingReview(order),
+                            );
+                          },
+                        ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -395,15 +431,23 @@ class _OrderCard extends StatelessWidget {
 
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(22),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(15),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE9EDE5)),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: const Color(0xFFE2ECE6)),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF163A24).withValues(alpha: 0.04),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -449,7 +493,7 @@ class _OrderCard extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: order.status.color.withValues(alpha: .12),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       order.status.label,
@@ -468,11 +512,11 @@ class _OrderCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      width: 58,
-                      height: 58,
+                      width: 64,
+                      height: 64,
                       decoration: BoxDecoration(
                         color: _lightGreen,
-                        borderRadius: BorderRadius.circular(13),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       clipBehavior: Clip.antiAlias,
                       child:
@@ -480,8 +524,8 @@ class _OrderCard extends StatelessWidget {
                               ? Image.network(
                                 ApiClient.getAsset(first.image!),
                                 fit: BoxFit.cover,
-                                width: 58,
-                                height: 58,
+                                width: 64,
+                                height: 64,
                                 errorBuilder:
                                     (_, __, ___) => Icon(
                                       first.icon,
@@ -541,8 +585,16 @@ class _OrderCard extends StatelessWidget {
                   ],
                 ),
               const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF2F8F5),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
                 children: [
                   Expanded(
                     child: Column(
@@ -571,30 +623,39 @@ class _OrderCard extends StatelessWidget {
                           const SizedBox(height: 5),
                           _OrderPaymentCountdown(order: order),
                         ],
-                        const SizedBox(height: 2),
-                        Text(
-                          'Total Pembayaran',
-                          style: TextStyle(
-                            color: Colors.grey.shade600,
-                            fontSize: 11,
-                          ),
-                        ),
                       ],
                     ),
                   ),
-                  Text(
-                    _rupiah(order.total),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w900,
-                      color: _darkGreen,
-                      fontSize: 15.5,
-                    ),
+                  const SizedBox(width: 8),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        'Total Pembayaran',
+                        style: TextStyle(
+                          color: Colors.grey.shade600,
+                          fontSize: 10.5,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _rupiah(order.total),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          color: _darkGreen,
+                          fontSize: 15.5,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
+                ),
               ),
               const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+              Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   OutlinedButton(
                     onPressed: onTap,
@@ -603,10 +664,10 @@ class _OrderCard extends StatelessWidget {
                       side: const BorderSide(color: _green),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
-                        vertical: 8,
+                        vertical: 9,
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(999),
                       ),
                     ),
                     child: const Text(
@@ -618,7 +679,6 @@ class _OrderCard extends StatelessWidget {
                     ),
                   ),
                   if (order.status == OrderStatus.completed) ...[
-                    const SizedBox(width: 8),
                     if (isReviewed)
                       OutlinedButton.icon(
                         onPressed: onShowReview,
@@ -635,10 +695,10 @@ class _OrderCard extends StatelessWidget {
                           side: const BorderSide(color: _green, width: 1.2),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
-                            vertical: 8,
+                            vertical: 9,
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(999),
                           ),
                         ),
                       )
@@ -659,10 +719,10 @@ class _OrderCard extends StatelessWidget {
                           elevation: 0,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
-                            vertical: 8,
+                            vertical: 9,
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(999),
                           ),
                         ),
                       ),
@@ -715,7 +775,8 @@ class _OrderPaymentCountdownState extends State<_OrderPaymentCountdown> {
           order.createdAt.add(const Duration(minutes: 10));
     }
     // Transfer bank tetap menggunakan batas 24 jam yang tersimpan atau createdAt + 24 jam.
-    return order.paymentExpiresAt ?? order.createdAt.add(const Duration(hours: 24));
+    return order.paymentExpiresAt ??
+        order.createdAt.add(const Duration(hours: 24));
   }
 
   void _refresh() {

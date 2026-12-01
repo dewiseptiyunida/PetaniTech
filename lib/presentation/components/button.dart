@@ -12,7 +12,7 @@ class PrimaryButtonStyleBuilder implements ButtonStyleBuilder {
       backgroundColor: Theme.of(context).colorScheme.primary,
       foregroundColor: Colors.white,
       padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 20.0),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
+      shape: const StadiumBorder(),
     );
   }
 }
@@ -22,10 +22,10 @@ class SecondaryButtonStyleBuilder implements ButtonStyleBuilder {
   ButtonStyle buildStyle(BuildContext context, {double? height}) {
     return ElevatedButton.styleFrom(
       minimumSize: Size(double.infinity, height ?? 48.0),
-      backgroundColor: Theme.of(context).colorScheme.secondary,
+      backgroundColor: const Color(0xFF24613B),
       foregroundColor: Colors.white,
       padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 20.0),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
+      shape: const StadiumBorder(),
     );
   }
 }
@@ -36,11 +36,8 @@ class OutlinedButtonStyleBuilder implements ButtonStyleBuilder {
     return OutlinedButton.styleFrom(
       minimumSize: Size(double.infinity, height ?? 48.0),
       backgroundColor: Colors.white,
-      side: BorderSide(
-        color: Theme.of(context).colorScheme.secondary,
-        width: 2.0,
-      ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
+      side: BorderSide(color: const Color(0xFFE2ECE6), width: 1.0),
+      shape: const StadiumBorder(),
     );
   }
 }
@@ -75,7 +72,7 @@ class PTButton extends StatelessWidget {
         label: Text(
           label,
           style: TextStyle(
-            color: Colors.black87,
+            color: const Color(0xFF24613B),
             fontSize: fontSize ?? 16.0,
             fontWeight: FontWeight.bold,
           ),

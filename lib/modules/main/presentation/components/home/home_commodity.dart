@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
-import 'package:petanitech_mobile/core/app_theme.dart';
 import 'package:petanitech_mobile/core/consts.dart';
 import 'package:petanitech_mobile/data/models/commodity_model.dart';
 import 'package:petanitech_mobile/modules/main/logic/blocs/home/home_bloc.dart';
@@ -22,21 +21,21 @@ class HomeCommodity extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              Padding(
+              const Padding(
                 padding: EdgeInsets.only(
                   left: Consts.padding16,
                   right: Consts.padding16,
-                  top: Consts.padding16,
-                  bottom: 8,
+                  top: 18,
+                  bottom: 10,
                 ),
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
                     "Komoditas",
                     style: TextStyle(
-                      color: Colors.black,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
+                      color: Color(0xFF163A24),
+                      fontWeight: FontWeight.w800,
+                      fontSize: 17,
                     ),
                   ),
                 ),
@@ -55,43 +54,73 @@ class HomeCommodity extends StatelessWidget {
 Widget _listCommodities(List<CommodityModel> commodities) {
   return SingleChildScrollView(
     scrollDirection: Axis.horizontal,
+    physics: const BouncingScrollPhysics(),
     child: Row(
       children: List.generate(
         commodities.length,
         (index) => Container(
-          margin: EdgeInsets.all(8).copyWith(
-            left: index == 0 ? 16 : 8,
-            right: index == commodities.length - 1 ? 16 : 8,
+          width: 96,
+          margin: EdgeInsets.only(
+            top: 2,
+            bottom: 6,
+            left: index == 0 ? 16 : 6,
+            right: index == commodities.length - 1 ? 16 : 6,
+          ),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFFE8EFEA)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Container(
+                width: 60,
+                height: 60,
+                padding: const EdgeInsets.all(8.0),
                 decoration: BoxDecoration(
-                  color: AppTheme.accentColor.withAlpha(50),
-                  borderRadius: BorderRadius.circular(10),
+                  color: const Color(0xFFEAF5EE),
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                child: Padding(
-                  padding: EdgeInsets.all(10.0),
-                  child: Image.network(
-                    ApiClient.getAsset(commodities[index].image),
-                    width: 50,
-                    height: 50,
-                  ),
+                child: Image.network(
+                  ApiClient.getAsset(commodities[index].image),
+                  width: 44,
+                  height: 44,
+                  fit: BoxFit.contain,
+                  errorBuilder:
+                      (_, __, ___) => const Icon(
+                        Icons.eco_rounded,
+                        color: Color(0xFF24613B),
+                        size: 28,
+                      ),
                 ),
               ),
-              SizedBox(height: 5),
+              const SizedBox(height: 8),
               SizedBox(
-                width: 70,
-                height: 40,
-                child: Text(
-                  commodities[index].name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12),
+                height: 32,
+                child: Center(
+                  child: Text(
+                    commodities[index].name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF163A24),
+                      height: 1.2,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -105,38 +134,25 @@ Widget _listCommodities(List<CommodityModel> commodities) {
 Widget _shimmerListCommodities(bool enable) {
   return Shimmer.fromColors(
     enabled: enable,
-    baseColor: Colors.grey.shade300,
-    highlightColor: Colors.grey.shade100,
+    baseColor: const Color(0xFFE2ECE6),
+    highlightColor: const Color(0xFFF2F8F5),
     child: SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: List.generate(5, (index) {
           return Container(
-            margin: EdgeInsets.all(8).copyWith(
-              left: index == 0 ? 16 : 8,
-              right: index == 5 - 1 ? 16 : 8,
+            width: 96,
+            height: 120,
+            margin: EdgeInsets.only(
+              top: 2,
+              bottom: 6,
+              left: index == 0 ? 16 : 6,
+              right: index == 5 - 1 ? 16 : 6,
             ),
-            child: Column(
-              children: [
-                Container(
-                  height: 70,
-                  width: 70,
-                  decoration: BoxDecoration(
-                    color: Colors.grey,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                SizedBox(height: 7),
-                Container(
-                  width: 50,
-                  height: 16,
-                  decoration: BoxDecoration(
-                    color: Colors.grey,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                ),
-              ],
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
             ),
           );
         }),

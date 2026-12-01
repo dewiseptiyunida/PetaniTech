@@ -26,27 +26,31 @@ class Consts {
     {
       "url": "/home",
       "name": "Beranda",
-      "active": Icon(Icons.home, color: Colors.white, size: 20),
-      "inactive": Icon(Icons.home, color: Colors.white, size: 20),
+      "active": Icon(Icons.home_outlined, color: Colors.white, size: 20),
+      "inactive": Icon(Icons.home_outlined, color: Colors.white, size: 20),
     },
     {
       "url": "/community",
       "name": "Komunitas",
-      "active": Icon(Icons.group, color: Colors.white, size: 20),
-      "inactive": Icon(Icons.group, color: Colors.white70, size: 20),
+      "active": Icon(Icons.groups_outlined, color: Colors.white, size: 20),
+      "inactive": Icon(Icons.groups_outlined, color: Colors.white70, size: 20),
     },
     {
       "url": "/ecommerce",
       "name": "E-commerce",
-      "active": Icon(Icons.shopping_cart, color: Colors.white, size: 20),
-      "inactive": Icon(Icons.shopping_cart, color: Colors.white70, size: 20),
+      "active": Icon(Icons.shopping_cart_outlined, color: Colors.white, size: 20),
+      "inactive": Icon(
+        Icons.shopping_cart_outlined,
+        color: Colors.white70,
+        size: 20,
+      ),
     },
     {
       "url": "/farming",
       "name": "Pertanian",
-      "active": Icon(Icons.energy_savings_leaf, color: Colors.white, size: 20),
+      "active": Icon(Icons.eco_outlined, color: Colors.white, size: 20),
       "inactive": Icon(
-        Icons.energy_savings_leaf,
+        Icons.eco_outlined,
         color: Colors.white70,
         size: 20,
       ),
@@ -54,14 +58,22 @@ class Consts {
     {
       "url": "/weather",
       "name": "Cuaca",
-      "active": Icon(Icons.cloudy_snowing, color: Colors.white, size: 20),
-      "inactive": Icon(Icons.cloudy_snowing, color: Colors.white70, size: 20),
+      "active": Icon(Icons.cloud_outlined, color: Colors.white, size: 20),
+      "inactive": Icon(Icons.cloud_outlined, color: Colors.white70, size: 20),
     },
     {
       "url": "/profile",
       "name": "Profil",
-      "active": Icon(Icons.person_2, color: Colors.white, size: 20),
-      "inactive": Icon(Icons.person_2, color: Colors.white70, size: 20),
+      "active": Icon(
+        Icons.person_outline_rounded,
+        color: Colors.white,
+        size: 20,
+      ),
+      "inactive": Icon(
+        Icons.person_outline_rounded,
+        color: Colors.white70,
+        size: 20,
+      ),
     },
   ];
 }

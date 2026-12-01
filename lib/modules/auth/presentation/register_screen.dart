@@ -10,7 +10,6 @@ import 'package:petanitech_mobile/modules/auth/auth_module.dart';
 import 'package:petanitech_mobile/modules/auth/logic/blocs/auth_bloc.dart';
 import 'package:petanitech_mobile/modules/auth/logic/blocs/auth_event.dart';
 import 'package:petanitech_mobile/modules/auth/logic/blocs/auth_state.dart';
-import 'package:petanitech_mobile/modules/main/main_module.dart';
 import 'package:petanitech_mobile/presentation/components/button.dart';
 import 'package:petanitech_mobile/presentation/components/textfield.dart';
 
@@ -55,10 +54,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.1),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+              ],
             ),
             child: const Padding(
               padding: EdgeInsets.all(20),
-              child: CircularProgressIndicator(),
+              child: CircularProgressIndicator(
+                color: Color(0xFF24613B),
+              ),
             ),
           ),
         );
@@ -109,7 +117,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               );
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  backgroundColor: Colors.green,
+                  backgroundColor: const Color(0xFF24613B),
                   content: Text(tr('form_validation.register.success')),
                 ),
               );

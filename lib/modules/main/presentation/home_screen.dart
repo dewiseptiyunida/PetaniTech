@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
-import 'package:petanitech_mobile/core/app_theme.dart';
-import 'package:petanitech_mobile/core/consts.dart';
 import 'package:petanitech_mobile/logic/blocs/user/user_bloc.dart';
 import 'package:petanitech_mobile/modules/main/logic/blocs/home/home_bloc.dart';
 import 'package:petanitech_mobile/modules/main/logic/blocs/home/home_event.dart';
@@ -32,29 +30,27 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator.adaptive(
-      onRefresh: onRefresh,
-      child: SingleChildScrollView(
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(
-                vertical: Consts.paddingVertical,
+    return Scaffold(
+      backgroundColor: const Color(0xFFF2F8F5),
+      body: RefreshIndicator.adaptive(
+        color: const Color(0xFF24613B),
+        onRefresh: onRefresh,
+        child: const SingleChildScrollView(
+          physics: AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
+          ),
+          child: Column(
+            children: [
+              Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: HomeSlider(),
               ),
-              decoration: BoxDecoration(
-                color: AppTheme.accentColor,
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(16.0),
-                  bottomRight: Radius.circular(16.0),
-                ),
-              ),
-              child: HomeSlider(),
-            ),
-            HomeCommodity(),
-            HomePost(),
-            HomeCommunity(),
-            SizedBox(height: 50),
-          ],
+              HomeCommodity(),
+              HomePost(),
+              HomeCommunity(),
+              SizedBox(height: 110),
+            ],
+          ),
         ),
       ),
     );

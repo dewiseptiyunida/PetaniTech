@@ -6,6 +6,16 @@ class CommunityScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return HomeCommunity();
+    return Scaffold(
+      backgroundColor: const Color(0xFFF2F8F5),
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: const HomeCommunity(showPageHeader: true),
+        ),
+      ),
+    );
   }
 }

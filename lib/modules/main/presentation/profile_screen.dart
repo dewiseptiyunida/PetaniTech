@@ -7,18 +7,16 @@ import 'package:flutter_modular/flutter_modular.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:petanitech_mobile/core/consts.dart';
 import 'package:petanitech_mobile/core/app_theme.dart';
+import 'package:petanitech_mobile/core/app_module.dart';
 import 'package:petanitech_mobile/data/models/user_model.dart';
 import 'package:petanitech_mobile/logic/blocs/user/user_bloc.dart';
+import 'package:petanitech_mobile/modules/auth/auth_module.dart';
 import 'package:petanitech_mobile/modules/ecommerce/logic/controllers/order_controller.dart';
 import 'package:petanitech_mobile/modules/ecommerce/logic/models/order_model.dart';
 import 'package:petanitech_mobile/modules/ecommerce/presentation/order_history_screen.dart';
 import 'package:petanitech_mobile/presentation/components/button.dart';
 import 'package:petanitech_mobile/presentation/components/textfield.dart';
 import 'package:petanitech_mobile/utils/client/api_client.dart';
-
-const _green = Color(0xFF7CB35A);
-const _lightGreen = Color(0xFFE8F1E2);
-const _darkGreen = Color(0xFF5E963F);
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -48,136 +46,183 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<UserBloc, UserState>(
-      bloc: Modular.get<UserBloc>(),
-      builder: (context, state) {
-        if (state is UserLoaded) {
-          final user = state.user;
-          return SingleChildScrollView(
-            child: Column(
-              children: [
-                _profileHeader(context, user),
-                const SizedBox(height: 20),
-                _myOrdersSection(context, _orderCtrl),
-                const SizedBox(height: 20),
-                _personalInformation(context, user),
-                const SizedBox(height: 24),
-                _utilitiesPanel(),
-                const SizedBox(height: 40),
-              ],
-            ),
-          );
-        } else if (state is UserError) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24.0),
+    return Scaffold(
+      backgroundColor: const Color(0xFFF2F8F5),
+      body: BlocBuilder<UserBloc, UserState>(
+        bloc: Modular.get<UserBloc>(),
+        builder: (context, state) {
+          if (state is UserLoaded) {
+            final user = state.user;
+            return SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.person_off_outlined,
-                      size: 48, color: Colors.grey),
-                  const SizedBox(height: 12),
-                  Text(
-                    state.message,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.grey),
-                  ),
                   const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: () => Modular.get<UserBloc>().add(LoadUser()),
-                    child: const Text('Muat Ulang Profil'),
-                  ),
+                  _profileHeader(context, user),
+                  const SizedBox(height: 16),
+                  _myOrdersSection(context, _orderCtrl),
+                  const SizedBox(height: 20),
+                  _personalInformation(context, user),
+                  const SizedBox(height: 24),
+                  _utilitiesPanel(context),
+                  const SizedBox(height: 120),
                 ],
               ),
-            ),
-          );
-        } else {
-          return const Center(
-            child: Padding(
-              padding: EdgeInsets.all(40.0),
-              child: CircularProgressIndicator(),
-            ),
-          );
-        }
-      },
+            );
+          } else if (state is UserError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.person_off_outlined,
+                      size: 48,
+                      color: Colors.grey,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      state.message,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.grey),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: () => Modular.get<UserBloc>().add(LoadUser()),
+                      child: const Text('Muat Ulang Profil'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          } else {
+            return const Center(
+              child: Padding(
+                padding: EdgeInsets.all(40.0),
+                child: CircularProgressIndicator(color: Color(0xFF24613B)),
+              ),
+            );
+          }
+        },
+      ),
     );
   }
 }
 
 Widget _profileHeader(BuildContext context, UserModel user) {
-  return Container(
-    width: double.infinity,
-    padding: const EdgeInsets.symmetric(vertical: Consts.padding),
-    decoration: BoxDecoration(
-      color: AppTheme.accentColor,
-      borderRadius: const BorderRadius.only(
-        bottomLeft: Radius.circular(16.0),
-        bottomRight: Radius.circular(16.0),
+  final fullName = '${user.firstName ?? ''} ${user.lastName ?? ''}'.trim();
+  final displayName = fullName.isEmpty ? (user.email ?? 'Petani') : fullName;
+  final email = user.email?.trim();
+
+  return Padding(
+    padding: const EdgeInsets.symmetric(horizontal: Consts.padding16),
+    child: Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFE8EFEA)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
-    ),
-    child: Column(
-      children: [
-        GestureDetector(
-          onTap: () => _showEditProfileSheet(context),
-          child: Stack(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(width: 4, color: Colors.white),
-                  color: Colors.white,
-                ),
-                child: CircleAvatar(
-                  radius: 40,
-                  backgroundColor: Colors.grey[200],
-                  backgroundImage:
-                      (user.avatar != null && user.avatar!.trim().isNotEmpty)
-                          ? CachedNetworkImageProvider(
+      child: Row(
+        children: [
+          GestureDetector(
+            onTap: () => _showEditProfileSheet(context),
+            child: Stack(
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      width: 3,
+                      color: const Color(0xFFEAF5EE),
+                    ),
+                    color: const Color(0xFFF4F8F5),
+                  ),
+                  child: CircleAvatar(
+                    radius: 34,
+                    backgroundColor: const Color(0xFFEAF5EE),
+                    backgroundImage:
+                        (user.avatar != null && user.avatar!.trim().isNotEmpty)
+                            ? CachedNetworkImageProvider(
                               ApiClient.getAsset(user.avatar!.trim()),
                             )
-                          : null,
-                  child: (user.avatar == null || user.avatar!.trim().isEmpty)
-                      ? const Icon(Icons.person, size: 40, color: Colors.grey)
-                      : null,
-                ),
-              ),
-              Positioned(
-                bottom: 2,
-                right: 2,
-                child: Container(
-                  padding: const EdgeInsets.all(5),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withAlpha(40),
-                        blurRadius: 4,
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.edit,
-                    size: 14,
-                    color: AppTheme.accentColor,
+                            : null,
+                    child:
+                        (user.avatar == null || user.avatar!.trim().isEmpty)
+                            ? const Icon(
+                              Icons.person_rounded,
+                              size: 34,
+                              color: Color(0xFF24613B),
+                            )
+                            : null,
                   ),
                 ),
-              ),
-            ],
+                Positioned(
+                  bottom: 0,
+                  right: 0,
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEAF5EE),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                    child: const Icon(
+                      Icons.edit_rounded,
+                      size: 13,
+                      color: Color(0xFF24613B),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          '${user.firstName ?? ''} ${user.lastName ?? ''}'.trim().isEmpty
-              ? (user.email ?? 'Petani')
-              : '${user.firstName ?? ''} ${user.lastName ?? ''}'.trim(),
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  displayName,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFF163A24),
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                if (email != null &&
+                    email.isNotEmpty &&
+                    email != displayName) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    email,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFF6B7D72),
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     ),
   );
 }
@@ -193,10 +238,8 @@ Widget _myOrdersSection(BuildContext context, OrderController ctrl) {
   void goToHistory([OrderStatus? status]) {
     Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute(
-        builder: (_) => OrderHistoryScreen(
-          initialStatus: status,
-          controller: ctrl,
-        ),
+        builder:
+            (_) => OrderHistoryScreen(initialStatus: status, controller: ctrl),
       ),
     );
   }
@@ -205,26 +248,33 @@ Widget _myOrdersSection(BuildContext context, OrderController ctrl) {
     padding: const EdgeInsets.symmetric(horizontal: Consts.padding16),
     child: Container(
       decoration: BoxDecoration(
-        color: _lightGreen,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _green.withValues(alpha: 0.25)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFE8EFEA)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         children: [
           // Header row
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 12, 10),
+            padding: const EdgeInsets.fromLTRB(16, 16, 14, 10),
             child: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
+                    color: const Color(0xFFEAF5EE),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
                     Icons.receipt_long_rounded,
-                    color: _darkGreen,
+                    color: Color(0xFF24613B),
                     size: 20,
                   ),
                 ),
@@ -232,9 +282,9 @@ Widget _myOrdersSection(BuildContext context, OrderController ctrl) {
                 const Text(
                   'Pesanan Saya',
                   style: TextStyle(
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w800,
                     fontSize: 15,
-                    color: Colors.black87,
+                    color: Color(0xFF163A24),
                   ),
                 ),
                 const Spacer(),
@@ -245,13 +295,17 @@ Widget _myOrdersSection(BuildContext context, OrderController ctrl) {
                       Text(
                         'Lihat Riwayat',
                         style: TextStyle(
-                          color: _darkGreen,
+                          color: Color(0xFF24613B),
                           fontWeight: FontWeight.w700,
                           fontSize: 12.5,
                         ),
                       ),
                       SizedBox(width: 2),
-                      Icon(Icons.chevron_right, color: _darkGreen, size: 16),
+                      Icon(
+                        Icons.chevron_right,
+                        color: Color(0xFF24613B),
+                        size: 16,
+                      ),
                     ],
                   ),
                 ),
@@ -261,7 +315,7 @@ Widget _myOrdersSection(BuildContext context, OrderController ctrl) {
 
           // Shortcut row
           Padding(
-            padding: const EdgeInsets.fromLTRB(8, 4, 8, 14),
+            padding: const EdgeInsets.fromLTRB(8, 4, 8, 16),
             child: Row(
               children: [
                 _orderShortcut(
@@ -269,6 +323,8 @@ Widget _myOrdersSection(BuildContext context, OrderController ctrl) {
                   label: 'Belum Bayar',
                   badge: awaitingCount,
                   badgeColor: const Color(0xFFE69B26),
+                  bgColor: const Color(0xFFFEF6E6),
+                  iconColor: const Color(0xFFB7791F),
                   onTap: () => goToHistory(OrderStatus.awaitingPayment),
                 ),
                 _orderShortcut(
@@ -276,20 +332,26 @@ Widget _myOrdersSection(BuildContext context, OrderController ctrl) {
                   label: 'Diproses',
                   badge: processingCount,
                   badgeColor: const Color(0xFF3978C5),
+                  bgColor: const Color(0xFFEAF2FE),
+                  iconColor: const Color(0xFF2B6CB0),
                   onTap: () => goToHistory(OrderStatus.processing),
                 ),
                 _orderShortcut(
                   icon: Icons.local_shipping_outlined,
                   label: 'Dikirim',
                   badge: shippedCount,
-                  badgeColor: const Color(0xFF7B61B5),
+                  badgeColor: const Color(0xFF24613B),
+                  bgColor: const Color(0xFFEAF5EE),
+                  iconColor: const Color(0xFF24613B),
                   onTap: () => goToHistory(OrderStatus.shipped),
                 ),
                 _orderShortcut(
                   icon: Icons.star_outline_rounded,
                   label: 'Beri Penilaian',
                   badge: reviewCount,
-                  badgeColor: _darkGreen,
+                  badgeColor: const Color(0xFFC93B3B),
+                  bgColor: const Color(0xFFFDECEC),
+                  iconColor: const Color(0xFFC93B3B),
                   onTap: () => goToHistory(OrderStatus.completed),
                 ),
               ],
@@ -306,6 +368,8 @@ Widget _orderShortcut({
   required String label,
   required int badge,
   required Color badgeColor,
+  required Color bgColor,
+  required Color iconColor,
   required VoidCallback onTap,
 }) {
   return Expanded(
@@ -323,10 +387,10 @@ Widget _orderShortcut({
                 Container(
                   padding: const EdgeInsets.all(13),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: bgColor,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Icon(icon, size: 26, color: _darkGreen),
+                  child: Icon(icon, size: 24, color: iconColor),
                 ),
                 if (badge > 0)
                   Positioned(
@@ -355,14 +419,14 @@ Widget _orderShortcut({
                   ),
               ],
             ),
-            const SizedBox(height: 7),
+            const SizedBox(height: 8),
             Text(
               label,
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: Colors.black87,
+                color: Color(0xFF163A24),
               ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -376,7 +440,20 @@ Widget _orderShortcut({
 
 Widget _personalInformation(BuildContext context, UserModel user) {
   return Container(
-    padding: EdgeInsets.symmetric(horizontal: Consts.padding16),
+    margin: const EdgeInsets.symmetric(horizontal: Consts.padding16),
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(24),
+      border: Border.all(color: const Color(0xFFE2ECE6)),
+      boxShadow: [
+        BoxShadow(
+          color: const Color(0xFF163A24).withValues(alpha: 0.04),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
+        ),
+      ],
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -384,19 +461,39 @@ Widget _personalInformation(BuildContext context, UserModel user) {
           tr('profile.personal_information'),
           trailing: GestureDetector(
             onTap: () => _showEditProfileSheet(context),
-            child: Text(
-              tr('profile.edit'),
-              style: TextStyle(
-                color: AppTheme.accentColor,
-                fontWeight: FontWeight.w600,
-                fontSize: 12,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEAF5EE),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.edit_rounded,
+                    color: Color(0xFF24613B),
+                    size: 13,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    tr('profile.edit'),
+                    style: const TextStyle(
+                      color: Color(0xFF24613B),
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
         ),
-        SizedBox(height: 8),
+        const SizedBox(height: 8),
         _infoTile(Icons.email, tr('profile.email'), '${user.email}'),
+        const Divider(height: 1, color: Color(0xFFEAF0EB)),
         _infoTile(Icons.phone_android, tr('profile.phone'), user.phone ?? '-'),
+        const Divider(height: 1, color: Color(0xFFEAF0EB)),
         _infoTile(
           Icons.location_on,
           tr('profile.address'),
@@ -408,48 +505,42 @@ Widget _personalInformation(BuildContext context, UserModel user) {
 }
 
 Widget _infoTile(IconData icon, String label, String value) {
-  return Container(
-    margin: const EdgeInsets.symmetric(vertical: 2),
-    padding: const EdgeInsets.symmetric(
-      horizontal: 12,
-      vertical: Consts.paddingVertical,
-    ),
-    decoration: BoxDecoration(
-      color: const Color(0xFFF3F3F5),
-      borderRadius: BorderRadius.circular(12),
-    ),
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 12),
     child: Row(
       children: [
         Container(
-          padding: const EdgeInsets.all(8),
+          width: 42,
+          height: 42,
           decoration: BoxDecoration(
-            border: Border.all(color: AppTheme.accentColor),
-            borderRadius: BorderRadius.circular(8),
+            color: const Color(0xFFEAF5EE),
+            borderRadius: BorderRadius.circular(13),
           ),
-          child: Icon(icon, color: AppTheme.accentColor, size: 20),
+          child: Icon(icon, color: const Color(0xFF24613B), size: 19),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: 12),
         Expanded(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 label,
-                style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Text(
-                  value,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.black87,
-                  ),
-                  textAlign: TextAlign.end,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFF7B8B81),
+                  fontWeight: FontWeight.w500,
                 ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF163A24),
+                ),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
               ),
             ],
           ),
@@ -459,7 +550,7 @@ Widget _infoTile(IconData icon, String label, String value) {
   );
 }
 
-Widget _utilitiesPanel() {
+Widget _utilitiesPanel(BuildContext context) {
   return Container(
     padding: EdgeInsets.symmetric(horizontal: Consts.padding16),
     child: Column(
@@ -484,8 +575,24 @@ Widget _utilitiesPanel() {
         _utilityTile(
           Icons.logout,
           tr('profile.logout'),
-          onTap: () {
-            debugPrint('logout');
+          onTap: () async {
+            try {
+              await ApiClient.clearTokens();
+            } catch (error) {
+              debugPrint('[PROFILE LOGOUT] Failed to clear session: $error');
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  const SnackBar(
+                    content: Text('Tidak dapat keluar. Silakan coba lagi.'),
+                  ),
+                );
+              return;
+            }
+
+            if (!context.mounted) return;
+            Modular.to.navigate(AppModule.authRoute + AuthModule.loginRoute);
           },
         ),
       ],
@@ -494,35 +601,54 @@ Widget _utilitiesPanel() {
 }
 
 Widget _utilityTile(IconData icon, String label, {VoidCallback? onTap}) {
-  final bool isLogout = label.toLowerCase() == 'logout';
+  final bool isLogout = icon == Icons.logout || label.toLowerCase() == 'logout';
 
   return GestureDetector(
     onTap: onTap,
     child: Container(
-      margin: const EdgeInsets.symmetric(vertical: 2),
+      margin: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F3F5),
-        borderRadius: BorderRadius.circular(12),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: isLogout ? const Color(0xFFF8D7DA) : const Color(0xFFE8EFEA),
+        ),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         children: [
-          Icon(
-            icon,
-            color: isLogout ? Colors.red : AppTheme.accentColor,
-            size: 20,
+          Container(
+            padding: const EdgeInsets.all(9),
+            decoration: BoxDecoration(
+              color:
+                  isLogout ? const Color(0xFFFDECEC) : const Color(0xFFEAF5EE),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              icon,
+              color:
+                  isLogout ? const Color(0xFFC93B3B) : const Color(0xFF24613B),
+              size: 19,
+            ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(
             child: Text(
               label,
               style: TextStyle(
-                color: isLogout ? Colors.red : Colors.black87,
+                color:
+                    isLogout
+                        ? const Color(0xFFC93B3B)
+                        : const Color(0xFF163A24),
                 fontSize: 14,
+                fontWeight: isLogout ? FontWeight.w700 : FontWeight.w600,
               ),
             ),
           ),
-          Icon(Icons.chevron_right, color: isLogout ? Colors.red : Colors.grey),
+          Icon(
+            Icons.chevron_right_rounded,
+            color: isLogout ? const Color(0xFFC93B3B) : const Color(0xFF7B8B81),
+          ),
         ],
       ),
     ),
@@ -536,19 +662,12 @@ Widget _sectionTitle(String title, {Widget? trailing}) {
       Text(
         title,
         style: const TextStyle(
-          color: Colors.black87,
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
+          color: Color(0xFF163A24),
+          fontSize: 17,
+          fontWeight: FontWeight.w800,
         ),
       ),
-      if (trailing != null)
-        Row(
-          children: [
-            const Icon(Icons.edit, color: AppTheme.accentColor, size: 14),
-            const SizedBox(width: 4),
-            trailing,
-          ],
-        ),
+      if (trailing != null) trailing,
     ],
   );
 }
@@ -560,9 +679,10 @@ void _showEditProfileSheet(BuildContext context) {
 
   showModalBottomSheet(
     context: context,
+    backgroundColor: const Color(0xFFF2F8F5),
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
     builder: (context) => _EditProfileSheet(user: user),
   );
@@ -622,9 +742,9 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal memilih gambar: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Gagal memilih gambar: $e')));
       }
     }
   }
@@ -652,9 +772,9 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
     );
 
     Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Profil berhasil diperbarui')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Profil berhasil diperbarui')));
   }
 
   @override
@@ -687,11 +807,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
             children: [
               Row(
                 children: [
-                  const Icon(
-                    Icons.edit,
-                    color: AppTheme.accentColor,
-                    size: 18,
-                  ),
+                  const Icon(Icons.edit, color: AppTheme.accentColor, size: 18),
                   const SizedBox(width: 8),
                   Text(
                     tr('profile.edit'),
@@ -733,23 +849,26 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                                 child: CircleAvatar(
                                   radius: 46,
                                   backgroundColor: Colors.grey[200],
-                                  backgroundImage: _selectedBytes != null
-                                      ? MemoryImage(_selectedBytes!)
-                                      : (hasCurrentAvatar
-                                          ? CachedNetworkImageProvider(
-                                              ApiClient.getAsset(
-                                                user.avatar!.trim(),
-                                              ),
-                                            )
-                                          : null) as ImageProvider?,
-                                  child: (_selectedBytes == null &&
-                                          !hasCurrentAvatar)
-                                      ? const Icon(
-                                          Icons.person,
-                                          size: 46,
-                                          color: Colors.grey,
-                                        )
-                                      : null,
+                                  backgroundImage:
+                                      _selectedBytes != null
+                                          ? MemoryImage(_selectedBytes!)
+                                          : (hasCurrentAvatar
+                                                  ? CachedNetworkImageProvider(
+                                                    ApiClient.getAsset(
+                                                      user.avatar!.trim(),
+                                                    ),
+                                                  )
+                                                  : null)
+                                              as ImageProvider?,
+                                  child:
+                                      (_selectedBytes == null &&
+                                              !hasCurrentAvatar)
+                                          ? const Icon(
+                                            Icons.person,
+                                            size: 46,
+                                            color: Colors.grey,
+                                          )
+                                          : null,
                                 ),
                               ),
                               Positioned(

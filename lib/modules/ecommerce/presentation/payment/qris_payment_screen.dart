@@ -21,9 +21,9 @@ class QrisPaymentScreen extends StatefulWidget {
 }
 
 class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
-  final Color primaryGreen = const Color(0xFF7CB35A);
-  final Color lightGreen = const Color(0xFFE8F1E2);
-  final Color darkGreen = const Color(0xFF5E963F);
+  final Color primaryGreen = const Color(0xFF24613B);
+  final Color lightGreen = const Color(0xFFEAF5EE);
+  final Color darkGreen = const Color(0xFF24613B);
   final Color bgGrey = const Color(0xFFF7F8F6);
 
   Timer? _timer;
@@ -39,7 +39,8 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
     final order = orderController.findById(widget.orderNumber);
     // Gunakan waktu kedaluwarsa dari pesanan yang sama agar membuka ulang
     // halaman QRIS tidak memulai ulang hitung mundur.
-    _paymentExpiresAt = order?.paymentExpiresAt ??
+    _paymentExpiresAt =
+        order?.paymentExpiresAt ??
         order?.createdAt.add(const Duration(minutes: 10)) ??
         DateTime.now().add(const Duration(minutes: 10));
     _updateRemainingTime();
@@ -87,8 +88,6 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
     }
   }
 
-
-
   void _updateRemainingTime() {
     final remaining = _paymentExpiresAt.difference(DateTime.now()).inSeconds;
     _secondsRemaining = remaining > 0 ? remaining : 0;
@@ -127,58 +126,73 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: bgGrey,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        elevation: 0.5,
-        centerTitle: true,
-        title: const Text(
-          'Pembayaran QRIS',
-          style: TextStyle(
-            color: Colors.black87,
-            fontSize: 17,
-            fontWeight: FontWeight.w800,
-          ),
+      backgroundColor: const Color(0xFFF2F8F5),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 14, 16, 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Pembayaran QRIS',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Color(0xFF163A24),
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                children: [
+                  _buildCountdownCard(),
+                  const SizedBox(height: 14),
+                  _buildQrisCard(),
+                  const SizedBox(height: 14),
+                  _buildQrisInstructions(),
+                ],
+              ),
+            ),
+          ],
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
-        children: [
-          _buildCountdownCard(),
-          const SizedBox(height: 14),
-          _buildQrisCard(),
-          const SizedBox(height: 14),
-          _buildQrisInstructions(),
-        ],
       ),
       bottomNavigationBar: _buildBottomAction(),
     );
   }
 
   Widget _buildCountdownCard() => Container(
-    padding: const EdgeInsets.all(16),
+    padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: const Color(0xFFEDEFEB)),
+      color: const Color(0xFF24613B),
+      borderRadius: BorderRadius.circular(24),
       boxShadow: [
         BoxShadow(
-          color: Colors.black.withValues(alpha: 0.02),
-          blurRadius: 10,
-          offset: const Offset(0, 3),
+          color: Colors.black.withValues(alpha: 0.04),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
         ),
       ],
     ),
     child: Row(
       children: [
         Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: lightGreen, shape: BoxShape.circle),
-          child: Icon(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.14),
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(
             Icons.qr_code_scanner_rounded,
-            color: darkGreen,
+            color: Color(0xFFEBF79C),
             size: 24,
           ),
         ),
@@ -191,7 +205,7 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
                 'Bayar Sebelum Waktu Habis',
                 style: TextStyle(
                   fontSize: 12,
-                  color: Colors.black54,
+                  color: Color(0xFFDCEBE1),
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -201,7 +215,10 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w900,
-                  color: _secondsRemaining == 0 ? Colors.red : darkGreen,
+                  color:
+                      _secondsRemaining == 0
+                          ? const Color(0xFFFFC6C6)
+                          : Colors.white,
                   letterSpacing: 0.5,
                 ),
               ),
@@ -210,7 +227,7 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
                 _secondsRemaining == 0
                     ? 'Kode QR telah kedaluwarsa'
                     : 'Kode QR akan kedaluwarsa dalam 10 menit',
-                style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                style: const TextStyle(fontSize: 11, color: Color(0xFFDCEBE1)),
               ),
             ],
           ),
@@ -290,44 +307,48 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
               ),
             ],
           ),
-          child: _isLoadingQr
-              ? Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(darkGreen),
-                      strokeWidth: 3,
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Menghubungkan Midtrans...',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: Colors.black54,
-                        fontWeight: FontWeight.w600,
+          child:
+              _isLoadingQr
+                  ? Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      CircularProgressIndicator(
+                        valueColor: AlwaysStoppedAnimation<Color>(darkGreen),
+                        strokeWidth: 3,
                       ),
-                    ),
-                  ],
-                )
-              : _qrImageUrl.isNotEmpty
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Menghubungkan Midtrans...',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: Colors.black54,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  )
+                  : _qrImageUrl.isNotEmpty
                   ? ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: Image.network(
-                        _qrImageUrl,
-                        fit: BoxFit.contain,
-                        loadingBuilder: (context, child, loadingProgress) {
-                          if (loadingProgress == null) return child;
-                          return Center(
-                            child: CircularProgressIndicator(
-                              valueColor: AlwaysStoppedAnimation<Color>(darkGreen),
-                              strokeWidth: 2.5,
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.network(
+                      _qrImageUrl,
+                      fit: BoxFit.contain,
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return Center(
+                          child: CircularProgressIndicator(
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              darkGreen,
                             ),
-                          );
-                        },
-                        errorBuilder: (context, error, stackTrace) =>
-                            _buildFallbackQrPattern(),
-                      ),
-                    )
+                            strokeWidth: 2.5,
+                          ),
+                        );
+                      },
+                      errorBuilder:
+                          (context, error, stackTrace) =>
+                              _buildFallbackQrPattern(),
+                    ),
+                  )
                   : _buildFallbackQrPattern(),
         ),
         const SizedBox(height: 18),
@@ -371,20 +392,12 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _qrCornerMarker(),
-              _qrDottedBlock(),
-              _qrCornerMarker(),
-            ],
+            children: [_qrCornerMarker(), _qrDottedBlock(), _qrCornerMarker()],
           ),
           _qrCenterPattern(),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _qrCornerMarker(),
-              _qrDottedBlock(),
-              _qrDottedBlock(),
-            ],
+            children: [_qrCornerMarker(), _qrDottedBlock(), _qrDottedBlock()],
           ),
         ],
       ),

@@ -13,9 +13,9 @@ import 'payment/bank_transfer_payment_screen.dart';
 import 'payment/qris_payment_screen.dart';
 import 'store_screen.dart';
 
-const _green = Color(0xFF7CB35A);
-const _lightGreen = Color(0xFFE8F1E2);
-const _darkGreen = Color(0xFF5E963F);
+const _green = Color(0xFF24613B);
+const _lightGreen = Color(0xFFEAF5EE);
+const _darkGreen = Color(0xFF24613B);
 
 class OrderDetailScreen extends StatefulWidget {
   const OrderDetailScreen({
@@ -60,7 +60,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       if (!mounted) return;
       final order = _controller.findById(widget.orderId);
       if (order != null && order.status == OrderStatus.awaitingPayment) {
-        final deadline = order.paymentExpiresAt ??
+        final deadline =
+            order.paymentExpiresAt ??
             order.createdAt.add(
               order.paymentMethod.toLowerCase().contains('qris')
                   ? const Duration(minutes: 10)
@@ -75,7 +76,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   String _formatCountdown(OrderModel order) {
-    final deadline = order.paymentExpiresAt ??
+    final deadline =
+        order.paymentExpiresAt ??
         order.createdAt.add(
           order.paymentMethod.toLowerCase().contains('qris')
               ? const Duration(minutes: 10)
@@ -128,7 +130,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         builder:
             (ctx) => AlertDialog(
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(24),
               ),
               title: const Text(
                 'Pembatalan Tidak Tersedia',
@@ -144,6 +146,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _green,
                     foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
                   child: const Text('Mengerti'),
                 ),
@@ -171,7 +176,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (sheetCtx) {
         return StatefulBuilder(
@@ -229,7 +234,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                       selectedReason = reason;
                                     });
                                   },
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(14),
                                   child: Container(
                                     margin: const EdgeInsets.only(bottom: 6),
                                     padding: const EdgeInsets.symmetric(
@@ -241,7 +246,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                           isChosen
                                               ? _lightGreen.withOpacity(0.5)
                                               : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(10),
+                                      borderRadius: BorderRadius.circular(14),
                                       border: Border.all(
                                         color:
                                             isChosen
@@ -299,14 +304,16 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                             color: Colors.grey.shade400,
                           ),
                           filled: true,
-                          fillColor: const Color(0xFFF7F8F5),
+                          fillColor: const Color(0xFFF2F8F5),
                           contentPadding: const EdgeInsets.all(12),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Colors.grey.shade300),
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFE2ECE6),
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(16),
                             borderSide: const BorderSide(
                               color: _green,
                               width: 1.5,
@@ -593,8 +600,22 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     final order = _controller.findById(widget.orderId);
     if (order == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Detail Pesanan')),
-        body: const Center(child: Text('Pesanan tidak ditemukan.')),
+        backgroundColor: const Color(0xFFF2F8F5),
+        appBar: AppBar(
+          title: const Text(
+            'Detail Pesanan',
+            style: TextStyle(
+              color: Color(0xFF163A24),
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        body: const Center(
+          child: Text(
+            'Pesanan tidak ditemukan.',
+            style: TextStyle(color: Color(0xFF163A24)),
+          ),
+        ),
       );
     }
 
@@ -606,12 +627,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F4F4),
+        backgroundColor: const Color(0xFFF2F8F5),
         appBar: AppBar(
           titleSpacing: 0,
-          backgroundColor: Colors.white,
-          surfaceTintColor: Colors.white,
-          elevation: 0.5,
+          backgroundColor: const Color(0xFFF2F8F5),
+          surfaceTintColor: const Color(0xFFF2F8F5),
+          elevation: 0,
+          scrolledUnderElevation: 0,
           title: const Text(
             'Rincian Pesanan',
             maxLines: 1,
@@ -619,13 +641,27 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             style: TextStyle(
               fontWeight: FontWeight.w800,
               fontSize: 16,
-              color: Colors.black87,
+              color: Color(0xFF163A24),
             ),
           ),
           centerTitle: false,
-          leading: IconButton(
-            onPressed: _onBackPressed,
-            icon: const Icon(Icons.arrow_back, color: Colors.black87, size: 20),
+          leading: Padding(
+            padding: const EdgeInsets.all(7),
+            child: Material(
+              color: Colors.white,
+              shape: const CircleBorder(
+                side: BorderSide(color: Color(0xFFE2ECE6)),
+              ),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: _onBackPressed,
+                child: const Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  color: Color(0xFF163A24),
+                  size: 18,
+                ),
+              ),
+            ),
           ),
         ),
         body: RefreshIndicator(
@@ -638,265 +674,221 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
             children: [
-            _orderInfoPanel(
-              children: [
-                _statusSection(order),
-                _shippingCard(order),
-                const Divider(
-                  height: 1,
-                  thickness: 1,
-                  color: Color(0xFFE9EDE6),
-                ),
-                _addressSection(order),
-              ],
-            ),
-            const SizedBox(height: 14),
-
-            _panel(
-              children: [
-                InkWell(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder:
-                            (_) => StoreScreen(
-                              storeName: order.shopName,
-                              initialProducts:
-                                  order.items
-                                      .map(
-                                        (item) => {
-                                          'name': item.productName,
-                                          'category': item.category,
-                                          'price': item.price,
-                                          'icon': item.icon,
-                                          'image': item.image,
-                                          'shopName': order.shopName,
-                                        },
-                                      )
-                                      .toList(),
-                            ),
-                      ),
-                    );
-                  },
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.storefront_outlined,
-                        color: _darkGreen,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          order.shopName,
-                          style: const TextStyle(
-                            color: _darkGreen,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        color: _darkGreen,
-                        size: 20,
-                      ),
-                    ],
+              _orderInfoPanel(
+                children: [
+                  _statusSection(order),
+                  _shippingCard(order),
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: Color(0xFFE9EDE6),
                   ),
-                ),
-                const SizedBox(height: 14),
-                ...order.items.map(
-                  (item) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
+                  _addressSection(order),
+                ],
+              ),
+              const SizedBox(height: 14),
+
+              _panel(
+                children: [
+                  InkWell(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder:
+                              (_) => StoreScreen(
+                                storeName: order.shopName,
+                                initialProducts:
+                                    order.items
+                                        .map(
+                                          (item) => {
+                                            'name': item.productName,
+                                            'category': item.category,
+                                            'price': item.price,
+                                            'icon': item.icon,
+                                            'image': item.image,
+                                            'shopName': order.shopName,
+                                          },
+                                        )
+                                        .toList(),
+                              ),
+                        ),
+                      );
+                    },
                     child: Row(
                       children: [
-                        Container(
-                          width: 76,
-                          height: 76,
-                          decoration: BoxDecoration(
-                            color: _lightGreen,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child:
-                              (item.image != null && item.image!.isNotEmpty)
-                                  ? Image.network(
-                                    ApiClient.getAsset(item.image!),
-                                    fit: BoxFit.cover,
-                                    width: 76,
-                                    height: 76,
-                                    errorBuilder:
-                                        (_, __, ___) => Icon(
-                                          item.icon,
-                                          color: _darkGreen,
-                                          size: 34,
-                                        ),
-                                  )
-                                  : Icon(
-                                    item.icon,
-                                    color: _darkGreen,
-                                    size: 34,
-                                  ),
+                        const Icon(
+                          Icons.storefront_outlined,
+                          color: _darkGreen,
+                          size: 20,
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 8),
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                                  Text(
-                                    item.productName,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                  if (item.variant != null &&
-                                      item.variant!.isNotEmpty) ...[
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      'Varian: ${item.variant}',
-                                      style: const TextStyle(
-                                        color: _darkGreen,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    '${item.quantity} × ${_rupiah(item.price)}',
-                                    style: const TextStyle(
-                                      color: Colors.black54,
-                                      fontSize: 11.5,
-                                    ),
-                                  ),
-                            ],
+                          child: Text(
+                            order.shopName,
+                            style: const TextStyle(
+                              color: _darkGreen,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 13,
+                            ),
                           ),
                         ),
-                        Text(
-                          _rupiah(item.subtotal),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 13,
-                          ),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: _darkGreen,
+                          size: 20,
                         ),
                       ],
                     ),
                   ),
-                ),
-                const Divider(
-                  height: 1,
-                  thickness: 1,
-                  color: Color(0xFFE9EDE6),
-                ),
-                const Padding(padding: EdgeInsets.only(bottom: 10)),
-                _row('Subtotal Produk', _rupiah(order.productTotal)),
-                _row('Subtotal Pengiriman', _rupiah(order.shippingCost)),
-                _row('Biaya Layanan', _rupiah(order.serviceFee)),
-                const Divider(
-                  height: 1,
-                  thickness: 1,
-                  color: Color(0xFFE9EDE6),
-                ),
-                const Padding(padding: EdgeInsets.only(bottom: 8)),
-                _row('Total Pembayaran', _rupiah(order.total), bold: true),
-              ],
-            ),
-            const SizedBox(height: 12),
-
-            _panel(
-              title: 'Rincian Pembayaran',
-              children: [
-                _row('Metode Pembayaran', order.paymentMethod),
-                Row(
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        'Nota Pesanan / Faktur',
-                        style: TextStyle(color: Colors.black54, fontSize: 12),
-                      ),
-                    ),
-                    Material(
-                      color: _lightGreen.withOpacity(0.65),
-                      borderRadius: BorderRadius.circular(10),
-                      child: InkWell(
-                        onTap: () => _openInvoice(order),
-                        borderRadius: BorderRadius.circular(10),
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 7,
+                  const SizedBox(height: 14),
+                  ...order.items.map(
+                    (item) => Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 76,
+                            height: 76,
+                            decoration: BoxDecoration(
+                              color: _lightGreen,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child:
+                                (item.image != null && item.image!.isNotEmpty)
+                                    ? Image.network(
+                                      ApiClient.getAsset(item.image!),
+                                      fit: BoxFit.cover,
+                                      width: 76,
+                                      height: 76,
+                                      errorBuilder:
+                                          (_, __, ___) => Icon(
+                                            item.icon,
+                                            color: _darkGreen,
+                                            size: 34,
+                                          ),
+                                    )
+                                    : Icon(
+                                      item.icon,
+                                      color: _darkGreen,
+                                      size: 34,
+                                    ),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.receipt_long_rounded,
-                                color: _darkGreen,
-                                size: 15,
-                              ),
-                              SizedBox(width: 5),
-                              Text(
-                                'Lihat Nota',
-                                style: TextStyle(
-                                  color: _darkGreen,
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.productName,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13,
+                                  ),
                                 ),
-                              ),
-                              SizedBox(width: 3),
-                              Icon(
-                                Icons.chevron_right_rounded,
-                                color: _darkGreen,
-                                size: 16,
-                              ),
-                            ],
+                                if (item.variant != null &&
+                                    item.variant!.isNotEmpty) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Varian: ${item.variant}',
+                                    style: const TextStyle(
+                                      color: _darkGreen,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                                const SizedBox(height: 3),
+                                Text(
+                                  '${item.quantity} × ${_rupiah(item.price)}',
+                                  style: const TextStyle(
+                                    color: Colors.black54,
+                                    fontSize: 11.5,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
+                          Text(
+                            _rupiah(item.subtotal),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
+                  ),
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: Color(0xFFE9EDE6),
+                  ),
+                  const Padding(padding: EdgeInsets.only(bottom: 10)),
+                  _row('Subtotal Produk', _rupiah(order.productTotal)),
+                  _row('Subtotal Pengiriman', _rupiah(order.shippingCost)),
+                  _row('Biaya Layanan', _rupiah(order.serviceFee)),
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: Color(0xFFE9EDE6),
+                  ),
+                  const Padding(padding: EdgeInsets.only(bottom: 8)),
+                  _row('Total Pembayaran', _rupiah(order.total), bold: true),
+                ],
+              ),
+              const SizedBox(height: 12),
 
-            if (order.status == OrderStatus.cancelled &&
-                order.cancellationReason != null &&
-                order.cancellationReason!.isNotEmpty) ...[
               _panel(
-                title: 'Informasi Pembatalan',
+                title: 'Rincian Pembayaran',
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  _row('Metode Pembayaran', order.paymentMethod),
+                  Row(
                     children: [
-                      const Text(
-                        'Alasan Pembatalan',
-                        style: TextStyle(
-                          color: Colors.black54,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
+                      const Expanded(
+                        child: Text(
+                          'Nota Pesanan / Faktur',
+                          style: TextStyle(color: Colors.black54, fontSize: 12),
                         ),
                       ),
-                      const SizedBox(height: 6),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 9,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFF4F2),
-                          borderRadius: BorderRadius.circular(9),
-                        ),
-                        child: Text(
-                          order.cancellationReason!,
-                          style: const TextStyle(
-                            color: Color(0xFFD9534F),
-                            fontSize: 12,
-                            height: 1.35,
-                            fontWeight: FontWeight.w600,
+                      Material(
+                        color: _lightGreen.withOpacity(0.65),
+                        borderRadius: BorderRadius.circular(10),
+                        child: InkWell(
+                          onTap: () => _openInvoice(order),
+                          borderRadius: BorderRadius.circular(10),
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 7,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.receipt_long_rounded,
+                                  color: _darkGreen,
+                                  size: 15,
+                                ),
+                                SizedBox(width: 5),
+                                Text(
+                                  'Lihat Nota',
+                                  style: TextStyle(
+                                    color: _darkGreen,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                SizedBox(width: 3),
+                                Icon(
+                                  Icons.chevron_right_rounded,
+                                  color: _darkGreen,
+                                  size: 16,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -905,167 +897,214 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 ],
               ),
               const SizedBox(height: 12),
-            ],
 
-            _panel(
-              title: 'Riwayat Waktu',
-              children: [
-                _row('Waktu Pemesanan', _formatDateTime(order.createdAt)),
-                _row(
-                  'Waktu Pembayaran',
-                  order.paidAt == null
-                      ? 'Belum tersedia'
-                      : _formatDateTime(order.paidAt!),
+              if (order.status == OrderStatus.cancelled &&
+                  order.cancellationReason != null &&
+                  order.cancellationReason!.isNotEmpty) ...[
+                _panel(
+                  title: 'Informasi Pembatalan',
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Alasan Pembatalan',
+                          style: TextStyle(
+                            color: Colors.black54,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 9,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFF4F2),
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                          child: Text(
+                            order.cancellationReason!,
+                            style: const TextStyle(
+                              color: Color(0xFFD9534F),
+                              fontSize: 12,
+                              height: 1.35,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                _row(
-                  'Waktu Pengiriman',
-                  order.shippedAt == null
-                      ? 'Belum tersedia'
-                      : _formatDateTime(order.shippedAt!),
+                const SizedBox(height: 12),
+              ],
+
+              _panel(
+                title: 'Riwayat Waktu',
+                children: [
+                  _row('Waktu Pemesanan', _formatDateTime(order.createdAt)),
+                  _row(
+                    'Waktu Pembayaran',
+                    order.paidAt == null
+                        ? 'Belum tersedia'
+                        : _formatDateTime(order.paidAt!),
+                  ),
+                  _row(
+                    'Waktu Pengiriman',
+                    order.shippedAt == null
+                        ? 'Belum tersedia'
+                        : _formatDateTime(order.shippedAt!),
+                  ),
+                  _row(
+                    'Waktu Pesanan Selesai',
+                    order.completedAt == null
+                        ? 'Belum tersedia'
+                        : _formatDateTime(order.completedAt!),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              // ============================================================
+              // AKSI PESANAN
+              // ============================================================
+
+              // Kasus 1: Belum Bayar
+              if (order.status == OrderStatus.awaitingPayment) ...[
+                SizedBox(
+                  height: 48,
+                  child: ElevatedButton.icon(
+                    onPressed: _openingPayment ? null : () => _payNow(order),
+                    icon: const Icon(Icons.payment_rounded, size: 20),
+                    label: const Text(
+                      'Bayar Sekarang',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _green,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
                 ),
-                _row(
-                  'Waktu Pesanan Selesai',
-                  order.completedAt == null
-                      ? 'Belum tersedia'
-                      : _formatDateTime(order.completedAt!),
+                const SizedBox(height: 10),
+                SizedBox(
+                  height: 44,
+                  child: OutlinedButton.icon(
+                    onPressed: () => _confirmCancelOrder(context, order),
+                    icon: const Icon(Icons.cancel_outlined, size: 18),
+                    label: const Text('Batalkan Pesanan'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFFD9534F),
+                      side: const BorderSide(color: Color(0xFFD9534F)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
                 ),
               ],
-            ),
-            const SizedBox(height: 16),
 
-            // ============================================================
-            // AKSI PESANAN
-            // ============================================================
-
-            // Kasus 1: Belum Bayar
-            if (order.status == OrderStatus.awaitingPayment) ...[
-              SizedBox(
-                height: 48,
-                child: ElevatedButton.icon(
-                  onPressed: _openingPayment ? null : () => _payNow(order),
-                  icon: const Icon(Icons.payment_rounded, size: 20),
-                  label: const Text(
-                    'Bayar Sekarang',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 13.5,
+              // Kasus 2: Diproses (hanya sisakan Batalkan Pesanan)
+              if (order.status == OrderStatus.processing) ...[
+                SizedBox(
+                  height: 46,
+                  child: OutlinedButton.icon(
+                    onPressed: () => _confirmCancelOrder(context, order),
+                    icon: const Icon(Icons.cancel_outlined, size: 18),
+                    label: const Text(
+                      'Batalkan Pesanan',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13.5,
+                      ),
                     ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _green,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFFD9534F),
+                      side: const BorderSide(
+                        color: Color(0xFFD9534F),
+                        width: 1.2,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                height: 44,
-                child: OutlinedButton.icon(
-                  onPressed: () => _confirmCancelOrder(context, order),
-                  icon: const Icon(Icons.cancel_outlined, size: 18),
-                  label: const Text('Batalkan Pesanan'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFFD9534F),
-                    side: const BorderSide(color: Color(0xFFD9534F)),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+              ],
 
-            // Kasus 2: Diproses (hanya sisakan Batalkan Pesanan)
-            if (order.status == OrderStatus.processing) ...[
-              SizedBox(
-                height: 46,
-                child: OutlinedButton.icon(
-                  onPressed: () => _confirmCancelOrder(context, order),
-                  icon: const Icon(Icons.cancel_outlined, size: 18),
-                  label: const Text(
-                    'Batalkan Pesanan',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 13.5,
-                    ),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFFD9534F),
-                    side: const BorderSide(
-                      color: Color(0xFFD9534F),
-                      width: 1.2,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+              if (order.status == OrderStatus.completed) ...[
+                Builder(
+                  builder: (context) {
+                    final isReviewed =
+                        ReviewController.instance.hasReviewForOrder(order.id) ||
+                        order.reviewed;
 
-            if (order.status == OrderStatus.completed) ...[
-              Builder(
-                builder: (context) {
-                  final isReviewed =
-                      ReviewController.instance.hasReviewForOrder(order.id) ||
-                      order.reviewed;
+                    if (isReviewed) {
+                      return SizedBox(
+                        height: 48,
+                        child: OutlinedButton.icon(
+                          onPressed: () => _showExistingReview(order),
+                          icon: const Icon(
+                            Icons.rate_review_outlined,
+                            size: 20,
+                          ),
+                          label: const Text(
+                            'Lihat Ulasan',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: _darkGreen,
+                            side: const BorderSide(color: _green, width: 1.5),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                        ),
+                      );
+                    }
 
-                  if (isReviewed) {
                     return SizedBox(
                       height: 48,
-                      child: OutlinedButton.icon(
-                        onPressed: () => _showExistingReview(order),
-                        icon: const Icon(Icons.rate_review_outlined, size: 20),
+                      child: ElevatedButton.icon(
+                        onPressed: () => _openAddReview(order),
+                        icon: const Icon(Icons.star_rounded, size: 20),
                         label: const Text(
-                          'Lihat Ulasan',
+                          'Beri Penilaian',
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 13.5,
                           ),
                         ),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: _darkGreen,
-                          side: const BorderSide(color: _green, width: 1.5),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _green,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),
                         ),
                       ),
                     );
-                  }
-
-                  return SizedBox(
-                    height: 48,
-                    child: ElevatedButton.icon(
-                      onPressed: () => _openAddReview(order),
-                      icon: const Icon(Icons.star_rounded, size: 20),
-                      label: const Text(
-                        'Beri Penilaian',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13.5,
-                        ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _green,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
+                  },
+                ),
+              ],
+              const SizedBox(height: 5),
             ],
-            const SizedBox(height: 5),
-          ],
-        ),
+          ),
         ),
       ),
     );
@@ -1075,13 +1114,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: const Color(0xFFE5EAE1)),
+      borderRadius: BorderRadius.circular(24),
+      border: Border.all(color: const Color(0xFFE2ECE6)),
       boxShadow: [
         BoxShadow(
-          color: Colors.black.withValues(alpha: .025),
-          blurRadius: 8,
-          offset: const Offset(0, 2),
+          color: const Color(0xFF163A24).withValues(alpha: .04),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
         ),
       ],
     ),
@@ -1093,16 +1132,16 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
   static Widget _panel({String? title, required List<Widget> children}) =>
       Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFE5EAE1)),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: const Color(0xFFE2ECE6)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: .025),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
+              color: const Color(0xFF163A24).withValues(alpha: .04),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -1291,33 +1330,43 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       children: [
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+          margin: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors:
+            color:
+                order.status == OrderStatus.cancelled
+                    ? const Color(0xFFFDF0EF)
+                    : const Color(0xFFEAF5EE),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color:
                   order.status == OrderStatus.cancelled
-                      ? const [Color(0xFFC62828), Color(0xFFEF5350)]
-                      : const [Color(0xFF5E963F), Color(0xFF9BCB69)],
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
+                      ? const Color(0xFFF1D5D2)
+                      : const Color(0xFFDCEBE0),
             ),
           ),
           child: Row(
             children: [
               Container(
-                width: 28,
-                height: 28,
-                decoration: const BoxDecoration(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
                   color: Colors.white,
                   shape: BoxShape.circle,
+                  border: Border.all(
+                    color:
+                        order.status == OrderStatus.cancelled
+                            ? const Color(0xFFF1D5D2)
+                            : const Color(0xFFDCEBE0),
+                  ),
                 ),
                 child: Icon(
                   icon,
                   color:
                       order.status == OrderStatus.cancelled
-                          ? const Color(0xFFD32F2F)
+                          ? const Color(0xFFB63D36)
                           : _darkGreen,
-                  size: 19,
+                  size: 20,
                 ),
               ),
               const SizedBox(width: 10),
@@ -1328,8 +1377,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     Text(
                       'Pesanan ${order.status.label}',
                       style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
+                        color: _darkGreen,
+                        fontSize: 15,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -1338,7 +1387,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       Text(
                         'Selesaikan pembayaran dalam: ${_formatCountdown(order)}',
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: Color(0xFF5D6F63),
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -1388,7 +1437,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           ),
                         );
                     },
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(999),
                     child: const Padding(
                       padding: EdgeInsets.only(left: 4, top: 3, bottom: 3),
                       child: Icon(

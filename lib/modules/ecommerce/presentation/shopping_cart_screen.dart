@@ -29,9 +29,9 @@ class ShoppingCartScreen extends StatefulWidget {
 
 class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
   // Warna tema
-  final Color primaryGreen = const Color(0xFF7CB35A);
-  final Color lightGreen = const Color(0xFFE8F1E2);
-  final Color darkGreen = const Color(0xFF5E963F);
+  final Color primaryGreen = const Color(0xFF24613B);
+  final Color lightGreen = const Color(0xFFEAF5EE);
+  final Color darkGreen = const Color(0xFF24613B);
 
   final ShoppingCartController _controller = ShoppingCartController.instance;
 
@@ -116,25 +116,35 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
     final items = _controller.items;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F8F6),
-      appBar: _appBar(),
-      body:
-          items.isEmpty
-              ? _emptyCart()
-              : Column(
-                children: [
-                  _selectAllSection(),
-                  Expanded(
-                    child: ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 15),
-                      itemCount: items.length,
-                      itemBuilder: (context, index) {
-                        return _cartItem(index, items[index]);
-                      },
-                    ),
-                  ),
-                ],
-              ),
+      backgroundColor: const Color(0xFFF2F8F5),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            _floatingHeader(),
+            Expanded(
+              child:
+                  items.isEmpty
+                      ? _emptyCart()
+                      : Column(
+                        children: [
+                          _selectAllSection(),
+                          Expanded(
+                            child: ListView.builder(
+                              padding: const EdgeInsets.fromLTRB(16, 4, 16, 15),
+                              physics: const BouncingScrollPhysics(),
+                              itemCount: items.length,
+                              itemBuilder: (context, index) {
+                                return _cartItem(index, items[index]);
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+            ),
+          ],
+        ),
+      ),
       bottomNavigationBar: items.isEmpty ? null : _bottomCheckout(),
     );
   }
@@ -143,52 +153,77 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
   // APP BAR
   // ============================================================
 
-  PreferredSizeWidget _appBar() {
-    return AppBar(
-      backgroundColor: Colors.white,
-      elevation: 0,
-      surfaceTintColor: Colors.white,
-      leading: IconButton(
-        onPressed: () => Navigator.pop(context),
-        icon: const Icon(
-          Icons.arrow_back_ios_new_rounded,
-          color: Colors.black87,
-          size: 19,
-        ),
-      ),
-      title: const Text(
-        'Keranjang',
-        style: TextStyle(
-          color: Colors.black87,
-          fontSize: 19,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-      actions: [
-        IconButton(
-          onPressed: _openChat,
-          tooltip: 'Chat',
-          icon: Stack(
+  Widget _floatingHeader() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+      child: Row(
+        children: [
+          Material(
+            color: Colors.white,
+            shape: const CircleBorder(
+              side: BorderSide(color: Color(0xFFE2ECE6)),
+            ),
+            child: InkWell(
+              onTap: () => Navigator.pop(context),
+              customBorder: const CircleBorder(),
+              child: const SizedBox(
+                width: 42,
+                height: 42,
+                child: Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  color: Color(0xFF163A24),
+                  size: 18,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          const Expanded(
+            child: Text(
+              'Keranjang',
+              style: TextStyle(
+                color: Color(0xFF163A24),
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          Stack(
             clipBehavior: Clip.none,
             children: [
-              Icon(
-                Icons.chat_bubble_outline_rounded,
-                color: darkGreen,
-                size: 24,
+              Material(
+                color: Colors.white,
+                shape: const CircleBorder(
+                  side: BorderSide(color: Color(0xFFE2ECE6)),
+                ),
+                child: InkWell(
+                  onTap: _openChat,
+                  customBorder: const CircleBorder(),
+                  child: const SizedBox(
+                    width: 42,
+                    height: 42,
+                    child: Icon(
+                      Icons.chat_bubble_outline_rounded,
+                      color: Color(0xFF24613B),
+                      size: 20,
+                    ),
+                  ),
+                ),
               ),
               if (ChatListScreen.unreadCount > 0)
                 Positioned(
-                  right: -8,
-                  top: -7,
+                  right: -3,
+                  top: -3,
                   child: Container(
                     padding: const EdgeInsets.all(3),
                     constraints: const BoxConstraints(
                       minWidth: 18,
                       minHeight: 18,
                     ),
-                    decoration: const BoxDecoration(
-                      color: Colors.red,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFDC2626),
                       shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 1.5),
                     ),
                     alignment: Alignment.center,
                     child: Text(
@@ -197,7 +232,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
                           : '${ChatListScreen.unreadCount}',
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 10,
+                        fontSize: 9,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -205,9 +240,8 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
                 ),
             ],
           ),
-        ),
-        const SizedBox(width: 5),
-      ],
+        ],
+      ),
     );
   }
 
@@ -217,26 +251,37 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
 
   Widget _selectAllSection() {
     return Container(
-      margin: const EdgeInsets.fromLTRB(12, 10, 12, 7),
+      margin: const EdgeInsets.fromLTRB(16, 10, 16, 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFEDEFEB)),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE8EFEA)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         children: [
           Checkbox(
             value: _controller.isAllSelected,
             onChanged: _toggleSelectAll,
-            activeColor: primaryGreen,
+            activeColor: const Color(0xFF24613B),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(5),
+              borderRadius: BorderRadius.circular(6),
             ),
           ),
           const Text(
             'Pilih Semua',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF163A24),
+            ),
           ),
           const Spacer(),
           TextButton.icon(
@@ -244,9 +289,18 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
             icon: const Icon(Icons.delete_outline_rounded, size: 18),
             label: const Text(
               'Hapus',
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
             ),
-            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            style: TextButton.styleFrom(
+              foregroundColor: const Color(0xFFC93B3B),
+              backgroundColor:
+                  _controller.selectedCount == 0
+                      ? Colors.transparent
+                      : const Color(0xFFFDECEC),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
           ),
         ],
       ),
@@ -278,17 +332,17 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
         ),
       ),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(12),
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFEDEFEB)),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: const Color(0xFFE8EFEA)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: .025),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -299,9 +353,9 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
               value: item.isSelected,
               onChanged:
                   (value) => _controller.toggleItemSelection(index, value),
-              activeColor: primaryGreen,
+              activeColor: const Color(0xFF24613B),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(5),
+                borderRadius: BorderRadius.circular(6),
               ),
             ),
             Expanded(
@@ -426,11 +480,11 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
                               const SizedBox(width: 8),
                               Container(
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFF7F8F6),
+                                  color: const Color(0xFFF2F8F5),
                                   border: Border.all(
-                                    color: const Color(0xFFDEE2DB),
+                                    color: const Color(0xFFE2ECE6),
                                   ),
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -536,58 +590,80 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
   Widget _emptyCart() {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 30),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 105,
-              height: 105,
-              decoration: BoxDecoration(
-                color: lightGreen,
-                shape: BoxShape.circle,
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: const Color(0xFFE8EFEA)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
               ),
-              child: Icon(
-                Icons.shopping_cart_outlined,
-                size: 50,
-                color: darkGreen,
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Keranjang masih kosong',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Produk yang kamu tambahkan ke keranjang akan muncul di sini.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.grey.shade600,
-                fontSize: 12,
-                height: 1.5,
-              ),
-            ),
-            const SizedBox(height: 22),
-            ElevatedButton.icon(
-              onPressed: () => Navigator.pop(context),
-              icon: const Icon(Icons.shopping_bag_outlined, size: 18),
-              label: const Text('Mulai Belanja'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: primaryGreen,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 12,
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 84,
+                height: 84,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFEAF5EE),
+                  shape: BoxShape.circle,
                 ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                child: const Icon(
+                  Icons.shopping_cart_outlined,
+                  size: 40,
+                  color: Color(0xFF24613B),
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 18),
+              const Text(
+                'Keranjang masih kosong',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF163A24),
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Produk yang kamu tambahkan ke keranjang akan muncul di sini.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Color(0xFF5D6F63),
+                  fontSize: 12.5,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 22),
+              ElevatedButton.icon(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.shopping_bag_outlined, size: 18),
+                label: const Text(
+                  'Mulai Belanja',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF24613B),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 13,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -601,15 +677,17 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
     return SafeArea(
       top: false,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(15, 11, 15, 12),
+        margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+        padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
         decoration: BoxDecoration(
           color: Colors.white,
-          border: const Border(top: BorderSide(color: Color(0xFFE9ECE7))),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFE8EFEA)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: .09),
-              blurRadius: 18,
-              offset: const Offset(0, -5),
+              color: Colors.black.withValues(alpha: 0.06),
+              blurRadius: 14,
+              offset: const Offset(0, -2),
             ),
           ],
         ),
@@ -622,19 +700,19 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
                 children: [
                   Text(
                     '${_controller.selectedCount} produk dipilih',
-                    style: TextStyle(
-                      color: Colors.grey.shade600,
-                      fontSize: 10,
+                    style: const TextStyle(
+                      color: Color(0xFF5D6F63),
+                      fontSize: 11.5,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 3),
                   Text(
                     'Rp ${_formatPrice(_controller.selectedTotal)}',
-                    style: TextStyle(
-                      color: darkGreen,
+                    style: const TextStyle(
+                      color: Color(0xFF163A24),
                       fontSize: 18,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ],

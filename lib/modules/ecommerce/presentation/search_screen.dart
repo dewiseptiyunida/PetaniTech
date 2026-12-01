@@ -17,9 +17,9 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
-  final Color primaryGreen = const Color(0xFF7CB35A);
-  final Color lightGreen = const Color(0xFFE8F1E2);
-  final Color darkGreen = const Color(0xFF5E963F);
+  final Color primaryGreen = const Color(0xFF24613B);
+  final Color lightGreen = const Color(0xFFEAF5EE);
+  final Color darkGreen = const Color(0xFF24613B);
 
   late TextEditingController searchController;
   final ImagePicker imagePicker = ImagePicker();
@@ -256,28 +256,20 @@ class _SearchScreenState extends State<SearchScreen> {
     final filteredProducts = _searchResults;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9F5),
+      backgroundColor: const Color(0xFFF2F8F5),
       body: SafeArea(
         child: Column(
           children: [
             Container(
-              padding: const EdgeInsets.fromLTRB(10, 12, 14, 16),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [primaryGreen, darkGreen],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: const BorderRadius.only(
-                  bottomLeft: Radius.circular(24),
-                  bottomRight: Radius.circular(24),
-                ),
-              ),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              color: const Color(0xFFF2F8F5),
               child: Row(
                 children: [
                   Material(
-                    color: Colors.white.withOpacity(0.14),
-                    shape: const CircleBorder(),
+                    color: Colors.white,
+                    shape: const CircleBorder(
+                      side: BorderSide(color: Color(0xFFE2ECE6)),
+                    ),
                     child: InkWell(
                       onTap: () => Navigator.pop(context),
                       customBorder: const CircleBorder(),
@@ -286,7 +278,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         height: 42,
                         child: Icon(
                           Icons.arrow_back_ios_new_rounded,
-                          color: Colors.white,
+                          color: Color(0xFF163A24),
                           size: 18,
                         ),
                       ),
@@ -423,8 +415,9 @@ class _SearchScreenState extends State<SearchScreen> {
                       Text(
                         'Hasil Pencarian',
                         style: TextStyle(
-                          fontSize: 20,
+                          fontSize: 19,
                           fontWeight: FontWeight.w800,
+                          color: Color(0xFF163A24),
                         ),
                       ),
                     ],
@@ -432,18 +425,19 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 7,
+                    horizontal: 12,
+                    vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: lightGreen,
-                    borderRadius: BorderRadius.circular(20),
+                    color: const Color(0xFFEAF5EE),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: const Color(0xFFE2ECE6)),
                   ),
                   child: Text(
                     '${filteredProducts.length} produk',
-                    style: TextStyle(
-                      color: darkGreen,
-                      fontSize: 11,
+                    style: const TextStyle(
+                      color: Color(0xFF24613B),
+                      fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -453,7 +447,7 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
         ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
           sliver: SliverGrid(
             delegate: SliverChildBuilderDelegate(
               (context, index) => _productCard(filteredProducts[index]),
@@ -461,9 +455,9 @@ class _SearchScreenState extends State<SearchScreen> {
             ),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
-              crossAxisSpacing: 10,
+              crossAxisSpacing: 12,
               mainAxisSpacing: 12,
-              childAspectRatio: 0.66,
+              childAspectRatio: 0.75,
             ),
           ),
         ),
@@ -474,31 +468,54 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget _emptyResult() {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(30),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 105,
-              height: 105,
-              decoration: BoxDecoration(
-                color: lightGreen,
-                shape: BoxShape.circle,
+        padding: const EdgeInsets.all(24),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: const Color(0xFFE8EFEA)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
               ),
-              child: Icon(Icons.search_off_rounded, size: 50, color: darkGreen),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Produk tidak ditemukan',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 7),
-            Text(
-              'Coba gunakan kata kunci lain.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
-            ),
-          ],
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 80,
+                height: 80,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFEAF5EE),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.search_off_rounded,
+                  size: 40,
+                  color: Color(0xFF24613B),
+                ),
+              ),
+              const SizedBox(height: 18),
+              const Text(
+                'Produk tidak ditemukan',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF163A24),
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Coba gunakan kata kunci lain.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Color(0xFF5D6F63), fontSize: 13),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -521,12 +538,12 @@ class _SearchScreenState extends State<SearchScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Colors.grey.shade100),
+          border: Border.all(color: const Color(0xFFE8EFEA)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.045),
+              color: Colors.black.withValues(alpha: 0.04),
               blurRadius: 12,
-              offset: const Offset(0, 5),
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -534,126 +551,151 @@ class _SearchScreenState extends State<SearchScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Stack(
-                children: [
-                  Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [lightGreen, const Color(0xFFF4F8F1)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                    ),
-                    child: Center(
+            Flexible(
+              flex: 8,
+              child: Container(
+                width: double.infinity,
+                margin: const EdgeInsets.fromLTRB(9, 9, 9, 5),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF4F8F5),
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(color: const Color(0xFFE8EFEA)),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ClipRect(
                       child:
                           (product['image'] != null &&
                                   product['image'].toString().isNotEmpty)
-                              ? Image.network(
-                                ApiClient.getAsset(product['image'].toString()),
-                                fit: BoxFit.cover,
-                                width: double.infinity,
-                                height: double.infinity,
-                                errorBuilder:
-                                    (_, __, ___) => Icon(
+                              ? Transform.scale(
+                                scale: 1.25,
+                                child: Image.network(
+                                  ApiClient.getAsset(
+                                    product['image'].toString(),
+                                  ),
+                                  width: double.infinity,
+                                  height: double.infinity,
+                                  fit: BoxFit.cover,
+                                  alignment: Alignment.center,
+                                  filterQuality: FilterQuality.high,
+                                  errorBuilder: (_, __, ___) {
+                                    return Icon(
                                       product['icon'] ?? Icons.eco_rounded,
-                                      size: 70,
-                                      color: darkGreen,
-                                    ),
+                                      size: 48,
+                                      color: const Color(0xFF24613B),
+                                    );
+                                  },
+                                ),
                               )
                               : Icon(
                                 product['icon'] ?? Icons.eco_rounded,
-                                size: 70,
-                                color: darkGreen,
+                                size: 48,
+                                color: const Color(0xFF24613B),
                               ),
                     ),
-                  ),
-                  Positioned(
-                    left: 10,
-                    top: 10,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.92),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        product['category'],
-                        style: TextStyle(
-                          color: darkGreen,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w700,
+                    if ((product['category']?.toString() ?? '').isNotEmpty)
+                      Positioned(
+                        top: 9,
+                        left: 9,
+                        right: 9,
+                        child: Align(
+                          alignment: Alignment.topLeft,
+                          child: Container(
+                            constraints: const BoxConstraints(maxWidth: 145),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(
+                                0xFF163A24,
+                              ).withValues(alpha: 0.84),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              product['category'].toString(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(11, 10, 11, 11),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    product['name'],
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      height: 1.25,
+            Expanded(
+              flex: 3,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(11, 4, 11, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      pName,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF163A24),
+                        height: 1.25,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 7),
-                  Text(
-                    'Rp ${_formatPrice(product['price'])}',
-                    style: TextStyle(
-                      color: darkGreen,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                    const SizedBox(height: 6),
+                    Text(
+                      'Rp ${_formatPrice(product['price'])}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF24613B),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 7),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.star_rounded,
-                        color: Colors.amber.shade700,
-                        size: 15,
-                      ),
-                      const SizedBox(width: 3),
-                      Text(
-                        dynamicRating > 0
-                            ? dynamicRating.toStringAsFixed(1)
-                            : '-',
-                        style: const TextStyle(
-                          color: Colors.grey,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                    const SizedBox(height: 5),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.star_rounded,
+                          color: Colors.amber.shade700,
+                          size: 16,
                         ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        '• $dynamicSold terjual',
-                        style: const TextStyle(
-                          color: Colors.grey,
-                          fontSize: 10,
+                        const SizedBox(width: 3),
+                        Text(
+                          dynamicRating > 0
+                              ? dynamicRating.toStringAsFixed(1)
+                              : '-',
+                          style: const TextStyle(
+                            color: Color(0xFF163A24),
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
-                      const Spacer(),
-                      Icon(
-                        Icons.shopping_cart_rounded,
-                        color: darkGreen,
-                        size: 18,
-                      ),
-                    ],
-                  ),
-                ],
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            '• $dynamicSold terjual',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFF7B8B81),
+                              fontSize: 11,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

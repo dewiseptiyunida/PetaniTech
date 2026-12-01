@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:petanitech_mobile/core/app_theme.dart';
 import 'package:petanitech_mobile/modules/monitoring/presentation/components/realtime_chart.dart';
 
 class MonitoringScreen extends StatefulWidget {
@@ -13,27 +12,61 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[200],
+      backgroundColor: const Color(0xFFF2F8F5),
       appBar: AppBar(
-        backgroundColor: AppTheme.accentColor,
-        title: const Text('Monitoring', style: TextStyle(color: Colors.white)),
+        backgroundColor: const Color(0xFFF2F8F5),
+        foregroundColor: const Color(0xFF163A24),
+        surfaceTintColor: const Color(0xFFF2F8F5),
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: const Text(
+          'Monitoring',
+          style: TextStyle(
+            color: Color(0xFF163A24),
+            fontWeight: FontWeight.w800,
+          ),
+        ),
         centerTitle: false,
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: () {}),
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Material(
+              color: Colors.white,
+              shape: const CircleBorder(
+                side: BorderSide(color: Color(0xFFE2ECE6)),
+              ),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () {},
+                child: const SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Icon(Icons.refresh, color: Color(0xFF24613B)),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
       body: SingleChildScrollView(
         child: Column(
           children: [
             Container(
+              margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Container(
-                padding: const EdgeInsets.all(16.0),
                 color: Colors.white,
-                child: Column(children: [RealtimeFarmChart()]),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: const Color(0xFFE2ECE6)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
+              child: Column(children: [RealtimeFarmChart()]),
             ),
             const SizedBox(height: 20),
 
@@ -113,7 +146,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                 ],
               ),
             ),
-            SizedBox(height: 30),
+            const SizedBox(height: 116),
           ],
         ),
       ),
@@ -129,8 +162,16 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
   }) {
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(20),
         color: Colors.white,
+        border: Border.all(color: const Color(0xFFE2ECE6)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Padding(
         padding: const EdgeInsets.all(16.0),

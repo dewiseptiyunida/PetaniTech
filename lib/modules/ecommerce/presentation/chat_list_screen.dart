@@ -14,8 +14,8 @@ class ChatListScreen extends StatefulWidget {
 }
 
 class _ChatListScreenState extends State<ChatListScreen> {
-  static const Color primaryGreen = Color(0xFF2E7D32);
-  static const Color lightGreen = Color(0xFFE8F5E9);
+  static const Color primaryGreen = Color(0xFF24613B);
+  static const Color lightGreen = Color(0xFFEAF5EE);
 
   final TextEditingController _searchController = TextEditingController();
 
@@ -94,22 +94,36 @@ class _ChatListScreenState extends State<ChatListScreen> {
     final chats = _filteredChats;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF2F8F5),
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
+        backgroundColor: const Color(0xFFF2F8F5),
+        foregroundColor: const Color(0xFF163A24),
         elevation: 0,
         scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: primaryGreen, size: 28),
-          onPressed: () => Navigator.maybePop(context),
+        leading: Padding(
+          padding: const EdgeInsets.all(7),
+          child: Material(
+            color: Colors.white,
+            shape: const CircleBorder(
+              side: BorderSide(color: Color(0xFFE2ECE6)),
+            ),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => Navigator.maybePop(context),
+              child: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: Color(0xFF163A24),
+                size: 18,
+              ),
+            ),
+          ),
         ),
         title: const Text(
           'Chat',
           style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-            color: Colors.black87,
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF163A24),
           ),
         ),
       ),
@@ -123,14 +137,9 @@ class _ChatListScreenState extends State<ChatListScreen> {
                 chats.isEmpty
                     ? _buildEmptyState()
                     : ListView.separated(
-                      padding: EdgeInsets.zero,
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                       itemCount: chats.length,
-                      separatorBuilder:
-                          (_, __) => const Divider(
-                            height: 1,
-                            indent: 88,
-                            color: Color(0xFFEEEEEE),
-                          ),
+                      separatorBuilder: (_, __) => const SizedBox(height: 10),
                       itemBuilder: (context, index) {
                         return _buildChatItem(chats[index]);
                       },
@@ -162,11 +171,19 @@ class _ChatListScreenState extends State<ChatListScreen> {
                   )
                   : null,
           filled: true,
-          fillColor: const Color(0xFFF5F7F5),
-          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          fillColor: Colors.white,
+          contentPadding: const EdgeInsets.symmetric(vertical: 14),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide.none,
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(color: Color(0xFFE2ECE6)),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(color: Color(0xFFE2ECE6)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(color: primaryGreen, width: 1.4),
           ),
         ),
       ),
@@ -190,16 +207,16 @@ class _ChatListScreenState extends State<ChatListScreen> {
     final selected = _selectedTab == index;
 
     return InkWell(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(999),
       onTap: () => setState(() => _selectedTab = index),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
         decoration: BoxDecoration(
           color: selected ? lightGreen : const Color(0xFFF3F4F3),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: selected ? const Color(0xFFC8E6C9) : Colors.transparent,
+            color: selected ? const Color(0xFFE2ECE6) : Colors.transparent,
           ),
         ),
         child: Row(
@@ -234,122 +251,140 @@ class _ChatListScreenState extends State<ChatListScreen> {
     final bool unread = chat['unread'] as bool;
     final Color avatarColor = Color(chat['color'] as int);
 
-    return InkWell(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder:
-                (_) => ChatScreen(
-                  storeName: chat['name'] as String,
-                  isStoreActive: chat['active'] == true,
-                  storePhoto: chat['storePhoto']?.toString(),
-                  storeLocation: chat['storeLocation']?.toString(),
-                ),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE2ECE6)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
-        );
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
-        child: Row(
-          children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                CircleAvatar(
-                  radius: 30,
-                  backgroundColor: avatarColor.withOpacity(0.12),
-                  child: Text(
-                    chat['initial'] as String,
-                    style: TextStyle(
-                      color: avatarColor,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 17,
-                    ),
+        ],
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder:
+                  (_) => ChatScreen(
+                    storeName: chat['name'] as String,
+                    isStoreActive: chat['active'] == true,
+                    storePhoto: chat['storePhoto']?.toString(),
+                    storeLocation: chat['storeLocation']?.toString(),
                   ),
-                ),
-                if (chat['active'] == true)
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: Container(
-                      width: 13,
-                      height: 13,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF43A047),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
+            ),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+          child: Row(
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  CircleAvatar(
+                    radius: 30,
+                    backgroundColor: avatarColor.withOpacity(0.12),
+                    child: Text(
+                      chat['initial'] as String,
+                      style: TextStyle(
+                        color: avatarColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 17,
                       ),
                     ),
                   ),
-              ],
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          chat['name'] as String,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight:
-                                unread ? FontWeight.w700 : FontWeight.w600,
-                            color: const Color(0xFF252925),
+                  if (chat['active'] == true)
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: Container(
+                        width: 13,
+                        height: 13,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF24613B),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            chat['name'] as String,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight:
+                                  unread ? FontWeight.w700 : FontWeight.w600,
+                              color: const Color(0xFF163A24),
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        chat['date'] as String,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: unread ? primaryGreen : Colors.grey.shade500,
-                          fontWeight:
-                              unread ? FontWeight.w600 : FontWeight.normal,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 7),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          chat['message'] as String,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        const SizedBox(width: 8),
+                        Text(
+                          chat['date'] as String,
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: 11,
                             color:
-                                unread ? Colors.black87 : Colors.grey.shade600,
+                                unread ? primaryGreen : const Color(0xFF7B8B81),
                             fontWeight:
                                 unread ? FontWeight.w600 : FontWeight.normal,
                           ),
                         ),
-                      ),
-                      if (unread) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          width: 9,
-                          height: 9,
-                          decoration: const BoxDecoration(
-                            color: primaryGreen,
-                            shape: BoxShape.circle,
+                      ],
+                    ),
+                    const SizedBox(height: 7),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            chat['message'] as String,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color:
+                                  unread
+                                      ? const Color(0xFF163A24)
+                                      : const Color(0xFF6B7D72),
+                              fontWeight:
+                                  unread ? FontWeight.w600 : FontWeight.normal,
+                            ),
                           ),
                         ),
+                        if (unread) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            width: 9,
+                            height: 9,
+                            decoration: const BoxDecoration(
+                              color: primaryGreen,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

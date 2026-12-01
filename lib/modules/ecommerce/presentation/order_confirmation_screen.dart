@@ -7,9 +7,9 @@ class OrderConfirmationScreen extends StatelessWidget {
 
   const OrderConfirmationScreen({super.key, required this.order});
 
-  final Color primaryGreen = const Color(0xFF7CB35A);
-  final Color lightGreen = const Color(0xFFE8F1E2);
-  final Color darkGreen = const Color(0xFF5E963F);
+  final Color primaryGreen = const Color(0xFF24613B);
+  final Color lightGreen = const Color(0xFFEAF5EE);
+  final Color darkGreen = const Color(0xFF24613B);
 
   String _formatPrice(int price) {
     return price.toString().replaceAllMapped(
@@ -35,36 +35,46 @@ class OrderConfirmationScreen extends StatelessWidget {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFF7F9F5),
+        backgroundColor: const Color(0xFFF2F8F5),
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 30),
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 30),
           children: [
             // Status Icon & Title
             Container(
-              padding: const EdgeInsets.all(22),
+              padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: const Color(0xFFEDEFEB)),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: const Color(0xFFE8EFEA)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
               child: Column(
                 children: [
                   Container(
-                    width: 72,
-                    height: 72,
+                    width: 76,
+                    height: 76,
                     decoration: BoxDecoration(
-                      color: isAwaiting
-                          ? const Color(0xFFFEF5E7)
-                          : lightGreen,
+                      color:
+                          isAwaiting
+                              ? const Color(0xFFFEF6E6)
+                              : const Color(0xFFEAF5EE),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       isAwaiting
                           ? Icons.pending_actions_rounded
                           : Icons.check_circle_rounded,
-                      color: isAwaiting
-                          ? const Color(0xFFE69B26)
-                          : darkGreen,
+                      color:
+                          isAwaiting
+                              ? const Color(0xFFB7791F)
+                              : const Color(0xFF24613B),
                       size: 44,
                     ),
                   ),
@@ -77,15 +87,16 @@ class OrderConfirmationScreen extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w800,
+                      color: Color(0xFF163A24),
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'No. Pesanan: #${order.id}',
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: darkGreen,
+                      color: Color(0xFF24613B),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -99,7 +110,9 @@ class OrderConfirmationScreen extends StatelessWidget {
                   const SizedBox(height: 14),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 10),
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: order.status.color.withOpacity(.10),
                       borderRadius: BorderRadius.circular(12),
@@ -108,8 +121,11 @@ class OrderConfirmationScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(order.status.icon,
-                            size: 16, color: order.status.color),
+                        Icon(
+                          order.status.icon,
+                          size: 16,
+                          color: order.status.color,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           'Status: ${order.status.label} • ${order.paymentStatus}',
@@ -141,16 +157,27 @@ class OrderConfirmationScreen extends StatelessWidget {
                 children: [
                   const Text(
                     'Rincian Transaksi',
-                    style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800),
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   _row('Metode Pembayaran', order.paymentMethod),
-                  _row('Jasa Pengiriman', '${order.courier} (${order.courierService})'),
+                  _row(
+                    'Jasa Pengiriman',
+                    '${order.courier} (${order.courierService})',
+                  ),
                   _row('Penerima', '${order.receiver} (${order.phone})'),
                   const Divider(height: 18),
-                  _row('Total Produk (${order.itemCount} barang)',
-                      'Rp ${_formatPrice(order.productTotal)}'),
-                  _row('Ongkos Kirim', 'Rp ${_formatPrice(order.shippingCost)}'),
+                  _row(
+                    'Total Produk (${order.itemCount} barang)',
+                    'Rp ${_formatPrice(order.productTotal)}',
+                  ),
+                  _row(
+                    'Ongkos Kirim',
+                    'Rp ${_formatPrice(order.shippingCost)}',
+                  ),
                   _row('Biaya Layanan', 'Rp ${_formatPrice(order.serviceFee)}'),
                   const Divider(height: 18),
                   Row(
@@ -212,10 +239,11 @@ class OrderConfirmationScreen extends StatelessWidget {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => OrderDetailScreen(
-                            orderId: order.id,
-                            fromSource: order.checkoutOrigin,
-                          ),
+                          builder:
+                              (_) => OrderDetailScreen(
+                                orderId: order.id,
+                                fromSource: order.checkoutOrigin,
+                              ),
                         ),
                       );
                     },

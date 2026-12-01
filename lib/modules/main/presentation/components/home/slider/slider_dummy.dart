@@ -15,15 +15,19 @@ class SliderDummy extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
             color:
                 index == 0
-                    ? Colors.blue
+                    ? const Color(0xFF24613B)
                     : index == 1
-                    ? Colors.green
-                    : Colors.red,
+                    ? const Color(0xFFEBF79C)
+                    : const Color(0xFFEAF5EE),
           ),
           child: Center(
             child: Text(
               'Slide ${index + 1}',
-              style: TextStyle(color: Colors.white, fontSize: 24),
+              style: TextStyle(
+                color: index == 0 ? Colors.white : const Color(0xFF163A24),
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ),

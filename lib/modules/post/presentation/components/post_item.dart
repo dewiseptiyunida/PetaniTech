@@ -28,10 +28,19 @@ class PostItem extends StatelessWidget {
     return GestureDetector(
       onTap: () => onTapCallback(id),
       child: Card(
-        elevation: 0.0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
-        margin:
-            const EdgeInsets.only(top: 8.0, left: 16.0, right: 16.0).copyWith(),
+        color: Colors.white,
+        elevation: 1,
+        shadowColor: Colors.black.withValues(alpha: 0.04),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: Color(0xFFE2ECE6)),
+        ),
+        margin: const EdgeInsets.only(
+          top: 8.0,
+          left: 16.0,
+          right: 16.0,
+          bottom: 4,
+        ),
         child: Column(
           children: [
             Padding(

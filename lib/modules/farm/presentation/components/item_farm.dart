@@ -25,8 +25,15 @@ class ItemFarm extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(10.0),
-        border: Border.all(color: Colors.grey[400]!, width: 1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE2ECE6)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         children: [
@@ -34,7 +41,7 @@ class ItemFarm extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.all(2.0),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(18),
                 child: FlutterMap(
                   mapController: controller,
                   options: MapOptions(
@@ -44,7 +51,9 @@ class ItemFarm extends StatelessWidget {
                               polygon[2],
                               polygon[0],
                             )
-                            : (polygon.isNotEmpty ? polygon[0] : const LatLng(-6.2088, 106.8456)),
+                            : (polygon.isNotEmpty
+                                ? polygon[0]
+                                : const LatLng(-6.2088, 106.8456)),
                     initialZoom: 17,
                   ),
                   children: [

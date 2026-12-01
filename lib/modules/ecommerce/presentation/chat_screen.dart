@@ -23,10 +23,10 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
-  static const Color primaryGreen = Color(0xFF7CB35A);
-  static const Color lightGreen = Color(0xFFE8F1E2);
-  static const Color darkGreen = Color(0xFF5E963F);
-  static const Color backgroundColor = Color(0xFFF6F8F6);
+  static const Color primaryGreen = Color(0xFF24613B);
+  static const Color lightGreen = Color(0xFFEAF5EE);
+  static const Color darkGreen = Color(0xFF24613B);
+  static const Color backgroundColor = Color(0xFFF2F8F5);
 
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -85,7 +85,7 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: const Color(0xFFF2F8F5),
       appBar: _buildAppBar(),
       body: Column(
         children: [
@@ -103,34 +103,35 @@ class _ChatScreenState extends State<ChatScreen> {
     return PreferredSize(
       preferredSize: const Size.fromHeight(75),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [primaryGreen, darkGreen],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: darkGreen.withOpacity(0.18),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-          ],
+          color: const Color(0xFFF2F8F5),
+          border: const Border(bottom: BorderSide(color: Color(0xFFE2ECE6))),
         ),
         child: SafeArea(
           bottom: false,
           child: Row(
             children: [
-              IconButton(
-                onPressed: () => Navigator.maybePop(context),
-                icon: const Icon(
-                  Icons.arrow_back_rounded,
-                  color: Colors.white,
-                  size: 27,
+              Material(
+                color: Colors.white,
+                shape: const CircleBorder(
+                  side: BorderSide(color: Color(0xFFE2ECE6)),
+                ),
+                child: InkWell(
+                  onTap: () => Navigator.maybePop(context),
+                  customBorder: const CircleBorder(),
+                  child: const SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: Icon(
+                      Icons.arrow_back_rounded,
+                      color: Color(0xFF163A24),
+                      size: 21,
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 10),
 
               InkWell(
                 onTap: _openStore,
@@ -180,7 +181,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          color: Color(0xFF163A24),
                         ),
                       ),
                       if (widget.isStoreActive) ...[
@@ -191,14 +192,14 @@ class _ChatScreenState extends State<ChatScreen> {
                             Icon(
                               Icons.circle,
                               size: 8,
-                              color: Color(0xFFB9F6CA),
+                              color: Color(0xFF24613B),
                             ),
                             SizedBox(width: 6),
                             Text(
                               'Sedang aktif',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.white70,
+                                color: Color(0xFF5D6F63),
                               ),
                             ),
                           ],
@@ -221,8 +222,15 @@ class _ChatScreenState extends State<ChatScreen> {
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE3ECE3)),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE2ECE6)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -276,23 +284,23 @@ class _ChatScreenState extends State<ChatScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 112,
-              height: 112,
+              width: 88,
+              height: 88,
               decoration: BoxDecoration(
                 color: lightGreen,
-                borderRadius: BorderRadius.circular(36),
+                borderRadius: BorderRadius.circular(28),
               ),
               child: const Icon(
                 Icons.chat_bubble_outline_rounded,
-                size: 52,
+                size: 40,
                 color: primaryGreen,
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 18),
             const Text(
               'Mulai Percakapan',
               style: TextStyle(
-                fontSize: 21,
+                fontSize: 19,
                 fontWeight: FontWeight.w800,
                 color: Color(0xFF243526),
               ),
@@ -473,12 +481,8 @@ class _ChatScreenState extends State<ChatScreen> {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [primaryGreen, darkGreen],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(17),
+                color: primaryGreen,
+                borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
                     color: primaryGreen.withValues(alpha: 0.22),

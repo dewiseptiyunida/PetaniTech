@@ -44,7 +44,7 @@ class _ShippingInfoSheet extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 20),
               child: Row(
                 children: [
-                  Icon(Icons.verified_outlined, color: Color(0xFF2A9D8F)),
+                  Icon(Icons.verified_outlined, color: Color(0xFF24613B)),
                   SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -67,13 +67,13 @@ class _ShippingInfoSheet extends StatelessWidget {
               ),
             ),
             Container(
-              color: const Color(0xFFF7F8F6),
+              color: const Color(0xFFF2F8F5),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               child: Row(
                 children: [
                   const Icon(
                     Icons.location_on_outlined,
-                    color: Color(0xFF5E963F),
+                    color: Color(0xFF24613B),
                   ),
                   const SizedBox(width: 10),
                   const Text(
@@ -155,9 +155,9 @@ class ProductScreen extends StatefulWidget {
 }
 
 class _ProductScreenState extends State<ProductScreen> {
-  final Color primaryGreen = const Color(0xFF7CB35A);
-  final Color lightGreen = const Color(0xFFE8F1E2);
-  final Color darkGreen = const Color(0xFF5E963F);
+  final Color primaryGreen = const Color(0xFF24613B);
+  final Color lightGreen = const Color(0xFFEAF5EE);
+  final Color darkGreen = const Color(0xFF24613B);
 
   String selectedShipping = 'Pilih pengiriman';
   int _currentImageIndex = 0;
@@ -228,7 +228,7 @@ class _ProductScreenState extends State<ProductScreen> {
     final String category = product['category'] ?? 'Produk';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F8F6),
+      backgroundColor: const Color(0xFFF2F8F5),
       bottomNavigationBar: _bottomAction(),
       body: CustomScrollView(
         slivers: [
@@ -250,10 +250,10 @@ class _ProductScreenState extends State<ProductScreen> {
     final icons = _productIcons;
 
     return SliverAppBar(
-      expandedHeight: 320,
+      expandedHeight: 250,
       pinned: true,
       elevation: 0,
-      backgroundColor: primaryGreen,
+      backgroundColor: const Color(0xFFF2F8F5),
       leading: Padding(
         padding: const EdgeInsets.all(8),
         child: _floatingIcon(
@@ -287,8 +287,6 @@ class _ProductScreenState extends State<ProductScreen> {
                 bottom: 30,
                 child: _decorCircle(150, darkGreen.withOpacity(.08)),
               ),
-
-              // Swipeable Image Carousel
               Positioned.fill(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -344,210 +342,229 @@ class _ProductScreenState extends State<ProductScreen> {
   }
 
   Widget _productInfo(String name, String category, int price) {
-    // Dynamic Stats
     final avgRating = ReviewController.instance.getAverageRating(name);
     final reviewCount = ReviewController.instance.getReviewCount(name);
     final soldCount = OrderController.instance.getSoldCount(name);
 
-    return Transform.translate(
-      offset: const Offset(0, -12),
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 12),
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(22),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(.06),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE2ECE6)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF163A24).withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: lightGreen,
+              borderRadius: BorderRadius.circular(999),
             ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: lightGreen,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    category.toUpperCase(),
-                    style: TextStyle(
-                      color: darkGreen,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: .5,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              name,
-              style: const TextStyle(
-                fontSize: 21,
-                height: 1.2,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Rp ${_formatPrice(price)}',
+            child: Text(
+              category.toUpperCase(),
               style: TextStyle(
                 color: darkGreen,
-                fontSize: 24,
-                fontWeight: FontWeight.w900,
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                letterSpacing: .4,
               ),
             ),
-            const SizedBox(height: 13),
-
-            // Dynamic Rating, Review Count, Sold Count
-            Row(
-              children: [
-                Icon(
-                  Icons.star_rounded,
-                  color: Colors.amber.shade700,
-                  size: 19,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  avgRating > 0 ? avgRating.toStringAsFixed(1) : '-',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
-                  ),
-                ),
-                const SizedBox(width: 5),
-                Text(
-                  '$reviewCount ulasan',
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
-                ),
-                _verticalDivider(),
-                Icon(
-                  Icons.shopping_bag_outlined,
-                  color: Colors.grey.shade600,
-                  size: 15,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  '$soldCount terjual',
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
-                ),
-              ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            name,
+            style: const TextStyle(
+              fontSize: 20,
+              height: 1.25,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF163A24),
             ),
-
-            // Variant Selector Section (if product has variants)
-            if (_hasVariants) ...[
-              const SizedBox(height: 16),
-              const Divider(height: 1, thickness: 0.8),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  const Text(
-                    'Pilihan Varian',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.black87,
+          ),
+          const SizedBox(height: 7),
+          Text(
+            'Rp ${_formatPrice(price)}',
+            style: TextStyle(
+              color: darkGreen,
+              fontSize: 23,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF8E8),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: const Color(0xFFF4E4BD)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.star_rounded,
+                      color: Colors.amber.shade700,
+                      size: 15,
                     ),
-                  ),
-                  const SizedBox(width: 6),
-                  if (_selectedVariant == null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.redAccent.withOpacity(.12),
-                        borderRadius: BorderRadius.circular(6),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${avgRating > 0 ? avgRating.toStringAsFixed(1) : '-'}  ($reviewCount ulasan)',
+                      style: const TextStyle(
+                        color: Color(0xFF77551A),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                ],
+                  ],
+                ),
               ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children:
-                    _variants.map((v) {
-                      final vName = v['name']?.toString() ?? '';
-                      final isSelected = _selectedVariant == vName;
-                      final vPrice = (v['price'] as num?)?.toInt();
-
-                      return InkWell(
-                        onTap: () {
-                          setState(() {
-                            _selectedVariant = vName;
-                          });
-                        },
-                        borderRadius: BorderRadius.circular(12),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 9,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isSelected ? lightGreen : Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color:
-                                  isSelected
-                                      ? darkGreen
-                                      : const Color(0xFFDCDFD8),
-                              width: isSelected ? 1.6 : 1,
-                            ),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                vName,
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight:
-                                      isSelected
-                                          ? FontWeight.w800
-                                          : FontWeight.w600,
-                                  color:
-                                      isSelected ? darkGreen : Colors.black87,
-                                ),
-                              ),
-                              if (vPrice != null) ...[
-                                const SizedBox(height: 2),
-                                Text(
-                                  'Rp ${_formatPrice(vPrice)}',
-                                  style: TextStyle(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w700,
-                                    color:
-                                        isSelected
-                                            ? darkGreen
-                                            : Colors.grey.shade600,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      );
-                    }).toList(),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF2F8F5),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: const Color(0xFFE2ECE6)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.shopping_bag_outlined,
+                      color: darkGreen,
+                      size: 14,
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      '$soldCount terjual',
+                      style: const TextStyle(
+                        color: Color(0xFF5D6F63),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
+          ),
+          if (_hasVariants) ...[
+            const SizedBox(height: 16),
+            const Divider(height: 1, color: Color(0xFFE2ECE6)),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                const Text(
+                  'Pilihan Varian',
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.black87,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                if (_selectedVariant == null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.redAccent.withOpacity(.12),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children:
+                  _variants.map((v) {
+                    final vName = v['name']?.toString() ?? '';
+                    final isSelected = _selectedVariant == vName;
+                    final vPrice = (v['price'] as num?)?.toInt();
+
+                    return InkWell(
+                      onTap: () {
+                        setState(() {
+                          _selectedVariant = vName;
+                        });
+                      },
+                      borderRadius: BorderRadius.circular(12),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 9,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isSelected ? lightGreen : Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color:
+                                isSelected
+                                    ? darkGreen
+                                    : const Color(0xFFE2ECE6),
+                            width: isSelected ? 1.5 : 1,
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              vName,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight:
+                                    isSelected
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                color: isSelected ? darkGreen : Colors.black87,
+                              ),
+                            ),
+                            if (vPrice != null) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                'Rp ${_formatPrice(vPrice)}',
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w600,
+                                  color:
+                                      isSelected
+                                          ? darkGreen
+                                          : Colors.grey.shade600,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    );
+                  }).toList(),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -556,7 +573,7 @@ class _ProductScreenState extends State<ProductScreen> {
     return GestureDetector(
       onTap: _openShipping,
       child: Container(
-        margin: const EdgeInsets.fromLTRB(12, 2, 12, 0),
+        margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
         padding: const EdgeInsets.fromLTRB(16, 14, 13, 14),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -932,17 +949,17 @@ class _ProductScreenState extends State<ProductScreen> {
 
   Widget _sectionCard({required Widget child}) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-      padding: const EdgeInsets.all(17),
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFEDEFEB)),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFE2ECE6)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(.025),
+            color: const Color(0xFF163A24).withValues(alpha: 0.04),
             blurRadius: 12,
-            offset: const Offset(0, 4),
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -1523,8 +1540,8 @@ class _ProductScreenState extends State<ProductScreen> {
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF7F8F5),
-                        borderRadius: BorderRadius.circular(12),
+                        color: const Color(0xFFF2F8F5),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1634,8 +1651,8 @@ class _ProductScreenState extends State<ProductScreen> {
 
   Widget _cartTopButton() {
     return Material(
-      color: Colors.black.withOpacity(.28),
-      shape: const CircleBorder(),
+      color: Colors.white,
+      shape: const CircleBorder(side: BorderSide(color: Color(0xFFE2ECE6))),
 
       child: InkWell(
         onTap: _openCart,
@@ -1650,7 +1667,7 @@ class _ProductScreenState extends State<ProductScreen> {
               const Center(
                 child: Icon(
                   Icons.shopping_cart_rounded,
-                  color: Colors.white,
+                  color: Color(0xFF24613B),
                   size: 21,
                 ),
               ),
@@ -1687,8 +1704,8 @@ class _ProductScreenState extends State<ProductScreen> {
 
   Widget _floatingIcon(IconData icon, VoidCallback onTap) {
     return Material(
-      color: Colors.black.withOpacity(.28),
-      shape: const CircleBorder(),
+      color: Colors.white,
+      shape: const CircleBorder(side: BorderSide(color: Color(0xFFE2ECE6))),
 
       child: InkWell(
         onTap: onTap,
@@ -1697,17 +1714,9 @@ class _ProductScreenState extends State<ProductScreen> {
         child: SizedBox(
           width: 43,
           height: 43,
-          child: Icon(icon, color: Colors.white, size: 19),
+          child: Icon(icon, color: darkGreen, size: 19),
         ),
       ),
-    );
-  }
-
-  Widget _decorCircle(double size, Color color) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 
@@ -1723,12 +1732,11 @@ class _ProductScreenState extends State<ProductScreen> {
     );
   }
 
-  Widget _verticalDivider() {
+  Widget _decorCircle(double size, Color color) {
     return Container(
-      width: 1,
-      height: 15,
-      margin: const EdgeInsets.symmetric(horizontal: 10),
-      color: Colors.grey.shade300,
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 

@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -29,11 +28,10 @@ class BankTransferPaymentScreen extends StatefulWidget {
       _BankTransferPaymentScreenState();
 }
 
-class _BankTransferPaymentScreenState
-    extends State<BankTransferPaymentScreen> {
-  final Color primaryGreen = const Color(0xFF7CB35A);
-  final Color lightGreen = const Color(0xFFE8F1E2);
-  final Color darkGreen = const Color(0xFF5E963F);
+class _BankTransferPaymentScreenState extends State<BankTransferPaymentScreen> {
+  final Color primaryGreen = const Color(0xFF24613B);
+  final Color lightGreen = const Color(0xFFEAF5EE);
+  final Color darkGreen = const Color(0xFF24613B);
   final Color bgGrey = const Color(0xFFF7F8F6);
 
   Timer? _timer;
@@ -50,10 +48,13 @@ class _BankTransferPaymentScreenState
     super.initState();
 
     final order = orderController.findById(widget.orderNumber);
-    final orderCreationTime = order?.createdAt ?? widget.orderCreatedAt ?? DateTime.now();
+    final orderCreationTime =
+        order?.createdAt ?? widget.orderCreatedAt ?? DateTime.now();
 
     // Waktu jatuh tempo konsisten 24 jam sejak pesanan dibuat & tidak direset saat bayar lagi
-    _paymentDeadline = order?.paymentExpiresAt ?? orderCreationTime.add(const Duration(hours: 24));
+    _paymentDeadline =
+        order?.paymentExpiresAt ??
+        orderCreationTime.add(const Duration(hours: 24));
 
     _updateRemainingTime();
 
@@ -115,8 +116,6 @@ class _BankTransferPaymentScreenState
       }
     }
   }
-
-
 
   void _cancelOrderIfExpired() {
     final order = orderController.findById(widget.orderNumber);
@@ -209,9 +208,7 @@ class _BankTransferPaymentScreenState
   // ============================================================
 
   void _copyToClipboard(String text, String label) {
-    Clipboard.setData(
-      ClipboardData(text: text.replaceAll(' ', '')),
-    );
+    Clipboard.setData(ClipboardData(text: text.replaceAll(' ', '')));
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -219,11 +216,7 @@ class _BankTransferPaymentScreenState
         SnackBar(
           content: Row(
             children: [
-              Icon(
-                Icons.check_circle_rounded,
-                color: darkGreen,
-                size: 22,
-              ),
+              Icon(Icons.check_circle_rounded, color: darkGreen, size: 22),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -242,15 +235,10 @@ class _BankTransferPaymentScreenState
           duration: const Duration(seconds: 2),
           elevation: 0,
           margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          padding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 14,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: BorderSide(
-              color: primaryGreen.withValues(alpha: 0.3),
-            ),
+            side: BorderSide(color: primaryGreen.withValues(alpha: 0.3)),
           ),
         ),
       );
@@ -271,33 +259,46 @@ class _BankTransferPaymentScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: bgGrey,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        elevation: 0.5,
-        centerTitle: true,
-        title: const Text(
-          'Pembayaran Transfer Bank',
-          style: TextStyle(
-            color: Colors.black87,
-            fontSize: 17,
-            fontWeight: FontWeight.w800,
-          ),
+      backgroundColor: const Color(0xFFF2F8F5),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 14, 16, 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Pembayaran Transfer Bank',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Color(0xFF163A24),
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                children: [
+                  _buildCountdownCard(),
+                  const SizedBox(height: 14),
+                  _buildTotalPaymentCard(),
+                  const SizedBox(height: 14),
+                  _buildVirtualAccountCard(),
+                  const SizedBox(height: 14),
+                  _buildTransferInstructions(),
+                ],
+              ),
+            ),
+          ],
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
-        children: [
-          _buildCountdownCard(),
-          const SizedBox(height: 14),
-          _buildTotalPaymentCard(),
-          const SizedBox(height: 14),
-          _buildVirtualAccountCard(),
-          const SizedBox(height: 14),
-          _buildTransferInstructions(),
-        ],
       ),
       bottomNavigationBar: _buildBottomActions(),
     );
@@ -309,32 +310,29 @@ class _BankTransferPaymentScreenState
 
   Widget _buildCountdownCard() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFEDEFEB),
-        ),
+        color: const Color(0xFF24613B),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: lightGreen,
+              color: Colors.white.withValues(alpha: 0.14),
               shape: BoxShape.circle,
             ),
-            child: Icon(
+            child: const Icon(
               Icons.timer_outlined,
-              color: darkGreen,
+              color: Color(0xFFEBF79C),
               size: 24,
             ),
           ),
@@ -347,7 +345,7 @@ class _BankTransferPaymentScreenState
                   'Selesaikan Pembayaran Dalam',
                   style: TextStyle(
                     fontSize: 12,
-                    color: Colors.black54,
+                    color: Color(0xFFDCEBE1),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -357,7 +355,7 @@ class _BankTransferPaymentScreenState
                   style: TextStyle(
                     fontSize: 19,
                     fontWeight: FontWeight.w900,
-                    color: darkGreen,
+                    color: Colors.white,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -365,9 +363,9 @@ class _BankTransferPaymentScreenState
                 Text(
                   'Jatuh tempo: '
                   '${_formatDeadline(_paymentDeadline)} WIB',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 11,
-                    color: Colors.grey.shade500,
+                    color: Color(0xFFDCEBE1),
                   ),
                 ),
               ],
@@ -388,9 +386,7 @@ class _BankTransferPaymentScreenState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFEDEFEB),
-        ),
+        border: Border.all(color: const Color(0xFFEDEFEB)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -407,17 +403,14 @@ class _BankTransferPaymentScreenState
                 ),
               ),
               InkWell(
-                onTap: () => _copyToClipboard(
-                  widget.totalAmount.toString(),
-                  'Jumlah Pembayaran',
-                ),
+                onTap:
+                    () => _copyToClipboard(
+                      widget.totalAmount.toString(),
+                      'Jumlah Pembayaran',
+                    ),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.copy_rounded,
-                      color: darkGreen,
-                      size: 14,
-                    ),
+                    Icon(Icons.copy_rounded, color: darkGreen, size: 14),
                     const SizedBox(width: 4),
                     Text(
                       'Salin',
@@ -444,10 +437,7 @@ class _BankTransferPaymentScreenState
           const SizedBox(height: 4),
           Text(
             'No. Pesanan: ${widget.orderNumber}',
-            style: TextStyle(
-              fontSize: 11.5,
-              color: Colors.grey.shade600,
-            ),
+            style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600),
           ),
         ],
       ),
@@ -464,9 +454,7 @@ class _BankTransferPaymentScreenState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFEDEFEB),
-        ),
+        border: Border.all(color: const Color(0xFFEDEFEB)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -500,20 +488,14 @@ class _BankTransferPaymentScreenState
                     ),
                     const Text(
                       'Virtual Account',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.black54,
-                      ),
+                      style: TextStyle(fontSize: 11, color: Colors.black54),
                     ),
                   ],
                 ),
               ),
             ],
           ),
-          const Divider(
-            height: 22,
-            thickness: 0.8,
-          ),
+          const Divider(height: 22, thickness: 0.8),
           if (_isLoadingVa)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
@@ -536,7 +518,8 @@ class _BankTransferPaymentScreenState
               ),
             )
           else ...[
-            if (_midtransBillerCode != null && _midtransBillerCode!.isNotEmpty) ...[
+            if (_midtransBillerCode != null &&
+                _midtransBillerCode!.isNotEmpty) ...[
               const Text(
                 'Kode Perusahaan / Biller Code',
                 style: TextStyle(
@@ -561,10 +544,11 @@ class _BankTransferPaymentScreenState
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton.icon(
-                    onPressed: () => _copyToClipboard(
-                      _midtransBillerCode!,
-                      'Kode Perusahaan',
-                    ),
+                    onPressed:
+                        () => _copyToClipboard(
+                          _midtransBillerCode!,
+                          'Kode Perusahaan',
+                        ),
                     icon: const Icon(Icons.copy_rounded, size: 14),
                     label: const Text('Salin'),
                     style: ElevatedButton.styleFrom(
@@ -610,14 +594,14 @@ class _BankTransferPaymentScreenState
                 ),
                 const SizedBox(width: 8),
                 ElevatedButton.icon(
-                  onPressed: () => _copyToClipboard(
-                    virtualAccountNumber,
-                    _midtransBillKey != null ? 'Nomor Pembayaran' : 'Nomor Virtual Account',
-                  ),
-                  icon: const Icon(
-                    Icons.copy_rounded,
-                    size: 14,
-                  ),
+                  onPressed:
+                      () => _copyToClipboard(
+                        virtualAccountNumber,
+                        _midtransBillKey != null
+                            ? 'Nomor Pembayaran'
+                            : 'Nomor Virtual Account',
+                      ),
+                  icon: const Icon(Icons.copy_rounded, size: 14),
                   label: const Text('Salin'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: lightGreen,
@@ -642,10 +626,7 @@ class _BankTransferPaymentScreenState
           const SizedBox(height: 8),
           Text(
             'Nama Rekening: PetaniTech / ${widget.receiverName}',
-            style: TextStyle(
-              fontSize: 11.5,
-              color: Colors.grey.shade600,
-            ),
+            style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600),
           ),
         ],
       ),
@@ -663,9 +644,7 @@ class _BankTransferPaymentScreenState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFEDEFEB),
-        ),
+        border: Border.all(color: const Color(0xFFEDEFEB)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -674,11 +653,7 @@ class _BankTransferPaymentScreenState
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
             child: Row(
               children: [
-                Icon(
-                  Icons.info_outline_rounded,
-                  color: darkGreen,
-                  size: 18,
-                ),
+                Icon(Icons.info_outline_rounded, color: darkGreen, size: 18),
                 const SizedBox(width: 8),
                 const Text(
                   'Petunjuk Pembayaran',
@@ -691,36 +666,26 @@ class _BankTransferPaymentScreenState
               ],
             ),
           ),
-          _instructionTile(
-            'm-Banking ($bank Mobile)',
-            [
-              'Buka aplikasi mobile banking $bank Anda dan login.',
-              'Pilih menu Transfer > Virtual Account.',
-              'Masukkan nomor Virtual Account: $virtualAccountNumber.',
-              'Pastikan nama penerima dan tagihan '
-                  'Rp ${_formatPrice(widget.totalAmount)} sesuai.',
-              'Masukkan PIN transaksi Anda untuk menyelesaikan pembayaran.',
-            ],
-            expanded: true,
-          ),
-          _instructionTile(
-            'ATM $bank',
-            [
-              'Masukkan kartu ATM $bank dan PIN Anda.',
-              'Pilih menu Transaksi Lainnya > Pembayaran > Virtual Account.',
-              'Masukkan nomor Virtual Account: $virtualAccountNumber.',
-              'Periksa informasi konfirmasi tagihan.',
-              'Tekan "Ya" untuk memproses pembayaran.',
-            ],
-          ),
-          _instructionTile(
-            'Internet Banking $bank',
-            [
-              'Login ke portal Internet Banking $bank.',
-              'Pilih menu Pembayaran Tagihan > Virtual Account.',
-              'Masukkan nomor Virtual Account dan konfirmasi token.',
-            ],
-          ),
+          _instructionTile('m-Banking ($bank Mobile)', [
+            'Buka aplikasi mobile banking $bank Anda dan login.',
+            'Pilih menu Transfer > Virtual Account.',
+            'Masukkan nomor Virtual Account: $virtualAccountNumber.',
+            'Pastikan nama penerima dan tagihan '
+                'Rp ${_formatPrice(widget.totalAmount)} sesuai.',
+            'Masukkan PIN transaksi Anda untuk menyelesaikan pembayaran.',
+          ], expanded: true),
+          _instructionTile('ATM $bank', [
+            'Masukkan kartu ATM $bank dan PIN Anda.',
+            'Pilih menu Transaksi Lainnya > Pembayaran > Virtual Account.',
+            'Masukkan nomor Virtual Account: $virtualAccountNumber.',
+            'Periksa informasi konfirmasi tagihan.',
+            'Tekan "Ya" untuk memproses pembayaran.',
+          ]),
+          _instructionTile('Internet Banking $bank', [
+            'Login ke portal Internet Banking $bank.',
+            'Pilih menu Pembayaran Tagihan > Virtual Account.',
+            'Masukkan nomor Virtual Account dan konfirmasi token.',
+          ]),
         ],
       ),
     );
@@ -732,17 +697,12 @@ class _BankTransferPaymentScreenState
     bool expanded = false,
   }) {
     return Theme(
-      data: Theme.of(context).copyWith(
-        dividerColor: Colors.transparent,
-      ),
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
         initiallyExpanded: expanded,
         title: Text(
           title,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-          ),
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
         ),
         children: [
           Padding(
@@ -806,10 +766,7 @@ class _BankTransferPaymentScreenState
         decoration: BoxDecoration(
           color: Colors.white,
           border: const Border(
-            top: BorderSide(
-              color: Color(0xFFE9ECE7),
-              width: 1,
-            ),
+            top: BorderSide(color: Color(0xFFE9ECE7), width: 1),
           ),
           boxShadow: [
             BoxShadow(

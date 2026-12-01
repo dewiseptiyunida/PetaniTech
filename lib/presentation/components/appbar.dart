@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:petanitech_mobile/core/app_module.dart';
-import 'package:petanitech_mobile/core/app_theme.dart';
-import 'package:petanitech_mobile/core/assets.dart';
 import 'package:petanitech_mobile/core/consts.dart';
 import 'package:petanitech_mobile/logic/blocs/navigation/navigation_bloc.dart';
 import 'package:petanitech_mobile/logic/blocs/navigation/navigation_event.dart';
@@ -30,50 +28,80 @@ class PTAppBar extends StatelessWidget implements PreferredSizeWidget {
         bloc: userBloc,
         builder: (context, state) {
           return AppBar(
-            backgroundColor: AppTheme.accentColor,
-            title: Row(
+            backgroundColor: const Color(0xFFF2F8F5),
+            surfaceTintColor: Colors.transparent,
+            scrolledUnderElevation: 0,
+            title: const Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Image.asset(PTAsset.logo, width: 30, height: 30),
-                const SizedBox(width: 8),
-                const Text(
+                Icon(
+                  Icons.eco_rounded,
+                  color: Color(0xFF24613B),
+                  size: 24,
+                ),
+                SizedBox(width: 8),
+                Text(
                   "Petanitech",
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22),
+                  style: TextStyle(
+                    color: Color(0xFF163A24),
+                    fontWeight: FontWeight.w800,
+                    fontSize: 20,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ],
             ),
             shape: const Border(bottom: BorderSide.none),
             elevation: 0,
             actions: [
-              Padding(
-                padding: const EdgeInsets.only(right: 0),
+              Center(
                 child: Stack(
+                  clipBehavior: Clip.none,
                   children: [
-                    IconButton(
-                      icon: const Icon(
-                        Icons.notifications,
-                        color: Colors.white,
+                    Material(
+                      color: Colors.white,
+                      shape: const CircleBorder(
+                        side: BorderSide(color: Color(0xFFE2ECE6)),
                       ),
-                      onPressed: () {},
+                      child: InkWell(
+                        onTap: () {},
+                        customBorder: const CircleBorder(),
+                        child: const SizedBox(
+                          width: 40,
+                          height: 40,
+                          child: Icon(
+                            Icons.notifications_outlined,
+                            color: Color(0xFF24613B),
+                            size: 20,
+                          ),
+                        ),
+                      ),
                     ),
                     Positioned(
-                      right: 0,
-                      top: 0,
+                      right: -3,
+                      top: -3,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
+                          horizontal: 5,
+                          vertical: 1.5,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.red,
+                          color: const Color(0xFFDC2626),
                           borderRadius: BorderRadius.circular(100),
+                          border: Border.all(color: Colors.white, width: 1.5),
                         ),
                         constraints: const BoxConstraints(
-                          minWidth: 16,
-                          minHeight: 16,
+                          minWidth: 18,
+                          minHeight: 18,
                         ),
+                        alignment: Alignment.center,
                         child: const Text(
                           '99',
-                          style: TextStyle(color: Colors.white, fontSize: 12),
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
@@ -88,58 +116,73 @@ class PTAppBar extends StatelessWidget implements PreferredSizeWidget {
                     if (state is UserLoaded) {
                       final hasAvatar = state.user.avatar != null &&
                           state.user.avatar!.trim().isNotEmpty;
-                      return GestureDetector(
-                        onTap: () {
-                          Modular.get<NavigationBloc>().add(
-                            const NavigationSelectTab(
-                              tab: NavigationTab.profile,
+                      return Center(
+                        child: GestureDetector(
+                          onTap: () {
+                            Modular.get<NavigationBloc>().add(
+                              const NavigationSelectTab(
+                                tab: NavigationTab.profile,
+                              ),
+                            );
+                            Modular.to.navigate(
+                              '${AppModule.mainRoute}${MainModule.profileRoute}',
+                            );
+                          },
+                          child: Container(
+                            width: 40,
+                            height: 40,
+                            margin: const EdgeInsets.only(
+                              right: Consts.padding16,
                             ),
-                          );
-                          Modular.to.navigate(
-                            '${AppModule.mainRoute}${MainModule.profileRoute}',
-                          );
-                        },
-                        child: Container(
-                          margin: const EdgeInsets.only(right: Consts.padding16),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2),
-                          ),
-                          child: CircleAvatar(
-                            radius: 17,
-                            backgroundColor: Colors.white24,
-                            backgroundImage: hasAvatar
-                                ? CachedNetworkImageProvider(
-                                    ApiClient.getAsset(
-                                      state.user.avatar!.trim(),
-                                    ),
-                                  )
-                                : null,
-                            child: !hasAvatar
-                                ? const Icon(
-                                    Icons.person,
-                                    color: Colors.white,
-                                    size: 20,
-                                  )
-                                : null,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: const Color(0xFFE2ECE6),
+                              ),
+                            ),
+                            child: CircleAvatar(
+                              radius: 19,
+                              backgroundColor: Colors.white,
+                              backgroundImage: hasAvatar
+                                  ? CachedNetworkImageProvider(
+                                      ApiClient.getAsset(
+                                        state.user.avatar!.trim(),
+                                      ),
+                                    )
+                                  : null,
+                              child: !hasAvatar
+                                  ? const Icon(
+                                      Icons.person_outline_rounded,
+                                      color: Color(0xFF24613B),
+                                      size: 20,
+                                    )
+                                  : null,
+                            ),
                           ),
                         ),
                       );
                     } else {
-                      return Container(
-                        margin: const EdgeInsets.only(right: Consts.padding16),
-                        child: Shimmer.fromColors(
-                          baseColor: Colors.grey[300]!,
-                          highlightColor: Colors.grey[100]!,
-                          child: const CircleAvatar(
-                            radius: 17,
-                            backgroundColor: Colors.grey,
+                      return Center(
+                        child: Container(
+                          width: 40,
+                          height: 40,
+                          margin: const EdgeInsets.only(
+                            right: Consts.padding16,
+                          ),
+                          child: Shimmer.fromColors(
+                            baseColor: const Color(0xFFE2ECE6),
+                            highlightColor: const Color(0xFFF2F8F5),
+                            child: const CircleAvatar(
+                              radius: 20,
+                              backgroundColor: Colors.white,
+                            ),
                           ),
                         ),
                       );
                     }
                   } else {
-                    return const SizedBox();
+                    return const SizedBox(width: 8);
                   }
                 },
               ),

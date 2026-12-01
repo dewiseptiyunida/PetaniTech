@@ -33,14 +33,40 @@ class PostSearchDelegate extends SearchDelegate {
   @override
   Widget buildSuggestions(BuildContext context) {
     return ListView.builder(
+      padding: const EdgeInsets.all(16),
       itemCount: 10,
       itemBuilder: (context, index) {
-        return ListTile(
-          title: Text('Suggestion ${index + 1} for "$query"'),
-          onTap: () {
-            query = 'Suggestion ${index + 1}';
-            showResults(context);
-          },
+        return Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFFE2ECE6)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: ListTile(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            leading: const Icon(Icons.search_rounded, color: Color(0xFF24613B)),
+            title: Text(
+              'Suggestion ${index + 1} for "$query"',
+              style: const TextStyle(
+                color: Color(0xFF163A24),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            onTap: () {
+              query = 'Suggestion ${index + 1}';
+              showResults(context);
+            },
+          ),
         );
       },
     );

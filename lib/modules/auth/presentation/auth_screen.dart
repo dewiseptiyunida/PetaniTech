@@ -22,29 +22,43 @@ class _AuthScreenState extends State<AuthScreen> {
             filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
             child: Container(
               // ignore: deprecated_member_use
-              color: Colors.white.withOpacity(0.3),
+              color: const Color(0xDDF2F8F5),
             ), // kalau menggunakan fungsi lain seperti .withAlpha((0.6 * 255).toInt()) maka akan error --> aneh padahal withOpacity sudah deprecated
           ),
-          Column(
-            children: [
-              Container(
-                margin: EdgeInsets.only(top: 70, bottom: 30),
-                child: Image.asset(PTAsset.logo, width: 150),
-              ),
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white.withAlpha((0.8 * 255).toInt()),
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(20),
-                      topRight: Radius.circular(20),
-                    ),
-                  ),
-                  padding: EdgeInsets.only(top: 10),
-                  child: RouterOutlet(),
+          SafeArea(
+            child: Column(
+              children: [
+                Container(
+                  margin: const EdgeInsets.only(top: 48, bottom: 24),
+                  child: Image.asset(PTAsset.logo, width: 150),
                 ),
-              ),
-            ],
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white.withAlpha((0.96 * 255).toInt()),
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(28),
+                        topRight: Radius.circular(28),
+                      ),
+                      border: const Border(
+                        top: BorderSide(color: Color(0xFFE2ECE6)),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(
+                            0xFF163A24,
+                          ).withValues(alpha: 0.06),
+                          blurRadius: 20,
+                          offset: const Offset(0, -4),
+                        ),
+                      ],
+                    ),
+                    padding: const EdgeInsets.only(top: 16),
+                    child: const RouterOutlet(),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

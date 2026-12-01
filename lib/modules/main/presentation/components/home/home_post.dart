@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,42 +28,36 @@ class HomePostState extends State<HomePost> {
           return Column(
             children: [
               Padding(
-                padding: EdgeInsets.only(
+                padding: const EdgeInsets.only(
                   left: Consts.padding16,
                   right: Consts.padding16,
-                  top: 8.0,
+                  top: 18.0,
+                  bottom: 8.0,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        Text(
-                          "Berita",
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                          ),
-                        ),
-                        SizedBox(width: 5),
-                        Text(
-                          "terbaru",
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                          ),
-                        ),
-                      ],
+                    const Text(
+                      "Berita terbaru",
+                      style: TextStyle(
+                        color: Color(0xFF163A24),
+                        fontWeight: FontWeight.w800,
+                        fontSize: 17,
+                      ),
                     ),
                     TextButton.icon(
                       style: TextButton.styleFrom(
-                        padding: EdgeInsets.all(0),
+                        foregroundColor: const Color(0xFF24613B),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         overlayColor: Colors.transparent,
-                        textStyle: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
+                        textStyle: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
                           fontFamily: 'Poppins',
                         ),
                       ),
@@ -73,9 +66,13 @@ class HomePostState extends State<HomePost> {
                           () => Modular.to.pushNamed(
                             AppModule.postRoute + PostModule.indexRoute,
                           ),
-                      label: Text("Lihat Semua"),
+                      label: const Text("Lihat Semua"),
                       iconAlignment: IconAlignment.end,
-                      icon: Icon(Icons.arrow_forward_ios, size: 12),
+                      icon: const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 18,
+                        color: Color(0xFF24613B),
+                      ),
                     ),
                   ],
                 ),
@@ -94,6 +91,7 @@ class HomePostState extends State<HomePost> {
 Widget _listPost(BuildContext context, List<PostModel> posts) {
   return SingleChildScrollView(
     scrollDirection: Axis.horizontal,
+    physics: const BouncingScrollPhysics(),
     child: Row(
       children: List.generate(posts.length, (index) {
         return _itemList(context, index, posts.length, posts[index]);
@@ -103,91 +101,103 @@ Widget _listPost(BuildContext context, List<PostModel> posts) {
 }
 
 Widget _itemList(BuildContext context, int index, int total, PostModel post) {
-  return Container(
-    margin: EdgeInsets.all(
-      8,
-    ).copyWith(left: index == 0 ? 16 : 8, right: index == total - 1 ? 16 : 8),
-    height: 200,
-    child: ClipRRect(
-      borderRadius: BorderRadius.all(Radius.circular(8)),
-      child: GestureDetector(
-        onTap: () {
-          Modular.to.pushNamed(
-            AppModule.postRoute +
-                PostModule.postDetailRoute.replaceFirst(':id', post.id),
-          );
-        },
-        child: Stack(
-          children: [
-            Container(
-              width: 160,
-              height: 200,
-              decoration: BoxDecoration(
-                image: DecorationImage(
-                  image: NetworkImage(
-                    ApiClient.getAsset(post.image?.id ?? ''),
-                  ),
-                  fit: BoxFit.cover,
-                ),
-              ),
+  return GestureDetector(
+    onTap: () {
+      Modular.to.pushNamed(
+        AppModule.postRoute +
+            PostModule.postDetailRoute.replaceFirst(':id', post.id),
+      );
+    },
+    child: Container(
+      width: 210,
+      height: 232,
+      margin: EdgeInsets.only(
+        top: 2,
+        bottom: 6,
+        left: index == 0 ? 16 : 6,
+        right: index == total - 1 ? 16 : 6,
+      ),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE8EFEA)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            height: 112,
+            decoration: BoxDecoration(
+              color: const Color(0xFFEAF5EE),
+              borderRadius: BorderRadius.circular(14),
             ),
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: Container(
-                height: 200,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.vertical(),
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, Colors.black.withAlpha(200)],
-                  ),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.vertical(),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 0.2, sigmaY: 0.2),
-                    child: Align(
-                      alignment: Alignment.bottomLeft,
-                      child: Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Text(
-                              post.title ?? 'Artikel',
-                              maxLines: 2,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 12,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            SizedBox(height: 5),
-                            Text(
-                              DateFormat.yMMMMd(
-                                context.locale.toString(),
-                              ).format(post.dateCreated ?? DateTime.now()),
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 10,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+            clipBehavior: Clip.antiAlias,
+            child: Image.network(
+              ApiClient.getAsset(post.image?.id ?? ''),
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: 112,
+              errorBuilder:
+                  (_, __, ___) => const Center(
+                    child: Icon(
+                      Icons.article_outlined,
+                      size: 36,
+                      color: Color(0xFF24613B),
                     ),
                   ),
-                ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: const Color(0xFFEAF5EE),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: const Text(
+              'Artikel',
+              style: TextStyle(
+                color: Color(0xFF24613B),
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
               ),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            post.title ?? 'Artikel',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Color(0xFF163A24),
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+              height: 1.25,
+            ),
+          ),
+          const Spacer(),
+          Text(
+            DateFormat.yMMMMd(
+              context.locale.toString(),
+            ).format(post.dateCreated ?? DateTime.now()),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Color(0xFF7B8B81),
+              fontWeight: FontWeight.w500,
+              fontSize: 11,
+            ),
+          ),
+        ],
       ),
     ),
   );
@@ -196,23 +206,25 @@ Widget _itemList(BuildContext context, int index, int total, PostModel post) {
 Widget _shimmerList(bool enable) {
   return Shimmer.fromColors(
     enabled: enable,
-    baseColor: Colors.grey.shade300,
-    highlightColor: Colors.grey.shade100,
+    baseColor: const Color(0xFFE2ECE6),
+    highlightColor: const Color(0xFFF2F8F5),
     child: SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: List.generate(5, (index) {
           return Container(
-            margin: EdgeInsets.all(8).copyWith(
-              left: index == 0 ? 16 : 8,
-              right: index == 5 - 1 ? 16 : 8,
+            margin: EdgeInsets.only(
+              top: 2,
+              bottom: 6,
+              left: index == 0 ? 16 : 6,
+              right: index == 5 - 1 ? 16 : 6,
             ),
-            width: 160,
-            height: 200,
+            width: 210,
+            height: 232,
             decoration: BoxDecoration(
-              color: Colors.grey,
-              borderRadius: BorderRadius.circular(8),
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
             ),
           );
         }),

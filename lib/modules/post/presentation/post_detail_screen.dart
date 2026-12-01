@@ -123,12 +123,17 @@ Widget _a(BuildContext context, PostModel post) {
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(7),
                             child:
-                                (post.userCreated?.avatar == null || post.userCreated!.avatar!.isEmpty)
+                                (post.userCreated?.avatar == null ||
+                                        post.userCreated!.avatar!.isEmpty)
                                     ? Container(
                                       height: 25,
                                       width: 25,
                                       color: Colors.grey,
-                                      child: const Icon(Icons.person, size: 16, color: Colors.white),
+                                      child: const Icon(
+                                        Icons.person,
+                                        size: 16,
+                                        color: Colors.white,
+                                      ),
                                     )
                                     : Image.network(
                                       ApiClient.getAsset(
@@ -142,9 +147,12 @@ Widget _a(BuildContext context, PostModel post) {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          '${post.userCreated?.firstName ?? ''} ${post.userCreated?.lastName ?? ''}'.trim().isEmpty
+                          '${post.userCreated?.firstName ?? ''} ${post.userCreated?.lastName ?? ''}'
+                                  .trim()
+                                  .isEmpty
                               ? 'Admin'
-                              : '${post.userCreated?.firstName ?? ''} ${post.userCreated?.lastName ?? ''}'.trim(),
+                              : '${post.userCreated?.firstName ?? ''} ${post.userCreated?.lastName ?? ''}'
+                                  .trim(),
                           style: Theme.of(
                             context,
                           ).textTheme.bodySmall?.copyWith(color: Colors.white),
@@ -217,11 +225,13 @@ Widget _a(BuildContext context, PostModel post) {
               Card(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(16),
-                    topRight: Radius.circular(16),
+                    topLeft: Radius.circular(24),
+                    topRight: Radius.circular(24),
                   ),
+                  side: const BorderSide(color: Color(0xFFE2ECE6)),
                 ),
-                elevation: 0.0,
+                elevation: 1,
+                shadowColor: Colors.black.withValues(alpha: 0.04),
                 margin: EdgeInsets.all(0),
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),

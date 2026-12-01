@@ -63,11 +63,11 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
   Future<String?>? _historyImageUrlFuture;
 
   // Theme colors
-  final Color primaryColor = Colors.green.shade700;
-  final Color accentColor = Colors.green.shade300;
-  final Color userBubbleColor = Colors.green.shade600;
-  final Color botBubbleColor = Colors.grey.shade100;
-  final Color backgroundColor = Colors.grey.shade50;
+  final Color primaryColor = const Color(0xFF24613B);
+  final Color accentColor = const Color(0xFF24613B);
+  final Color userBubbleColor = const Color(0xFF24613B);
+  final Color botBubbleColor = const Color(0xFFEAF5EE);
+  final Color backgroundColor = const Color(0xFFF2F8F5);
 
   @override
   void initState() {
@@ -1178,13 +1178,13 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
                   decoration: BoxDecoration(
                     color:
                         result.confidencePercentage > 70
-                            ? Colors.green.withOpacity(0.15)
+                            ? primaryColor.withValues(alpha: 0.15)
                             : Colors.orange.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(25),
                     border: Border.all(
                       color:
                           result.confidencePercentage > 70
-                              ? Colors.green.withOpacity(0.3)
+                              ? primaryColor.withValues(alpha: 0.3)
                               : Colors.orange.withOpacity(0.3),
                       width: 1,
                     ),
@@ -1196,7 +1196,7 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
                       fontSize: 13,
                       color:
                           result.confidencePercentage > 70
-                              ? Colors.green.shade700
+                              ? primaryColor
                               : Colors.orange.shade700,
                     ),
                   ),
@@ -1247,14 +1247,14 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.green.withOpacity(0.1),
+                            color: primaryColor.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
                             '${result.topPredictions?.length ?? 0}',
                             style: const TextStyle(
                               fontSize: 10,
-                              color: Colors.green,
+                              color: Color(0xFF24613B),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -1426,7 +1426,7 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
   }
 
   Color _getConfidenceColor(double confidence) {
-    if (confidence >= 80) return Colors.green;
+    if (confidence >= 80) return const Color(0xFF24613B);
     if (confidence >= 60) return Colors.orange;
     return Colors.red;
   }
@@ -1847,15 +1847,16 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: primaryColor,
+        backgroundColor: const Color(0xFFF2F8F5),
+        surfaceTintColor: const Color(0xFFF2F8F5),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(
               widget.isHistoryMode ? 'Detail Riwayat' : 'Diagnosa & Konsultasi',
               style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
+                color: Color(0xFF163A24),
+                fontWeight: FontWeight.w800,
               ),
             ),
             if (!_isServerReachable)
@@ -1878,21 +1879,66 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
           ],
         ),
         centerTitle: true,
-        elevation: 2,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        iconTheme: const IconThemeData(color: Colors.white),
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        systemOverlayStyle: SystemUiOverlayStyle.dark,
+        iconTheme: const IconThemeData(color: Color(0xFF163A24)),
+        leading: Padding(
+          padding: const EdgeInsets.all(7),
+          child: Material(
+            color: Colors.white,
+            shape: const CircleBorder(
+              side: BorderSide(color: Color(0xFFE2ECE6)),
+            ),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => Navigator.maybePop(context),
+              child: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: Color(0xFF163A24),
+                size: 18,
+              ),
+            ),
+          ),
+        ),
         actions: [
           if (!_isServerReachable)
-            IconButton(
-              icon: const Icon(Icons.refresh),
-              onPressed: _checkServerStatus,
-              tooltip: 'Periksa Koneksi Server',
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: Material(
+                color: Colors.white,
+                shape: const CircleBorder(
+                  side: BorderSide(color: Color(0xFFE2ECE6)),
+                ),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: _checkServerStatus,
+                  child: const SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: Icon(Icons.refresh, color: Color(0xFF24613B)),
+                  ),
+                ),
+              ),
             ),
           if (!widget.isHistoryMode)
-            IconButton(
-              icon: const Icon(Icons.history),
-              onPressed: _navigateToHistory,
-              tooltip: 'Lihat Riwayat',
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: Material(
+                color: Colors.white,
+                shape: const CircleBorder(
+                  side: BorderSide(color: Color(0xFFE2ECE6)),
+                ),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: _navigateToHistory,
+                  child: const SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: Icon(Icons.history, color: Color(0xFF24613B)),
+                  ),
+                ),
+              ),
             ),
         ],
       ),

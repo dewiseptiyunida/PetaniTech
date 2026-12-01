@@ -20,9 +20,9 @@ class ProductReviewsScreen extends StatefulWidget {
 }
 
 class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
-  final Color primaryGreen = const Color(0xFF7CB35A);
-  final Color lightGreen = const Color(0xFFE8F1E2);
-  final Color darkGreen = const Color(0xFF5E963F);
+  final Color primaryGreen = const Color(0xFF24613B);
+  final Color lightGreen = const Color(0xFFEAF5EE);
+  final Color darkGreen = const Color(0xFF24613B);
 
   int? _selectedStar; // null means 'Semua'
   String? _selectedVariant; // null means 'Semua Varian'
@@ -49,47 +49,55 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final allProductReviews =
-        reviewController.getReviewsForProduct(widget.productName);
+    final allProductReviews = reviewController.getReviewsForProduct(
+      widget.productName,
+    );
 
     // Filter ulasan berdasarkan filter aktif
-    final filteredReviews = allProductReviews.where((r) {
-      if (_selectedStar != null && r.rating != _selectedStar) {
-        return false;
-      }
-      if (_selectedVariant != null && r.variant != _selectedVariant) {
-        return false;
-      }
-      if (_onlyWithPhotos && r.photoPaths.isEmpty) {
-        return false;
-      }
-      return true;
-    }).toList();
+    final filteredReviews =
+        allProductReviews.where((r) {
+          if (_selectedStar != null && r.rating != _selectedStar) {
+            return false;
+          }
+          if (_selectedVariant != null && r.variant != _selectedVariant) {
+            return false;
+          }
+          if (_onlyWithPhotos && r.photoPaths.isEmpty) {
+            return false;
+          }
+          return true;
+        }).toList();
 
     final avgRating = reviewController.getAverageRating(widget.productName);
     final totalCount = allProductReviews.length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9F5),
+      backgroundColor: const Color(0xFFF2F8F5),
       appBar: AppBar(
         title: const Text(
           'Ulasan Pembeli',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: Colors.black87),
+          style: TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: 18,
+            color: Color(0xFF163A24),
+          ),
         ),
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
+        backgroundColor: const Color(0xFFF2F8F5),
+        surfaceTintColor: const Color(0xFFF2F8F5),
         elevation: 0,
+        scrolledUnderElevation: 0,
         titleSpacing: 0,
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
           icon: const Icon(
-            Icons.arrow_back,
-            color: Colors.black87,
+            Icons.arrow_back_ios_new_rounded,
+            color: Color(0xFF163A24),
             size: 19,
           ),
         ),
       ),
       body: CustomScrollView(
+        physics: const BouncingScrollPhysics(),
         slivers: [
           // Header Statistik Ulasan
           SliverToBoxAdapter(
@@ -98,13 +106,13 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFEDEFEB)),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: const Color(0xFFE8EFEA)),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(.03),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
@@ -167,12 +175,12 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                     child: Column(
                       children: List.generate(5, (idx) {
                         final star = 5 - idx;
-                        final countForStar = allProductReviews
-                            .where((r) => r.rating == star)
-                            .length;
-                        final pct = totalCount > 0
-                            ? countForStar / totalCount
-                            : 0.0;
+                        final countForStar =
+                            allProductReviews
+                                .where((r) => r.rating == star)
+                                .length;
+                        final pct =
+                            totalCount > 0 ? countForStar / totalCount : 0.0;
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 2),
                           child: Row(
@@ -184,8 +192,11 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              const Icon(Icons.star_rounded,
-                                  size: 12, color: Colors.amber),
+                              const Icon(
+                                Icons.star_rounded,
+                                size: 12,
+                                color: Colors.amber,
+                              ),
                               const SizedBox(width: 6),
                               Expanded(
                                 child: ClipRRect(
@@ -193,8 +204,9 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                                   child: LinearProgressIndicator(
                                     value: pct,
                                     backgroundColor: const Color(0xFFF0F2ED),
-                                    valueColor:
-                                        AlwaysStoppedAnimation(primaryGreen),
+                                    valueColor: AlwaysStoppedAnimation(
+                                      primaryGreen,
+                                    ),
                                     minHeight: 6,
                                   ),
                                 ),
@@ -254,7 +266,9 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       children: [
                         _variantFilterChip('Semua Varian', null),
-                        ...widget.variants!.map((v) => _variantFilterChip(v, v)),
+                        ...widget.variants!.map(
+                          (v) => _variantFilterChip(v, v),
+                        ),
                         _photoFilterChip(),
                       ],
                     ),
@@ -285,8 +299,11 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                           color: lightGreen,
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(Icons.rate_review_outlined,
-                            size: 38, color: darkGreen),
+                        child: Icon(
+                          Icons.rate_review_outlined,
+                          size: 38,
+                          color: darkGreen,
+                        ),
                       ),
                       const SizedBox(height: 14),
                       const Text(
@@ -314,13 +331,10 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
               sliver: SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final review = filteredReviews[index];
-                    return _buildReviewCard(review);
-                  },
-                  childCount: filteredReviews.length,
-                ),
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final review = filteredReviews[index];
+                  return _buildReviewCard(review);
+                }, childCount: filteredReviews.length),
               ),
             ),
         ],
@@ -367,9 +381,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
           fontWeight: FontWeight.w700,
           fontSize: 11,
         ),
-        side: BorderSide(
-          color: active ? darkGreen : const Color(0xFFE4E8E1),
-        ),
+        side: BorderSide(color: active ? darkGreen : const Color(0xFFE4E8E1)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         showCheckmark: false,
       ),
@@ -378,9 +390,11 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
 
   Widget _photoFilterChip() {
     return FilterChip(
-      avatar: Icon(Icons.camera_alt_outlined,
-          size: 14,
-          color: _onlyWithPhotos ? Colors.white : Colors.grey.shade700),
+      avatar: Icon(
+        Icons.camera_alt_outlined,
+        size: 14,
+        color: _onlyWithPhotos ? Colors.white : Colors.grey.shade700,
+      ),
       label: const Text('Dengan Foto'),
       selected: _onlyWithPhotos,
       onSelected: (val) => setState(() => _onlyWithPhotos = val),
@@ -499,35 +513,43 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: review.photoPaths.map((path) {
-                return InkWell(
-                  onTap: () => _viewFullPhoto(path),
-                  borderRadius: BorderRadius.circular(10),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: Image.file(
-                      File(path),
-                      width: 64,
-                      height: 64,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        width: 64,
-                        height: 64,
-                        color: Colors.grey.shade200,
-                        child: const Icon(Icons.broken_image_rounded, size: 20),
+              children:
+                  review.photoPaths.map((path) {
+                    return InkWell(
+                      onTap: () => _viewFullPhoto(path),
+                      borderRadius: BorderRadius.circular(10),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.file(
+                          File(path),
+                          width: 64,
+                          height: 64,
+                          fit: BoxFit.cover,
+                          errorBuilder:
+                              (_, __, ___) => Container(
+                                width: 64,
+                                height: 64,
+                                color: Colors.grey.shade200,
+                                child: const Icon(
+                                  Icons.broken_image_rounded,
+                                  size: 20,
+                                ),
+                              ),
+                        ),
                       ),
-                    ),
-                  ),
-                );
-              }).toList(),
+                    );
+                  }).toList(),
             ),
           ],
 
           const SizedBox(height: 10),
           Row(
             children: [
-              Icon(Icons.local_shipping_outlined,
-                  size: 14, color: Colors.grey.shade600),
+              Icon(
+                Icons.local_shipping_outlined,
+                size: 14,
+                color: Colors.grey.shade600,
+              ),
               const SizedBox(width: 4),
               Text(
                 'Rating Kurir: ${review.courierRating}/5',
@@ -547,24 +569,28 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
   void _viewFullPhoto(String path) {
     showDialog(
       context: context,
-      builder: (ctx) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.all(16),
-        child: Stack(
-          alignment: Alignment.topRight,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Image.file(File(path), fit: BoxFit.contain),
+      builder:
+          (ctx) => Dialog(
+            backgroundColor: Colors.transparent,
+            insetPadding: const EdgeInsets.all(16),
+            child: Stack(
+              alignment: Alignment.topRight,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: Image.file(File(path), fit: BoxFit.contain),
+                ),
+                IconButton(
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: Colors.white,
+                    size: 28,
+                  ),
+                  onPressed: () => Navigator.pop(ctx),
+                ),
+              ],
             ),
-            IconButton(
-              icon: const Icon(Icons.close_rounded,
-                  color: Colors.white, size: 28),
-              onPressed: () => Navigator.pop(ctx),
-            ),
-          ],
-        ),
-      ),
+          ),
     );
   }
 }

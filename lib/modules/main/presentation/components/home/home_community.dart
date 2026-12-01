@@ -2,7 +2,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
-import 'package:petanitech_mobile/core/app_theme.dart';
 import 'package:petanitech_mobile/core/consts.dart';
 import 'package:petanitech_mobile/data/models/community_model.dart';
 import 'package:petanitech_mobile/modules/main/logic/blocs/home/home_bloc.dart';
@@ -11,7 +10,9 @@ import 'package:petanitech_mobile/utils/client/api_client.dart';
 import 'package:shimmer/shimmer.dart';
 
 class HomeCommunity extends StatefulWidget {
-  const HomeCommunity({super.key});
+  const HomeCommunity({super.key, this.showPageHeader = false});
+
+  final bool showPageHeader;
 
   @override
   State<HomeCommunity> createState() => _HomeCommunityState();
@@ -24,22 +25,25 @@ class _HomeCommunityState extends State<HomeCommunity> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Padding(
-          padding: EdgeInsets.only(
-            left: Consts.padding16,
-            right: Consts.padding16,
-            top: 32.0,
-            bottom: 8,
-          ),
-          child: Text(
-            "Komunitas",
-            style: TextStyle(
-              color: Colors.black,
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
+        if (widget.showPageHeader)
+          _pageHeader()
+        else
+          const Padding(
+            padding: EdgeInsets.only(
+              left: Consts.padding16,
+              right: Consts.padding16,
+              top: 22.0,
+              bottom: 10,
+            ),
+            child: Text(
+              "Komunitas",
+              style: TextStyle(
+                color: Color(0xFF163A24),
+                fontWeight: FontWeight.w800,
+                fontSize: 17,
+              ),
             ),
           ),
-        ),
         BlocBuilder<HomeBloc, HomeState>(
           bloc: Modular.get<HomeBloc>(),
           builder:
@@ -48,35 +52,108 @@ class _HomeCommunityState extends State<HomeCommunity> {
                       ? _listCommunity(state.communities)
                       : _shimmerList(),
         ),
-        SizedBox(height: 10),
+        const SizedBox(height: 6),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.0),
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: ElevatedButton(
             onPressed: () {
               // Add your button action here
             },
-            style: OutlinedButton.styleFrom(
-              side: BorderSide(color: AppTheme.accentColor),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF24613B),
+              foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(999),
               ),
-              padding: EdgeInsets.symmetric(vertical: 12),
+              padding: const EdgeInsets.symmetric(vertical: 13),
               elevation: 0,
             ),
-            child: Center(
+            child: const Center(
               child: Text(
                 'Lihat Semua Komunitas',
                 style: TextStyle(
-                  color: AppTheme.accentColor,
-                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
                   fontSize: 14,
                 ),
               ),
             ),
           ),
         ),
-        SizedBox(height: 30),
       ],
+    );
+  }
+
+  Widget _pageHeader() {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFE2ECE6)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF163A24).withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEBF79C),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Text(
+                    'RUANG TANI',
+                    style: TextStyle(
+                      color: Color(0xFF163A24),
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 9),
+                const Text(
+                  'Komunitas',
+                  style: TextStyle(
+                    color: Color(0xFF163A24),
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF4F8F5),
+              shape: BoxShape.circle,
+              border: Border.all(color: const Color(0xFFE2ECE6)),
+            ),
+            child: const Icon(
+              Icons.groups_rounded,
+              color: Color(0xFF24613B),
+              size: 21,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -84,7 +161,7 @@ class _HomeCommunityState extends State<HomeCommunity> {
     return ListView.builder(
       physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
-      padding: EdgeInsets.symmetric(horizontal: Consts.padding16),
+      padding: const EdgeInsets.symmetric(horizontal: Consts.padding16),
       itemCount: communities.length,
       itemBuilder: (context, index) {
         final community = communities[index];
@@ -95,39 +172,39 @@ class _HomeCommunityState extends State<HomeCommunity> {
 
   Widget _itemList(CommunityModel community) {
     return Container(
-      margin: EdgeInsets.only(bottom: 12),
-      padding: EdgeInsets.symmetric(vertical: 8),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.all(Radius.circular(10)),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE8EFEA)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Center(
-            child: Container(
-              decoration: BoxDecoration(
-                // border: Border.all(width: 1, color: Colors.grey[200]!),
-                borderRadius: BorderRadius.circular(100),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withAlpha(125),
-                    spreadRadius: 1,
-                    blurRadius: 5,
-                    offset: Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: CircleAvatar(
-                radius: 25,
-                backgroundColor: Colors.white,
-                backgroundImage: NetworkImage(
-                  ApiClient.getAsset(community.image),
-                ),
+          Container(
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0xFFEAF5EE),
+              border: Border.all(color: const Color(0xFFD2E7D9)),
+            ),
+            child: CircleAvatar(
+              radius: 23,
+              backgroundColor: const Color(0xFFEAF5EE),
+              backgroundImage: NetworkImage(
+                ApiClient.getAsset(community.image),
               ),
             ),
           ),
-          SizedBox(width: 12),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -135,30 +212,44 @@ class _HomeCommunityState extends State<HomeCommunity> {
               children: [
                 Text(
                   community.name,
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                    color: Color(0xFF163A24),
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Row(
                   children: [
                     Text(
                       tr(community.visibility.trim()),
-                      style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                      style: const TextStyle(
+                        color: Color(0xFF6B7D72),
+                        fontSize: 12,
+                      ),
                     ),
-                    SizedBox(width: 5),
-                    Icon(Icons.circle, size: 4, color: Colors.grey[600]),
-                    SizedBox(width: 5),
-                    Text(
-                      '${community.membersCount} Anggota',
-                      style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                    const SizedBox(width: 5),
+                    const Icon(Icons.circle, size: 4, color: Color(0xFF6B7D72)),
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: Text(
+                        '${community.membersCount} Anggota',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFF6B7D72),
+                          fontSize: 12,
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ],
             ),
           ),
-          SizedBox(width: 12),
+          const SizedBox(width: 10),
           OutlinedButton(
             onPressed: () {
               showDialog(
@@ -176,13 +267,24 @@ class _HomeCommunityState extends State<HomeCommunity> {
               );
             },
             style: OutlinedButton.styleFrom(
-              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              side: BorderSide(color: AppTheme.accentColor),
+              backgroundColor: const Color(0xFFEAF5EE),
+              foregroundColor: const Color(0xFF24613B),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              side: const BorderSide(color: Color(0xFFD2E7D9)),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(999),
               ),
             ),
-            child: Text('Gabung', style: TextStyle(fontSize: 12)),
+            child: const Text(
+              'Gabung',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF24613B),
+              ),
+            ),
           ),
         ],
       ),
@@ -191,19 +293,20 @@ class _HomeCommunityState extends State<HomeCommunity> {
 
   Widget _shimmerList() {
     return Shimmer.fromColors(
-      baseColor: Colors.grey[300]!,
-      highlightColor: Colors.grey[100]!,
+      baseColor: const Color(0xFFE2ECE6),
+      highlightColor: const Color(0xFFF2F8F5),
       child: Container(
-        margin: EdgeInsets.only(bottom: 12, left: 16.0, right: 16.0),
-        padding: EdgeInsets.symmetric(vertical: 8),
+        margin: const EdgeInsets.only(bottom: 12, left: 16.0, right: 16.0),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.all(Radius.circular(10)),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            CircleAvatar(radius: 25, backgroundColor: Colors.grey[300]),
-            SizedBox(width: 12),
+            const CircleAvatar(radius: 25, backgroundColor: Colors.white),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -213,29 +316,29 @@ class _HomeCommunityState extends State<HomeCommunity> {
                     width: 120,
                     height: 14,
                     decoration: BoxDecoration(
-                      color: Colors.grey[300],
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   Container(
-                    width: 60,
+                    width: 80,
                     height: 12,
                     decoration: BoxDecoration(
-                      color: Colors.grey[300],
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
                 ],
               ),
             ),
-            SizedBox(width: 12),
+            const SizedBox(width: 12),
             Container(
-              width: 70,
-              height: 40,
+              width: 72,
+              height: 32,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                color: Colors.grey[300]!,
+                borderRadius: BorderRadius.circular(999),
+                color: Colors.white,
               ),
             ),
           ],

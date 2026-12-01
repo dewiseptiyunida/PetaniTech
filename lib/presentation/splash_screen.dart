@@ -27,14 +27,29 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.primaryColor,
+      backgroundColor: AppTheme.backgroundGreen,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset(PTAsset.logo, width: 150),
-            const SizedBox(height: 20),
-            const CircularProgressIndicator(color: Colors.white),
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppTheme.borderGreen),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppTheme.primaryDarkColor.withValues(alpha: 0.06),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Image.asset(PTAsset.logo, width: 150),
+            ),
+            const SizedBox(height: 24),
+            const CircularProgressIndicator(color: AppTheme.primaryColor),
           ],
         ),
       ),

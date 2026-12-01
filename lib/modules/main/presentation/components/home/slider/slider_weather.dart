@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:marquee/marquee.dart';
-import 'package:petanitech_mobile/core/app_theme.dart';
 import 'package:petanitech_mobile/core/consts.dart';
 import 'package:petanitech_mobile/utils/weather/weather.dart';
 import 'package:shimmer/shimmer.dart';
@@ -73,21 +72,42 @@ class _SliderWeatherState extends State<SliderWeather> {
         if (state.status == WeatherStatus.success) {
           return _a(context, state.weather!, state.geocoding!);
         } else if (state.status == WeatherStatus.failure) {
-          return Center(child: Text('Error: ${state.error}'));
+          return Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0),
+            padding: const EdgeInsets.all(16.0),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24.0),
+              border: Border.all(color: const Color(0xFFE6EFEA)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 12.0,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Center(
+              child: Text(
+                'Error: ${state.error}',
+                style: const TextStyle(color: Color(0xFF5D6F63)),
+              ),
+            ),
+          );
         } else {
           return Shimmer.fromColors(
-            baseColor: Colors.grey.shade300,
-            highlightColor: Colors.grey.shade100,
+            baseColor: const Color(0xFFE2ECE6),
+            highlightColor: const Color(0xFFF2F8F5),
             child: Container(
               margin: const EdgeInsets.symmetric(
                 horizontal: 16.0,
-                vertical: 8.0,
+                vertical: 6.0,
               ),
-              height: 100,
+              height: 176,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: Colors.grey,
-                borderRadius: BorderRadius.circular(12.0),
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24.0),
               ),
             ),
           );
@@ -114,15 +134,16 @@ Widget _a(
   );
 
   return Container(
-    margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+    margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(12.0),
+      borderRadius: BorderRadius.circular(24.0),
+      border: Border.all(color: const Color(0xFFE6EFEA)),
       boxShadow: [
         BoxShadow(
-          color: Colors.black.withAlpha(50),
-          blurRadius: 6.0,
-          offset: const Offset(0, 2),
+          color: Colors.black.withValues(alpha: 0.04),
+          blurRadius: 12.0,
+          offset: const Offset(0, 4),
         ),
       ],
     ),
@@ -133,16 +154,21 @@ Widget _a(
         children: [
           Row(
             children: [
-              Icon(Icons.location_on, color: Colors.red, size: 16),
-              SizedBox(width: 4.0),
+              const Icon(
+                Icons.location_on_rounded,
+                color: Color(0xFF24613B),
+                size: 16,
+              ),
+              const SizedBox(width: 5.0),
               Expanded(
                 child: SizedBox(
                   width: double.infinity,
                   child: Text(
                     '${geocodingData.address.village} ${geocodingData.address.county} ${geocodingData.address.country}, ${DateTime.now().toLocal().day} ${Consts.months[DateTime.now().toLocal().month - 1]} ${DateTime.now().toLocal().year}',
                     style: const TextStyle(
-                      fontSize: 14.0,
-                      fontWeight: FontWeight.normal,
+                      fontSize: 13.0,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF5D6F63),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -157,36 +183,42 @@ Widget _a(
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const SizedBox(height: 8.0),
                       Row(
                         children: [
-                          Icon(
-                            Icons.thermostat,
-                            color: Colors.orange,
+                          const Icon(
+                            Icons.thermostat_rounded,
+                            color: Color(0xFF24613B),
                             size: 24,
                           ),
-                          SizedBox(width: 8.0),
+                          const SizedBox(width: 6.0),
                           Text(
                             '${weatherData.temperature2m[index]} °C',
-                            style: TextStyle(
-                              fontSize: 30.0,
-                              fontWeight: FontWeight.bold,
+                            style: const TextStyle(
+                              fontSize: 28.0,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF163A24),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8.0),
+                      const SizedBox(height: 6.0),
                       Row(
                         children: [
-                          SizedBox(width: 6.0),
-                          Icon(Icons.water_drop, color: Colors.blue, size: 12),
-                          SizedBox(width: 8.0),
+                          const SizedBox(width: 4.0),
+                          const Icon(
+                            Icons.water_drop_rounded,
+                            color: Color(0xFF24613B),
+                            size: 13,
+                          ),
+                          const SizedBox(width: 6.0),
                           Text(
                             'Kelembapan ${weatherData.relativeHumidity2m[index]}%',
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 12.0,
-                              fontWeight: FontWeight.normal,
+                              fontWeight: FontWeight.w500,
+                              color: Color(0xFF5D6F63),
                             ),
                           ),
                         ],
@@ -205,21 +237,30 @@ Widget _a(
                         child: ClipRect(
                           child: Image.network(
                             iconUrl,
-                            width: 100,
-                            height: 100,
+                            width: 96,
+                            height: 96,
                             fit: BoxFit.fitHeight,
+                            errorBuilder:
+                                (_, __, ___) => const Icon(
+                                  Icons.wb_sunny_rounded,
+                                  size: 48,
+                                  color: Color(0xFF24613B),
+                                ),
                           ),
                         ),
                       ),
                       Positioned(
-                        bottom: 10,
+                        bottom: 4,
                         left: 0,
                         right: 0,
                         child: Text(
                           description,
-                          style: TextStyle(
-                            fontSize: 12.0,
-                            fontWeight: FontWeight.normal,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF163A24),
                           ),
                           textAlign: TextAlign.center,
                         ),
@@ -233,15 +274,23 @@ Widget _a(
           Container(
             width: double.infinity,
             decoration: BoxDecoration(
-              color: AppTheme.accentColor,
-              borderRadius: BorderRadius.circular(12.0),
+              color: const Color(0xFFEAF5EE),
+              borderRadius: BorderRadius.circular(14.0),
+              border: Border.all(color: const Color(0xFFD2E7D9)),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10.0,
+                vertical: 4.0,
+              ),
               child: Row(
                 children: [
-                  Icon(Icons.recommend, color: Colors.white, size: 16),
-                  SizedBox(width: 4),
+                  const Icon(
+                    Icons.eco_rounded,
+                    color: Color(0xFF24613B),
+                    size: 15,
+                  ),
+                  const SizedBox(width: 6),
                   Expanded(
                     child: SizedBox(
                       width: double.infinity,
@@ -249,7 +298,11 @@ Widget _a(
                       child: Marquee(
                         text:
                             'Hari ini cocok untuk penyemprotan pestisida, menghindari tanah terkena tanah basah · ',
-                        style: TextStyle(fontSize: 12.0, color: Colors.white),
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xFF163A24),
+                        ),
                         velocity: 30.0,
                         blankSpace: 0,
                         numberOfRounds: 1,

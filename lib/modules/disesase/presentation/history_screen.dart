@@ -67,7 +67,7 @@ class _HistoryScreenState extends State<HistoryScreen>
   late final Animation<Offset> _slideAnimation;
 
   // Theming
-  final Color primaryColor = Colors.green.shade700;
+  final Color primaryColor = const Color(0xFF24613B);
 
   // Logging flag
   static const bool _enableLog = false;
@@ -398,19 +398,57 @@ class _HistoryScreenState extends State<HistoryScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF2F8F5),
       appBar: AppBar(
-        backgroundColor: primaryColor,
+        backgroundColor: const Color(0xFFF2F8F5),
+        surfaceTintColor: const Color(0xFFF2F8F5),
         title: const Text(
           'Riwayat Diagnosa',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: Color(0xFF163A24),
+            fontWeight: FontWeight.w800,
+          ),
         ),
         centerTitle: true,
-        iconTheme: const IconThemeData(color: Colors.white),
+        foregroundColor: const Color(0xFF163A24),
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        leading: Padding(
+          padding: const EdgeInsets.all(7),
+          child: Material(
+            color: Colors.white,
+            shape: const CircleBorder(
+              side: BorderSide(color: Color(0xFFE2ECE6)),
+            ),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => Navigator.maybePop(context),
+              child: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: Color(0xFF163A24),
+                size: 18,
+              ),
+            ),
+          ),
+        ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.filter_list),
-            onPressed: _showFilterDialog,
-            tooltip: 'Filter & Urutkan',
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Material(
+              color: Colors.white,
+              shape: const CircleBorder(
+                side: BorderSide(color: Color(0xFFE2ECE6)),
+              ),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: _showFilterDialog,
+                child: const SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Icon(Icons.filter_list, color: Color(0xFF24613B)),
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -568,7 +606,8 @@ class _HistoryCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFE2ECE6)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.08),
@@ -681,13 +720,13 @@ class _DiseaseRow extends StatelessWidget {
           decoration: BoxDecoration(
             color:
                 isHealthy
-                    ? Colors.green.withOpacity(0.1)
+                    ? const Color(0xFF24613B).withValues(alpha: 0.1)
                     : Colors.red.withOpacity(0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(
             isHealthy ? Icons.eco : Icons.warning,
-            color: isHealthy ? Colors.green : Colors.red,
+            color: isHealthy ? const Color(0xFF24613B) : Colors.red,
             size: 20,
           ),
         ),
@@ -708,7 +747,7 @@ class _DiseaseRow extends StatelessWidget {
                 item.diseaseCategory,
                 style: TextStyle(
                   fontSize: 12,
-                  color: isHealthy ? Colors.green : Colors.red,
+                  color: isHealthy ? const Color(0xFF24613B) : Colors.red,
                   fontWeight: FontWeight.w500,
                 ),
               ),

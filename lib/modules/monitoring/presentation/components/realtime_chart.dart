@@ -112,13 +112,19 @@ class _RealtimeFarmChartState extends State<RealtimeFarmChart> {
               intervalType: DateTimeIntervalType.minutes,
               axisLine: const AxisLine(width: 0),
               majorGridLines: const MajorGridLines(width: 0),
-              labelStyle: const TextStyle(fontSize: 10),
+              labelStyle: const TextStyle(
+                fontSize: 10,
+                color: Color(0xFF7B8B81),
+              ),
             ),
             primaryYAxis: NumericAxis(
               labelFormat: '{value}',
               axisLine: const AxisLine(width: 0),
               majorTickLines: const MajorTickLines(size: 0),
-              labelStyle: const TextStyle(fontSize: 10),
+              labelStyle: const TextStyle(
+                fontSize: 10,
+                color: Color(0xFF7B8B81),
+              ),
             ),
             legend: Legend(
               isVisible: true,
@@ -135,7 +141,7 @@ class _RealtimeFarmChartState extends State<RealtimeFarmChart> {
                 xValueMapper: (SensorData data, _) => data.time,
                 yValueMapper: (SensorData data, _) => data.value,
                 name: 'Temperature (°C)',
-                color: Colors.redAccent,
+                color: const Color(0xFF24613B),
                 width: 2.5,
                 markerSettings: const MarkerSettings(isVisible: true),
                 animationDuration: 500,
@@ -145,7 +151,7 @@ class _RealtimeFarmChartState extends State<RealtimeFarmChart> {
                 xValueMapper: (SensorData data, _) => data.time,
                 yValueMapper: (SensorData data, _) => data.value,
                 name: 'Humidity (%)',
-                color: Colors.blueAccent,
+                color: const Color(0xFF5F9E87),
                 width: 2.5,
                 markerSettings: const MarkerSettings(isVisible: true),
                 animationDuration: 500,
@@ -155,7 +161,7 @@ class _RealtimeFarmChartState extends State<RealtimeFarmChart> {
                 xValueMapper: (SensorData data, _) => data.time,
                 yValueMapper: (SensorData data, _) => data.value,
                 name: 'Soil Moisture (%)',
-                color: Colors.brown,
+                color: const Color(0xFFB18A36),
                 width: 2.5,
                 markerSettings: const MarkerSettings(isVisible: true),
                 animationDuration: 500,
@@ -170,17 +176,17 @@ class _RealtimeFarmChartState extends State<RealtimeFarmChart> {
             _ChartStatistic(
               title: 'Current Temp',
               value: '26.5°C',
-              color: Colors.redAccent,
+              color: Color(0xFF24613B),
             ),
             _ChartStatistic(
               title: 'Humidity',
               value: '68%',
-              color: Colors.blueAccent,
+              color: Color(0xFF5F9E87),
             ),
             _ChartStatistic(
               title: 'Soil Moisture',
               value: '45%',
-              color: Colors.brown,
+              color: Color(0xFFB18A36),
             ),
           ],
         ),
@@ -211,7 +217,10 @@ class _ChartStatistic extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(title, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+        Text(
+          title,
+          style: const TextStyle(fontSize: 12, color: Color(0xFF7B8B81)),
+        ),
         const SizedBox(height: 4),
         Text(
           value,

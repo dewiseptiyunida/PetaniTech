@@ -3,7 +3,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:petanitech_mobile/core/app_module.dart';
-import 'package:petanitech_mobile/core/app_theme.dart';
 import 'package:petanitech_mobile/modules/farm/farm_module.dart';
 import 'package:petanitech_mobile/modules/main/main_module.dart';
 import 'package:petanitech_mobile/modules/monitoring/monitoring_module.dart';
@@ -19,21 +18,13 @@ class FarmingScreen extends StatefulWidget {
 class _FarmingScreenState extends State<FarmingScreen> {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: Colors.white,
-      height: double.infinity,
-      child: SingleChildScrollView(
+    return Scaffold(
+      backgroundColor: const Color(0xFFF2F8F5),
+      body: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _deepPanel(),
-            Stack(
-              children: [
-                Container(height: 32.0, color: AppTheme.accentColor),
-                _buttonPanel(),
-              ],
-            ),
-          ],
+          children: [_deepPanel(), _buttonPanel()],
         ),
       ),
     );
@@ -186,26 +177,91 @@ Widget _deepPanel() {
     'Lahan Terong',
   ];
 
-  return Container(
-    color: AppTheme.accentColor,
-    padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 16.0),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          "Lahan".tr(),
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-          ),
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Container(
+        margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: const Color(0xFFE2ECE6)),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF163A24).withValues(alpha: 0.04),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
-        const SizedBox(height: 10),
-        DropdownSearch(items: items, onChanged: (item) {}),
-        const SizedBox(height: 16),
-        _gridCardPanel(),
-      ],
-    ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEBF79C),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: const Text(
+                      'PERTANIAN',
+                      style: TextStyle(
+                        color: Color(0xFF163A24),
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 9),
+                  Text(
+                    "Lahan".tr(),
+                    style: const TextStyle(
+                      color: Color(0xFF163A24),
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF4F8F5),
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xFFE2ECE6)),
+              ),
+              child: const Icon(
+                Icons.agriculture_rounded,
+                color: Color(0xFF24613B),
+                size: 21,
+              ),
+            ),
+          ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            DropdownSearch(items: items, onChanged: (item) {}),
+            const SizedBox(height: 16),
+            _gridCardPanel(),
+          ],
+        ),
+      ),
+    ],
   );
 }
 
@@ -218,18 +274,22 @@ Widget _gridCardPanel() {
           children: [
             Expanded(
               child: _itemGridCardPanel(
-                Icon(Icons.calculate, color: Colors.green, size: 16),
-                Colors.green,
+                const Icon(Icons.calculate, color: Color(0xFF24613B), size: 16),
+                const Color(0xFF24613B),
                 "Hasil Panen (Est)",
                 "102.000 Kg",
                 "2",
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 12),
             Expanded(
               child: _itemGridCardPanel(
-                Icon(Icons.health_and_safety, color: Colors.red, size: 16),
-                Colors.red,
+                const Icon(
+                  Icons.health_and_safety,
+                  color: Color(0xFFDC2626),
+                  size: 16,
+                ),
+                const Color(0xFFDC2626),
                 "Total Pupuk (Est)",
                 "100 Kg",
                 "2",
@@ -237,27 +297,27 @@ Widget _gridCardPanel() {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
               child: _itemGridCardPanel(
-                Icon(Icons.wallet, color: Colors.orange, size: 16),
-                Colors.orange,
+                const Icon(Icons.wallet, color: Color(0xFFD97706), size: 16),
+                const Color(0xFFD97706),
                 "Biaya (Est)",
                 "5,1 JT",
                 "2",
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 12),
             Expanded(
               child: _itemGridCardPanel(
-                Icon(
+                const Icon(
                   Icons.shopping_cart_checkout,
-                  color: Colors.blue,
+                  color: Color(0xFF2563EB),
                   size: 16,
                 ),
-                Colors.blue,
+                const Color(0xFF2563EB),
                 "Harga Jual (Est)",
                 "68 JT",
                 "2",
@@ -277,54 +337,83 @@ Widget _itemGridCardPanel(
   String value,
   String farm,
 ) {
+  Color pastelBg = const Color(0xFFEAF5EE);
+  if (color == Colors.red || color == const Color(0xFFDC2626)) {
+    pastelBg = const Color(0xFFFDECEC);
+  } else if (color == Colors.orange || color == const Color(0xFFD97706)) {
+    pastelBg = const Color(0xFFFEF6E6);
+  } else if (color == Colors.blue || color == const Color(0xFF2563EB)) {
+    pastelBg = const Color(0xFFEAF2FE);
+  }
+
   return Container(
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: const Color(0xFFE8EFEA)),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.04),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
+        ),
+      ],
     ),
-    height: 120,
-    padding: const EdgeInsets.all(10),
+    height: 124,
+    padding: const EdgeInsets.all(14),
     child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
             Container(
+              width: 28,
+              height: 28,
               decoration: BoxDecoration(
-                color: color.withAlpha(100),
-                borderRadius: BorderRadius.circular(5),
+                color: pastelBg,
+                borderRadius: BorderRadius.circular(10),
               ),
-              padding: const EdgeInsets.all(2),
-              child: icon,
+              child: Center(child: icon),
             ),
-            const SizedBox(width: 5),
-            Text(
-              title,
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 12,
-                color: color,
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12,
+                  color: Color(0xFF4B5E52),
+                ),
               ),
             ),
           ],
         ),
         Expanded(
-          child: Row(
-            children: [
-              Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 21,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF163A24),
+                letterSpacing: -0.3,
               ),
-            ],
+            ),
           ),
         ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Text(
-            "dari $farm lahan aktif",
-            style: const TextStyle(fontSize: 12),
+        Text(
+          "dari $farm lahan aktif",
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w500,
+            color: Color(0xFF6B7C72),
           ),
         ),
       ],
@@ -336,22 +425,28 @@ Widget _buttonPanel() {
   return Builder(
     builder: (context) {
       return Container(
-        decoration: const BoxDecoration(
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(16.0),
-            topRight: Radius.circular(16.0),
-          ),
+        width: double.infinity,
+        decoration: BoxDecoration(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           color: Colors.white,
+          border: Border.all(color: const Color(0xFFE8EFEA)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 12,
+              offset: const Offset(0, -2),
+            ),
+          ],
         ),
         child: Column(
           children: [
             Container(
-              width: 50,
+              width: 44,
               height: 5,
               margin: const EdgeInsets.symmetric(vertical: 16.0),
               decoration: BoxDecoration(
-                borderRadius: const BorderRadius.all(Radius.circular(100)),
-                color: Colors.grey.withAlpha(50),
+                borderRadius: BorderRadius.circular(100),
+                color: const Color(0xFFD5E2DA),
               ),
             ),
             Container(
@@ -359,9 +454,9 @@ Widget _buttonPanel() {
               child: GridView.count(
                 crossAxisCount: 3,
                 shrinkWrap: true,
-                mainAxisSpacing: 16,
-                crossAxisSpacing: 16,
-                childAspectRatio: 1.1,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 1.05,
                 physics: const NeverScrollableScrollPhysics(),
                 children: [
                   _menuItem("Lahan", Icons.grid_3x3, () {
@@ -382,9 +477,7 @@ Widget _buttonPanel() {
                     showModalBottomSheet(
                       context: context,
                       isScrollControlled: true,
-                      backgroundColor:
-                          Colors
-                              .transparent, // biar bisa kasih latar bulat atas
+                      backgroundColor: Colors.transparent,
                       builder:
                           (context) => DraggableScrollableSheet(
                             expand: false,
@@ -421,7 +514,7 @@ Widget _buttonPanel() {
                 ],
               ),
             ),
-            const SizedBox(height: 30),
+            const SizedBox(height: 110),
           ],
         ),
       );
@@ -433,18 +526,27 @@ Widget _menuItem(String title, IconData icon, VoidCallback onTap) {
   return GestureDetector(
     onTap: onTap,
     child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        color: AppTheme.accentColor.withAlpha(30),
+        borderRadius: BorderRadius.circular(20),
+        color: const Color(0xFFF4F8F5),
+        border: Border.all(color: const Color(0xFFE2ECE6)),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 30, color: AppTheme.accentColor),
+          Icon(icon, size: 28, color: const Color(0xFF24613B)),
           const SizedBox(height: 8),
           Text(
             title,
-            style: TextStyle(color: AppTheme.accentColor, fontSize: 14),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Color(0xFF163A24),
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              height: 1.2,
+            ),
             textAlign: TextAlign.center,
           ),
         ],
@@ -483,19 +585,48 @@ class _DropdownSearchState extends State<DropdownSearch> {
       width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(8.0),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE2ECE6)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: DropdownButtonHideUnderline(
         child: DropdownButton2<String>(
           isExpanded: true,
-          hint: const Text('Select Item', style: TextStyle(fontSize: 14)),
+          hint: const Text(
+            'Select Item',
+            style: TextStyle(fontSize: 13.5, color: Color(0xFF8A9A90)),
+          ),
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF163A24),
+          ),
+          iconStyleData: const IconStyleData(
+            icon: Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: Color(0xFF24613B),
+            ),
+            iconSize: 22,
+          ),
           items:
               widget.items
                   .map(
                     (item) => DropdownMenuItem(
                       value: item,
-                      child: Text(item, style: const TextStyle(fontSize: 14)),
+                      child: Text(
+                        item,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Color(0xFF163A24),
+                        ),
+                      ),
                     ),
                   )
                   .toList(),
@@ -506,10 +637,17 @@ class _DropdownSearchState extends State<DropdownSearch> {
           },
           buttonStyleData: const ButtonStyleData(
             padding: EdgeInsets.symmetric(horizontal: 16),
-            height: 40,
+            height: 44,
             width: 200,
           ),
-          dropdownStyleData: const DropdownStyleData(maxHeight: 200),
+          dropdownStyleData: DropdownStyleData(
+            maxHeight: 220,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFE2ECE6)),
+            ),
+          ),
           menuItemStyleData: const MenuItemStyleData(height: 40),
           dropdownSearchData: DropdownSearchData(
             searchController: _textEditingController,
@@ -535,7 +673,8 @@ class _DropdownSearchState extends State<DropdownSearch> {
                   hintText: 'Search for an item...',
                   hintStyle: const TextStyle(fontSize: 12),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Color(0xFFE2ECE6)),
                   ),
                 ),
               ),

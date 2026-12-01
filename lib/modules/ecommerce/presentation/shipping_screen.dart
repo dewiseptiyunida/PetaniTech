@@ -8,9 +8,9 @@ class ShippingScreen extends StatefulWidget {
 }
 
 class _ShippingScreenState extends State<ShippingScreen> {
-  final Color primaryGreen = const Color(0xFF7CB35A);
-  final Color lightGreen = const Color(0xFFE8F1E2);
-  final Color darkGreen = const Color(0xFF5E963F);
+  final Color primaryGreen = const Color(0xFF24613B);
+  final Color lightGreen = const Color(0xFFEAF5EE);
+  final Color darkGreen = const Color(0xFF24613B);
 
   int selectedIndex = 0;
 
@@ -52,35 +52,67 @@ class _ShippingScreenState extends State<ShippingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F8F6),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 19),
-          tooltip: 'Kembali',
-        ),
-        title: const Text(
-          'Pilih Pengiriman',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
-        ),
-        centerTitle: true,
-      ),
+      backgroundColor: const Color(0xFFF2F8F5),
       bottomNavigationBar: _confirmButton(),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-        children: [
-          _addressCard(),
-          const SizedBox(height: 14),
-          _sectionHeader(),
-          const SizedBox(height: 8),
-          ...List.generate(
-            shippingOptions.length,
-            (index) => _shippingCard(index, shippingOptions[index]),
-          ),
-        ],
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+              child: Row(
+                children: [
+                  Material(
+                    color: Colors.white,
+                    shape: const CircleBorder(
+                      side: BorderSide(color: Color(0xFFE2ECE6)),
+                    ),
+                    child: InkWell(
+                      onTap: () => Navigator.pop(context),
+                      customBorder: const CircleBorder(),
+                      child: const SizedBox(
+                        width: 42,
+                        height: 42,
+                        child: Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          color: Color(0xFF163A24),
+                          size: 18,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Text(
+                      'Pilih Pengiriman',
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF163A24),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+                children: [
+                  _addressCard(),
+                  const SizedBox(height: 14),
+                  _sectionHeader(),
+                  const SizedBox(height: 8),
+                  ...List.generate(
+                    shippingOptions.length,
+                    (index) => _shippingCard(index, shippingOptions[index]),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -90,8 +122,15 @@ class _ShippingScreenState extends State<ShippingScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFEDEFEB)),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFE8EFEA)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -260,7 +299,7 @@ class _ShippingScreenState extends State<ShippingScreen> {
                 borderRadius: BorderRadius.circular(16),
               ),
             ),
-            child: const Text( 
+            child: const Text(
               'Konfirmasi Pengiriman',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
             ),
