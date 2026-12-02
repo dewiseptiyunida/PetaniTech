@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:petanitech_mobile/core/app_module.dart';
+import 'package:petanitech_mobile/core/app_theme.dart';
+import 'package:petanitech_mobile/core/assets.dart';
 import 'package:petanitech_mobile/core/consts.dart';
 import 'package:petanitech_mobile/modules/auth/auth_module.dart';
 import 'package:petanitech_mobile/modules/auth/logic/blocs/auth_bloc.dart';
@@ -54,6 +56,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     Navigator.of(context, rootNavigator: true).pop();
   }
 
+  Widget _compactButton(Widget button) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 300),
+        child: SizedBox(width: double.infinity, child: button),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider.value(
@@ -76,56 +87,140 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             }
           }
         },
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(Consts.padding),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                PTTextField(
-                  icon: Icons.email,
-                  controller: _emailController,
-                  hintText: 'Email',
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight:
+                      constraints.maxHeight > 48
+                          ? constraints.maxHeight - 48
+                          : 0,
                 ),
-                SizedBox(height: Consts.padding),
-                PTButton(
-                  label: 'Reset Password',
-                  onPressed: () {
-                    Modular.get<AuthBloc>().add(
-                      AuthForgotPassword(_emailController.text),
-                    );
-                  },
-                  styleBuilder: PrimaryButtonStyleBuilder(),
-                  icon: Icon(Icons.lock_reset_outlined, color: Colors.white),
-                ),
-                SizedBox(height: Consts.padding + 10),
-                Row(
-                  children: [
-                    Expanded(child: Divider(color: Colors.grey, thickness: 1)),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: Text(
-                        "ATAU",
-                        style: TextStyle(color: Colors.grey, fontSize: 16),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 460),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.fromLTRB(28, 28, 28, 26),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.94),
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: AppTheme.borderGreen),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppTheme.primaryDarkColor.withValues(
+                              alpha: 0.12,
+                            ),
+                            blurRadius: 32,
+                            offset: const Offset(0, 16),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Image.asset(
+                            PTAsset.logo,
+                            width: 76,
+                            height: 76,
+                            fit: BoxFit.contain,
+                          ),
+                          const SizedBox(height: 14),
+                          const Text(
+                            'Lupa Kata Sandi',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: AppTheme.textDark,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          const Text(
+                            'Masukkan email terdaftar untuk menerima instruksi reset kata sandi.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: AppTheme.textMedium,
+                              fontSize: 13,
+                              height: 1.45,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          PTTextField(
+                            icon: Icons.email,
+                            controller: _emailController,
+                            hintText: 'Email',
+                          ),
+                          const SizedBox(height: Consts.padding),
+                          _compactButton(
+                            PTButton(
+                              label: 'Reset Password',
+                              onPressed: () {
+                                Modular.get<AuthBloc>().add(
+                                  AuthForgotPassword(_emailController.text),
+                                );
+                              },
+                              styleBuilder: PrimaryButtonStyleBuilder(),
+                              icon: const Icon(
+                                Icons.lock_reset_outlined,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: Consts.padding + 10),
+                          Row(
+                            children: [
+                              const Expanded(
+                                child: Divider(
+                                  color: Colors.grey,
+                                  thickness: 1,
+                                ),
+                              ),
+                              const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 8),
+                                child: Text(
+                                  'ATAU',
+                                  style: TextStyle(
+                                    color: Colors.grey,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ),
+                              const Expanded(
+                                child: Divider(
+                                  color: Colors.grey,
+                                  thickness: 1,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: Consts.padding + 10),
+                          _compactButton(
+                            PTButton(
+                              label: 'Kembali Masuk',
+                              onPressed: () {
+                                Modular.to.navigate(
+                                  AppModule.authRoute + AuthModule.loginRoute,
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.login,
+                                color: Colors.white,
+                              ),
+                              styleBuilder: SecondaryButtonStyleBuilder(),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    Expanded(child: Divider(color: Colors.grey, thickness: 1)),
-                  ],
+                  ),
                 ),
-                SizedBox(height: Consts.padding + 10),
-                PTButton(
-                  label: 'Kembali Masuk',
-                  onPressed: () {
-                    Modular.to.navigate(
-                      AppModule.authRoute + AuthModule.loginRoute,
-                    );
-                  },
-                  icon: Icon(Icons.login, color: Colors.white),
-                  styleBuilder: SecondaryButtonStyleBuilder(),
-                ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         ),
       ),
     );

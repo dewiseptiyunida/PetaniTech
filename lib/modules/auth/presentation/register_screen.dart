@@ -64,9 +64,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
             child: const Padding(
               padding: EdgeInsets.all(20),
-              child: CircularProgressIndicator(
-                color: Color(0xFF24613B),
-              ),
+              child: CircularProgressIndicator(color: Color(0xFF24613B)),
             ),
           ),
         );
@@ -76,6 +74,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   void _hideLoader(BuildContext context) {
     Navigator.of(context, rootNavigator: true).pop();
+  }
+
+  Widget _compactButton(Widget button) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 300),
+        child: SizedBox(width: double.infinity, child: button),
+      ),
+    );
   }
 
   void _submitForm(BuildContext context) {
@@ -136,96 +143,183 @@ class _RegisterScreenState extends State<RegisterScreen> {
             }
           }
         },
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(Consts.padding),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  PTTextField(
-                    isFormField: true,
-                    icon: Icons.person,
-                    controller: _nameController,
-                    hintText: tr('auth.name'),
-                    validator: nameValidator,
-                    keyboardType: TextInputType.name,
-                  ),
-                  const SizedBox(height: Consts.padding),
-                  PTTextField(
-                    isFormField: true,
-                    icon: Icons.email,
-                    controller: _emailController,
-                    hintText: tr('auth.email'),
-                    keyboardType: TextInputType.emailAddress,
-                    validator: emailValidator,
-                  ),
-                  const SizedBox(height: Consts.padding),
-                  PTTextField(
-                    isFormField: true,
-                    icon: Icons.lock,
-                    controller: _passwordController,
-                    hintText: tr('auth.password'),
-                    isPassword: true,
-                    validator: passwordValidator,
-                  ),
-                  const SizedBox(height: Consts.padding),
-                  PTTextField(
-                    isFormField: true,
-                    icon: Icons.lock,
-                    controller: _rePasswordController,
-                    hintText: tr('auth.re_password'),
-                    isPassword: true,
-                    validator: passwordValidator,
-                  ),
-                  const SizedBox(height: Consts.padding),
-                  PTButton(
-                    label: tr('auth.register'),
-                    onPressed: () => _submitForm(context),
-                    styleBuilder: PrimaryButtonStyleBuilder(),
-                    icon: const Icon(Icons.person_add, color: Colors.white),
-                  ),
-                  const SizedBox(height: Consts.padding),
-                  PTButton(
-                    label: tr('auth.register_with_google'),
-                    onPressed: () {},
-                    styleBuilder: OutlinedButtonStyleBuilder(),
-                    icon: Image.asset(PTAsset.iconGoogle, width: 20),
-                  ),
-                  const SizedBox(height: Consts.padding + 10),
-                  Row(
-                    children: [
-                      const Expanded(
-                        child: Divider(color: Colors.grey, thickness: 1),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight:
+                      constraints.maxHeight > 48
+                          ? constraints.maxHeight - 48
+                          : 0,
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 460),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.fromLTRB(28, 28, 28, 26),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.94),
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: const Color(0xFFE2ECE6)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(
+                              0xFF163A24,
+                            ).withValues(alpha: 0.12),
+                            blurRadius: 32,
+                            offset: const Offset(0, 16),
+                          ),
+                        ],
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: Text(
-                          tr('auth.or').toUpperCase(),
-                          style: TextStyle(color: Colors.grey, fontSize: 16),
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Image.asset(
+                              PTAsset.logo,
+                              width: 76,
+                              height: 76,
+                              fit: BoxFit.contain,
+                            ),
+                            const SizedBox(height: 14),
+                            const Text(
+                              'Selamat Datang',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Color(0xFF163A24),
+                                fontSize: 22,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            const Text(
+                              'Daftar untuk membuat akun PetaniTech Anda.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Color(0xFF5D6F63),
+                                fontSize: 13,
+                                height: 1.45,
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            PTTextField(
+                              isFormField: true,
+                              icon: Icons.person,
+                              controller: _nameController,
+                              hintText: tr('auth.name'),
+                              validator: nameValidator,
+                              keyboardType: TextInputType.name,
+                            ),
+                            const SizedBox(height: Consts.padding),
+                            PTTextField(
+                              isFormField: true,
+                              icon: Icons.email,
+                              controller: _emailController,
+                              hintText: tr('auth.email'),
+                              keyboardType: TextInputType.emailAddress,
+                              validator: emailValidator,
+                            ),
+                            const SizedBox(height: Consts.padding),
+                            PTTextField(
+                              isFormField: true,
+                              icon: Icons.lock,
+                              controller: _passwordController,
+                              hintText: tr('auth.password'),
+                              isPassword: true,
+                              validator: passwordValidator,
+                            ),
+                            const SizedBox(height: Consts.padding),
+                            PTTextField(
+                              isFormField: true,
+                              icon: Icons.lock,
+                              controller: _rePasswordController,
+                              hintText: tr('auth.re_password'),
+                              isPassword: true,
+                              validator: passwordValidator,
+                            ),
+                            const SizedBox(height: Consts.padding),
+                            _compactButton(
+                              PTButton(
+                                label: tr('auth.register'),
+                                onPressed: () => _submitForm(context),
+                                styleBuilder: PrimaryButtonStyleBuilder(),
+                                icon: const Icon(
+                                  Icons.person_add,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: Consts.padding),
+                            _compactButton(
+                              PTButton(
+                                label: tr('auth.register_with_google'),
+                                onPressed: () {},
+                                styleBuilder: OutlinedButtonStyleBuilder(),
+                                icon: Image.asset(
+                                  PTAsset.iconGoogle,
+                                  width: 20,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: Consts.padding + 10),
+                            Row(
+                              children: [
+                                const Expanded(
+                                  child: Divider(
+                                    color: Colors.grey,
+                                    thickness: 1,
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                  ),
+                                  child: Text(
+                                    tr('auth.or').toUpperCase(),
+                                    style: const TextStyle(
+                                      color: Colors.grey,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                ),
+                                const Expanded(
+                                  child: Divider(
+                                    color: Colors.grey,
+                                    thickness: 1,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: Consts.padding + 10),
+                            _compactButton(
+                              PTButton(
+                                label: tr('auth.back_login'),
+                                onPressed: () {
+                                  Modular.to.navigate(
+                                    AppModule.authRoute + AuthModule.loginRoute,
+                                  );
+                                },
+                                icon: const Icon(
+                                  Icons.login,
+                                  color: Colors.white,
+                                ),
+                                styleBuilder: SecondaryButtonStyleBuilder(),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const Expanded(
-                        child: Divider(color: Colors.grey, thickness: 1),
-                      ),
-                    ],
+                    ),
                   ),
-                  const SizedBox(height: Consts.padding + 10),
-                  PTButton(
-                    label: tr('auth.back_login'),
-                    onPressed: () {
-                      Modular.to.navigate(
-                        AppModule.authRoute + AuthModule.loginRoute,
-                      );
-                    },
-                    icon: const Icon(Icons.login, color: Colors.white),
-                    styleBuilder: SecondaryButtonStyleBuilder(),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
