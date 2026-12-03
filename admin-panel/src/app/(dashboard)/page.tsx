@@ -66,162 +66,156 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      {/* Welcome Banner with PetaniTech Brand Gradient */}
-      <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-r from-[#355226] via-[#467E28] to-[#51932E] text-white p-7 sm:p-9 shadow-lg shadow-[#51932E]/15 border border-[#64A341]/40">
-        <div className="relative z-10 max-w-2xl">
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Selamat Datang di Admin PetaniTech
-          </h1>
-          <p className="text-sm text-[#D7ECD0] mt-2 font-normal leading-relaxed">
-            Pusat kendali ekosistem aplikasi mobile PetaniTech dan Petani-Tech Seller Center. Pantau data pengguna, validasi lahan pertanian terdaftar, kelola artikel edukasi, dan monitor katalog produk penjual.
-          </p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Link
-              href="/seller"
-              className="px-4 py-2.5 rounded-xl bg-white text-[#355226] font-semibold text-xs hover:bg-[#F2F8ED] transition-all shadow-sm flex items-center gap-1.5"
-            >
-              <span>+ Kelola Seller</span>
-            </Link>
-            <Link
-              href="/farms"
-              className="px-4 py-2.5 rounded-xl bg-white/20 text-white font-semibold text-xs hover:bg-white/30 backdrop-blur-sm transition-all border border-white/30 flex items-center gap-1.5"
-            >
-              <span>+ Kelola Lahan</span>
-            </Link>
-            <Link
-              href="/posts"
-              className="px-4 py-2.5 rounded-xl bg-white/20 text-white font-semibold text-xs hover:bg-white/30 backdrop-blur-sm transition-all border border-white/30 flex items-center gap-1.5"
-            >
-              <span>+ Publikasi Artikel</span>
-            </Link>
+      {/* Unified Overview Panel (Welcome + Ecosystem Metrics in one calm container) */}
+      <div className="bg-white rounded-3xl border border-[#E4EDE7] shadow-[0_2px_14px_rgba(31,53,39,0.03)] overflow-hidden">
+        {/* Soft Botanical Welcome Section */}
+        <div className="bg-gradient-to-br from-[#EAF2EC] via-[#F0F6F2] to-[#F7FAF8] p-7 sm:p-9 border-b border-[#EBF2ED]">
+          <div className="max-w-2xl">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#1F3527] tracking-tight">
+              Selamat Datang di Admin PetaniTech
+            </h1>
+            <p className="text-sm text-[#5E7265] mt-2 font-normal leading-relaxed">
+              Pusat kendali ekosistem aplikasi mobile PetaniTech dan Petani-Tech Seller Center. Pantau data pengguna, validasi lahan pertanian terdaftar, kelola artikel edukasi, dan monitor katalog produk penjual.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <Link
+                href="/seller"
+                className="px-4 py-2.5 rounded-xl bg-[#5A8C69] text-white font-semibold text-xs hover:bg-[#4B7A59] transition-colors flex items-center gap-1.5"
+              >
+                <span>+ Kelola Seller</span>
+              </Link>
+              <Link
+                href="/farms"
+                className="px-4 py-2.5 rounded-xl bg-white text-[#2F573D] font-semibold text-xs hover:bg-[#F2F7F3] transition-colors border border-[#DCE6DF] flex items-center gap-1.5"
+              >
+                <span>+ Kelola Lahan</span>
+              </Link>
+              <Link
+                href="/posts"
+                className="px-4 py-2.5 rounded-xl bg-white text-[#2F573D] font-semibold text-xs hover:bg-[#F2F7F3] transition-colors border border-[#DCE6DF] flex items-center gap-1.5"
+              >
+                <span>+ Publikasi Artikel</span>
+              </Link>
+            </div>
           </div>
         </div>
-        {/* Soft decorative leaf circles in background */}
-        <div className="absolute right-0 top-0 -mr-10 -mt-10 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none" />
-        <div className="absolute right-12 bottom-0 w-32 h-32 rounded-full bg-[#7DB360]/20 blur-xl pointer-events-none" />
+
+        {/* Integrated 4-Column Ecosystem Metrics Strip */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#EBF2ED]">
+          {/* Metric: Total Pengguna */}
+          <Link
+            href="/users"
+            className="p-6 sm:p-7 hover:bg-[#F7FAF8] transition-colors group"
+          >
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#5A8C69]">
+                Total Pengguna
+              </span>
+              <span className="text-[#78A385] group-hover:text-[#4B7A59] transition-colors">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+              </span>
+            </div>
+            {isLoading ? (
+              <div className="animate-pulse h-9 w-20 bg-[#EDF4EF] rounded-lg my-1"></div>
+            ) : (
+              <p className="text-3xl font-bold text-[#1F3527] tracking-tight">{stats.users}</p>
+            )}
+            <p className="text-[#687A6E] text-xs mt-2.5 flex items-center gap-1 font-medium">
+              <span>Akun terdaftar di Mobile App</span>
+              <span className="text-[#5A8C69] group-hover:translate-x-1 transition-transform">→</span>
+            </p>
+          </Link>
+
+          {/* Metric: Seller Center & Produk */}
+          <Link
+            href="/seller"
+            className="p-6 sm:p-7 hover:bg-[#F7FAF8] transition-colors group"
+          >
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#5A8C69]">
+                Seller & Produk
+              </span>
+              <span className="text-[#78A385] group-hover:text-[#4B7A59] transition-colors">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                </svg>
+              </span>
+            </div>
+            {isLoading ? (
+              <div className="animate-pulse h-9 w-20 bg-[#EDF4EF] rounded-lg my-1"></div>
+            ) : (
+              <p className="text-3xl font-bold text-[#1F3527] tracking-tight">{stats.seller_products}</p>
+            )}
+            <p className="text-[#687A6E] text-xs mt-2.5 flex items-center gap-1 font-medium">
+              <span>Produk mitra seller aktif</span>
+              <span className="text-[#5A8C69] group-hover:translate-x-1 transition-transform">→</span>
+            </p>
+          </Link>
+
+          {/* Metric: Total Lahan */}
+          <Link
+            href="/farms"
+            className="p-6 sm:p-7 hover:bg-[#F7FAF8] transition-colors group"
+          >
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#5A8C69]">
+                Lahan Pertanian
+              </span>
+              <span className="text-[#78A385] group-hover:text-[#4B7A59] transition-colors">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                </svg>
+              </span>
+            </div>
+            {isLoading ? (
+              <div className="animate-pulse h-9 w-20 bg-[#EDF4EF] rounded-lg my-1"></div>
+            ) : (
+              <p className="text-3xl font-bold text-[#1F3527] tracking-tight">{stats.farms}</p>
+            )}
+            <p className="text-[#687A6E] text-xs mt-2.5 flex items-center gap-1 font-medium">
+              <span>Lahan aktif dipantau</span>
+              <span className="text-[#5A8C69] group-hover:translate-x-1 transition-transform">→</span>
+            </p>
+          </Link>
+
+          {/* Metric: Total Artikel */}
+          <Link
+            href="/posts"
+            className="p-6 sm:p-7 hover:bg-[#F7FAF8] transition-colors group"
+          >
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#8F764A]">
+                Komunitas & Post
+              </span>
+              <span className="text-[#B89B67] group-hover:text-[#8F764A] transition-colors">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+                </svg>
+              </span>
+            </div>
+            {isLoading ? (
+              <div className="animate-pulse h-9 w-20 bg-[#F8F1E3] rounded-lg my-1"></div>
+            ) : (
+              <p className="text-3xl font-bold text-[#1F3527] tracking-tight">{stats.posts}</p>
+            )}
+            <p className="text-[#687A6E] text-xs mt-2.5 flex items-center gap-1 font-medium">
+              <span>Artikel & tips budidaya</span>
+              <span className="text-[#8F764A] group-hover:translate-x-1 transition-transform">→</span>
+            </p>
+          </Link>
+        </div>
       </div>
 
       {error && (
-        <div className="p-4 bg-red-50 text-red-700 rounded-2xl border border-red-200 text-sm font-medium flex items-center gap-3">
-          <svg className="w-5 h-5 text-red-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <div className="p-4 bg-[#FBF0F0] text-[#9E4747] rounded-2xl border border-[#F3D8D8] text-sm font-medium flex items-center gap-3">
+          <svg className="w-5 h-5 text-[#B85C5C] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.65} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <span>{error}</span>
         </div>
       )}
-
-      {/* Main Metrics Section */}
-      <div>
-        <h2 className="text-base font-bold text-[#1C2B18] mb-4 flex items-center gap-2">
-          <span>Statistik Ekosistem</span>
-          <span className="text-xs font-normal text-[#6B8560]">Real-time dari Database PostgreSQL</span>
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {/* Card: Total Pengguna */}
-          <Link
-            href="/users"
-            className="bg-white p-6 rounded-[20px] shadow-sm border border-[#E2EDD9] relative overflow-hidden group hover:shadow-md hover:border-[#51932E]/50 transition-all duration-200"
-          >
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#3C642D]">
-                Total Pengguna
-              </span>
-              <div className="w-10 h-10 rounded-xl bg-[#EDF6EB] text-[#51932E] flex items-center justify-center group-hover:scale-110 group-hover:bg-[#51932E] group-hover:text-white transition-all">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
-              </div>
-            </div>
-            {isLoading ? (
-              <div className="animate-pulse h-10 w-20 bg-[#E8F2E3] rounded-lg my-1"></div>
-            ) : (
-              <p className="text-4xl font-extrabold text-[#1C2B18] tracking-tight">{stats.users}</p>
-            )}
-            <p className="text-[#6B8560] text-xs mt-3 flex items-center gap-1 font-medium">
-              <span>Akun terdaftar di Mobile App</span>
-              <span className="text-[#51932E] group-hover:translate-x-1 transition-transform">→</span>
-            </p>
-          </Link>
-
-          {/* Card: Seller Center & Produk */}
-          <Link
-            href="/seller"
-            className="bg-white p-6 rounded-[20px] shadow-sm border border-[#E2EDD9] relative overflow-hidden group hover:shadow-md hover:border-[#51932E]/50 transition-all duration-200"
-          >
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
-                Seller & Produk
-              </span>
-              <div className="w-10 h-10 rounded-xl bg-[#E8F5EE] text-[#2D6A4F] flex items-center justify-center group-hover:scale-110 group-hover:bg-[#2D6A4F] group-hover:text-white transition-all">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                </svg>
-              </div>
-            </div>
-            {isLoading ? (
-              <div className="animate-pulse h-10 w-20 bg-[#E8F5EE] rounded-lg my-1"></div>
-            ) : (
-              <p className="text-4xl font-extrabold text-[#1C2B18] tracking-tight">{stats.seller_products}</p>
-            )}
-            <p className="text-[#6B8560] text-xs mt-3 flex items-center gap-1 font-medium">
-              <span>Produk mitra seller aktif</span>
-              <span className="text-[#2D6A4F] group-hover:translate-x-1 transition-transform">→</span>
-            </p>
-          </Link>
-
-          {/* Card: Total Lahan */}
-          <Link
-            href="/farms"
-            className="bg-white p-6 rounded-[20px] shadow-sm border border-[#E2EDD9] relative overflow-hidden group hover:shadow-md hover:border-[#51932E]/50 transition-all duration-200"
-          >
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#355226]">
-                Lahan Pertanian
-              </span>
-              <div className="w-10 h-10 rounded-xl bg-[#E8F4E2] text-[#355226] flex items-center justify-center group-hover:scale-110 group-hover:bg-[#355226] group-hover:text-white transition-all">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-                </svg>
-              </div>
-            </div>
-            {isLoading ? (
-              <div className="animate-pulse h-10 w-20 bg-[#E8F2E3] rounded-lg my-1"></div>
-            ) : (
-              <p className="text-4xl font-extrabold text-[#1C2B18] tracking-tight">{stats.farms}</p>
-            )}
-            <p className="text-[#6B8560] text-xs mt-3 flex items-center gap-1 font-medium">
-              <span>Lahan aktif dipantau</span>
-              <span className="text-[#355226] group-hover:translate-x-1 transition-transform">→</span>
-            </p>
-          </Link>
-
-          {/* Card: Total Artikel */}
-          <Link
-            href="/posts"
-            className="bg-white p-6 rounded-[20px] shadow-sm border border-[#E2EDD9] relative overflow-hidden group hover:shadow-md hover:border-[#51932E]/50 transition-all duration-200"
-          >
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#A06C17]">
-                Komunitas & Post
-              </span>
-              <div className="w-10 h-10 rounded-xl bg-[#FFF8EB] text-[#D88914] flex items-center justify-center group-hover:scale-110 group-hover:bg-[#D88914] group-hover:text-white transition-all">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
-                </svg>
-              </div>
-            </div>
-            {isLoading ? (
-              <div className="animate-pulse h-10 w-20 bg-[#FFF3DC] rounded-lg my-1"></div>
-            ) : (
-              <p className="text-4xl font-extrabold text-[#1C2B18] tracking-tight">{stats.posts}</p>
-            )}
-            <p className="text-[#6B8560] text-xs mt-3 flex items-center gap-1 font-medium">
-              <span>Artikel & tips budidaya</span>
-              <span className="text-[#D88914] group-hover:translate-x-1 transition-transform">→</span>
-            </p>
-          </Link>
-        </div>
-      </div>
     </div>
   );
 }

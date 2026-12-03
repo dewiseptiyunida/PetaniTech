@@ -8,14 +8,41 @@ interface Farm {
   area_size: string;
   area_unit: string;
   ownership_type: string;
+  address?: string;
+  status?: string;
   date_created: string;
 }
+
+// Preset visual polygon & koordinat untuk plot lahan dengan background polos
+const FARM_POLYGONS = [
+  {
+    coords: '-6.4629°, 108.2861°',
+    label: 'Indramayu',
+    polygon: 'M 18,25 L 82,18 L 88,72 L 25,82 Z',
+  },
+  {
+    coords: '-6.5542°, 107.7583°',
+    label: 'Subang',
+    polygon: 'M 22,20 L 78,22 L 75,78 L 19,70 Z',
+  },
+  {
+    coords: '-6.8834°, 108.2127°',
+    label: 'Majalengka',
+    polygon: 'M 30,15 L 85,30 L 70,85 L 20,65 Z',
+  },
+  {
+    coords: '-6.7320°, 108.5523°',
+    label: 'Cirebon',
+    polygon: 'M 15,30 L 80,18 L 85,80 L 30,75 Z',
+  },
+];
 
 export default function FarmsPage() {
   const [farms, setFarms] = useState<Farm[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
 
   // Modal & Form states
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -23,7 +50,13 @@ export default function FarmsPage() {
   const [submitError, setSubmitError] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const defaultForm = { name: '', area_size: '', area_unit: 'Hektar', ownership_type: 'pribadi' };
+  const defaultForm = {
+    name: '',
+    area_size: '',
+    area_unit: 'Hektar',
+    ownership_type: 'pribadi',
+    address: '',
+  };
   const [formData, setFormData] = useState(defaultForm);
 
   const fetchFarms = async () => {
@@ -34,8 +67,8 @@ export default function FarmsPage() {
       const list = Array.isArray(raw)
         ? raw
         : Array.isArray(raw?.data)
-        ? raw.data
-        : [];
+          ? raw.data
+          : [];
       setFarms(list);
     } catch (err: any) {
       setError(err.response?.data?.error || 'Gagal mengambil data lahan. Pastikan Anda sudah login.');
@@ -58,10 +91,11 @@ export default function FarmsPage() {
   const handleOpenEdit = (farm: Farm) => {
     setEditingId(farm.id);
     setFormData({
-      name: farm.name,
-      area_size: farm.area_size,
+      name: farm.name || '',
+      area_size: farm.area_size || '',
       area_unit: farm.area_unit || 'Hektar',
       ownership_type: farm.ownership_type || 'pribadi',
+      address: farm.address || '',
     });
     setSubmitError('');
     setIsModalOpen(true);
@@ -75,8 +109,8 @@ export default function FarmsPage() {
     try {
       const payload = {
         ...formData,
-        soil_type: 1, 
-        status: 'published' // Sinkron dengan mobile-app agar langsung tampil
+        soil_type: 1,
+        status: 'published', // Sinkron dengan mobile-app agar langsung tampil di peta mobile
       };
 
       if (editingId) {
@@ -84,20 +118,20 @@ export default function FarmsPage() {
       } else {
         await api.post('/farms/', payload);
       }
-      
+
       setIsModalOpen(false);
       setFormData(defaultForm);
       setEditingId(null);
       fetchFarms();
     } catch (err: any) {
-      setSubmitError(err.response?.data?.error || 'Gagal menyimpan data.');
+      setSubmitError(err.response?.data?.error || 'Gagal menyimpan data lahan.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (window.confirm('Yakin ingin menghapus data lahan ini dari sistem PetaniTech?')) {
+  const handleDelete = async (id: string, name: string) => {
+    if (window.confirm(`Yakin ingin menghapus data lahan "${name}" dari sistem PetaniTech?`)) {
       try {
         await api.delete(`/farms/${id}`);
         fetchFarms();
@@ -108,7 +142,8 @@ export default function FarmsPage() {
   };
 
   const filteredFarms = farms.filter((f) =>
-    (f.name || '').toLowerCase().includes(searchQuery.toLowerCase())
+    (f.name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (f.address || '').toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
@@ -116,124 +151,158 @@ export default function FarmsPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#1C2B18] tracking-tight">Lahan Pertanian</h1>
-          <p className="text-xs text-[#6B8560] mt-1">
-            Data lahan terdaftar yang dipantau melalui aplikasi mobile PetaniTech
+          <h1 className="text-2xl font-bold text-[#1F3527] tracking-tight">Lahan Pertanian</h1>
+          <p className="text-xs text-[#687A6E] mt-1">
+            Monitoring polygon dan lokasi lahan pertania
           </p>
         </div>
-        <button 
-          onClick={handleOpenAdd}
-          className="inline-flex items-center gap-2 bg-[#51932E] hover:bg-[#437D26] text-white px-5 py-2.5 rounded-xl font-semibold text-xs transition-all shadow-sm hover:shadow-md hover:shadow-[#51932E]/20 active:scale-95"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
-          <span>Tambah Lahan Baru</span>
-        </button>
+        <div className="flex items-center gap-3">
+          {/* View Toggle */}
+          <div className="flex items-center bg-[#EDF4EF] p-1 rounded-xl">
+            <button
+              onClick={() => setViewMode('cards')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${viewMode === 'cards'
+                ? 'bg-white text-[#1F3527] shadow-2xs'
+                : 'text-[#687A6E] hover:text-[#1F3527]'
+                }`}
+              title="Tampilan Kartu Polos (Sesuai Mobile App)"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.65} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+              </svg>
+              <span>Kartu</span>
+            </button>
+            <button
+              onClick={() => setViewMode('table')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${viewMode === 'table'
+                ? 'bg-white text-[#1F3527] shadow-2xs'
+                : 'text-[#687A6E] hover:text-[#1F3527]'
+                }`}
+              title="Tampilan Tabel Data"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.65} d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+              </svg>
+              <span>Tabel</span>
+            </button>
+          </div>
+
+          <button
+            onClick={handleOpenAdd}
+            className="inline-flex items-center gap-2 bg-[#5A8C69] hover:bg-[#4B7A59] text-white px-4 py-2.5 rounded-xl font-semibold text-xs transition-colors"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Tambah Lahan</span>
+          </button>
+        </div>
       </div>
 
       {error && (
-        <div className="p-4 bg-red-50 text-red-700 rounded-2xl border border-red-200 text-sm font-medium flex items-center gap-3">
-          <svg className="w-5 h-5 text-red-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <div className="p-4 bg-[#FBF0F0] text-[#9E4747] rounded-2xl border border-[#F3D8D8] text-sm font-medium flex items-center gap-3">
+          <svg className="w-5 h-5 text-[#B85C5C] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.65} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <span>{error}</span>
         </div>
       )}
 
       {/* Search Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-[#E2EDD9] shadow-sm flex items-center gap-3">
-        <div className="text-[#7DB360]">
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      <div className="bg-white px-4 py-3 rounded-2xl border border-[#E4EDE7] shadow-[0_2px_10px_rgba(31,53,39,0.03)] flex items-center gap-3">
+        <div className="text-[#78A385]">
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.65} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
         </div>
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Cari lahan berdasarkan nama..."
-          className="w-full text-sm text-[#1C2B18] bg-transparent outline-none placeholder-[#9CB194]"
+          placeholder="Cari lahan berdasarkan nama atau alamat wilayah..."
+          className="w-full text-sm text-[#1F3527] bg-transparent outline-none placeholder-[#98AA9E]"
         />
         {searchQuery && (
           <button
             onClick={() => setSearchQuery('')}
-            className="text-xs text-[#7A986F] hover:text-[#1C2B18] px-2 py-1 rounded bg-[#F4F9F0]"
+            className="text-xs text-[#4B7A59] hover:text-[#1F3527] px-2.5 py-1 rounded-lg bg-[#F2F7F3] font-medium"
           >
             Reset
           </button>
         )}
       </div>
 
-      {/* MODAL FORM */}
+      {/* MODAL FORM TAMBAH / EDIT LAHAN */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-[#162711]/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-[24px] shadow-2xl w-full max-w-md overflow-hidden border border-[#E2EDD9]">
-            <div className="px-6 py-5 bg-gradient-to-r from-[#1B3216] to-[#2E5224] text-white flex justify-between items-center">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-sm">
-                  🌾
+        <div className="fixed inset-0 bg-[#1F3527]/35 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-3xl shadow-xl w-full max-w-md overflow-hidden border border-[#E4EDE7]">
+            <div className="px-6 py-5 bg-[#F4F8F5] border-b border-[#EBF2ED] flex justify-between items-center">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-[#EAF2EC] text-[#4B7A59] flex items-center justify-center">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                  </svg>
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-white">
+                  <h2 className="text-base font-bold text-[#1F3527]">
                     {editingId ? 'Edit Data Lahan' : 'Tambah Lahan Pertanian'}
                   </h2>
-                  <p className="text-[11px] text-[#C2DEC0]">Ekosistem Pertanian PetaniTech</p>
+                  <p className="text-[11px] text-[#687A6E]">Ekosistem Pemantauan Lahan PetaniTech</p>
                 </div>
               </div>
-              <button 
+              <button
                 onClick={() => setIsModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg leading-none transition-colors"
+                className="w-8 h-8 rounded-full bg-white hover:bg-[#EAF2EC] text-[#687A6E] border border-[#E4EDE7] flex items-center justify-center text-base leading-none transition-colors"
               >
                 &times;
               </button>
             </div>
-            
+
             <form onSubmit={handleSubmit} className="p-6">
               {submitError && (
-                <div className="mb-4 p-3 bg-red-50 text-red-600 text-xs rounded-xl border border-red-200 font-medium">
+                <div className="mb-4 p-3 bg-[#FBF0F0] text-[#9E4747] text-xs rounded-xl border border-[#F3D8D8] font-medium">
                   {submitError}
                 </div>
               )}
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#2D4524] mb-1.5 uppercase tracking-wide">
-                    Nama Lahan
+                  <label className="block text-xs font-semibold text-[#355840] mb-1.5 uppercase tracking-wide">
+                    Nama Lahan *
                   </label>
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     required
                     value={formData.name}
-                    onChange={(e) => setFormData({...formData, name: e.target.value})}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#D5E4CE] bg-[#F9FCF7] text-sm text-[#1C2B18] placeholder-[#9CB194] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#51932E] focus:border-[#51932E] transition-all"
-                    placeholder="Contoh: Kebun Padi Subur Jaya"
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6DF] bg-[#F8FBF9] text-sm text-[#1F3527] placeholder-[#98AA9E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5A8C69]/20 focus:border-[#5A8C69] transition-all"
+                    placeholder="Contoh: Lahan Kongsijaya / Sawah Blok A"
                   />
                 </div>
-                
+
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D4524] mb-1.5 uppercase tracking-wide">
-                      Luas Lahan
+                    <label className="block text-xs font-semibold text-[#355840] mb-1.5 uppercase tracking-wide">
+                      Luas Lahan *
                     </label>
-                    <input 
-                      type="number" 
+                    <input
+                      type="number"
                       step="0.01"
                       required
                       value={formData.area_size}
-                      onChange={(e) => setFormData({...formData, area_size: e.target.value})}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#D5E4CE] bg-[#F9FCF7] text-sm text-[#1C2B18] placeholder-[#9CB194] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#51932E] focus:border-[#51932E] transition-all"
+                      onChange={(e) => setFormData({ ...formData, area_size: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6DF] bg-[#F8FBF9] text-sm text-[#1F3527] placeholder-[#98AA9E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5A8C69]/20 focus:border-[#5A8C69] transition-all"
                       placeholder="Contoh: 1.75"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D4524] mb-1.5 uppercase tracking-wide">
+                    <label className="block text-xs font-semibold text-[#355840] mb-1.5 uppercase tracking-wide">
                       Satuan
                     </label>
-                    <select 
+                    <select
                       value={formData.area_unit}
-                      onChange={(e) => setFormData({...formData, area_unit: e.target.value})}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#D5E4CE] bg-[#F9FCF7] text-sm text-[#1C2B18] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#51932E] focus:border-[#51932E] transition-all"
+                      onChange={(e) => setFormData({ ...formData, area_unit: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6DF] bg-[#F8FBF9] text-sm text-[#1F3527] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5A8C69]/20 focus:border-[#5A8C69] transition-all"
                     >
                       <option value="Hektar">Hektar</option>
                       <option value="m2">m² (Meter Persegi)</option>
@@ -242,14 +311,27 @@ export default function FarmsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#2D4524] mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-semibold text-[#355840] mb-1.5 uppercase tracking-wide">
+                    Alamat / Lokasi Lahan
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.address}
+                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6DF] bg-[#F8FBF9] text-sm text-[#1F3527] placeholder-[#98AA9E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5A8C69]/20 focus:border-[#5A8C69] transition-all"
+                    placeholder="Contoh: Desa Kongsijaya, Kec. Jatibarang, Indramayu"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#355840] mb-1.5 uppercase tracking-wide">
                     Tipe Kepemilikan Lahan
                   </label>
-                  <select 
+                  <select
                     required
                     value={formData.ownership_type}
-                    onChange={(e) => setFormData({...formData, ownership_type: e.target.value})}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#D5E4CE] bg-[#F9FCF7] text-sm text-[#1C2B18] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#51932E] focus:border-[#51932E] transition-all"
+                    onChange={(e) => setFormData({ ...formData, ownership_type: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6DF] bg-[#F8FBF9] text-sm text-[#1F3527] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5A8C69]/20 focus:border-[#5A8C69] transition-all"
                   >
                     <option value="pribadi">Milik Pribadi</option>
                     <option value="sewa">Sewa Lahan</option>
@@ -258,30 +340,31 @@ export default function FarmsPage() {
                 </div>
               </div>
 
-              <div className="mt-7 flex gap-3 justify-end pt-4 border-t border-[#EDF4E9]">
-                <button 
+              <div className="mt-7 flex gap-3 justify-end pt-4 border-t border-[#EBF2ED]">
+                <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2.5 text-xs font-semibold text-[#536E4C] bg-[#F2F7EF] hover:bg-[#E5EFE1] rounded-xl transition-colors"
+                  className="px-4 py-2.5 text-xs font-semibold text-[#687A6E] bg-[#F4F8F5] hover:bg-[#EAF2EC] rounded-xl transition-colors"
                 >
                   Batal
                 </button>
-                <button 
+                <button
                   type="submit"
                   disabled={isSubmitting}
-                  className={`px-5 py-2.5 text-xs text-white rounded-xl font-semibold transition-all shadow-sm flex items-center justify-center min-w-[140px] ${
-                    isSubmitting 
-                      ? 'bg-[#8BBF72] cursor-not-allowed' 
-                      : 'bg-[#51932E] hover:bg-[#437D26] shadow-[#51932E]/30 hover:shadow-md'
-                  }`}
+                  className={`px-5 py-2.5 text-xs text-white rounded-xl font-semibold transition-colors flex items-center justify-center min-w-[140px] ${isSubmitting
+                    ? 'bg-[#94B89F] cursor-not-allowed'
+                    : 'bg-[#5A8C69] hover:bg-[#4B7A59]'
+                    }`}
                 >
                   {isSubmitting ? (
                     <div className="flex items-center gap-2">
                       <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                       <span>Menyimpan...</span>
                     </div>
+                  ) : editingId ? (
+                    'Simpan Perubahan'
                   ) : (
-                    editingId ? 'Simpan Perubahan' : 'Tambahkan Lahan'
+                    'Tambahkan Lahan'
                   )}
                 </button>
               </div>
@@ -290,92 +373,215 @@ export default function FarmsPage() {
         </div>
       )}
 
-      {/* TABLE DATA */}
-      <div className="bg-white rounded-2xl shadow-sm border border-[#E2EDD9] overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-[#F4F9F0] border-b border-[#E2EDD9] text-[#2C4A22] text-xs font-semibold uppercase tracking-wider">
-                <th className="p-4">Nama Lahan</th>
-                <th className="p-4">Luas Lahan</th>
-                <th className="p-4">Tipe Kepemilikan</th>
-                <th className="p-4">Tanggal Dibuat</th>
-                <th className="p-4 text-center w-40">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EDF5E8]">
-              {isLoading ? (
-                <tr>
-                  <td colSpan={5} className="p-12 text-center text-[#6B8560]">
-                    <div className="flex flex-col items-center justify-center space-y-3">
-                      <div className="w-7 h-7 border-3 border-[#51932E] border-t-transparent rounded-full animate-spin"></div>
-                      <span className="text-xs font-medium">Memuat data lahan pertanian...</span>
+      {/* Loading State */}
+      {isLoading ? (
+        <div className="bg-white rounded-3xl p-16 text-center border border-[#E4EDE7]">
+          <div className="flex flex-col items-center justify-center space-y-3">
+            <div className="w-7 h-7 border-2 border-[#5A8C69] border-t-transparent rounded-full animate-spin"></div>
+            <span className="text-xs font-medium text-[#687A6E]">Memuat data lahan pertanian...</span>
+          </div>
+        </div>
+      ) : filteredFarms.length === 0 ? (
+        <div className="bg-white rounded-3xl p-16 text-center border border-[#E4EDE7]">
+          <div className="w-14 h-14 rounded-2xl bg-[#EFF5F1] text-[#689A78] flex items-center justify-center mx-auto mb-3">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+            </svg>
+          </div>
+          <p className="text-sm font-semibold text-[#1F3527]">Belum ada data lahan yang terdaftar.</p>
+          <p className="text-xs text-[#7D8F83] mt-1">Klik tombol &quot;Tambah Lahan&quot; di atas untuk menambahkan data baru.</p>
+        </div>
+      ) : viewMode === 'cards' ? (
+        /* ── TAMPILAN KARTU LAHAN DENGAN BACKGROUND POLOS (SESUAI PERMINTAAN) ── */
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {filteredFarms.map((farm, index) => {
+            const preset = FARM_POLYGONS[index % FARM_POLYGONS.length];
+            const ownership = (farm.ownership_type || '').toLowerCase();
+            const isPribadi = ownership === 'pribadi';
+            const isSewa = ownership === 'sewa';
+            const unit = farm.area_unit === 'm2' ? 'm²' : farm.area_unit || 'Hektar';
+
+            return (
+              <div
+                key={farm.id}
+                className="bg-white rounded-3xl border border-[#E4EDE7] shadow-[0_2px_14px_rgba(31,53,39,0.03)] hover:shadow-[0_8px_24px_rgba(31,53,39,0.06)] transition-shadow overflow-hidden flex flex-col justify-between"
+              >
+                <div>
+                  {/* CONTAINER PLOT DENGAN BACKGROUND POLOS BERSIH */}
+                  <div className="p-2.5 pb-0">
+                    <div className="relative h-44 w-full rounded-2xl overflow-hidden bg-[#F4F8F5] border border-[#EBF2ED] flex items-center justify-center">
+                      {/* Grid Garis Kadastral Minimalis Halus */}
+                      <div className="absolute inset-0 bg-[linear-gradient(to_right,#E4EDE7_1px,transparent_1px),linear-gradient(to_bottom,#E4EDE7_1px,transparent_1px)] bg-[size:20px_20px] opacity-65 pointer-events-none" />
+
+                      {/* Layer Poligon Lahan Tanpa Foto Background */}
+                      <svg
+                        className="absolute inset-0 w-full h-full p-5 pointer-events-none"
+                        viewBox="0 0 100 100"
+                        preserveAspectRatio="none"
+                      >
+                        <path
+                          d={preset.polygon}
+                          fill="rgba(90, 140, 105, 0.12)"
+                          stroke="#699677"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+
+                      {/* Badge Status Plot */}
+                      <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                        <span className="px-2.5 py-0.5 rounded-full bg-white/95 text-[10px] font-semibold text-[#355840] border border-[#E4EDE7]">
+                          Batas Plot Lahan
+                        </span>
+                      </div>
+
+                      {/* Watermark Koordinat GPS */}
+                      <div className="absolute bottom-2.5 right-3 px-2 py-0.5 rounded-lg bg-white/95 text-[9px] font-mono text-[#4B7A59] border border-[#E4EDE7]">
+                        {preset.coords}
+                      </div>
                     </div>
-                  </td>
+                  </div>
+
+                  {/* BOTTOM INFO PANEL */}
+                  <div className="p-4 space-y-2">
+                    <h3
+                      className="font-semibold text-sm text-[#1F3527] line-clamp-1 leading-snug"
+                      title={farm.name}
+                    >
+                      {farm.name}
+                    </h3>
+
+                    <div className="flex items-center gap-2 text-[#687A6E]">
+                      <svg className="w-3.5 h-3.5 text-[#78A385] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                      <p className="text-[11px] font-normal text-[#687A6E] truncate" title={farm.address || 'Alamat belum diatur'}>
+                        {farm.address || 'Alamat belum diatur'}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-[#687A6E]">
+                      <svg className="w-3.5 h-3.5 text-[#78A385] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                      </svg>
+                      <span className="text-[11px] font-medium text-[#1F3527]">
+                        {farm.area_size} {unit}
+                      </span>
+                    </div>
+
+                    <div className="pt-1">
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold capitalize ${isPribadi
+                          ? 'bg-[#EAF2EC] text-[#355840]'
+                          : isSewa
+                            ? 'bg-[#FBF3E4] text-[#8D6529]'
+                            : 'bg-[#EEF4FA] text-[#385E82]'
+                          }`}
+                      >
+                        {(farm.ownership_type || 'pribadi').replace('_', ' ')}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Card Actions Footer */}
+                <div className="px-4 py-3 bg-[#F9FCFA] border-t border-[#EBF2ED] flex items-center justify-end gap-2">
+                  <button
+                    onClick={() => handleOpenEdit(farm)}
+                    className="px-2.5 py-1 bg-white hover:bg-[#EAF2EC] text-[#355840] border border-[#DCE6DF] rounded-lg text-xs font-semibold transition-colors"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => handleDelete(farm.id, farm.name)}
+                    className="px-2.5 py-1 bg-white hover:bg-[#FBF0F0] text-[#9E4747] border border-[#F3D8D8] rounded-lg text-xs font-semibold transition-colors"
+                  >
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        /* ── TAMPILAN TABEL LENGKAP DENGAN THUMBNAIL POLOS ── */
+        <div className="bg-white rounded-3xl shadow-[0_2px_14px_rgba(31,53,39,0.03)] border border-[#E4EDE7] overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-[#F4F8F5] border-b border-[#E4EDE7] text-[#4B7A59] text-xs font-semibold uppercase tracking-wider">
+                  <th className="p-4 w-16 text-center">Plot</th>
+                  <th className="p-4">Nama Lahan</th>
+                  <th className="p-4">Alamat & Lokasi</th>
+                  <th className="p-4">Luas Lahan</th>
+                  <th className="p-4">Tipe Kepemilikan</th>
+                  <th className="p-4">Tanggal Dibuat</th>
+                  <th className="p-4 text-center w-36">Aksi</th>
                 </tr>
-              ) : filteredFarms.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="p-12 text-center text-[#6B8560]">
-                    <p className="text-sm font-medium">Belum ada data lahan yang terdaftar.</p>
-                    <p className="text-xs text-[#8FAF7D] mt-1">Klik tombol di atas untuk menambahkan data baru.</p>
-                  </td>
-                </tr>
-              ) : (
-                filteredFarms.map((farm) => {
+              </thead>
+              <tbody className="divide-y divide-[#EFF5F1]">
+                {filteredFarms.map((farm) => {
                   const ownership = (farm.ownership_type || '').toLowerCase();
                   const isPribadi = ownership === 'pribadi';
                   const isSewa = ownership === 'sewa';
+                  const unit = farm.area_unit === 'm2' ? 'm²' : farm.area_unit || 'Hektar';
 
                   return (
-                    <tr key={farm.id} className="hover:bg-[#F9FCF7] transition-colors">
-                      <td className="p-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-[#EAF4E4] text-[#355226] flex items-center justify-center font-bold text-sm border border-[#D3E8CB]">
-                            🌱
-                          </div>
-                          <div>
-                            <p className="text-sm font-semibold text-[#1C2B18]">{farm.name}</p>
-                            <p className="text-[11px] text-[#7A986F] font-mono">ID: {farm.id.slice(0, 8)}</p>
-                          </div>
-                        </div>
+                    <tr key={farm.id} className="hover:bg-[#F7FAF8] transition-colors">
+                      {/* Thumbnail Ikon Polos */}
+                      <td className="p-4 text-center">
                       </td>
-                      <td className="p-4 text-xs font-semibold text-[#2D4524]">
-                        <span className="px-2.5 py-1 bg-[#F4F9F0] border border-[#DEECDA] rounded-lg">
-                          {farm.area_size} {farm.area_unit || 'Hektar'}
+
+                      <td className="p-4">
+                        <p className="text-sm font-semibold text-[#1F3527]">{farm.name}</p>
+                      </td>
+
+                      <td className="p-4 text-xs text-[#687A6E]">
+                        <span>{farm.address || '-'}</span>
+                      </td>
+
+                      <td className="p-4 text-xs font-semibold text-[#355840]">
+                        <span className="px-2.5 py-1 bg-[#F4F8F5] rounded-lg">
+                          {farm.area_size} {unit}
                         </span>
                       </td>
+
                       <td className="p-4">
-                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold capitalize ${
-                          isPribadi
-                            ? 'bg-[#E5F5DC] text-[#246316] border border-[#C5E8B7]'
+                        <span
+                          className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold capitalize ${isPribadi
+                            ? 'bg-[#EAF2EC] text-[#355840]'
                             : isSewa
-                            ? 'bg-[#FFF6E5] text-[#9E6515] border border-[#FDE2B5]'
-                            : 'bg-[#E7F3F6] text-[#1E6073] border border-[#CBE5EC]'
-                        }`}>
-                          <span className={`w-1.5 h-1.5 rounded-full ${
-                            isPribadi ? 'bg-[#51932E]' : isSewa ? 'bg-[#D88914]' : 'bg-[#29829B]'
-                          }`}></span>
+                              ? 'bg-[#FBF3E4] text-[#8D6529]'
+                              : 'bg-[#EEF4FA] text-[#385E82]'
+                            }`}
+                        >
                           {(farm.ownership_type || 'pribadi').replace('_', ' ')}
                         </span>
                       </td>
-                      <td className="p-4 text-xs text-[#6B8560]">
-                        {farm.date_created ? new Date(farm.date_created).toLocaleDateString('id-ID', {
-                          day: 'numeric',
-                          month: 'long',
-                          year: 'numeric'
-                        }) : '-'}
+
+                      <td className="p-4 text-xs text-[#687A6E]">
+                        {farm.date_created
+                          ? new Date(farm.date_created).toLocaleDateString('id-ID', {
+                            day: 'numeric',
+                            month: 'long',
+                            year: 'numeric',
+                          })
+                          : '-'}
                       </td>
+
                       <td className="p-4">
                         <div className="flex gap-2 justify-center">
-                          <button 
+                          <button
                             onClick={() => handleOpenEdit(farm)}
-                            className="px-3 py-1.5 bg-[#EBF5E5] text-[#355226] hover:bg-[#DCEDD3] rounded-lg text-xs font-semibold transition-colors border border-[#CCE2C2]"
+                            className="px-3 py-1.5 bg-[#EFF5F1] text-[#355840] hover:bg-[#E2EDE6] rounded-lg text-xs font-semibold transition-colors"
                           >
                             Edit
                           </button>
-                          <button 
-                            onClick={() => handleDelete(farm.id)}
-                            className="px-3 py-1.5 bg-[#FFF2F2] text-[#B92B27] hover:bg-[#FFE3E3] rounded-lg text-xs font-semibold transition-colors border border-[#FCD5D5]"
+                          <button
+                            onClick={() => handleDelete(farm.id, farm.name)}
+                            className="px-3 py-1.5 bg-[#FBF0F0] text-[#9E4747] hover:bg-[#F7E2E2] rounded-lg text-xs font-semibold transition-colors"
                           >
                             Hapus
                           </button>
@@ -383,13 +589,12 @@ export default function FarmsPage() {
                       </td>
                     </tr>
                   );
-                })
-              )}
-            </tbody>
-          </table>
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
-

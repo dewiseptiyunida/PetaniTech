@@ -1,15 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8faf6;
-  --foreground: #1c2b18;
-  --pt-primary: #51932e;
-  --pt-primary-hover: #437d26;
-  --pt-primary-dark: #355226;
-  --pt-accent: #7db360;
-  --pt-forest: #1b3216;
+  --background: #f3f7f4;
+  --foreground: #1f3527;
+  --pt-primary: #5a8c69;
+  --pt-primary-hover: #4b7a59;
+  --pt-primary-dark: #355840;
+  --pt-accent: #7aa686;
+  --pt-moss: #8fa67a;
+  --pt-mint: #e3efe7;
+  --pt-light-mint: #f4f8f5;
+  --pt-leaf: #eff5e1;
+  --pt-forest: #1f3527;
+  --pt-secondary: #687a6e;
   --pt-surface: #ffffff;
-  --pt-border: #e2edd9;
+  --pt-border: #e4ede7;
 }
 
 @theme inline {
@@ -19,7 +24,12 @@
   --color-pt-primary-hover: var(--pt-primary-hover);
   --color-pt-primary-dark: var(--pt-primary-dark);
   --color-pt-accent: var(--pt-accent);
+  --color-pt-moss: var(--pt-moss);
+  --color-pt-mint: var(--pt-mint);
+  --color-pt-light-mint: var(--pt-light-mint);
+  --color-pt-leaf: var(--pt-leaf);
   --color-pt-forest: var(--pt-forest);
+  --color-pt-secondary: var(--pt-secondary);
   --color-pt-surface: var(--pt-surface);
   --color-pt-border: var(--pt-border);
   --font-sans: var(--font-poppins), 'Poppins', system-ui, -apple-system, sans-serif;
@@ -27,26 +37,26 @@
 }
 
 body {
-  background: var(--background);
+  background: #f3f7f4;
   color: var(--foreground);
   font-family: var(--font-poppins), 'Poppins', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom Scrollbar styled for PetaniTech theme */
+/* Custom Scrollbar styled softly for PetaniTech */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f6ed;
+  background: #eff5f1;
 }
 ::-webkit-scrollbar-thumb {
-  background: #c3dcbc;
+  background: #cad9cf;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #9fc694;
+  background: #9fb8a7;
 }
 

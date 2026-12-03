@@ -1,0 +1,226 @@
+import 'dart:convert';
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_modular/flutter_modular.dart';
+import 'package:petanitech_mobile/core/config.dart';
+import 'package:petanitech_mobile/logic/blocs/user/user_bloc.dart';
+import 'package:petanitech_mobile/utils/client/api_client.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../models/checkout_model.dart';
+
+class AddressController extends ChangeNotifier {
+  static final AddressController instance = AddressController._();
+
+  static const String _storageKey = 'petanitech_user_addresses_v1';
+  final ApiClient _apiClient = ApiClient();
+
+  final List<AddressModel> _addresses = [];
+  bool _isLoading = false;
+  bool _isLoaded = false;
+
+  AddressController._();
+
+  factory AddressController() => instance;
+
+  List<AddressModel> get addresses => List.unmodifiable(_addresses);
+  bool get isLoading => _isLoading;
+  bool get isLoaded => _isLoaded;
+  bool get hasAddress => _addresses.isNotEmpty;
+
+  AddressModel? get defaultAddress {
+    if (_addresses.isEmpty) return null;
+    return _addresses.firstWhere(
+      (a) => a.isDefault,
+      orElse: () => _addresses.first,
+    );
+  }
+
+  Future<void> _saveCache() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final jsonStr = jsonEncode(_addresses.map((a) => a.toMap()).toList());
+      await prefs.setString(_storageKey, jsonStr);
+    } catch (e) {
+      debugPrint('[AddressController] Gagal menyimpan cache alamat: $e');
+    }
+  }
+
+  Future<void> _loadCache() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final jsonStr = prefs.getString(_storageKey);
+      if (jsonStr != null && jsonStr.isNotEmpty) {
+        final decoded = jsonDecode(jsonStr) as List<dynamic>;
+        _addresses
+          ..clear()
+          ..addAll(
+            decoded
+                .whereType<Map>()
+                .map((e) => AddressModel.fromMap(Map<String, dynamic>.from(e))),
+          );
+      }
+    } catch (e) {
+      debugPrint('[AddressController] Gagal membaca cache alamat: $e');
+    }
+  }
+
+  void _refreshUserProfile() {
+    try {
+      Modular.get<UserBloc>().add(LoadUser());
+    } catch (_) {}
+  }
+
+  Future<void> loadAddresses() async {
+    _isLoading = true;
+    notifyListeners();
+
+    if (!_isLoaded && _addresses.isEmpty) {
+      await _loadCache();
+    }
+
+    try {
+      final response = await _apiClient.dio.get(
+        '$appUrl/addresses',
+        options: Options(
+          receiveTimeout: const Duration(seconds: 8),
+          sendTimeout: const Duration(seconds: 8),
+        ),
+      );
+      if (response.statusCode == 200 && response.data != null) {
+        final raw = response.data;
+        final List<dynamic> list =
+            raw is List
+                ? raw
+                : (raw is Map && raw['data'] is List ? raw['data'] as List : []);
+        _addresses
+          ..clear()
+          ..addAll(
+            list
+                .whereType<Map>()
+                .map((e) => AddressModel.fromMap(Map<String, dynamic>.from(e))),
+          );
+        await _saveCache();
+      }
+    } catch (e) {
+      debugPrint('[AddressController] Gagal mengambil alamat dari backend: $e');
+    } finally {
+      _isLoading = false;
+      _isLoaded = true;
+      notifyListeners();
+    }
+  }
+
+  Future<AddressModel?> addAddress({
+    required String label,
+    required String receiver,
+    required String phone,
+    required String fullAddress,
+    bool isDefault = false,
+  }) async {
+    try {
+      final response = await _apiClient.dio.post(
+        '$appUrl/addresses',
+        data: {
+          'label': label.trim().isEmpty ? 'Rumah' : label.trim(),
+          'receiver': receiver.trim(),
+          'phone': phone.trim(),
+          'fullAddress': fullAddress.trim(),
+          'isDefault': isDefault || _addresses.isEmpty,
+        },
+        options: Options(
+          receiveTimeout: const Duration(seconds: 8),
+          sendTimeout: const Duration(seconds: 8),
+        ),
+      );
+
+      if ((response.statusCode == 200 || response.statusCode == 201) &&
+          response.data != null) {
+        final raw = response.data;
+        final map =
+            (raw is Map && raw['data'] is Map)
+                ? Map<String, dynamic>.from(raw['data'] as Map)
+                : Map<String, dynamic>.from(raw as Map);
+        final created = AddressModel.fromMap(map);
+        await loadAddresses();
+        _refreshUserProfile();
+        return created;
+      }
+    } catch (e) {
+      debugPrint('[AddressController] Gagal menambah alamat: $e');
+    }
+    return null;
+  }
+
+  Future<AddressModel?> updateAddress({
+    required String id,
+    required String label,
+    required String receiver,
+    required String phone,
+    required String fullAddress,
+    required bool isDefault,
+  }) async {
+    try {
+      final response = await _apiClient.dio.put(
+        '$appUrl/addresses/$id',
+        data: {
+          'label': label.trim().isEmpty ? 'Rumah' : label.trim(),
+          'receiver': receiver.trim(),
+          'phone': phone.trim(),
+          'fullAddress': fullAddress.trim(),
+          'isDefault': isDefault,
+        },
+        options: Options(
+          receiveTimeout: const Duration(seconds: 8),
+          sendTimeout: const Duration(seconds: 8),
+        ),
+      );
+
+      if (response.statusCode == 200 && response.data != null) {
+        final raw = response.data;
+        final map =
+            (raw is Map && raw['data'] is Map)
+                ? Map<String, dynamic>.from(raw['data'] as Map)
+                : Map<String, dynamic>.from(raw as Map);
+        final updated = AddressModel.fromMap(map);
+        await loadAddresses();
+        _refreshUserProfile();
+        return updated;
+      }
+    } catch (e) {
+      debugPrint('[AddressController] Gagal memperbarui alamat: $e');
+    }
+    return null;
+  }
+
+  Future<bool> setDefaultAddress(AddressModel address) async {
+    final updated = await updateAddress(
+      id: address.id,
+      label: address.label,
+      receiver: address.receiver,
+      phone: address.phone,
+      fullAddress: address.fullAddress,
+      isDefault: true,
+    );
+    return updated != null;
+  }
+
+  Future<bool> deleteAddress(String id) async {
+    try {
+      final response = await _apiClient.dio.delete(
+        '$appUrl/addresses/$id',
+        options: Options(
+          receiveTimeout: const Duration(seconds: 8),
+          sendTimeout: const Duration(seconds: 8),
+        ),
+      );
+      if (response.statusCode == 200) {
+        await loadAddresses();
+        _refreshUserProfile();
+        return true;
+      }
+    } catch (e) {
+      debugPrint('[AddressController] Gagal menghapus alamat: $e');
+    }
+    return false;
+  }
+}
