@@ -30,6 +30,8 @@ const char* password = "PASSWORD_WIFI_ANDA";
 // Sesuaikan IP backend dengan IP komputer/server lokal (misal: 192.168.18.9:8080)
 const char* serverUrl = "http://192.168.18.9:8080/api/v1/insects/detect";
 const char* deviceId  = "esp32_trap_01";
+// Provision a unique random key matching IOT_API_KEY; use TLS endpoint in deployment.
+const char* deviceApiKey = "";
 
 // --- DEFINISI PIN HARDWARE ---
 const int PIN_LDR   = 27; // Input Sensor LDR Digital / Analog Threshold
@@ -74,7 +76,7 @@ void setup() {
 
 void loop() {
   // Pastikan koneksi WiFi tetap terjaga
-  if (WiFi.status() != WL_CONNECTED) {
+  if (WiFi.status() != WL_CONNECTED && !isBlowerActive) {
     connectWiFi();
   }
 
@@ -170,6 +172,7 @@ void sendDetectionToBackend(unsigned long durasiHalanganMs) {
   HTTPClient http;
   http.begin(serverUrl);
   http.addHeader("Content-Type", "application/json");
+  http.addHeader("X-Device-Key", deviceApiKey);
 
   // Siapkan Payload JSON
   StaticJsonDocument<256> doc;

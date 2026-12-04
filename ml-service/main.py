@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, ConfigDict
+from pathlib import Path
 import joblib
 import pandas as pd
 
@@ -7,14 +8,15 @@ app = FastAPI(title="Petanitech ML Inference API", version="1.0.0")
 
 # Muat model Decision Tree saat aplikasi dijalankan
 try:
-    model = joblib.load("model_hama_padi.pkl")
+    model = joblib.load(Path(__file__).with_name("model_hama_padi.pkl"))
 except Exception as e:
     raise RuntimeError(f"Gagal memuat file model_hama_padi.pkl: {e}")
 
 class InsectFeatureInput(BaseModel):
-    durasi_halangan_ms: float
-    jeda_deteksi_detik: int
-    jam_deteksi: int
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    durasi_halangan_ms: float = Field(ge=0, le=60000)
+    jeda_deteksi_detik: int = Field(ge=0, le=31536000)
+    jam_deteksi: int = Field(ge=0, le=23)
 
 @app.get("/health")
 def health_check():
@@ -48,4 +50,4 @@ def predict_insect(payload: InsectFeatureInput):
             "inference_source": "fastapi-decision-tree"
         }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Inference error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Inference failed") from e

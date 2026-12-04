@@ -10,13 +10,13 @@ import (
 
 func getJWTSecret() []byte {
 	secret := os.Getenv("JWT_SECRET")
-	if len(secret) == 0 {
-		return []byte("default_secret_key_change_me")
-	}
 	return []byte(secret)
 }
 
 func GenerateToken(userID string) (string, error) {
+	if len(getJWTSecret()) < 32 || userID == "" {
+		return "", errors.New("JWT_SECRET must contain at least 32 bytes and subject must be set")
+	}
 	claims := jwt.MapClaims{
 		"user_id": userID,
 		"exp":     time.Now().Add(time.Hour * 72).Unix(),
@@ -28,18 +28,24 @@ func GenerateToken(userID string) (string, error) {
 
 func ValidateToken(tokenString string) (jwt.MapClaims, error) {
 	secret := getJWTSecret()
+	if len(secret) < 32 {
+		return nil, errors.New("JWT_SECRET must contain at least 32 bytes")
+	}
 	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, errors.New("unexpected signing method")
 		}
 		return secret, nil
-	})
+	}, jwt.WithValidMethods([]string{"HS256"}), jwt.WithExpirationRequired())
 
 	if err != nil {
 		return nil, err
 	}
 
 	if claims, ok := token.Claims.(jwt.MapClaims); ok && token.Valid {
+		if id, ok := claims["user_id"].(string); !ok || id == "" {
+			return nil, errors.New("invalid subject")
+		}
 		return claims, nil
 	}
 

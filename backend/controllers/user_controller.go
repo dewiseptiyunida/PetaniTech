@@ -94,8 +94,14 @@ func UpdateProfile(c *gin.Context) {
 			file, err = c.FormFile("file")
 		}
 		if err == nil && file != nil {
+			imageExt, valid := validateImageUpload(file)
+			if !valid {
+				c.JSON(400, gin.H{"error": "Invalid image or image exceeds 5 MiB"})
+				return
+			}
 			_ = os.MkdirAll("uploads", os.ModePerm)
 			ext := strings.ToLower(filepath.Ext(file.Filename))
+			ext = imageExt
 			if ext == "" {
 				ext = ".jpg"
 			}
@@ -210,8 +216,14 @@ func UploadAvatar(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create uploads directory"})
 		return
 	}
+	imageExt, valid := validateImageUpload(file)
+	if !valid {
+		c.JSON(400, gin.H{"error": "Invalid image or image exceeds 5 MiB"})
+		return
+	}
 
 	ext := strings.ToLower(filepath.Ext(file.Filename))
+	ext = imageExt
 	if ext == "" {
 		ext = ".jpg"
 	}
@@ -256,10 +268,10 @@ func GetUsers(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch users"})
 		return
 	}
-	
+
 	for i := range users {
 		users[i].PasswordHash = "" // hide password
 	}
-	
+
 	c.JSON(http.StatusOK, users)
 }

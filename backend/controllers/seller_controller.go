@@ -162,7 +162,7 @@ type SellerRegisterInput struct {
 	Phone        string `json:"phone" binding:"required"`
 	StoreName    string `json:"storeName" binding:"required"`
 	StoreAddress string `json:"storeAddress"`
-	Password     string `json:"password"`
+	Password     string `json:"password" binding:"required,min=12,max=72"`
 }
 
 func SellerRegister(c *gin.Context) {
@@ -179,10 +179,11 @@ func SellerRegister(c *gin.Context) {
 	}
 
 	pwd := input.Password
-	if pwd == "" {
-		pwd = "123456"
+	hashed, hashErr := bcrypt.GenerateFromPassword([]byte(pwd), bcrypt.DefaultCost)
+	if hashErr != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid password"})
+		return
 	}
-	hashed, _ := bcrypt.GenerateFromPassword([]byte(pwd), bcrypt.DefaultCost)
 
 	now := time.Now()
 	newSeller := models.Seller{
@@ -213,7 +214,8 @@ func SellerRegister(c *gin.Context) {
 
 	token, err := utils.GenerateToken(newSeller.ID)
 	if err != nil {
-		token = "jwt-petani-tech-seller-" + newSeller.ID
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Token generation failed"})
+		return
 	}
 
 	c.JSON(http.StatusCreated, gin.H{
@@ -223,12 +225,12 @@ func SellerRegister(c *gin.Context) {
 }
 
 type UpdateSellerProfileInput struct {
-	Name         *string              `json:"name"`
-	Phone        *string              `json:"phone"`
-	StoreName    *string              `json:"storeName"`
-	StoreAddress *string              `json:"storeAddress"`
-	Avatar       *string              `json:"avatar"`
-	BankAccount  *models.BankAccount  `json:"bankAccount"`
+	Name         *string             `json:"name"`
+	Phone        *string             `json:"phone"`
+	StoreName    *string             `json:"storeName"`
+	StoreAddress *string             `json:"storeAddress"`
+	Avatar       *string             `json:"avatar"`
+	BankAccount  *models.BankAccount `json:"bankAccount"`
 }
 
 func UpdateSellerProfile(c *gin.Context) {
@@ -483,33 +485,33 @@ type CreateOrderItemInput struct {
 }
 
 type CreateOrderInput struct {
-	ID                  string                 `json:"id"`
-	OrderNumber         string                 `json:"orderNumber"`
-	SellerID            string                 `json:"sellerId"`
-	StoreName           string                 `json:"storeName"`
-	BuyerName           string                 `json:"buyerName"`
-	BuyerPhone          string                 `json:"buyerPhone"`
-	BuyerAddress        string                 `json:"buyerAddress"`
-	Status              string                 `json:"status"`
-	TotalAmount         float64                `json:"totalAmount"`
-	DiscountAmount      float64                `json:"discountAmount"`
-	DiscountAmountSnk   float64                `json:"discount_amount"`
-	PromoID             string                 `json:"promoId"`
-	PromoIDSnk          string                 `json:"promo_id"`
-	PromoCode           string                 `json:"promoCode"`
-	PromoCodeSnk        string                 `json:"promo_code"`
-	ShippingFee         float64                `json:"shippingFee"`
-	ShippingCost        float64                `json:"shipping_cost"`
-	Courier             string                 `json:"courier"`
-	ShippingService     string                 `json:"shippingService"`
-	ShippingServiceSnk  string                 `json:"shipping_service"`
-	DestinationCityID   string                 `json:"destinationCityId"`
-	DestinationCitySnk  string                 `json:"destination_city_id"`
-	TrackingNumber      string                 `json:"trackingNumber"`
-	PaymentMethod       string                 `json:"paymentMethod"`
-	PaymentStatus       string                 `json:"paymentStatus"`
-	Note                string                 `json:"note"`
-	Items               []CreateOrderItemInput `json:"items"`
+	ID                 string                 `json:"id"`
+	OrderNumber        string                 `json:"orderNumber"`
+	SellerID           string                 `json:"sellerId"`
+	StoreName          string                 `json:"storeName"`
+	BuyerName          string                 `json:"buyerName"`
+	BuyerPhone         string                 `json:"buyerPhone"`
+	BuyerAddress       string                 `json:"buyerAddress"`
+	Status             string                 `json:"status"`
+	TotalAmount        float64                `json:"totalAmount"`
+	DiscountAmount     float64                `json:"discountAmount"`
+	DiscountAmountSnk  float64                `json:"discount_amount"`
+	PromoID            string                 `json:"promoId"`
+	PromoIDSnk         string                 `json:"promo_id"`
+	PromoCode          string                 `json:"promoCode"`
+	PromoCodeSnk       string                 `json:"promo_code"`
+	ShippingFee        float64                `json:"shippingFee"`
+	ShippingCost       float64                `json:"shipping_cost"`
+	Courier            string                 `json:"courier"`
+	ShippingService    string                 `json:"shippingService"`
+	ShippingServiceSnk string                 `json:"shipping_service"`
+	DestinationCityID  string                 `json:"destinationCityId"`
+	DestinationCitySnk string                 `json:"destination_city_id"`
+	TrackingNumber     string                 `json:"trackingNumber"`
+	PaymentMethod      string                 `json:"paymentMethod"`
+	PaymentStatus      string                 `json:"paymentStatus"`
+	Note               string                 `json:"note"`
+	Items              []CreateOrderItemInput `json:"items"`
 }
 
 func CreateOrder(c *gin.Context) {

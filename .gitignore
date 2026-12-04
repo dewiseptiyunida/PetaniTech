@@ -1,22 +1,76 @@
-﻿# Environment variables and secrets
+﻿# BOLEH PUSH: source code, tests, migrations, documentation, bundled assets,
+# package.json, package-lock.json, go.mod, go.sum, pubspec.yaml, pubspec.lock,
+# requirements.txt, model ML yang telah ditinjau, dan .env.example tanpa secret.
+
+# TIDAK BOLEH PUSH: konfigurasi lokal dan kredensial
 **/.env
 **/.env.*
 !**/.env.example
+**/local.properties
+**/key.properties
+**/*.jks
+**/*.keystore
+**/*.p12
+**/*.pfx
+**/*.key
+**/id_rsa
+**/id_ed25519
+**/service-account*.json
+**/serviceAccount*.json
 
-# Dependencies and generated files
+# Dependensi lokal dan virtual environment
 **/node_modules/
+**/.venv/
+**/venv/
+**/.pub-cache/
+**/.pub/
+
+# Hasil build, cache, dan laporan pengujian
 **/.expo/
 **/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
 **/build/
 **/dist/
+**/out/
 **/.next/
-
-# Local executables
-backend-petani-tech.exe
-
-# Local build artifacts and signing keys
+**/next-env.d.ts
+**/*.tsbuildinfo
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.coverage
+**/htmlcov/
+**/coverage/
+**/.test-export/
+**/.gradle/
+**/.cxx/
 **/DerivedData/
-**/android/app/debug.keystore
+**/Pods/
+**/.symlinks/
+**/ephemeral/
 **/*.exe
+**/*.apk
+**/*.aab
+**/*.ipa
+**/*.log
 
+# Data runtime pengguna dan salinan database; siapkan lewat storage/backup server
+/backend/uploads/*
+!/backend/uploads/.gitkeep
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+**/*.dump
+**/*.sql.gz
 
+# File editor/OS lokal
+.vscode/
+**/.idea/
+**/*.iml
+**/.DS_Store
+**/Thumbs.db
+**/*.swp
+**/*.swo

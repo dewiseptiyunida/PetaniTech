@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"fmt"
+	"mime/multipart"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -10,6 +11,21 @@ import (
 
 	"github.com/gin-gonic/gin"
 )
+
+func validateImageUpload(file *multipart.FileHeader) (string, bool) {
+	if file.Size > 5<<20 {
+		return "", false
+	}
+	stream, err := file.Open()
+	if err != nil {
+		return "", false
+	}
+	defer stream.Close()
+	buffer := make([]byte, 512)
+	n, _ := stream.Read(buffer)
+	ext, ok := map[string]string{"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif"}[http.DetectContentType(buffer[:n])]
+	return ext, ok
+}
 
 // GetAsset handles asset requests (e.g. from Flutter's ApiClient.getAsset)
 // If filepath is an external URL, it redirects to it.
@@ -106,6 +122,25 @@ func UploadFile(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "No file uploaded or invalid form field"})
 		return
 	}
+	if file.Size > 5<<20 {
+		c.JSON(413, gin.H{"error": "Image exceeds 5 MiB"})
+		return
+	}
+	stream, openErr := file.Open()
+	if openErr != nil {
+		c.JSON(400, gin.H{"error": "Invalid image"})
+		return
+	}
+	buffer := make([]byte, 512)
+	n, _ := stream.Read(buffer)
+	stream.Close()
+	mime := http.DetectContentType(buffer[:n])
+	allowed := map[string]string{"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif"}
+	imageExt, valid := allowed[mime]
+	if !valid {
+		c.JSON(400, gin.H{"error": "Only JPEG, PNG, WebP and GIF images allowed"})
+		return
+	}
 
 	if err := os.MkdirAll("uploads", os.ModePerm); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create uploads directory"})
@@ -113,6 +148,7 @@ func UploadFile(c *gin.Context) {
 	}
 
 	ext := strings.ToLower(filepath.Ext(file.Filename))
+	ext = imageExt
 	if ext == "" || len(ext) > 6 {
 		contentType := strings.ToLower(file.Header.Get("Content-Type"))
 		switch {
