@@ -29,6 +29,7 @@ func RegisterRoutes(router *gin.Engine) {
 		{
 			auth.POST("/register", controllers.Register)
 			auth.POST("/login", controllers.Login)
+			auth.GET("/captcha", controllers.GetCaptcha)
 			auth.POST("/admin/login", controllers.AdminLogin)
 			auth.POST("/admin/login/", controllers.AdminLogin)
 

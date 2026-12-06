@@ -16,10 +16,15 @@ export interface RegisterSellerData {
 }
 
 class AuthService {
-  async login(identifier: string, pass: string): Promise<UserProfile> {
+  async getCaptcha(): Promise<{ id: string; question: string }> {
+    const response = await axiosInstance.get<{ id: string; question: string }>('/auth/captcha');
+    return response.data;
+  }
+
+  async login(identifier: string, pass: string, captchaId: string, captchaAnswer: string): Promise<UserProfile> {
     const response = await axiosInstance.post<{ token: string; user: UserProfile }>(
       '/auth/seller/login',
-      { identifier, password: pass }
+      { identifier, password: pass, captcha_id: captchaId, captcha_answer: captchaAnswer }
     );
     await storage.setItem(STORAGE_KEY_TOKEN, response.data.token);
     await storage.setItem(STORAGE_KEY_USER, JSON.stringify(response.data.user));

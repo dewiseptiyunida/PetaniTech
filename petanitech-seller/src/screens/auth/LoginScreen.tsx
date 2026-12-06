@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Dimensions,
@@ -28,6 +28,7 @@ import {
   ArrowRight,
 } from 'lucide-react-native';
 import { useAuthStore } from '@/store/useAuthStore';
+import { authService } from '@/services/authService';
 import { Input } from '@/components/forms/Input';
 import { assets } from '@/assets';
 import { colors } from '@/theme/colors';
@@ -53,6 +54,33 @@ export function LoginScreen() {
   // Form Fields - Login
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [captcha, setCaptcha] = useState<{ id: string; question: string } | null>(null);
+  const [captchaAnswer, setCaptchaAnswer] = useState('');
+  const [captchaLoading, setCaptchaLoading] = useState(false);
+  const [captchaError, setCaptchaError] = useState('');
+  const submitting = useRef(false);
+  const captchaRequest = useRef(0);
+
+  const loadCaptcha = async () => {
+    const request = ++captchaRequest.current;
+    setCaptcha(null);
+    setCaptchaAnswer('');
+    setCaptchaLoading(true);
+    setCaptchaError('');
+    try {
+      const challenge = await authService.getCaptcha();
+      if (request === captchaRequest.current) setCaptcha(challenge);
+    } catch {
+      if (request === captchaRequest.current) setCaptchaError('Gagal memuat CAPTCHA. Coba lagi.');
+    } finally {
+      if (request === captchaRequest.current) setCaptchaLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadCaptcha();
+    return () => { captchaRequest.current++; };
+  }, []);
 
   // Form Fields - Register
   const [regName, setRegName] = useState('');
@@ -63,17 +91,26 @@ export function LoginScreen() {
   const [regPassword, setRegPassword] = useState('');
 
   const handleLogin = async () => {
+    if (submitting.current) return;
     if (!identifier.trim() || !password) {
       Alert.alert('Data Belum Lengkap', 'Masukkan email atau nomor HP serta kata sandi toko Anda.');
       return;
     }
+    if (!captcha || !captchaAnswer.trim()) {
+      Alert.alert('CAPTCHA Belum Lengkap', 'Isi jawaban CAPTCHA terlebih dahulu.');
+      return;
+    }
+    submitting.current = true;
     try {
-      await login(identifier.trim(), password);
+      await login(identifier.trim(), password, captcha.id, captchaAnswer.trim());
     } catch (error) {
+      void loadCaptcha();
       Alert.alert(
         'Gagal Masuk',
         error instanceof Error ? error.message : 'Silakan periksa kembali data login Anda.'
       );
+    } finally {
+      submitting.current = false;
     }
   };
 
@@ -357,9 +394,31 @@ export function LoginScreen() {
                   />
 
                   {/* Primary CTA Button */}
+                  <View>
+                    <Text style={{ color: themeColors.primary }}>
+                      {captchaLoading ? 'Memuat CAPTCHA...' : captcha?.question || captchaError}
+                    </Text>
+                    <TouchableOpacity
+                      onPress={() => void loadCaptcha()}
+                      disabled={captchaLoading || isLoading}
+                      accessibilityRole="button"
+                      accessibilityLabel="Muat ulang CAPTCHA"
+                    >
+                      <Text style={{ color: themeColors.primary, paddingVertical: 10 }}>Muat ulang CAPTCHA</Text>
+                    </TouchableOpacity>
+                    <Input
+                      label="Jawaban CAPTCHA"
+                      placeholder="Masukkan hasil penjumlahan"
+                      value={captchaAnswer}
+                      onChangeText={setCaptchaAnswer}
+                      keyboardType="number-pad"
+                      returnKeyType="done"
+                      onSubmitEditing={() => void handleLogin()}
+                    />
+                  </View>
                   <TouchableOpacity
                     onPress={() => void handleLogin()}
-                    disabled={isLoading}
+                    disabled={isLoading || captchaLoading || !captcha || !captchaAnswer.trim()}
                     activeOpacity={0.85}
                     style={styles.ctaButtonWrapper}
                   >

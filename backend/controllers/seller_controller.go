@@ -119,8 +119,10 @@ func GetSellerMe(c *gin.Context) {
 }
 
 type SellerLoginInput struct {
-	Identifier string `json:"identifier" binding:"required"`
-	Password   string `json:"password" binding:"required"`
+	Identifier    string `json:"identifier" binding:"required"`
+	Password      string `json:"password" binding:"required"`
+	CaptchaID     string `json:"captcha_id"`
+	CaptchaAnswer string `json:"captcha_answer"`
 }
 
 func SellerLogin(c *gin.Context) {
@@ -130,6 +132,9 @@ func SellerLogin(c *gin.Context) {
 		return
 	}
 
+	if !requireCaptcha(c, input.CaptchaID, input.CaptchaAnswer) {
+		return
+	}
 	idTrim := strings.ToLower(strings.TrimSpace(input.Identifier))
 	var seller models.Seller
 	err := config.DB.Where("LOWER(email) = ? OR LOWER(phone) = ? OR LOWER(name) = ? OR id = ?", idTrim, idTrim, idTrim, idTrim).First(&seller).Error

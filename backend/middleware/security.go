@@ -41,6 +41,10 @@ func SecurityBoundary() gin.HandlerFunc {
 			}
 		}
 		if c.Request.Method == http.MethodGet {
+			if path == "/api/v1/auth/captcha" {
+				c.Next()
+				return
+			}
 			for _, prefix := range []string{"/api/v1/products", "/api/v1/seller/products", "/api/v1/posts", "/items/posts", "/api/v1/items/posts", "/api/v1/communities", "/api/v1/items/communities", "/api/v1/items/commodities"} {
 				if path == prefix || strings.HasPrefix(path, prefix+"/") {
 					c.Next()

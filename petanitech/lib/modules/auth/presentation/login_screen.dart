@@ -6,6 +6,7 @@ import 'package:petanitech_mobile/core/app_module.dart';
 import 'package:petanitech_mobile/core/app_theme.dart';
 import 'package:petanitech_mobile/core/assets.dart';
 import 'package:petanitech_mobile/modules/auth/auth_module.dart';
+import 'package:petanitech_mobile/modules/auth/data/repositories/auth_repository.dart';
 import 'package:petanitech_mobile/modules/auth/logic/blocs/auth_bloc.dart';
 import 'package:petanitech_mobile/modules/auth/logic/blocs/auth_event.dart';
 import 'package:petanitech_mobile/modules/auth/logic/blocs/auth_state.dart';
@@ -23,6 +24,38 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _captchaController = TextEditingController();
+  String? _captchaId;
+  String _captchaQuestion = '';
+  bool _captchaLoading = false;
+  bool _submitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCaptcha();
+  }
+
+  Future<void> _loadCaptcha() async {
+    setState(() {
+      _captchaLoading = true;
+      _captchaId = null;
+      _captchaController.clear();
+    });
+    try {
+      final data = await Modular.get<AuthRepository>().getCaptcha();
+      if (!mounted) return;
+      setState(() {
+        _captchaId = data['id'] as String;
+        _captchaQuestion = data['question'] as String;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _captchaQuestion = 'Gagal memuat CAPTCHA. Coba lagi.');
+    } finally {
+      if (mounted) setState(() => _captchaLoading = false);
+    }
+  }
 
   void _showLoader(BuildContext context) {
     showDialog(
@@ -71,6 +104,7 @@ class _LoginScreenState extends State<LoginScreen> {
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _captchaController.dispose();
     super.dispose();
   }
 
@@ -81,12 +115,15 @@ class _LoginScreenState extends State<LoginScreen> {
       child: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthLoading) {
+            _submitting = true;
             _showLoader(context);
           } else {
+            _submitting = false;
             _hideLoader(context);
             if (state is AuthSuccess) {
               Modular.to.navigate(AppModule.mainRoute + MainModule.homeRoute);
             } else if (state is AuthFailure) {
+              _loadCaptcha();
               debugPrint('[LOGIN] Failed: ${state.message}');
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
@@ -94,7 +131,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   content: Text(
                     tr(
                       'form_validation.login.failure',
-                      namedArgs: {"message": "Please check your account"},
+                      namedArgs: {"message": state.message},
                     ),
                   ),
                 ),
@@ -195,14 +232,53 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                           ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  _captchaLoading
+                                      ? 'Memuat CAPTCHA...'
+                                      : _captchaQuestion,
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: 'Muat ulang CAPTCHA',
+                                onPressed:
+                                    _captchaLoading || _submitting
+                                        ? null
+                                        : _loadCaptcha,
+                                icon: const Icon(Icons.refresh),
+                              ),
+                            ],
+                          ),
+                          PTTextField(
+                            icon: Icons.verified_user,
+                            controller: _captchaController,
+                            hintText: 'Jawaban CAPTCHA',
+                          ),
+                          const SizedBox(height: 14),
                           _compactButton(
                             PTButton(
                               label: tr('auth.login'),
                               onPressed: () {
+                                if (_submitting) return;
+                                if (_captchaId == null ||
+                                    _captchaController.text.trim().isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Lengkapi CAPTCHA terlebih dahulu.',
+                                      ),
+                                    ),
+                                  );
+                                  return;
+                                }
                                 Modular.get<AuthBloc>().add(
                                   AuthLogin(
                                     _emailController.text,
                                     _passwordController.text,
+                                    _captchaId!,
+                                    _captchaController.text.trim(),
                                   ),
                                 );
                               },

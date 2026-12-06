@@ -9,10 +9,13 @@ class AuthLogin extends AuthEvent {
   final String email;
   final String password;
 
-  AuthLogin(this.email, this.password);
+  final String captchaId;
+  final String captchaAnswer;
+
+  AuthLogin(this.email, this.password, this.captchaId, this.captchaAnswer);
 
   @override
-  List<Object?> get props => [email, password];
+  List<Object?> get props => [email, password, captchaId, captchaAnswer];
 }
 
 class AuthRegister extends AuthEvent {
