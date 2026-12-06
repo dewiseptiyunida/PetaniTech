@@ -23,7 +23,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       event.email,
       event.password,
       event.captchaId,
-      event.captchaAnswer,
     );
 
     result.fold((failure) => emit(AuthFailure(failure)), (user) {

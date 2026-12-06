@@ -122,7 +122,6 @@ type SellerLoginInput struct {
 	Identifier    string `json:"identifier" binding:"required"`
 	Password      string `json:"password" binding:"required"`
 	CaptchaID     string `json:"captcha_id"`
-	CaptchaAnswer string `json:"captcha_answer"`
 }
 
 func SellerLogin(c *gin.Context) {
@@ -132,7 +131,7 @@ func SellerLogin(c *gin.Context) {
 		return
 	}
 
-	if !requireCaptcha(c, input.CaptchaID, input.CaptchaAnswer) {
+	if !requireCaptcha(c, input.CaptchaID) {
 		return
 	}
 	idTrim := strings.ToLower(strings.TrimSpace(input.Identifier))

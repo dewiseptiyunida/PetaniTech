@@ -24,7 +24,6 @@ type LoginInput struct {
 	Email         string `json:"email" binding:"required,email"`
 	Password      string `json:"password" binding:"required"`
 	CaptchaID     string `json:"captcha_id"`
-	CaptchaAnswer string `json:"captcha_answer"`
 }
 
 func Register(c *gin.Context) {
@@ -98,7 +97,7 @@ func Login(c *gin.Context) {
 		return
 	}
 
-	if !requireCaptcha(c, input.CaptchaID, input.CaptchaAnswer) {
+	if !requireCaptcha(c, input.CaptchaID) {
 		return
 	}
 	user, err := authenticateUser(input.Email, input.Password)

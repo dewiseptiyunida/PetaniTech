@@ -52,7 +52,7 @@ func TestGoogleVerification(t *testing.T) {
 			if w.Code != tc.want {
 				t.Fatalf("status %d: %s", w.Code, w.Body.String())
 			}
-			if got := verifyCaptcha(tc.name, ""); got != (tc.want == 200) {
+			if got := verifyCaptcha(tc.name); got != (tc.want == 200) {
 				t.Fatalf("verified=%v", got)
 			}
 		})
@@ -75,15 +75,15 @@ func TestVerifiedCaptchaSession(t *testing.T) {
 			captchaStore.items[tc.name] = captchaChallenge{expires: tc.expires, verified: tc.verified}
 			captchaStore.Unlock()
 			defer func() { captchaStore.Lock(); delete(captchaStore.items, tc.name); captchaStore.Unlock() }()
-			if got := verifyCaptcha(tc.name, ""); got != tc.want {
+			if got := verifyCaptcha(tc.name); got != tc.want {
 				t.Fatalf("got %v, want %v", got, tc.want)
 			}
-			if verifyCaptcha(tc.name, "") {
+			if verifyCaptcha(tc.name) {
 				t.Fatal("replay accepted")
 			}
 		})
 	}
-	if verifyCaptcha("missing", "") {
+	if verifyCaptcha("missing") {
 		t.Fatal("missing session accepted")
 	}
 }

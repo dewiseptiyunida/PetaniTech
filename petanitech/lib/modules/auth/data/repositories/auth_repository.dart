@@ -18,7 +18,6 @@ class AuthRepository extends BaseRepository {
     String email,
     String password,
     String captchaId,
-    String captchaAnswer,
   ) async {
     final url = '$appUrl/auth/login';
     try {
@@ -29,7 +28,6 @@ class AuthRepository extends BaseRepository {
           'email': email,
           'password': password,
           'captcha_id': captchaId,
-          'captcha_answer': captchaAnswer,
         }),
         cancelToken: cancelToken,
       );

@@ -134,7 +134,7 @@ func CompleteCaptcha(c *gin.Context) {
 	c.String(200, "Verifikasi berhasil. Kembali ke aplikasi, lalu tekan tombol Masuk.")
 }
 
-func verifyCaptcha(id, _ string) bool {
+func verifyCaptcha(id string) bool {
 	captchaStore.Lock()
 	defer captchaStore.Unlock()
 	item, ok := captchaStore.items[id]
@@ -145,8 +145,8 @@ func verifyCaptcha(id, _ string) bool {
 	return true
 }
 
-func requireCaptcha(c *gin.Context, id, answer string) bool {
-	if !verifyCaptcha(id, answer) {
+func requireCaptcha(c *gin.Context, id string) bool {
+	if !verifyCaptcha(id) {
 		message := "Selesaikan Google reCAPTCHA terlebih dahulu atau muat ulang jika kedaluwarsa."
 		c.JSON(400, gin.H{"error": message, "message": message})
 		return false

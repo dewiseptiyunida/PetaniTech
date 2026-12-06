@@ -21,10 +21,10 @@ class AuthService {
     return { ...response.data, url: new URL(response.data.url, axiosInstance.defaults.baseURL).toString() };
   }
 
-  async login(identifier: string, pass: string, captchaId: string, captchaAnswer: string): Promise<UserProfile> {
+  async login(identifier: string, pass: string, captchaId: string): Promise<UserProfile> {
     const response = await axiosInstance.post<{ token: string; user: UserProfile }>(
       '/auth/seller/login',
-      { identifier, password: pass, captcha_id: captchaId, captcha_answer: captchaAnswer }
+      { identifier, password: pass, captcha_id: captchaId }
     );
     await storage.setItem(STORAGE_KEY_TOKEN, response.data.token);
     await storage.setItem(STORAGE_KEY_USER, JSON.stringify(response.data.user));

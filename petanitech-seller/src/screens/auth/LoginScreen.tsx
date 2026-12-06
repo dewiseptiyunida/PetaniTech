@@ -101,7 +101,7 @@ export function LoginScreen() {
     }
     submitting.current = true;
     try {
-      await login(identifier.trim(), password, captcha.id, '');
+      await login(identifier.trim(), password, captcha.id);
     } catch (error) {
       void loadCaptcha();
       Alert.alert(
