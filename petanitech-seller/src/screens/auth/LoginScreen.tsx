@@ -54,8 +54,8 @@ export function LoginScreen() {
   // Form Fields - Login
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const [captcha, setCaptcha] = useState<{ id: string; question: string } | null>(null);
-  const [captchaAnswer, setCaptchaAnswer] = useState('');
+  const [captcha, setCaptcha] = useState<{ id: string; question: string; tiles: { id: string; image: string }[] } | null>(null);
+  const [captchaSelected, setCaptchaSelected] = useState<string[]>([]);
   const [captchaLoading, setCaptchaLoading] = useState(false);
   const [captchaError, setCaptchaError] = useState('');
   const submitting = useRef(false);
@@ -64,7 +64,7 @@ export function LoginScreen() {
   const loadCaptcha = async () => {
     const request = ++captchaRequest.current;
     setCaptcha(null);
-    setCaptchaAnswer('');
+    setCaptchaSelected([]);
     setCaptchaLoading(true);
     setCaptchaError('');
     try {
@@ -96,13 +96,13 @@ export function LoginScreen() {
       Alert.alert('Data Belum Lengkap', 'Masukkan email atau nomor HP serta kata sandi toko Anda.');
       return;
     }
-    if (!captcha || !captchaAnswer.trim()) {
-      Alert.alert('CAPTCHA Belum Lengkap', 'Isi jawaban CAPTCHA terlebih dahulu.');
+    if (!captcha || !captchaSelected.length) {
+      Alert.alert('CAPTCHA Belum Lengkap', 'Pilih gambar sesuai instruksi terlebih dahulu.');
       return;
     }
     submitting.current = true;
     try {
-      await login(identifier.trim(), password, captcha.id, captchaAnswer.trim());
+      await login(identifier.trim(), password, captcha.id, [...captchaSelected].sort().join(','));
     } catch (error) {
       void loadCaptcha();
       Alert.alert(
@@ -406,19 +406,34 @@ export function LoginScreen() {
                     >
                       <Text style={{ color: themeColors.primary, paddingVertical: 10 }}>Muat ulang CAPTCHA</Text>
                     </TouchableOpacity>
-                    <Input
-                      label="Jawaban CAPTCHA"
-                      placeholder="Masukkan hasil penjumlahan"
-                      value={captchaAnswer}
-                      onChangeText={setCaptchaAnswer}
-                      keyboardType="number-pad"
-                      returnKeyType="done"
-                      onSubmitEditing={() => void handleLogin()}
-                    />
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                      {captcha?.tiles.map((tile, index) => {
+                        const selected = captchaSelected.includes(tile.id);
+                        return (
+                          <TouchableOpacity
+                            key={tile.id}
+                            disabled={isLoading}
+                            accessibilityRole="checkbox"
+                            accessibilityState={{ checked: selected }}
+                            accessibilityLabel={`Gambar CAPTCHA ${index + 1}`}
+                            onPress={() => setCaptchaSelected(current => selected
+                              ? current.filter(id => id !== tile.id) : [...current, tile.id])}
+                            style={{ width: '31%', aspectRatio: 1, borderWidth: selected ? 4 : 1,
+                              borderColor: selected ? themeColors.primary : '#CBD5CB', overflow: 'hidden' }}
+                          >
+                            <Image source={{ uri: tile.image }} style={{ width: '100%', height: '100%' }} />
+                            {selected && <View style={{ position: 'absolute', top: 2, right: 2,
+                              backgroundColor: themeColors.primary, borderRadius: 12 }}>
+                              <CheckCircle2 size={20} color="#FFFFFF" />
+                            </View>}
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
                   </View>
                   <TouchableOpacity
                     onPress={() => void handleLogin()}
-                    disabled={isLoading || captchaLoading || !captcha || !captchaAnswer.trim()}
+                    disabled={isLoading || captchaLoading || !captcha || !captchaSelected.length}
                     activeOpacity={0.85}
                     style={styles.ctaButtonWrapper}
                   >
