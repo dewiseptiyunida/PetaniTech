@@ -9,26 +9,13 @@ import 'package:petanitech_mobile/utils/client/api_client.dart';
 class AuthRepository extends BaseRepository {
   AuthRepository({super.dio});
 
-  Future<Map<String, dynamic>> getCaptcha() async {
-    final response = await dio.get('$appUrl/auth/captcha');
-    return Map<String, dynamic>.from(response.data as Map);
-  }
-
-  Future<Either<String, AuthModel>> login(
-    String email,
-    String password,
-    String captchaId,
-  ) async {
+  Future<Either<String, AuthModel>> login(String email, String password) async {
     final url = '$appUrl/auth/login';
     try {
       final response = await dio.post(
         url,
         options: Options(headers: {'Content-Type': 'application/json'}),
-        data: jsonEncode({
-          'email': email,
-          'password': password,
-          'captcha_id': captchaId,
-        }),
+        data: jsonEncode({'email': email, 'password': password}),
         cancelToken: cancelToken,
       );
       if (response.statusCode == 200) {

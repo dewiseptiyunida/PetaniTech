@@ -22,7 +22,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     final Either<String, AuthModel> result = await authRepository.login(
       event.email,
       event.password,
-      event.captchaId,
     );
 
     result.fold((failure) => emit(AuthFailure(failure)), (user) {

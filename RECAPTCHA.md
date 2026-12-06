@@ -1,31 +1,27 @@
-# Google reCAPTCHA v2
+# Google reCAPTCHA v2 — login admin
 
-Login PetaniTech dan seller memakai Google reCAPTCHA v2 melalui halaman browser yang disajikan backend. Setelah verifikasi, kembali ke aplikasi dan tekan Masuk. Google menentukan apakah tantangan gambar diperlukan.
+CAPTCHA hanya dipakai pada login admin. Login buyer PetaniTech dan seller mobile tidak memerlukan CAPTCHA.
 
-## Konfigurasi
-
-1. Buka https://www.google.com/recaptcha/admin/create dan masuk dengan akun Google.
-2. Daftarkan situs dengan jenis **reCAPTCHA v2**, **Checkbox “I'm not a robot”**.
-3. Tambahkan domain halaman backend tempat CAPTCHA dibuka, tanpa protokol, port, atau path. Untuk pengembangan di komputer yang sama, tambahkan `localhost`. Untuk perangkat fisik, gunakan domain HTTPS yang bisa dijangkau perangkat dan daftarkan domain itu.
-4. Isi environment backend (atau `.env` yang dimuat backend):
+1. Buka https://www.google.com/recaptcha/admin/create.
+2. Pilih **reCAPTCHA v2 → Checkbox “I'm not a robot”**.
+3. Daftarkan domain **panel admin**, tanpa protokol, port, atau path. Untuk pengembangan lokal, tambahkan `localhost`.
+4. Isi `admin-panel/.env.local`:
 
    ```dotenv
-   RECAPTCHA_SITE_KEY=site_key_dari_google
-   RECAPTCHA_SECRET_KEY=secret_key_dari_google
-   RECAPTCHA_ALLOWED_HOSTNAMES=localhost,api.domainkamu.com
+   NEXT_PUBLIC_RECAPTCHA_SITE_KEY=site_key_dari_google
    ```
 
-   Isi hostname yang benar-benar dipakai saja. Secret key hanya di backend; jangan masukkan ke aplikasi atau Git.
-5. Jalankan `flutter pub get` di folder `petanitech`, lalu restart backend dan aplikasi.
-6. Buka login, tekan **Buka Google reCAPTCHA**, selesaikan checkbox/tantangan Google, lalu tekan **Selesaikan verifikasi**. Setelah berhasil, kembali ke aplikasi dan tekan **Masuk**.
+5. Isi environment backend atau `backend/.env`:
 
-Alamat API aplikasi harus memakai host yang juga bisa diakses browser perangkat. Alias emulator `10.0.2.2` bukan domain situs publik; gunakan domain pengembangan yang terdaftar bila Google menolak host tersebut. Browser dan backend memerlukan akses internet ke Google.
+   ```dotenv
+   RECAPTCHA_SECRET_KEY=secret_key_dari_google
+   RECAPTCHA_ALLOWED_HOSTNAMES=localhost
+   ```
 
-## Perilaku
+   Untuk deployment, isi hostname panel admin yang terdaftar di Google. Beberapa hostname dipisahkan koma. Secret key hanya disimpan di backend, jangan masukkan ke Git.
+6. Restart backend dan panel admin. Untuk produksi, build ulang panel admin setelah mengubah site key.
+7. Buka halaman login admin, selesaikan checkbox/tantangan Google, lalu tekan Masuk.
 
-- Backend mengirim token ke `https://www.google.com/recaptcha/api/siteverify` dan memeriksa `success` serta hostname.
-- Aplikasi tidak menerima secret key atau kunci jawaban.
-- Sesi verifikasi berlaku 5 menit dan hanya bisa dipakai untuk satu percobaan login.
-- Setelah login gagal, muat dan selesaikan CAPTCHA baru.
-- Tanpa key, endpoint CAPTCHA mengembalikan HTTP 503; login tidak melewati CAPTCHA.
-- Sesi disimpan di memori satu proses backend. Restart menghapus sesi; deployment multi-instance memerlukan penyimpanan sesi bersama.
+Widget Google muncul langsung di form login admin. Backend memvalidasi `recaptcha_token` ke `https://www.google.com/recaptcha/api/siteverify`, termasuk `success` dan hostname. Setelah percobaan login, widget direset; token kedaluwarsa harus diperbarui. Google menentukan apakah tantangan gambar diperlukan.
+
+Tanpa konfigurasi, login admin ditolak. Buyer dan seller tetap bisa login tanpa key reCAPTCHA. Endpoint sesi CAPTCHA dan halaman browser terpisah sebelumnya sudah dihapus.

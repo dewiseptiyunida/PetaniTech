@@ -9,7 +9,7 @@ interface AuthState {
   initError: string | null;
   isLoading: boolean;
   error: string | null;
-  login: (identifier: string, pass: string, captchaId: string) => Promise<void>;
+  login: (identifier: string, pass: string) => Promise<void>;
   register: (data: RegisterSellerData) => Promise<void>;
   logout: () => Promise<void>;
   resetSession: () => void;
@@ -57,10 +57,10 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
-  login: async (identifier, pass, captchaId) => {
+  login: async (identifier, pass) => {
     set({ isLoading: true, error: null });
     try {
-      const user = await authService.login(identifier, pass, captchaId);
+      const user = await authService.login(identifier, pass);
       set({ user, isAuthenticated: true, isLoading: false, error: null });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Gagal login';

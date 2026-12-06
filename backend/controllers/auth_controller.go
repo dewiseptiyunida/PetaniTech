@@ -21,9 +21,8 @@ type RegisterInput struct {
 }
 
 type LoginInput struct {
-	Email         string `json:"email" binding:"required,email"`
-	Password      string `json:"password" binding:"required"`
-	CaptchaID     string `json:"captcha_id"`
+	Email    string `json:"email" binding:"required,email"`
+	Password string `json:"password" binding:"required"`
 }
 
 func Register(c *gin.Context) {
@@ -97,9 +96,6 @@ func Login(c *gin.Context) {
 		return
 	}
 
-	if !requireCaptcha(c, input.CaptchaID) {
-		return
-	}
 	user, err := authenticateUser(input.Email, input.Password)
 	if err != nil {
 		if errors.Is(err, errUserSuspended) {
@@ -123,12 +119,18 @@ func Login(c *gin.Context) {
 }
 
 func AdminLogin(c *gin.Context) {
-	var input LoginInput
+	var input struct {
+		LoginInput
+		RecaptchaToken string `json:"recaptcha_token"`
+	}
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
+	if !requireAdminCaptcha(c, input.RecaptchaToken) {
+		return
+	}
 	user, err := authenticateUser(input.Email, input.Password)
 	if err != nil {
 		if errors.Is(err, errUserSuspended) {

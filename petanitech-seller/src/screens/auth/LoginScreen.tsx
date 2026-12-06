@@ -1,10 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Alert,
   Dimensions,
   Image,
   KeyboardAvoidingView,
-  Linking,
   Platform,
   ScrollView,
   StyleSheet,
@@ -29,7 +28,6 @@ import {
   ArrowRight,
 } from 'lucide-react-native';
 import { useAuthStore } from '@/store/useAuthStore';
-import { authService } from '@/services/authService';
 import { Input } from '@/components/forms/Input';
 import { assets } from '@/assets';
 import { colors } from '@/theme/colors';
@@ -55,31 +53,7 @@ export function LoginScreen() {
   // Form Fields - Login
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const [captcha, setCaptcha] = useState<{ id: string; question: string; url: string } | null>(null);
-  const [captchaLoading, setCaptchaLoading] = useState(false);
-  const [captchaError, setCaptchaError] = useState('');
   const submitting = useRef(false);
-  const captchaRequest = useRef(0);
-
-  const loadCaptcha = async () => {
-    const request = ++captchaRequest.current;
-    setCaptcha(null);
-    setCaptchaLoading(true);
-    setCaptchaError('');
-    try {
-      const challenge = await authService.getCaptcha();
-      if (request === captchaRequest.current) setCaptcha(challenge);
-    } catch {
-      if (request === captchaRequest.current) setCaptchaError('Gagal memuat CAPTCHA. Coba lagi.');
-    } finally {
-      if (request === captchaRequest.current) setCaptchaLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    void loadCaptcha();
-    return () => { captchaRequest.current++; };
-  }, []);
 
   // Form Fields - Register
   const [regName, setRegName] = useState('');
@@ -95,15 +69,10 @@ export function LoginScreen() {
       Alert.alert('Data Belum Lengkap', 'Masukkan email atau nomor HP serta kata sandi toko Anda.');
       return;
     }
-    if (!captcha) {
-      Alert.alert('CAPTCHA Belum Lengkap', 'Muat Google reCAPTCHA terlebih dahulu.');
-      return;
-    }
     submitting.current = true;
     try {
-      await login(identifier.trim(), password, captcha.id);
+      await login(identifier.trim(), password);
     } catch (error) {
-      void loadCaptcha();
       Alert.alert(
         'Gagal Masuk',
         error instanceof Error ? error.message : 'Silakan periksa kembali data login Anda.'
@@ -393,33 +362,9 @@ export function LoginScreen() {
                   />
 
                   {/* Primary CTA Button */}
-                  <View>
-                    <Text style={{ color: themeColors.primary }}>
-                      {captchaLoading ? 'Memuat CAPTCHA...' : captcha?.question || captchaError}
-                    </Text>
-                    <TouchableOpacity
-                      onPress={() => void loadCaptcha()}
-                      disabled={captchaLoading || isLoading}
-                      accessibilityRole="button"
-                      accessibilityLabel="Muat ulang CAPTCHA"
-                    >
-                      <Text style={{ color: themeColors.primary, paddingVertical: 10 }}>Muat ulang CAPTCHA</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      disabled={!captcha || isLoading}
-                      accessibilityRole="button"
-                      onPress={() => {
-                        if (captcha) void Linking.openURL(captcha.url).catch(() =>
-                          Alert.alert('Gagal Membuka Browser', 'Coba buka Google reCAPTCHA lagi.'));
-                      }}
-                    >
-                      <Text style={{ color: themeColors.primary, paddingVertical: 12 }}>Buka Google reCAPTCHA</Text>
-                    </TouchableOpacity>
-                    <Text style={{ color: themeColors.primary }}>Selesaikan verifikasi di browser, lalu kembali dan tekan Masuk.</Text>
-                  </View>
                   <TouchableOpacity
                     onPress={() => void handleLogin()}
-                    disabled={isLoading || captchaLoading || !captcha}
+                    disabled={isLoading}
                     activeOpacity={0.85}
                     style={styles.ctaButtonWrapper}
                   >

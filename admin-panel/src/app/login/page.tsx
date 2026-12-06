@@ -1,10 +1,26 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import Script from 'next/script';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import api from '@/lib/api';
+
+declare global {
+  interface Window {
+    grecaptcha?: {
+      ready: (callback: () => void) => void;
+      render: (element: HTMLElement, options: {
+        sitekey: string;
+        callback: (token: string) => void;
+        'expired-callback': () => void;
+        'error-callback': () => void;
+      }) => number;
+      reset: (id: number) => void;
+    };
+  }
+}
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -12,11 +28,34 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState('');
+  const captchaContainer = useRef<HTMLDivElement>(null);
+  const captchaWidget = useRef<number | null>(null);
+  const submitting = useRef(false);
+  const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || '';
+
+  const renderCaptcha = () => {
+    window.grecaptcha?.ready(() => {
+      if (!captchaContainer.current || captchaWidget.current !== null || !siteKey) return;
+      captchaWidget.current = window.grecaptcha!.render(captchaContainer.current, {
+        sitekey: siteKey,
+        callback: setCaptchaToken,
+        'expired-callback': () => setCaptchaToken(''),
+        'error-callback': () => {
+          setCaptchaToken('');
+          setErrorMsg('Google reCAPTCHA gagal dimuat. Muat ulang halaman.');
+        },
+      });
+    });
+  };
 
   const router = useRouter();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting.current) return;
+    if (!captchaToken) { setErrorMsg('Selesaikan Google reCAPTCHA terlebih dahulu.'); return; }
+    submitting.current = true;
     setErrorMsg('');
     setIsLoading(true);
 
@@ -24,6 +63,7 @@ export default function LoginPage() {
       const response = await api.post('/auth/admin/login', {
         email,
         password,
+        recaptcha_token: captchaToken,
       });
 
       const token = response.data?.token;
@@ -46,12 +86,21 @@ export default function LoginPage() {
         );
       }
     } finally {
+      submitting.current = false;
+      setCaptchaToken('');
+      if (captchaWidget.current !== null) window.grecaptcha?.reset(captchaWidget.current);
       setIsLoading(false);
     }
   };
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center p-6 sm:p-10 bg-[#EDF2EE]">
+      {siteKey && <Script
+        src="https://www.google.com/recaptcha/api.js?render=explicit"
+        strategy="afterInteractive"
+        onReady={renderCaptcha}
+        onError={() => setErrorMsg('Google reCAPTCHA gagal dimuat. Periksa koneksi lalu muat ulang halaman.')}
+      />}
       {/* Split-Panel Login Card (Matching Reference Layout with PetaniTech Soft Botanical Theme) */}
       <div className="relative w-full max-w-[960px] bg-white rounded-[32px] p-4 sm:p-5 shadow-[0_22px_60px_rgba(31,53,39,0.08)] border border-[#E3ECE6] grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 overflow-hidden">
         {/* Subtle soft sage accent glow on top-right corner */}
@@ -204,10 +253,17 @@ export default function LoginPage() {
               </div>
 
               {/* Login Button */}
+              <div className="overflow-x-auto">
+                {siteKey ? <div ref={captchaContainer} /> : (
+                  <p role="alert" className="text-xs text-[#9E4747]">
+                    Google reCAPTCHA belum dikonfigurasi. Isi NEXT_PUBLIC_RECAPTCHA_SITE_KEY.
+                  </p>
+                )}
+              </div>
               <div className="pt-2">
                 <button
                   type="submit"
-                  disabled={isLoading}
+                  disabled={isLoading || !captchaToken}
                   className={`w-full py-3.5 px-4 rounded-xl font-semibold text-sm transition-colors ${isLoading
                       ? 'bg-[#94B89F] text-white cursor-not-allowed'
                       : 'bg-[#5A8C69] hover:bg-[#4B7A59] text-white'
