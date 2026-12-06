@@ -1,80 +1,89 @@
 package controllers
 
 import (
-	"encoding/json"
 	"github.com/gin-gonic/gin"
+	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
 )
 
-func TestVerifyCaptcha(t *testing.T) {
+type captchaTransport func(*http.Request) (*http.Response, error)
+
+func (f captchaTransport) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestGoogleVerification(t *testing.T) {
+	t.Setenv("RECAPTCHA_SECRET_KEY", "test-secret")
+	t.Setenv("RECAPTCHA_ALLOWED_HOSTNAMES", "localhost")
+	old := recaptchaClient
+	defer func() { recaptchaClient = old }()
 	for _, tc := range []struct {
-		name    string
-		answer  string
-		expires time.Time
-		want    bool
+		name, body string
+		want       int
 	}{
-		{"correct", " 12 ", time.Now().Add(time.Minute), true},
-		{"wrong", "13", time.Now().Add(time.Minute), false},
-		{"expired", "12", time.Now().Add(-time.Minute), false},
+		{"accepted", `{"success":true,"hostname":"localhost"}`, 200},
+		{"rejected", `{"success":false}`, 400},
+		{"wrong-host", `{"success":true,"hostname":"other.example"}`, 400},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			recaptchaClient = &http.Client{Transport: captchaTransport(func(r *http.Request) (*http.Response, error) {
+				if r.URL.String() != "https://www.google.com/recaptcha/api/siteverify" {
+					t.Fatal("wrong verification endpoint")
+				}
+				if err := r.ParseForm(); err != nil {
+					t.Fatal(err)
+				}
+				if r.Form.Get("secret") != "test-secret" || r.Form.Get("response") != "google-token" {
+					t.Fatal("missing Google credentials/token")
+				}
+				response := httptest.NewRecorder()
+				response.WriteString(tc.body)
+				return response.Result(), nil
+			})}
 			captchaStore.Lock()
-			captchaStore.items[tc.name] = captchaChallenge{"12", tc.expires}
+			captchaStore.items[tc.name] = captchaChallenge{expires: time.Now().Add(time.Minute)}
 			captchaStore.Unlock()
-			if got := verifyCaptcha(tc.name, tc.answer); got != tc.want {
-				t.Fatalf("verifyCaptcha = %v, want %v", got, tc.want)
+			w := httptest.NewRecorder()
+			c, _ := gin.CreateTestContext(w)
+			c.Request = httptest.NewRequest("POST", "/api/v1/auth/captcha/verify", strings.NewReader("id="+tc.name+"&g-recaptcha-response=google-token"))
+			c.Request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+			CompleteCaptcha(c)
+			if w.Code != tc.want {
+				t.Fatalf("status %d: %s", w.Code, w.Body.String())
 			}
-			if verifyCaptcha(tc.name, "12") {
-				t.Fatal("CAPTCHA must be consumed after every attempt")
+			if got := verifyCaptcha(tc.name, ""); got != (tc.want == 200) {
+				t.Fatalf("verified=%v", got)
 			}
 		})
 	}
-	if verifyCaptcha("missing", "12") {
-		t.Fatal("unknown CAPTCHA accepted")
-	}
 }
 
-func TestImageCaptchaChallenge(t *testing.T) {
-	w := httptest.NewRecorder()
-	c, _ := gin.CreateTestContext(w)
-	GetCaptcha(c)
-	var response struct {
-		ID       string `json:"id"`
-		Question string `json:"question"`
-		Tiles    []struct {
-			ID    string `json:"id"`
-			Image string `json:"image"`
-		} `json:"tiles"`
+func TestVerifiedCaptchaSession(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		verified bool
+		expires  time.Time
+		want     bool
+	}{
+		{"verified", true, time.Now().Add(time.Minute), true},
+		{"pending", false, time.Now().Add(time.Minute), false},
+		{"expired", true, time.Now().Add(-time.Minute), false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			captchaStore.Lock()
+			captchaStore.items[tc.name] = captchaChallenge{expires: tc.expires, verified: tc.verified}
+			captchaStore.Unlock()
+			defer func() { captchaStore.Lock(); delete(captchaStore.items, tc.name); captchaStore.Unlock() }()
+			if got := verifyCaptcha(tc.name, ""); got != tc.want {
+				t.Fatalf("got %v, want %v", got, tc.want)
+			}
+			if verifyCaptcha(tc.name, "") {
+				t.Fatal("replay accepted")
+			}
+		})
 	}
-	if err := json.Unmarshal(w.Body.Bytes(), &response); err != nil {
-		t.Fatal(err)
-	}
-	if w.Code != 200 || len(response.Tiles) != 9 || response.Question == "" {
-		t.Fatalf("invalid challenge: %s", w.Body.String())
-	}
-	captchaStore.Lock()
-	answer := captchaStore.items[response.ID].answer
-	captchaStore.Unlock()
-	count := len(strings.Split(answer, ","))
-	if count < 1 || count > 8 {
-		t.Fatalf("invalid matching count: %d", count)
-	}
-	for _, tile := range response.Tiles {
-		if tile.ID == "" || !strings.HasPrefix(tile.Image, "data:image/png;base64,") {
-			t.Fatal("invalid tile")
-		}
-	}
-	parts := strings.Split(answer, ",")
-	for i, j := 0, len(parts)-1; i < j; i, j = i+1, j-1 {
-		parts[i], parts[j] = parts[j], parts[i]
-	}
-	if !verifyCaptcha(response.ID, strings.Join(parts, ",")) {
-		t.Fatal("correct selection rejected")
-	}
-	if verifyCaptcha(response.ID, answer) {
-		t.Fatal("replayed selection accepted")
+	if verifyCaptcha("missing", "") {
+		t.Fatal("missing session accepted")
 	}
 }

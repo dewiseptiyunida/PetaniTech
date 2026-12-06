@@ -1,150 +1,154 @@
 package controllers
 
 import (
-	"bytes"
 	"crypto/rand"
-	"encoding/base64"
 	"encoding/hex"
-	"image"
-	"image/color"
-	"image/png"
-	"math/big"
+	"encoding/json"
+	"github.com/gin-gonic/gin"
+	"html/template"
 	"net/http"
-	"sort"
+	"net/url"
+	"os"
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/gin-gonic/gin"
 )
 
 type captchaChallenge struct {
-	answer  string
-	expires time.Time
+	expires  time.Time
+	verified bool
+	checking bool
 }
 
 var captchaStore = struct {
 	sync.Mutex
 	items map[string]captchaChallenge
 }{items: make(map[string]captchaChallenge)}
+var recaptchaClient = &http.Client{Timeout: 10 * time.Second}
 
 func GetCaptcha(c *gin.Context) {
-	idBytes := make([]byte, 24)
-	a, errA := rand.Int(rand.Reader, big.NewInt(3))
-	_, errID := rand.Read(idBytes)
-	if errA != nil || errID != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal membuat CAPTCHA"})
+	if os.Getenv("RECAPTCHA_SITE_KEY") == "" || os.Getenv("RECAPTCHA_SECRET_KEY") == "" {
+		c.JSON(503, gin.H{"error": "Google reCAPTCHA belum dikonfigurasi"})
 		return
 	}
-	id := hex.EncodeToString(idBytes)
-	target := int(a.Int64())
-	labels := []string{"apel", "jeruk", "semangka"}
-	tiles := make([]gin.H, 9)
-	answers := []string{}
-	// Guarantee at least one matching tile and one distractor.
-	forced, err := rand.Int(rand.Reader, big.NewInt(9))
-	if err != nil {
-		c.JSON(500, gin.H{"error": "Gagal membuat CAPTCHA"})
+	raw := make([]byte, 24)
+	if _, err := rand.Read(raw); err != nil {
+		c.JSON(500, gin.H{"error": "Gagal membuat sesi CAPTCHA"})
 		return
 	}
-	for i := range tiles {
-		kind, err := rand.Int(rand.Reader, big.NewInt(3))
-		if err != nil {
-			c.JSON(500, gin.H{"error": "Gagal membuat CAPTCHA"})
-			return
-		}
-		k := int(kind.Int64())
-		if i == int(forced.Int64()) {
-			k = target
-		}
-		if i == (int(forced.Int64())+1)%9 {
-			k = (target + 1) % 3
-		}
-		tileBytes := make([]byte, 12)
-		if _, err := rand.Read(tileBytes); err != nil {
-			c.JSON(500, gin.H{"error": "Gagal membuat CAPTCHA"})
-			return
-		}
-		tileID := hex.EncodeToString(tileBytes)
-		tiles[i] = gin.H{"id": tileID, "image": fruitImage(k, i)}
-		if k == target {
-			answers = append(answers, tileID)
-		}
-	}
-	sort.Strings(answers)
+	id := hex.EncodeToString(raw)
 	now := time.Now()
 	captchaStore.Lock()
-	for key, challenge := range captchaStore.items {
-		if !now.Before(challenge.expires) {
+	for key, item := range captchaStore.items {
+		if !now.Before(item.expires) {
 			delete(captchaStore.items, key)
 		}
 	}
 	if len(captchaStore.items) >= 10000 {
 		captchaStore.Unlock()
-		c.JSON(http.StatusTooManyRequests, gin.H{"error": "Silakan coba CAPTCHA lagi nanti"})
+		c.JSON(429, gin.H{"error": "Silakan coba lagi nanti"})
 		return
 	}
-	captchaStore.items[id] = captchaChallenge{strings.Join(answers, ","), now.Add(5 * time.Minute)}
+	captchaStore.items[id] = captchaChallenge{expires: now.Add(5 * time.Minute)}
 	captchaStore.Unlock()
 	c.Header("Cache-Control", "no-store")
-	c.JSON(http.StatusOK, gin.H{"id": id, "question": "Pilih semua gambar " + labels[target], "tiles": tiles})
+	c.JSON(200, gin.H{"id": id, "question": "Verifikasi Google reCAPTCHA", "url": "/api/v1/auth/captcha/verify?id=" + id})
 }
 
-// Render local illustrations, without external image services or category metadata.
-func fruitImage(kind, variation int) string {
-	img := image.NewRGBA(image.Rect(0, 0, 120, 120))
-	cx, cy := 57+variation%7, 62+variation%5
-	for y := 0; y < 120; y++ {
-		for x := 0; x < 120; x++ {
-			pixel := color.RGBA{238, 243, 230, 255}
-			dx, dy := x-cx, y-cy
-			if dx*dx+dy*dy < 36*36 {
-				switch kind {
-				case 0:
-					pixel = color.RGBA{205, 48, 52, 255}
-				case 1:
-					pixel = color.RGBA{244, 151, 30, 255}
-				case 2:
-					pixel = color.RGBA{49, 133, 67, 255}
-					if (x+variation)%17 < 5 {
-						pixel = color.RGBA{24, 88, 47, 255}
-					}
-				}
-				if kind == 1 && (x*13+y*7)%29 == 0 {
-					pixel = color.RGBA{222, 123, 17, 255}
-				}
-			}
-			if kind != 2 && x >= cx-2 && x <= cx+2 && y > cy-47 && y < cy-30 {
-				pixel = color.RGBA{100, 66, 35, 255}
-			}
-			if kind != 2 && (dx-12)*(dx-12)*3+(dy+39)*(dy+39)*10 < 280 {
-				pixel = color.RGBA{48, 132, 60, 255}
-			}
-			img.SetRGBA(x, y, pixel)
+var captchaPage = template.Must(template.New("captcha").Parse(`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Verifikasi PetaniTech</title><script src="https://www.google.com/recaptcha/api.js" async defer></script></head><body style="font-family:sans-serif;background:#edf5ef;padding:24px"><h2>Verifikasi PetaniTech</h2><p>Selesaikan verifikasi, lalu kembali ke aplikasi untuk masuk.</p><form method="post"><input type="hidden" name="id" value="{{.ID}}"><div class="g-recaptcha" data-sitekey="{{.SiteKey}}"></div><p><button type="submit" style="padding:12px">Selesaikan verifikasi</button></p></form></body></html>`))
+
+func CaptchaPage(c *gin.Context) {
+	id := c.Query("id")
+	captchaStore.Lock()
+	item, ok := captchaStore.items[id]
+	captchaStore.Unlock()
+	if !ok || !time.Now().Before(item.expires) {
+		c.String(400, "Sesi CAPTCHA kedaluwarsa. Muat ulang dari aplikasi.")
+		return
+	}
+	c.Header("Cache-Control", "no-store")
+	c.Header("Content-Type", "text/html; charset=utf-8")
+	_ = captchaPage.Execute(c.Writer, struct{ ID, SiteKey string }{id, os.Getenv("RECAPTCHA_SITE_KEY")})
+}
+
+func CompleteCaptcha(c *gin.Context) {
+	id, token := c.PostForm("id"), c.PostForm("g-recaptcha-response")
+	captchaStore.Lock()
+	item, ok := captchaStore.items[id]
+	if !ok || !time.Now().Before(item.expires) || item.verified || item.checking || token == "" {
+		captchaStore.Unlock()
+		c.String(400, "Verifikasi tidak valid. Muat ulang CAPTCHA dari aplikasi.")
+		return
+	}
+	item.checking = true
+	captchaStore.items[id] = item
+	captchaStore.Unlock()
+	success := false
+	defer func() {
+		captchaStore.Lock()
+		defer captchaStore.Unlock()
+		current, exists := captchaStore.items[id]
+		if exists {
+			current.checking = false
+			current.verified = success
+			captchaStore.items[id] = current
+		}
+	}()
+	secret := os.Getenv("RECAPTCHA_SECRET_KEY")
+	if secret == "" {
+		c.String(503, "Google reCAPTCHA belum dikonfigurasi")
+		return
+	}
+	request, err := http.NewRequestWithContext(c.Request.Context(), http.MethodPost, "https://www.google.com/recaptcha/api/siteverify", strings.NewReader(url.Values{"secret": {secret}, "response": {token}, "remoteip": {c.ClientIP()}}.Encode()))
+	if err != nil {
+		c.String(502, "Gagal menghubungi Google. Coba lagi.")
+		return
+	}
+	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	response, err := recaptchaClient.Do(request)
+	if err != nil {
+		c.String(502, "Gagal menghubungi Google. Coba lagi.")
+		return
+	}
+	defer response.Body.Close()
+	var result struct {
+		Success  bool   `json:"success"`
+		Hostname string `json:"hostname"`
+	}
+	if response.StatusCode != 200 || json.NewDecoder(response.Body).Decode(&result) != nil || !result.Success {
+		c.String(400, "Google menolak verifikasi. Muat ulang CAPTCHA dari aplikasi.")
+		return
+	}
+	allowed := false
+	for _, host := range strings.Split(os.Getenv("RECAPTCHA_ALLOWED_HOSTNAMES"), ",") {
+		if strings.TrimSpace(host) != "" && strings.EqualFold(strings.TrimSpace(host), result.Hostname) {
+			allowed = true
 		}
 	}
-	var buf bytes.Buffer
-	_ = png.Encode(&buf, img)
-	return "data:image/png;base64," + base64.StdEncoding.EncodeToString(buf.Bytes())
+	if !allowed {
+		c.String(400, "Domain reCAPTCHA tidak sesuai konfigurasi backend.")
+		return
+	}
+	success = true
+	c.Header("Cache-Control", "no-store")
+	c.String(200, "Verifikasi berhasil. Kembali ke aplikasi, lalu tekan tombol Masuk.")
 }
 
-func verifyCaptcha(id, answer string) bool {
+func verifyCaptcha(id, _ string) bool {
 	captchaStore.Lock()
-	challenge, exists := captchaStore.items[id]
-	delete(captchaStore.items, id)
-	captchaStore.Unlock()
-	parts := strings.Split(strings.TrimSpace(answer), ",")
-	for i := range parts {
-		parts[i] = strings.TrimSpace(parts[i])
+	defer captchaStore.Unlock()
+	item, ok := captchaStore.items[id]
+	if !ok || !item.verified || !time.Now().Before(item.expires) {
+		return false
 	}
-	sort.Strings(parts)
-	return exists && time.Now().Before(challenge.expires) && strings.Join(parts, ",") == challenge.answer
+	delete(captchaStore.items, id)
+	return true
 }
 
 func requireCaptcha(c *gin.Context, id, answer string) bool {
 	if !verifyCaptcha(id, answer) {
-		message := "CAPTCHA salah atau kedaluwarsa. Muat ulang CAPTCHA dan coba lagi."
-		c.JSON(http.StatusBadRequest, gin.H{"error": message, "message": message})
+		message := "Selesaikan Google reCAPTCHA terlebih dahulu atau muat ulang jika kedaluwarsa."
+		c.JSON(400, gin.H{"error": message, "message": message})
 		return false
 	}
 	return true

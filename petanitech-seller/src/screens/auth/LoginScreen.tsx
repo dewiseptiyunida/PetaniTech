@@ -4,6 +4,7 @@ import {
   Dimensions,
   Image,
   KeyboardAvoidingView,
+  Linking,
   Platform,
   ScrollView,
   StyleSheet,
@@ -54,8 +55,7 @@ export function LoginScreen() {
   // Form Fields - Login
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const [captcha, setCaptcha] = useState<{ id: string; question: string; tiles: { id: string; image: string }[] } | null>(null);
-  const [captchaSelected, setCaptchaSelected] = useState<string[]>([]);
+  const [captcha, setCaptcha] = useState<{ id: string; question: string; url: string } | null>(null);
   const [captchaLoading, setCaptchaLoading] = useState(false);
   const [captchaError, setCaptchaError] = useState('');
   const submitting = useRef(false);
@@ -64,7 +64,6 @@ export function LoginScreen() {
   const loadCaptcha = async () => {
     const request = ++captchaRequest.current;
     setCaptcha(null);
-    setCaptchaSelected([]);
     setCaptchaLoading(true);
     setCaptchaError('');
     try {
@@ -96,13 +95,13 @@ export function LoginScreen() {
       Alert.alert('Data Belum Lengkap', 'Masukkan email atau nomor HP serta kata sandi toko Anda.');
       return;
     }
-    if (!captcha || !captchaSelected.length) {
-      Alert.alert('CAPTCHA Belum Lengkap', 'Pilih gambar sesuai instruksi terlebih dahulu.');
+    if (!captcha) {
+      Alert.alert('CAPTCHA Belum Lengkap', 'Muat Google reCAPTCHA terlebih dahulu.');
       return;
     }
     submitting.current = true;
     try {
-      await login(identifier.trim(), password, captcha.id, [...captchaSelected].sort().join(','));
+      await login(identifier.trim(), password, captcha.id, '');
     } catch (error) {
       void loadCaptcha();
       Alert.alert(
@@ -406,34 +405,21 @@ export function LoginScreen() {
                     >
                       <Text style={{ color: themeColors.primary, paddingVertical: 10 }}>Muat ulang CAPTCHA</Text>
                     </TouchableOpacity>
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                      {captcha?.tiles.map((tile, index) => {
-                        const selected = captchaSelected.includes(tile.id);
-                        return (
-                          <TouchableOpacity
-                            key={tile.id}
-                            disabled={isLoading}
-                            accessibilityRole="checkbox"
-                            accessibilityState={{ checked: selected }}
-                            accessibilityLabel={`Gambar CAPTCHA ${index + 1}`}
-                            onPress={() => setCaptchaSelected(current => selected
-                              ? current.filter(id => id !== tile.id) : [...current, tile.id])}
-                            style={{ width: '31%', aspectRatio: 1, borderWidth: selected ? 4 : 1,
-                              borderColor: selected ? themeColors.primary : '#CBD5CB', overflow: 'hidden' }}
-                          >
-                            <Image source={{ uri: tile.image }} style={{ width: '100%', height: '100%' }} />
-                            {selected && <View style={{ position: 'absolute', top: 2, right: 2,
-                              backgroundColor: themeColors.primary, borderRadius: 12 }}>
-                              <CheckCircle2 size={20} color="#FFFFFF" />
-                            </View>}
-                          </TouchableOpacity>
-                        );
-                      })}
-                    </View>
+                    <TouchableOpacity
+                      disabled={!captcha || isLoading}
+                      accessibilityRole="button"
+                      onPress={() => {
+                        if (captcha) void Linking.openURL(captcha.url).catch(() =>
+                          Alert.alert('Gagal Membuka Browser', 'Coba buka Google reCAPTCHA lagi.'));
+                      }}
+                    >
+                      <Text style={{ color: themeColors.primary, paddingVertical: 12 }}>Buka Google reCAPTCHA</Text>
+                    </TouchableOpacity>
+                    <Text style={{ color: themeColors.primary }}>Selesaikan verifikasi di browser, lalu kembali dan tekan Masuk.</Text>
                   </View>
                   <TouchableOpacity
                     onPress={() => void handleLogin()}
-                    disabled={isLoading || captchaLoading || !captcha || !captchaSelected.length}
+                    disabled={isLoading || captchaLoading || !captcha}
                     activeOpacity={0.85}
                     style={styles.ctaButtonWrapper}
                   >

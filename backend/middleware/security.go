@@ -26,6 +26,10 @@ func SecurityBoundary() gin.HandlerFunc {
 			return
 		}
 		if c.Request.Method == http.MethodPost {
+			if path == "/api/v1/auth/captcha/verify" {
+				c.Next()
+				return
+			}
 			switch path {
 			case "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/admin/login", "/api/v1/auth/seller/login", "/api/v1/auth/seller/register", "/api/v1/payments/midtrans/notification":
 				c.Next()
@@ -41,7 +45,7 @@ func SecurityBoundary() gin.HandlerFunc {
 			}
 		}
 		if c.Request.Method == http.MethodGet {
-			if path == "/api/v1/auth/captcha" {
+			if path == "/api/v1/auth/captcha" || path == "/api/v1/auth/captcha/verify" {
 				c.Next()
 				return
 			}

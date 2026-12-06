@@ -16,9 +16,9 @@ export interface RegisterSellerData {
 }
 
 class AuthService {
-  async getCaptcha(): Promise<{ id: string; question: string; tiles: { id: string; image: string }[] }> {
-    const response = await axiosInstance.get<{ id: string; question: string; tiles: { id: string; image: string }[] }>('/auth/captcha');
-    return response.data;
+  async getCaptcha(): Promise<{ id: string; question: string; url: string }> {
+    const response = await axiosInstance.get<{ id: string; question: string; url: string }>('/auth/captcha');
+    return { ...response.data, url: new URL(response.data.url, axiosInstance.defaults.baseURL).toString() };
   }
 
   async login(identifier: string, pass: string, captchaId: string, captchaAnswer: string): Promise<UserProfile> {
