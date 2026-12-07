@@ -17,6 +17,7 @@ class AddressController extends ChangeNotifier {
   final List<AddressModel> _addresses = [];
   bool _isLoading = false;
   bool _isLoaded = false;
+  String? _lastError;
 
   AddressController._();
 
@@ -26,6 +27,23 @@ class AddressController extends ChangeNotifier {
   bool get isLoading => _isLoading;
   bool get isLoaded => _isLoaded;
   bool get hasAddress => _addresses.isNotEmpty;
+  String? get lastError => _lastError;
+
+  String _extractErrorMessage(Object e, String fallback) {
+    if (e is DioException) {
+      final data = e.response?.data;
+      if (data is Map) {
+        final msg = data['message'] ?? data['error'];
+        if (msg != null && msg.toString().trim().isNotEmpty) {
+          return msg.toString().trim();
+        }
+      }
+      if (e.message != null && e.message!.trim().isNotEmpty) {
+        return e.message!.trim();
+      }
+    }
+    return fallback;
+  }
 
   AddressModel? get defaultAddress {
     if (_addresses.isEmpty) return null;
@@ -117,6 +135,7 @@ class AddressController extends ChangeNotifier {
     required String fullAddress,
     bool isDefault = false,
   }) async {
+    _lastError = null;
     try {
       final response = await _apiClient.dio.post(
         '$appUrl/addresses',
@@ -145,7 +164,9 @@ class AddressController extends ChangeNotifier {
         _refreshUserProfile();
         return created;
       }
+      _lastError = 'Gagal menyimpan alamat (${response.statusCode}).';
     } catch (e) {
+      _lastError = _extractErrorMessage(e, 'Gagal menyimpan alamat. Coba lagi.');
       debugPrint('[AddressController] Gagal menambah alamat: $e');
     }
     return null;
@@ -159,6 +180,7 @@ class AddressController extends ChangeNotifier {
     required String fullAddress,
     required bool isDefault,
   }) async {
+    _lastError = null;
     try {
       final response = await _apiClient.dio.put(
         '$appUrl/addresses/$id',
@@ -186,7 +208,9 @@ class AddressController extends ChangeNotifier {
         _refreshUserProfile();
         return updated;
       }
+      _lastError = 'Gagal memperbarui alamat (${response.statusCode}).';
     } catch (e) {
+      _lastError = _extractErrorMessage(e, 'Gagal memperbarui alamat. Coba lagi.');
       debugPrint('[AddressController] Gagal memperbarui alamat: $e');
     }
     return null;

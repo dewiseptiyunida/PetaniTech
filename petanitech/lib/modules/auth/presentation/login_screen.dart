@@ -24,8 +24,11 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _submitting = false;
+  bool _isLoaderOpen = false;
 
   void _showLoader(BuildContext context) {
+    if (_isLoaderOpen) return;
+    _isLoaderOpen = true;
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -52,11 +55,18 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         );
       },
-    );
+    ).then((_) {
+      _isLoaderOpen = false;
+    });
   }
 
   void _hideLoader(BuildContext context) {
-    Navigator.of(context, rootNavigator: true).pop();
+    if (!_isLoaderOpen) return;
+    _isLoaderOpen = false;
+    final navigator = Navigator.of(context, rootNavigator: true);
+    if (navigator.canPop()) {
+      navigator.pop();
+    }
   }
 
   Widget _compactButton(Widget button) {
@@ -203,11 +213,21 @@ class _LoginScreenState extends State<LoginScreen> {
                               label: tr('auth.login'),
                               onPressed: () {
                                 if (_submitting) return;
+                                final email = _emailController.text.trim();
+                                final password = _passwordController.text;
+                                if (email.isEmpty || password.isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      backgroundColor: Colors.red,
+                                      content: Text(
+                                        'Email dan kata sandi wajib diisi.',
+                                      ),
+                                    ),
+                                  );
+                                  return;
+                                }
                                 Modular.get<AuthBloc>().add(
-                                  AuthLogin(
-                                    _emailController.text,
-                                    _passwordController.text,
-                                  ),
+                                  AuthLogin(email, password),
                                 );
                               },
                               styleBuilder: PrimaryButtonStyleBuilder(),

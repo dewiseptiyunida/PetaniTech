@@ -35,6 +35,10 @@ class AuthRepository extends BaseRepository {
           }
         }
 
+        if (accessToken.isEmpty) {
+          return const Left("Autentikasi gagal: token tidak ditemukan.");
+        }
+
         await ApiClient.saveTokens(accessToken, refreshToken);
         return Right(
           AuthModel(

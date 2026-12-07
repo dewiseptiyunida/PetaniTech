@@ -27,7 +27,7 @@ func SecurityBoundary() gin.HandlerFunc {
 		}
 		if c.Request.Method == http.MethodPost {
 			switch path {
-			case "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/admin/login", "/api/v1/auth/seller/login", "/api/v1/auth/seller/register", "/api/v1/payments/midtrans/notification":
+			case "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/admin/login", "/api/v1/auth/seller/login", "/api/v1/auth/seller/register", "/api/v1/payments/midtrans/notification", "/api/v1/shipping/cost", "/api/v1/promotions/validate":
 				c.Next()
 				return
 			case "/api/v1/insects/detect":
@@ -41,7 +41,7 @@ func SecurityBoundary() gin.HandlerFunc {
 			}
 		}
 		if c.Request.Method == http.MethodGet {
-			for _, prefix := range []string{"/api/v1/products", "/api/v1/seller/products", "/api/v1/posts", "/items/posts", "/api/v1/items/posts", "/api/v1/communities", "/api/v1/items/communities", "/api/v1/items/commodities"} {
+			for _, prefix := range []string{"/api/v1/products", "/api/v1/seller/products", "/api/v1/posts", "/items/posts", "/api/v1/items/posts", "/api/v1/communities", "/api/v1/items/communities", "/api/v1/items/commodities", "/api/v1/shipping/provinces", "/api/v1/shipping/cities", "/api/v1/promotions", "/api/v1/reviews", "/api/v1/seller/stores"} {
 				if path == prefix || strings.HasPrefix(path, prefix+"/") {
 					c.Next()
 					return
@@ -59,13 +59,60 @@ func SecurityBoundary() gin.HandlerFunc {
 			return
 		}
 		c.Set("user_id", claims["user_id"])
-		// These handlers already scope records to authenticated identity.
-		if strings.HasPrefix(path, "/api/v1/users/") || path == "/api/v1/auth/seller/me" || path == "/api/v1/auth/seller/profile" {
+		// Allow authenticated users/sellers to access their scoped endpoints.
+		if isAuthenticatedAppRoute(c.Request.Method, path) {
 			c.Next()
 			return
 		}
 		AdminOnly()(c)
 	}
+}
+
+func matchesPathPrefix(path string, prefixes []string) bool {
+	for _, prefix := range prefixes {
+		if path == prefix || strings.HasPrefix(path, prefix+"/") {
+			return true
+		}
+	}
+	return false
+}
+
+func isAuthenticatedAppRoute(method, path string) bool {
+	if strings.HasPrefix(path, "/api/v1/users/") || path == "/api/v1/auth/seller/me" || path == "/api/v1/auth/seller/profile" {
+		return true
+	}
+	if matchesPathPrefix(path, []string{
+		"/api/v1/addresses",
+		"/api/v1/cart",
+		"/api/v1/notifications",
+		"/api/v1/chats",
+		"/api/v1/farms",
+		"/items/farms",
+		"/api/v1/items/farms",
+		"/api/v1/predictions",
+		"/api/v1/upload",
+	}) {
+		return true
+	}
+	if matchesPathPrefix(path, []string{
+		"/api/v1/payments/midtrans/charge",
+		"/api/v1/payments/midtrans/status",
+		"/api/v1/payments/midtrans/qris-image",
+	}) {
+		return true
+	}
+	if path == "/api/v1/reviews" && method == http.MethodPost {
+		return true
+	}
+	if matchesPathPrefix(path, []string{"/api/v1/orders"}) {
+		if method == http.MethodGet || method == http.MethodPost {
+			return true
+		}
+		if method == http.MethodPut && strings.HasSuffix(path, "/cancel") {
+			return true
+		}
+	}
+	return false
 }
 
 // LoginRateLimit bounds brute-force attempts and memory use per process.

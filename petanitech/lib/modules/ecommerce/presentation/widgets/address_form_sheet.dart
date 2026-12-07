@@ -25,6 +25,7 @@ Future<AddressModel?> showAddressFormSheet(
   bool makeDefault =
       isEdit ? existing.isDefault : !AddressController.instance.hasAddress;
   bool isSaving = false;
+  String? errorMessage;
 
   const primaryGreen = Color(0xFF24613B);
   const darkGreen = Color(0xFF24613B);
@@ -230,6 +231,26 @@ Future<AddressModel?> showAddressFormSheet(
                       },
                     ),
                     const SizedBox(height: 12),
+                    if (errorMessage != null) ...[
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Colors.red.shade50,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.red.shade200),
+                        ),
+                        child: Text(
+                          errorMessage!,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.red.shade700,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
                     SizedBox(
                       width: double.infinity,
                       height: 46,
@@ -249,17 +270,17 @@ Future<AddressModel?> showAddressFormSheet(
                                   if (receiver.isEmpty ||
                                       phone.isEmpty ||
                                       fullAddr.isEmpty) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          'Nama penerima, nomor telepon, dan alamat lengkap wajib diisi',
-                                        ),
-                                      ),
-                                    );
+                                    setModalState(() {
+                                      errorMessage =
+                                          'Nama penerima, nomor telepon, dan alamat lengkap wajib diisi.';
+                                    });
                                     return;
                                   }
 
-                                  setModalState(() => isSaving = true);
+                                  setModalState(() {
+                                    isSaving = true;
+                                    errorMessage = null;
+                                  });
 
                                   AddressModel? saved;
                                   if (isEdit) {
@@ -289,13 +310,11 @@ Future<AddressModel?> showAddressFormSheet(
                                   if (saved != null) {
                                     Navigator.pop(sheetContext, saved);
                                   } else {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          'Gagal menyimpan alamat. Coba lagi.',
-                                        ),
-                                      ),
-                                    );
+                                    setModalState(() {
+                                      errorMessage =
+                                          AddressController.instance.lastError ??
+                                          'Gagal menyimpan alamat. Coba lagi.';
+                                    });
                                   }
                                 },
                         style: ElevatedButton.styleFrom(
