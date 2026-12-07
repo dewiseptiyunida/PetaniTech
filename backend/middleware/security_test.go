@@ -81,6 +81,26 @@ func TestAuthenticatedUserAllowedScopedRoutes(t *testing.T) {
 	}
 }
 
+func TestSellerRouteMatcher(t *testing.T) {
+	for _, p := range []string{
+		"/api/v1/seller/finance/summary",
+		"/api/v1/seller/finance/transactions",
+		"/api/v1/seller/finance/withdraw",
+		"/api/v1/seller/analytics",
+		"/api/v1/seller/orders",
+		"/api/v1/seller/notifications",
+		"/api/v1/seller/promotions",
+		"/api/v1/seller/chats",
+	} {
+		if !isSellerRoute(p) {
+			t.Errorf("expected isSellerRoute(%q) = true", p)
+		}
+	}
+	if isSellerRoute("/api/v1/admin/sellers") {
+		t.Errorf("expected isSellerRoute(/api/v1/admin/sellers) = false")
+	}
+}
+
 func TestDeviceKeyFailsClosed(t *testing.T) {
 	t.Setenv("IOT_API_KEY", "")
 	router := gin.New()

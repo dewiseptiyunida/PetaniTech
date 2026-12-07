@@ -47,17 +47,19 @@ export const Input = React.forwardRef<TextInput, InputProps>(
       value,
       onFocus,
       onBlur,
+      secureTextEntry,
+      keyboardType: keyboardTypeProp,
       ...props
     },
     ref
   ) => {
     const { colors, isDark } = useTheme();
-    const isPasswordType = type === 'password' || props.secureTextEntry;
+    const isPasswordType = type === 'password' || Boolean(secureTextEntry);
     const [isPasswordVisible, setIsPasswordVisible] = useState(false);
     const [isFocused, setIsFocused] = useState(false);
 
     const keyboardType =
-      props.keyboardType ||
+      keyboardTypeProp ||
       (type === 'number' ? 'numeric' : type === 'email' ? 'email-address' : 'default');
 
     const handleChangeText = (text: string) => {
@@ -126,6 +128,7 @@ export const Input = React.forwardRef<TextInput, InputProps>(
 
           <TextInput
             ref={ref}
+            {...props}
             value={value}
             onChangeText={handleChangeText}
             onFocus={handleFocus}
@@ -140,7 +143,6 @@ export const Input = React.forwardRef<TextInput, InputProps>(
               rightIcon || isPasswordType ? styles.inputWithRightIcon : null,
               inputStyle,
             ]}
-            {...props}
           />
 
           {isPasswordType ? (

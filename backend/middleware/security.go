@@ -64,8 +64,24 @@ func SecurityBoundary() gin.HandlerFunc {
 			c.Next()
 			return
 		}
+		if isSellerRoute(path) {
+			SellerOrAdminOnly()(c)
+			return
+		}
 		AdminOnly()(c)
 	}
+}
+
+func isSellerRoute(path string) bool {
+	return matchesPathPrefix(path, []string{
+		"/api/v1/seller/finance",
+		"/api/v1/seller/analytics",
+		"/api/v1/seller/orders",
+		"/api/v1/seller/products",
+		"/api/v1/seller/notifications",
+		"/api/v1/seller/promotions",
+		"/api/v1/seller/chats",
+	})
 }
 
 func matchesPathPrefix(path string, prefixes []string) bool {
