@@ -39,8 +39,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ValidationBuilder()
           .required()
           .minLength(
-            6,
-            'form_validation.password.length.min'.tr(namedArgs: {"val": "6"}),
+            8,
+            'form_validation.password.length.min'.tr(namedArgs: {"val": "8"}),
           )
           .build();
 
