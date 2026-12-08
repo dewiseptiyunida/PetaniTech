@@ -83,6 +83,7 @@ export const Modal: React.FC<ModalProps> = ({
         >
           {/* Top Hairline Sheen Line */}
           <View
+            pointerEvents="none"
             style={[
               styles.sheenLine,
               {

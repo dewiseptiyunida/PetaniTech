@@ -14,6 +14,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useToastStore } from '@/store/useToastStore';
 import { authService } from '@/services/authService';
 import { resolveAvatarUrl } from '@/utils/avatar';
 import { Card } from '@/components/cards/Card';
@@ -49,6 +50,8 @@ export function ProfileScreen() {
   const bottomSpace = useBottomTabSpace(28);
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [storeName, setStoreName] = useState(user?.storeName || '');
   const [name, setName] = useState(user?.name || '');
   const [email, setEmail] = useState(user?.email || '');
@@ -138,25 +141,40 @@ export function ProfileScreen() {
     );
   };
 
+  const showFeedback = (title: string, message: string, variant: 'error' | 'success' = 'success') => {
+    if (Platform.OS === 'web') {
+      useToastStore.getState().addToast({ title, message, variant });
+    } else {
+      Alert.alert(title, message);
+    }
+  };
+
   const handleLogout = () => {
-    Alert.alert(
-      'Konfirmasi Keluar',
-      'Apakah Anda yakin ingin keluar dari akun Petani Tech Seller Center?',
-      [
-        { text: 'Batal', style: 'cancel' },
-        {
-          text: 'Keluar',
-          style: 'destructive',
-          onPress: async () => {
-            await logout();
-          },
-        },
-      ]
-    );
+    setIsLogoutModalOpen(true);
+  };
+
+  const confirmLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await logout();
+    } finally {
+      setIsLoggingOut(false);
+      setIsLogoutModalOpen(false);
+    }
   };
 
   const handleStoreOpenToggle = (nextVal: boolean) => {
     if (!nextVal) {
+      if (Platform.OS === 'web') {
+        const confirmed =
+          typeof window !== 'undefined' && typeof window.confirm === 'function'
+            ? window.confirm(
+                'Saat toko ditutup, pembeli tidak dapat membuat pesanan baru hingga Anda mengaktifkannya kembali.'
+              )
+            : true;
+        if (confirmed) setStoreIsOpen(false);
+        return;
+      }
       Alert.alert(
         'Tutup Toko Sementara?',
         'Saat toko ditutup, pembeli tidak dapat membuat pesanan baru hingga Anda mengaktifkannya kembali.',
@@ -176,7 +194,7 @@ export function ProfileScreen() {
 
   const handleSaveProfile = async () => {
     if (!storeName.trim() || !name.trim() || !email.trim() || !storeAddress.trim()) {
-      Alert.alert('Perhatian', 'Nama toko, nama pemilik, email, dan alamat tidak boleh kosong.');
+      showFeedback('Perhatian', 'Nama toko, nama pemilik, email, dan alamat tidak boleh kosong.', 'error');
       return;
     }
 
@@ -190,9 +208,9 @@ export function ProfileScreen() {
         storeAddress: storeAddress.trim(),
       });
       setIsEditModalOpen(false);
-      Alert.alert('Sukses', 'Informasi profil toko berhasil diperbarui!');
+      showFeedback('Sukses', 'Informasi profil toko berhasil diperbarui!', 'success');
     } catch (err: unknown) {
-      Alert.alert('Gagal', err instanceof Error ? err.message : 'Gagal memperbarui profil toko');
+      showFeedback('Gagal', err instanceof Error ? err.message : 'Gagal memperbarui profil toko', 'error');
     } finally {
       setIsSaving(false);
     }
@@ -939,6 +957,55 @@ export function ProfileScreen() {
           </View>
         </View>
       </Modal>
+
+      {/* 8. MODAL KONFIRMASI KELUAR AKUN (Cross-platform Web & Mobile) */}
+      <Modal
+        visible={isLogoutModalOpen}
+        animationType="fade"
+        transparent
+        onRequestClose={() => {
+          if (!isLoggingOut) setIsLogoutModalOpen(false);
+        }}
+      >
+        <View style={styles.confirmOverlay}>
+          <View
+            style={[
+              styles.confirmCard,
+              {
+                backgroundColor: isDark ? '#163A26' : '#FFFFFF',
+                borderColor: isDark ? 'rgba(209, 245, 232, 0.20)' : '#DDE8E0',
+              },
+            ]}
+          >
+            <Text style={[styles.modalTitle, { color: themeColors.text }]}>
+              Konfirmasi Keluar
+            </Text>
+            <Text style={[styles.modalSub, { color: themeColors.textSecondary, marginTop: 6, lineHeight: 18 }]}>
+              Apakah Anda yakin ingin keluar dari akun Petani Tech Seller Center?
+            </Text>
+            <View style={styles.modalActions}>
+              <Button
+                variant="outline"
+                size="md"
+                onPress={() => setIsLogoutModalOpen(false)}
+                disabled={isLoggingOut}
+                style={styles.cancelBtn}
+              >
+                Batal
+              </Button>
+              <Button
+                variant="danger"
+                size="md"
+                isLoading={isLoggingOut}
+                onPress={() => void confirmLogout()}
+                style={styles.saveBtn}
+              >
+                Ya, Keluar
+              </Button>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -1356,6 +1423,20 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'rgba(24, 51, 38, 0.55)',
     justifyContent: 'flex-end',
+  },
+  confirmOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(24, 51, 38, 0.55)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  confirmCard: {
+    width: '100%',
+    maxWidth: 400,
+    borderRadius: 24,
+    padding: 22,
+    borderWidth: 1,
   },
   modalContent: {
     borderTopLeftRadius: 28,

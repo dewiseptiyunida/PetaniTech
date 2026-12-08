@@ -153,6 +153,7 @@ export function SplashScreen({ navigation }: Props) {
 
       {/* Floating Translucent Glass Orb 1 (Top-Right Mint Orb) */}
       <Animated.View
+        pointerEvents="none"
         style={[
           styles.decorativeOrb1,
           {
@@ -174,6 +175,7 @@ export function SplashScreen({ navigation }: Props) {
 
       {/* Floating Translucent Glass Orb 2 (Bottom-Left Leaf Orb) */}
       <Animated.View
+        pointerEvents="none"
         style={[
           styles.decorativeOrb2,
           {
@@ -195,6 +197,7 @@ export function SplashScreen({ navigation }: Props) {
 
       {/* Ambient Pulsing Glow behind Logo */}
       <Animated.View
+        pointerEvents="none"
         style={[
           styles.ambientLogoGlow,
           {
@@ -237,7 +240,7 @@ export function SplashScreen({ navigation }: Props) {
                 end={{ x: 1, y: 1 }}
                 style={StyleSheet.absoluteFill}
               />
-              <View style={styles.glassHighlightSheen} />
+              <View pointerEvents="none" style={styles.glassHighlightSheen} />
               <Image
                 source={assets.logo}
                 style={styles.logoImage}
@@ -310,7 +313,7 @@ export function SplashScreen({ navigation }: Props) {
                 end={{ x: 1, y: 1 }}
                 style={StyleSheet.absoluteFill}
               />
-              <View style={styles.glassCardTopSheen} />
+              <View pointerEvents="none" style={styles.glassCardTopSheen} />
 
               <View style={styles.featureItem}>
                 <View
@@ -436,7 +439,7 @@ export function SplashScreen({ navigation }: Props) {
                   end={{ x: 1, y: 1 }}
                   style={styles.primaryBtnGradient}
                 >
-                  <View style={styles.btnTopSheen} />
+                  <View pointerEvents="none" style={styles.btnTopSheen} />
                   <Text style={styles.primaryBtnText}>Masuk ke Seller Center</Text>
                   <View style={styles.arrowCircle}>
                     <ArrowRight size={18} color="#285830" />
@@ -485,6 +488,7 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
+    zIndex: 2,
   },
   mainContent: {
     flex: 1,

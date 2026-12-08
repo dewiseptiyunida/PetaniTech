@@ -105,7 +105,7 @@ export const Button: React.FC<ButtonProps> = ({
           end={{ x: 1, y: 0.8 }}
           style={[styles.base, styles[size], styles.gradientBase]}
         >
-          <View style={styles.btnTopSheen} />
+          <View pointerEvents="none" style={styles.btnTopSheen} />
           {content}
         </LinearGradient>
       </PressableScale>

@@ -28,6 +28,7 @@ import {
   ArrowRight,
 } from 'lucide-react-native';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useToastStore } from '@/store/useToastStore';
 import { Input } from '@/components/forms/Input';
 import { assets } from '@/assets';
 import { colors } from '@/theme/colors';
@@ -63,17 +64,25 @@ export function LoginScreen() {
   const [regAddress, setRegAddress] = useState('');
   const [regPassword, setRegPassword] = useState('');
 
+  const showAlert = (title: string, message: string, variant: 'error' | 'success' = 'error') => {
+    if (Platform.OS === 'web') {
+      useToastStore.getState().addToast({ title, message, variant });
+    } else {
+      Alert.alert(title, message);
+    }
+  };
+
   const handleLogin = async () => {
     if (submitting.current) return;
     if (!identifier.trim() || !password) {
-      Alert.alert('Data Belum Lengkap', 'Masukkan email atau nomor HP serta kata sandi toko Anda.');
+      showAlert('Data Belum Lengkap', 'Masukkan email atau nomor HP serta kata sandi toko Anda.');
       return;
     }
     submitting.current = true;
     try {
       await login(identifier.trim(), password);
     } catch (error) {
-      Alert.alert(
+      showAlert(
         'Gagal Masuk',
         error instanceof Error ? error.message : 'Silakan periksa kembali data login Anda.'
       );
@@ -84,7 +93,7 @@ export function LoginScreen() {
 
   const handleRegister = async () => {
     if (!regName.trim() || !regStoreName.trim() || !regPhone.trim() || !regEmail.trim() || !regPassword) {
-      Alert.alert('Data Belum Lengkap', 'Mohon lengkapi seluruh informasi pendaftaran seller termasuk kata sandi.');
+      showAlert('Data Belum Lengkap', 'Mohon lengkapi seluruh informasi pendaftaran seller termasuk kata sandi.');
       return;
     }
     try {
@@ -96,9 +105,9 @@ export function LoginScreen() {
         storeAddress: regAddress.trim(),
         password: regPassword,
       });
-      Alert.alert('Pendaftaran Berhasil', 'Selamat datang di Petani Tech Seller Center!');
+      showAlert('Pendaftaran Berhasil', 'Selamat datang di Petani Tech Seller Center!', 'success');
     } catch (error) {
-      Alert.alert(
+      showAlert(
         'Gagal Mendaftar',
         error instanceof Error ? error.message : 'Terjadi kendala saat mendaftarkan akun.'
       );
@@ -129,7 +138,7 @@ export function LoginScreen() {
       />
 
       {/* Floating Translucent Ambient Orbs */}
-      <View style={styles.bubbleTopRight}>
+      <View pointerEvents="none" style={styles.bubbleTopRight}>
         <LinearGradient
           colors={
             isDarkMode
@@ -142,7 +151,7 @@ export function LoginScreen() {
         />
       </View>
 
-      <View style={styles.bubbleBottomLeft}>
+      <View pointerEvents="none" style={styles.bubbleBottomLeft}>
         <LinearGradient
           colors={
             isDarkMode
@@ -264,7 +273,7 @@ export function LoginScreen() {
                 },
               ]}
             >
-              <View style={styles.cardTopSheen} />
+              <View pointerEvents="none" style={styles.cardTopSheen} />
 
               {/* Segmented Auth Switch: Bubble Capsule Style */}
               <View
@@ -292,7 +301,7 @@ export function LoginScreen() {
                       end={{ x: 1, y: 1 }}
                       style={styles.segmentPillActive}
                     >
-                      <View style={styles.pillTopGloss} />
+                      <View pointerEvents="none" style={styles.pillTopGloss} />
                       <Text style={styles.segmentTextActive}>Masuk Akun</Text>
                     </LinearGradient>
                   ) : (
@@ -319,7 +328,7 @@ export function LoginScreen() {
                       end={{ x: 1, y: 1 }}
                       style={styles.segmentPillActive}
                     >
-                      <View style={styles.pillTopGloss} />
+                      <View pointerEvents="none" style={styles.pillTopGloss} />
                       <Text style={styles.segmentTextActive}>Buka Toko Baru</Text>
                     </LinearGradient>
                   ) : (
@@ -374,7 +383,7 @@ export function LoginScreen() {
                       end={{ x: 1, y: 1 }}
                       style={styles.ctaButtonGradient}
                     >
-                      <View style={styles.btnTopSheen} />
+                      <View pointerEvents="none" style={styles.btnTopSheen} />
                       <Text style={styles.ctaButtonText}>
                         {isLoading ? 'Memverifikasi...' : 'Masuk ke Seller Center'}
                       </Text>
@@ -464,7 +473,7 @@ export function LoginScreen() {
                       end={{ x: 1, y: 1 }}
                       style={styles.ctaButtonGradient}
                     >
-                      <View style={styles.btnTopSheen} />
+                      <View pointerEvents="none" style={styles.btnTopSheen} />
                       <Text style={styles.ctaButtonText}>
                         {isLoading ? 'Mendaftarkan Toko...' : 'Daftar Toko Sekarang'}
                       </Text>
@@ -501,6 +510,7 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
+    zIndex: 2,
   },
   keyboardView: {
     flex: 1,

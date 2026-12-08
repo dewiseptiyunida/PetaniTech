@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
@@ -181,6 +182,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             icon: Icons.email,
                             controller: _emailController,
                             hintText: tr('auth.email'),
+                            keyboardType: TextInputType.emailAddress,
+                            autofillHints: kIsWeb ? const <String>[] : null,
+                            enableSuggestions: !kIsWeb,
+                            autocorrect: !kIsWeb,
                           ),
                           const SizedBox(height: 14),
                           PTTextField(
@@ -188,6 +193,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             controller: _passwordController,
                             hintText: tr('auth.password'),
                             isPassword: true,
+                            autofillHints:
+                                kIsWeb
+                                    ? const <String>[AutofillHints.newPassword]
+                                    : null,
+                            enableSuggestions: false,
+                            autocorrect: false,
                           ),
                           Align(
                             alignment: Alignment.centerRight,

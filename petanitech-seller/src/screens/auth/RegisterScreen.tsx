@@ -27,6 +27,7 @@ import {
   ArrowRight,
 } from 'lucide-react-native';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useToastStore } from '@/store/useToastStore';
 import { Input } from '@/components/forms/Input';
 import { assets } from '@/assets';
 import { typography } from '@/theme/typography';
@@ -47,9 +48,17 @@ export function RegisterScreen() {
   const [storeAddress, setStoreAddress] = useState('');
   const [password, setPassword] = useState('');
 
+  const showAlert = (title: string, message: string, variant: 'error' | 'success' = 'error') => {
+    if (Platform.OS === 'web') {
+      useToastStore.getState().addToast({ title, message, variant });
+    } else {
+      Alert.alert(title, message);
+    }
+  };
+
   const handleRegister = async () => {
     if (!name.trim() || !storeName.trim() || !phone.trim() || !email.trim() || !password) {
-      Alert.alert('Data Belum Lengkap', 'Mohon lengkapi seluruh formulir registrasi toko termasuk kata sandi.');
+      showAlert('Data Belum Lengkap', 'Mohon lengkapi seluruh formulir registrasi toko termasuk kata sandi.');
       return;
     }
     try {
@@ -61,9 +70,9 @@ export function RegisterScreen() {
         storeAddress: storeAddress.trim(),
         password,
       });
-      Alert.alert('Sukses', 'Toko Anda berhasil terdaftar!');
+      showAlert('Sukses', 'Toko Anda berhasil terdaftar!', 'success');
     } catch (err: unknown) {
-      Alert.alert('Gagal', err instanceof Error ? err.message : 'Gagal mendaftar');
+      showAlert('Gagal', err instanceof Error ? err.message : 'Gagal mendaftar');
     }
   };
 
@@ -87,7 +96,7 @@ export function RegisterScreen() {
       />
 
       {/* Floating Translucent Ambient Orbs */}
-      <View style={styles.bubbleTopRight}>
+      <View pointerEvents="none" style={styles.bubbleTopRight}>
         <LinearGradient
           colors={
             isDark
@@ -100,7 +109,7 @@ export function RegisterScreen() {
         />
       </View>
 
-      <View style={styles.bubbleBottomLeft}>
+      <View pointerEvents="none" style={styles.bubbleBottomLeft}>
         <LinearGradient
           colors={
             isDark
@@ -220,7 +229,7 @@ export function RegisterScreen() {
                 },
               ]}
             >
-              <View style={styles.cardTopSheen} />
+              <View pointerEvents="none" style={styles.cardTopSheen} />
 
               {/* Segmented Auth Switch: Bubble Capsule Style */}
               <View
@@ -261,7 +270,7 @@ export function RegisterScreen() {
                     end={{ x: 1, y: 1 }}
                     style={styles.segmentPillActive}
                   >
-                    <View style={styles.pillTopGloss} />
+                    <View pointerEvents="none" style={styles.pillTopGloss} />
                     <Text style={styles.segmentTextActive}>Buka Toko Baru</Text>
                   </LinearGradient>
                 </TouchableOpacity>
@@ -348,7 +357,7 @@ export function RegisterScreen() {
                     end={{ x: 1, y: 1 }}
                     style={styles.ctaButtonGradient}
                   >
-                    <View style={styles.btnTopSheen} />
+                    <View pointerEvents="none" style={styles.btnTopSheen} />
                     <Text style={styles.ctaButtonText}>
                       {isLoading ? 'Mendaftarkan Toko...' : 'Daftar Toko Sekarang'}
                     </Text>
@@ -411,6 +420,7 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
+    zIndex: 2,
   },
   keyboardView: {
     flex: 1,

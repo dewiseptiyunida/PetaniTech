@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Platform,
   StyleSheet,
   Text,
   TextInput,
@@ -49,6 +50,9 @@ export const Input = React.forwardRef<TextInput, InputProps>(
       onBlur,
       secureTextEntry,
       keyboardType: keyboardTypeProp,
+      autoComplete,
+      textContentType,
+      importantForAutofill,
       ...props
     },
     ref
@@ -135,6 +139,16 @@ export const Input = React.forwardRef<TextInput, InputProps>(
             onBlur={handleBlur}
             secureTextEntry={isPasswordType && !isPasswordVisible}
             keyboardType={keyboardType}
+            autoComplete={
+              autoComplete ??
+              (Platform.OS === 'web'
+                ? isPasswordType
+                  ? 'new-password'
+                  : 'off'
+                : undefined)
+            }
+            textContentType={textContentType ?? 'none'}
+            importantForAutofill={importantForAutofill ?? 'no'}
             placeholderTextColor={colors.inputPlaceholder}
             style={[
               styles.input,

@@ -70,6 +70,12 @@ export default function App() {
             <Text style={styles.retry} onPress={() => void initAuth()}>
               Coba lagi
             </Text>
+            <Text
+              style={styles.retry}
+              onPress={() => void useAuthStore.getState().logout()}
+            >
+              Masuk Ulang / Ganti Akun
+            </Text>
           </View>
         ) : (
           <>

@@ -9,6 +9,9 @@ import 'package:petanitech_mobile/core/app_module.dart';
 import 'package:petanitech_mobile/core/consts.dart';
 import 'package:petanitech_mobile/core/app_theme.dart';
 import 'package:petanitech_mobile/data/models/user_model.dart';
+import 'package:petanitech_mobile/logic/blocs/navigation/navigation_bloc.dart';
+import 'package:petanitech_mobile/logic/blocs/navigation/navigation_event.dart';
+import 'package:petanitech_mobile/logic/blocs/navigation/navigation_state.dart';
 import 'package:petanitech_mobile/logic/blocs/user/user_bloc.dart';
 import 'package:petanitech_mobile/modules/auth/auth_module.dart';
 import 'package:petanitech_mobile/modules/ecommerce/logic/controllers/address_controller.dart';
@@ -111,6 +114,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ElevatedButton(
                         onPressed: () => Modular.get<UserBloc>().add(LoadUser()),
                         child: const Text('Muat Ulang Profil'),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          try {
+                            await ApiClient.clearTokens();
+                          } catch (_) {}
+                          if (!context.mounted) return;
+                          Modular.get<NavigationBloc>().add(
+                            const NavigationSelectTab(tab: NavigationTab.home),
+                          );
+                          Modular.to.navigate(
+                            AppModule.authRoute + AuthModule.loginRoute,
+                          );
+                        },
+                        icon: const Icon(Icons.logout, size: 18),
+                        label: Text(tr('profile.logout')),
                       ),
                     ],
                   ),
@@ -877,6 +897,9 @@ Widget _utilitiesPanel(BuildContext context) {
             }
 
             if (!context.mounted) return;
+            Modular.get<NavigationBloc>().add(
+              const NavigationSelectTab(tab: NavigationTab.home),
+            );
             Modular.to.navigate(AppModule.authRoute + AuthModule.loginRoute);
           },
         ),
@@ -889,9 +912,12 @@ Widget _utilityTile(IconData icon, String label, {VoidCallback? onTap}) {
   final bool isLogout =
       icon == Icons.logout || label.toLowerCase() == 'logout';
 
-  return GestureDetector(
-    onTap: onTap,
-    child: Container(
+  return MouseRegion(
+    cursor: onTap != null ? SystemMouseCursors.click : SystemMouseCursors.basic,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
       margin: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -938,6 +964,7 @@ Widget _utilityTile(IconData icon, String label, {VoidCallback? onTap}) {
           ),
         ],
       ),
+    ),
     ),
   );
 }

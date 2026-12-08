@@ -78,6 +78,7 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
     >
       {/* Top Hairline Sheen */}
       <View
+        pointerEvents="none"
         style={[
           styles.sheenLine,
           {

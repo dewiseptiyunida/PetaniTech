@@ -2,8 +2,53 @@ import axios, { AxiosError, AxiosInstance } from 'axios';
 import { Platform } from 'react-native';
 import { storage } from '@/services/storage';
 
+const isPrivateOrLocalHost = (host: string): boolean => {
+  return (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host === '10.0.2.2' ||
+    /^10\.\d+\.\d+\.\d+$/.test(host) ||
+    /^192\.168\.\d+\.\d+$/.test(host) ||
+    /^172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+$/.test(host)
+  );
+};
+
+const replaceUrlHost = (rawUrl: string, nextHost: string): string => {
+  return rawUrl.replace(/^(https?:\/\/)([^/:?#]+)(.*)/i, `$1${nextHost}$3`);
+};
+
 const getBaseUrl = () => {
   let url = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8080/api/v1';
+
+  const hostMatch = url.match(/^https?:\/\/([^/:?#]+)/i);
+  const configuredHost = hostMatch?.[1];
+
+  // On Web (browser), align local/LAN API host with the page host so localhost:8081
+  // reaches localhost:8080 even when the laptop switches Wi-Fi subnets.
+  if (
+    Platform.OS === 'web' &&
+    typeof window !== 'undefined' &&
+    window.location?.hostname &&
+    (!configuredHost || isPrivateOrLocalHost(configuredHost))
+  ) {
+    return replaceUrlHost(url, window.location.hostname);
+  }
+
+  // On Expo Go / native dev builds, infer the active Metro host IP when available
+  // so LAN IP changes do not leave native clients hitting a stale .env address.
+  if (Platform.OS !== 'web' && (!configuredHost || isPrivateOrLocalHost(configuredHost))) {
+    try {
+      const rn = require('react-native') as { NativeModules?: { SourceCode?: { scriptURL?: string } } };
+      const scriptUrl = rn?.NativeModules?.SourceCode?.scriptURL;
+      const scriptHost = scriptUrl?.match(/^https?:\/\/([^/:?#]+)/i)?.[1];
+      if (scriptHost && isPrivateOrLocalHost(scriptHost) && scriptHost !== 'localhost' && scriptHost !== '127.0.0.1') {
+        return replaceUrlHost(url, scriptHost);
+      }
+    } catch {
+      // Fall back cleanly to env URL below
+    }
+  }
+
   if (Platform.OS === 'android' && url.includes('localhost')) {
     url = url.replace('localhost', '10.0.2.2');
   }

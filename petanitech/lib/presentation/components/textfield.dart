@@ -8,6 +8,9 @@ class PTTextField extends StatelessWidget {
   final String? Function(String?)? validator; // Add validator parameter
   final bool isFormField; // Add flag for validation support
   final TextInputType? keyboardType; // Add keyboard type parameter
+  final Iterable<String>? autofillHints;
+  final bool enableSuggestions;
+  final bool autocorrect;
 
   const PTTextField({
     super.key,
@@ -18,6 +21,9 @@ class PTTextField extends StatelessWidget {
     this.validator,
     this.isFormField = false, // Default to false for backward compatibility
     this.keyboardType,
+    this.autofillHints,
+    this.enableSuggestions = true,
+    this.autocorrect = true,
   });
 
   // Extract decoration to avoid code duplication
@@ -70,6 +76,9 @@ class PTTextField extends StatelessWidget {
         controller: controller,
         obscureText: isPassword,
         keyboardType: keyboardType,
+        autofillHints: autofillHints,
+        enableSuggestions: enableSuggestions,
+        autocorrect: autocorrect,
         decoration: _buildDecoration(context),
         validator: validator,
       );
@@ -78,6 +87,9 @@ class PTTextField extends StatelessWidget {
         controller: controller,
         obscureText: isPassword,
         keyboardType: keyboardType,
+        autofillHints: autofillHints,
+        enableSuggestions: enableSuggestions,
+        autocorrect: autocorrect,
         decoration: _buildDecoration(context),
         style: const TextStyle(fontSize: 14),
       );

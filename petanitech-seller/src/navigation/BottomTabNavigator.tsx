@@ -313,7 +313,7 @@ export function BottomTabNavigator() {
         tabBarActiveTintColor: colors.navActive,
         tabBarInactiveTintColor: colors.navInactive,
         tabBarBackground: () => (
-          <View style={[StyleSheet.absoluteFill, styles.tabBarBackgroundWrapper]}>
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.tabBarBackgroundWrapper]}>
             {/* Native / Web Frosted Blur Backdrop */}
             <BlurView
               intensity={Platform.OS === 'ios' ? 75 : 85}
@@ -343,6 +343,7 @@ export function BottomTabNavigator() {
 
             {/* Specular Top Border Sheen (Garis Kilau Kaca) */}
             <View
+              pointerEvents="none"
               style={[
                 styles.tabTopGlassSheen,
                 {
