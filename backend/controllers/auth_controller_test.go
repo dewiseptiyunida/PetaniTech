@@ -5,8 +5,25 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/gin-gonic/gin/binding"
 	"google.golang.org/api/idtoken"
 )
+
+func TestRegisterPasswordMinimumLength(t *testing.T) {
+	input := RegisterInput{
+		FirstName: "Buyer",
+		Email:     "buyer@example.com",
+		Password:  "12345678",
+	}
+	if err := binding.Validator.ValidateStruct(input); err != nil {
+		t.Fatalf("8-character password should be accepted: %v", err)
+	}
+
+	input.Password = "1234567"
+	if err := binding.Validator.ValidateStruct(input); err == nil {
+		t.Fatal("7-character password should be rejected")
+	}
+}
 
 func TestValidateGoogleIDTokenRequiresClientID(t *testing.T) {
 	t.Setenv("GOOGLE_CLIENT_ID", "")
