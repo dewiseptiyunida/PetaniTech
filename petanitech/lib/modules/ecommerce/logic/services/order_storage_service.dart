@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:petanitech_mobile/core/config.dart';
@@ -9,6 +10,21 @@ import '../models/order_model.dart';
 class OrderStorageService {
   static const String _storageKey = 'petanitech_orders_history_v1';
   final ApiClient _apiClient = ApiClient();
+  String? lastMidtransError;
+
+  String _extractDioError(DioException e, String fallback) {
+    final data = e.response?.data;
+    if (data is Map) {
+      final msg = data['error'] ?? data['message'];
+      if (msg != null && msg.toString().trim().isNotEmpty) {
+        return msg.toString().trim();
+      }
+    }
+    if (e.message != null && e.message!.trim().isNotEmpty) {
+      return e.message!.trim();
+    }
+    return fallback;
+  }
 
   /// Memuat riwayat pesanan dari cache lokal (SharedPreferences).
   Future<List<OrderModel>> loadOrders() async {
@@ -156,6 +172,7 @@ class OrderStorageService {
     String? bank,
     double? grossAmount,
   }) async {
+    lastMidtransError = null;
     try {
       final response = await _apiClient.dio.post(
         '$appUrl/payments/midtrans/charge',
@@ -176,17 +193,57 @@ class OrderStorageService {
         if (data is Map<String, dynamic>) return data;
         if (data is Map) return Map<String, dynamic>.from(data);
       }
-    } catch (e) {
+      lastMidtransError =
+          'Gagal membuat transaksi Midtrans (${response.statusCode}).';
+    } on DioException catch (e) {
+      lastMidtransError = _extractDioError(
+        e,
+        'Gagal terhubung ke server pembayaran Midtrans.',
+      );
       debugPrint('[OrderStorageService] Error charging midtrans: $e');
+    } catch (e) {
+      lastMidtransError = 'Gagal terhubung ke server pembayaran Midtrans.';
+      debugPrint('[OrderStorageService] Error charging midtrans: $e');
+    }
+    return null;
+  }
+
+  /// Mengambil gambar QRIS Midtrans melalui proxy backend dengan token autentikasi
+  Future<Uint8List?> fetchMidtransQrisImageBytes(String orderId) async {
+    lastMidtransError = null;
+    try {
+      final response = await _apiClient.dio.get<List<int>>(
+        '$appUrl/payments/midtrans/qris-image/${Uri.encodeComponent(orderId)}?t=${DateTime.now().millisecondsSinceEpoch}',
+        options: Options(
+          responseType: ResponseType.bytes,
+          receiveTimeout: const Duration(seconds: 15),
+          sendTimeout: const Duration(seconds: 15),
+        ),
+      );
+      final bytes = response.data;
+      if (response.statusCode == 200 && bytes != null && bytes.isNotEmpty) {
+        return Uint8List.fromList(bytes);
+      }
+      lastMidtransError = 'Gambar QRIS Midtrans kosong atau belum tersedia.';
+    } on DioException catch (e) {
+      lastMidtransError = _extractDioError(
+        e,
+        'Gagal memuat gambar QRIS dari Midtrans.',
+      );
+      debugPrint('[OrderStorageService] Error fetching QRIS image: $e');
+    } catch (e) {
+      lastMidtransError = 'Gagal memuat gambar QRIS dari Midtrans.';
+      debugPrint('[OrderStorageService] Error fetching QRIS image: $e');
     }
     return null;
   }
 
   /// Sinkronisasi / cek status pembayaran secara manual ke backend Go
   Future<OrderModel?> syncMidtransStatus(String orderId) async {
+    lastMidtransError = null;
     try {
       final response = await _apiClient.dio.get(
-        '$appUrl/payments/midtrans/status/$orderId',
+        '$appUrl/payments/midtrans/status/${Uri.encodeComponent(orderId)}',
         options: Options(
           receiveTimeout: const Duration(seconds: 15),
           sendTimeout: const Duration(seconds: 15),
@@ -201,7 +258,16 @@ class OrderStorageService {
           return updated;
         }
       }
+      lastMidtransError =
+          'Gagal memeriksa status pembayaran (${response.statusCode}).';
+    } on DioException catch (e) {
+      lastMidtransError = _extractDioError(
+        e,
+        'Gagal memeriksa status pembayaran ke Midtrans.',
+      );
+      debugPrint('[OrderStorageService] Error syncing midtrans status: $e');
     } catch (e) {
+      lastMidtransError = 'Gagal memeriksa status pembayaran ke Midtrans.';
       debugPrint('[OrderStorageService] Error syncing midtrans status: $e');
     }
     return null;

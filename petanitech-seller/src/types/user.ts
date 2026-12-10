@@ -9,6 +9,13 @@ export interface BankAccount {
   accountHolder: string;
 }
 
+export type SellerAccountStatus =
+  | 'Menunggu Verifikasi'
+  | 'Verifikasi Ditolak'
+  | 'Seller Aktif'
+  | 'Seller Terverifikasi'
+  | 'Akun Ditangguhkan';
+
 export interface UserProfile {
   id: string;
   name: string;
@@ -17,10 +24,17 @@ export interface UserProfile {
   role: UserRole;
   storeName: string;
   storeId: string;
-  status: 'Seller Aktif' | 'Seller Terverifikasi' | 'Akun Ditangguhkan';
+  status: SellerAccountStatus;
   avatar: string;
   storeAddress: string;
+  originCityId?: string;
   joinedDate: string;
+  ktpNumber?: string;
+  ktpImage?: string;
+  npwpNumber?: string;
+  npwpImage?: string;
+  verificationNote?: string;
+  verifiedAt?: string;
   rating: number;
   totalReview: number;
   balance: number;

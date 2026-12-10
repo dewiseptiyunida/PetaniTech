@@ -30,6 +30,7 @@ type SellerOrder struct {
 	PromoID           string            `gorm:"type:varchar(64)" json:"promoId,omitempty"`
 	PromoCode         string            `gorm:"type:varchar(64)" json:"promoCode,omitempty"`
 	ShippingFee       float64           `gorm:"type:numeric(12,2)" json:"shippingFee"`
+	ServiceFee        float64           `gorm:"type:numeric(12,2);default:0" json:"serviceFee,omitempty"`
 	Courier           string            `gorm:"type:varchar(100)" json:"courier"`
 	ShippingService   string            `gorm:"type:varchar(100)" json:"shippingService,omitempty"`
 	DestinationCityID string            `gorm:"type:varchar(64)" json:"destinationCityId,omitempty"`

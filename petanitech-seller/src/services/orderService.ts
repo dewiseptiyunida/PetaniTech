@@ -123,15 +123,21 @@ class OrderService {
   }
 
   async syncMidtransStatus(orderNumber: string): Promise<MidtransSyncResult> {
-    const response = await axiosInstance.get(`/payments/midtrans/status/${orderNumber}`);
+    const encodedId = encodeURIComponent(orderNumber.trim());
+    const response = await axiosInstance.get(`/payments/midtrans/status/${encodedId}`, {
+      timeout: 25000,
+    });
     const raw = response.data || {};
     const orderRaw = raw?.data;
     const normalizedOrder = orderRaw ? normalizeOrder(orderRaw) : undefined;
     return {
       order: normalizedOrder,
-      orderStatus: normalizedOrder?.status || String(raw?.order_status || 'Dicek'),
+      orderStatus:
+        normalizedOrder?.status ||
+        String(raw?.orderStatus || raw?.order_status || 'Dicek'),
       paymentStatus:
-        normalizedOrder?.paymentStatus || String(raw?.payment_status || 'Menunggu Pembayaran'),
+        normalizedOrder?.paymentStatus ||
+        String(raw?.paymentStatus || raw?.payment_status || 'Menunggu Pembayaran'),
       transactionStatus: String(
         raw?.transactionStatus || raw?.transaction_status || raw?.midtrans?.transaction_status || ''
       ),

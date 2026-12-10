@@ -292,12 +292,16 @@ class OrderController extends ChangeNotifier {
     String? bank,
     double? grossAmount,
   }) async {
+    _lastError = null;
     final res = await _storageService.chargeMidtrans(
       orderId: orderId,
       paymentType: paymentType,
       bank: bank,
       grossAmount: grossAmount,
     );
+    if (res == null) {
+      _lastError = _storageService.lastMidtransError;
+    }
     if (res != null) {
       final index = _orders.indexWhere((o) => o.id == orderId);
       if (index >= 0) {
@@ -315,9 +319,23 @@ class OrderController extends ChangeNotifier {
     return res;
   }
 
+  /// Mengambil bytes gambar QRIS Midtrans dengan token autentikasi
+  Future<Uint8List?> fetchMidtransQrisImageBytes(String orderId) async {
+    _lastError = null;
+    final bytes = await _storageService.fetchMidtransQrisImageBytes(orderId);
+    if (bytes == null) {
+      _lastError = _storageService.lastMidtransError;
+    }
+    return bytes;
+  }
+
   /// Sinkronisasi manual status pembayaran Midtrans (Sync API)
   Future<OrderModel?> syncPaymentStatus(String orderId) async {
+    _lastError = null;
     final updated = await _storageService.syncMidtransStatus(orderId);
+    if (updated == null) {
+      _lastError = _storageService.lastMidtransError;
+    }
     if (updated != null) {
       final isPaid =
           updated.status == OrderStatus.processing ||

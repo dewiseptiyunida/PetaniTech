@@ -15,6 +15,8 @@ class AuthLogin extends AuthEvent {
   List<Object?> get props => [email, password];
 }
 
+class AuthGoogleLogin extends AuthEvent {}
+
 class AuthRegister extends AuthEvent {
   final String name;
   final String email;

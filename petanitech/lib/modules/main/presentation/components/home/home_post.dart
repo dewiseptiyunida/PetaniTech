@@ -40,14 +40,14 @@ class HomePostState extends State<HomePost> {
                     const Text(
                       "Berita terbaru",
                       style: TextStyle(
-                        color: Color(0xFF163A24),
+                        color: Color(0xFF183326),
                         fontWeight: FontWeight.w800,
                         fontSize: 17,
                       ),
                     ),
                     TextButton.icon(
                       style: TextButton.styleFrom(
-                        foregroundColor: const Color(0xFF24613B),
+                        foregroundColor: const Color(0xFF40916C),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 6,
                           vertical: 4,
@@ -71,7 +71,7 @@ class HomePostState extends State<HomePost> {
                       icon: const Icon(
                         Icons.chevron_right_rounded,
                         size: 18,
-                        color: Color(0xFF24613B),
+                        color: Color(0xFF40916C),
                       ),
                     ),
                   ],
@@ -120,7 +120,7 @@ Widget _itemList(BuildContext context, int index, int total, PostModel post) {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(color: const Color(0xFFE8EFEA)),
         boxShadow: [
           BoxShadow(
@@ -137,7 +137,7 @@ Widget _itemList(BuildContext context, int index, int total, PostModel post) {
             width: double.infinity,
             height: 112,
             decoration: BoxDecoration(
-              color: const Color(0xFFEAF5EE),
+              color: const Color(0xFFEAF4EE),
               borderRadius: BorderRadius.circular(14),
             ),
             clipBehavior: Clip.antiAlias,
@@ -151,7 +151,7 @@ Widget _itemList(BuildContext context, int index, int total, PostModel post) {
                     child: Icon(
                       Icons.article_outlined,
                       size: 36,
-                      color: Color(0xFF24613B),
+                      color: Color(0xFF40916C),
                     ),
                   ),
             ),
@@ -160,13 +160,13 @@ Widget _itemList(BuildContext context, int index, int total, PostModel post) {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
-              color: const Color(0xFFEAF5EE),
+              color: const Color(0xFFEAF4EE),
               borderRadius: BorderRadius.circular(999),
             ),
             child: const Text(
               'Artikel',
               style: TextStyle(
-                color: Color(0xFF24613B),
+                color: Color(0xFF40916C),
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
               ),
@@ -178,7 +178,7 @@ Widget _itemList(BuildContext context, int index, int total, PostModel post) {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              color: Color(0xFF163A24),
+              color: Color(0xFF183326),
               fontWeight: FontWeight.w700,
               fontSize: 13,
               height: 1.25,
@@ -192,7 +192,7 @@ Widget _itemList(BuildContext context, int index, int total, PostModel post) {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              color: Color(0xFF7B8B81),
+              color: Color(0xFF7E9180),
               fontWeight: FontWeight.w500,
               fontSize: 11,
             ),
@@ -206,8 +206,8 @@ Widget _itemList(BuildContext context, int index, int total, PostModel post) {
 Widget _shimmerList(bool enable) {
   return Shimmer.fromColors(
     enabled: enable,
-    baseColor: const Color(0xFFE2ECE6),
-    highlightColor: const Color(0xFFF2F8F5),
+    baseColor: const Color(0xFFDDE8E0),
+    highlightColor: const Color(0xFFFAF9F6),
     child: SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -224,7 +224,7 @@ Widget _shimmerList(bool enable) {
             height: 232,
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(22),
             ),
           );
         }),

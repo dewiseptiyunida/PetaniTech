@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { UserProfile } from '@/types';
 import { authService, RegisterSellerData } from '@/services/authService';
+import { resetAllSellerStores } from '@/store/resetStores';
 
 interface AuthState {
   user: UserProfile | null;
@@ -60,6 +61,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   login: async (identifier, pass) => {
     set({ isLoading: true, error: null });
     try {
+      resetAllSellerStores();
       const user = await authService.login(identifier, pass);
       set({ user, isAuthenticated: true, isLoading: false, error: null });
     } catch (err: unknown) {
@@ -72,6 +74,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   register: async (data) => {
     set({ isLoading: true, error: null });
     try {
+      resetAllSellerStores();
       const user = await authService.register(data);
       set({ user, isAuthenticated: true, isLoading: false, error: null });
     } catch (err: unknown) {
@@ -85,6 +88,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ isLoading: true, error: null });
     try {
       await authService.logout();
+      resetAllSellerStores();
       set({ user: null, isAuthenticated: false, isLoading: false, error: null });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Gagal keluar';
@@ -94,6 +98,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   resetSession: () => {
+    resetAllSellerStores();
     set({
       user: null,
       isAuthenticated: false,

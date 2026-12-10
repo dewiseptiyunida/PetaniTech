@@ -155,7 +155,7 @@ export function InvoiceDetailModal({
                     {invoice.seller.storeName}
                   </Text>
                 </View>
-                <Badge variant="success" size="sm" dot>
+                <Badge variant={invoice.paymentStatus === 'Lunas' ? 'success' : 'warning'} size="sm" dot>
                   {invoice.paymentStatus}
                 </Badge>
               </View>

@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { ChatMessage, ChatRoom, SendMessagePayload } from '@/types/chat';
 import { axiosInstance } from '@/services/api/client';
 
@@ -9,9 +10,19 @@ class ChatService {
     }));
   }
 
-  async getRooms(params?: { search?: string; storeName?: string }): Promise<ChatRoom[]> {
+  async getRooms(params?: {
+    search?: string;
+    storeName?: string;
+    storeId?: string;
+  }): Promise<ChatRoom[]> {
     try {
-      const response = await axiosInstance.get('/seller/chats', { params });
+      const response = await axiosInstance.get('/seller/chats', {
+        params: {
+          search: params?.search,
+          store_name: params?.storeName,
+          store_id: params?.storeId,
+        },
+      });
       const raw = response.data;
       const list = Array.isArray(raw)
         ? raw
@@ -54,6 +65,34 @@ class ChatService {
       console.warn(`API getMessages(${roomId}) error:`, err);
     }
     return [];
+  }
+
+  async uploadChatImage(uri: string, fileName?: string): Promise<string> {
+    const trimmed = uri.trim();
+    const formData = new FormData();
+    const safeName = fileName || `chat_${Date.now()}.jpg`;
+
+    if (Platform.OS === 'web' || trimmed.startsWith('blob:') || trimmed.startsWith('data:')) {
+      const res = await fetch(trimmed);
+      const blob = await res.blob();
+      formData.append('file', blob, safeName);
+    } else {
+      formData.append('file', {
+        uri: trimmed,
+        name: safeName,
+        type: 'image/jpeg',
+      } as unknown as Blob);
+    }
+
+    const response = await axiosInstance.post('/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    const data = response.data?.data || response.data;
+    const uploaded = data?.url || data?.filename;
+    if (typeof uploaded === 'string' && uploaded.trim()) {
+      return uploaded.trim();
+    }
+    throw new Error('Gagal mengunggah foto chat');
   }
 
   async sendMessage(payload: SendMessagePayload): Promise<ChatMessage> {

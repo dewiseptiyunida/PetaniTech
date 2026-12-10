@@ -20,12 +20,19 @@ import { FilterChip, FilterChipGroup } from '@/components/common/FilterChip';
 import { EmptyState } from '@/components/common/EmptyState';
 import { LoadingState } from '@/components/common/LoadingState';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
+import { SellerVerificationBanner } from '@/components/common/SellerVerificationBanner';
 import { FadeInUp, PressableScale } from '@/components/common/Motion';
 import { SearchInput } from '@/components/forms/SearchInput';
 import { Input } from '@/components/forms/Input';
 import { ProductFormModal } from '@/components/products/ProductFormModal';
+import { useAuthStore } from '@/store/useAuthStore';
 import { formatRupiah, PRODUCT_CATEGORIES } from '@/constants';
 import { resolveProductImage } from '@/utils/productImage';
+import {
+  isNegativeNumericInput,
+  rejectNegativeInput,
+  showSellerAlert,
+} from '@/utils/validation';
 import { typography } from '@/theme/typography';
 import { useTheme } from '@/theme/ThemeContext';
 import { useBottomTabSpace } from '@/navigation/hooks';
@@ -52,6 +59,8 @@ const STATUS_TABS: { key: ProductFilterTab; label: string }[] = [
 export function ProductsScreen() {
   const { colors: themeColors, isDark } = useTheme();
   const bottomSpace = useBottomTabSpace(28);
+  const user = useAuthStore((state) => state.user);
+  const isVerifiedSeller = user?.status === 'Seller Terverifikasi';
 
   const {
     products,
@@ -74,6 +83,7 @@ export function ProductsScreen() {
   const [detailProduct, setDetailProduct] = useState<Product | null>(null);
   const [stockModalProduct, setStockModalProduct] = useState<Product | null>(null);
   const [newStockInput, setNewStockInput] = useState('');
+  const [stockError, setStockError] = useState<string | null>(null);
   const [isStockSaving, setIsStockSaving] = useState(false);
 
   // Delete confirmation state
@@ -130,15 +140,38 @@ export function ProductsScreen() {
   };
 
   const handleStockSave = async () => {
-    if (!stockModalProduct || newStockInput.trim() === '') return;
+    if (!stockModalProduct) return;
+    if (isNegativeNumericInput(newStockInput)) {
+      const msg = 'Jumlah stok tidak boleh bernilai minus (minimal 0).';
+      setStockError(msg);
+      showSellerAlert('Stok Tidak Valid', msg, 'error');
+      return;
+    }
+    if (newStockInput.trim() === '') {
+      const msg = 'Masukkan jumlah stok terlebih dahulu.';
+      setStockError(msg);
+      showSellerAlert('Stok Tidak Valid', msg, 'error');
+      return;
+    }
     const num = parseInt(newStockInput, 10);
-    if (isNaN(num) || num < 0) return;
+    if (isNaN(num) || num < 0) {
+      const msg = 'Jumlah stok tidak boleh bernilai minus (minimal 0).';
+      setStockError(msg);
+      showSellerAlert('Stok Tidak Valid', msg, 'error');
+      return;
+    }
 
     setIsStockSaving(true);
     try {
       await updateStock(stockModalProduct.id, num);
       setStockModalProduct(null);
       setNewStockInput('');
+      setStockError(null);
+      showSellerAlert('Stok Diperbarui', `Stok ${stockModalProduct.name} menjadi ${num} ${stockModalProduct.unit}.`, 'success');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Gagal memperbarui stok.';
+      setStockError(msg);
+      showSellerAlert('Gagal Menyimpan Stok', msg, 'error');
     } finally {
       setIsStockSaving(false);
     }
@@ -158,7 +191,18 @@ export function ProductsScreen() {
     }
   };
 
+  const requireVerifiedSeller = (): boolean => {
+    if (isVerifiedSeller) return true;
+    showSellerAlert(
+      'Menunggu Verifikasi Admin',
+      `Akun toko Anda berstatus "${user?.status || 'Menunggu Verifikasi'}". Anda dapat menambahkan atau menjual produk setelah KTP & NPWP diverifikasi oleh Admin.`,
+      'error'
+    );
+    return false;
+  };
+
   const handleOpenAddModal = () => {
+    if (!requireVerifiedSeller()) return;
     setEditingProduct(null);
     setIsAddModalOpen(true);
   };
@@ -343,7 +387,7 @@ export function ProductsScreen() {
               <View style={styles.headerRowFour}>
                 <PressableScale
                   onPress={handleOpenAddModal}
-                  style={styles.headerAddBtn}
+                  style={[styles.headerAddBtn, !isVerifiedSeller && { opacity: 0.55 }]}
                   accessibilityRole="button"
                   accessibilityLabel="Tambah Produk"
                 >
@@ -372,6 +416,7 @@ export function ProductsScreen() {
                 style={styles.searchBarInput}
               />
             </View>
+            <SellerVerificationBanner compact />
           </FadeInUp>
         </View>
 
@@ -538,11 +583,19 @@ export function ProductsScreen() {
             <EmptyState
               variant="products"
               title="Tidak Ada Produk"
-              description="Tidak ada produk pertanian yang cocok dengan pencarian atau filter yang dipilih."
-              action={{
-                label: 'Tambah Produk',
-                onPress: handleOpenAddModal,
-              }}
+              description={
+                isVerifiedSeller
+                  ? 'Tidak ada produk pertanian yang cocok dengan pencarian atau filter yang dipilih.'
+                  : 'Produk dapat ditambahkan setelah akun toko Anda diverifikasi oleh Admin.'
+              }
+              action={
+                isVerifiedSeller
+                  ? {
+                      label: 'Tambah Produk',
+                      onPress: handleOpenAddModal,
+                    }
+                  : undefined
+              }
             />
           ) : (
             products.map((product, index) => (
@@ -551,14 +604,19 @@ export function ProductsScreen() {
                   product={product}
                   onPress={() => setDetailProduct(product)}
                   onUpdateStock={() => {
+                    if (!requireVerifiedSeller()) return;
                     setStockModalProduct(product);
                     setNewStockInput(String(product.stock));
                   }}
                   onEdit={() => {
+                    if (!requireVerifiedSeller()) return;
                     setEditingProduct(product);
                     setIsAddModalOpen(true);
                   }}
-                  onDelete={() => setDeleteTargetProduct(product)}
+                  onDelete={() => {
+                    if (!requireVerifiedSeller()) return;
+                    setDeleteTargetProduct(product);
+                  }}
                 />
               </FadeInUp>
             ))
@@ -784,9 +842,10 @@ export function ProductsScreen() {
             </Text>
             <Input
               value={newStockInput}
-              onChangeText={setNewStockInput}
+              onChangeText={(val) => rejectNegativeInput(val, 'Jumlah stok', setNewStockInput, setStockError)}
               keyboardType="numeric"
               placeholder="0"
+              error={stockError ?? undefined}
               autoFocus
             />
             <View style={styles.stockModalActions}>

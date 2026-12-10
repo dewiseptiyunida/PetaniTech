@@ -32,8 +32,8 @@ class PostItem extends StatelessWidget {
         elevation: 1,
         shadowColor: Colors.black.withValues(alpha: 0.04),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: Color(0xFFE2ECE6)),
+          borderRadius: BorderRadius.circular(22),
+          side: const BorderSide(color: Color(0xFFDDE8E0)),
         ),
         margin: const EdgeInsets.only(
           top: 8.0,

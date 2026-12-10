@@ -11,6 +11,7 @@ class PTTextField extends StatelessWidget {
   final Iterable<String>? autofillHints;
   final bool enableSuggestions;
   final bool autocorrect;
+  final bool readOnly;
 
   const PTTextField({
     super.key,
@@ -24,6 +25,7 @@ class PTTextField extends StatelessWidget {
     this.autofillHints,
     this.enableSuggestions = true,
     this.autocorrect = true,
+    this.readOnly = false,
   });
 
   // Extract decoration to avoid code duplication
@@ -36,35 +38,35 @@ class PTTextField extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: const Color(0xFFEAF5EE),
+            color: const Color(0xFFEAF4EE),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(icon, color: const Color(0xFF24613B), size: 18),
+          child: Icon(icon, color: const Color(0xFF40916C), size: 18),
         ),
       ),
       hintText: hintText,
-      hintStyle: const TextStyle(color: Color(0xFF909E95), fontSize: 14),
+      hintStyle: const TextStyle(color: Color(0xFF7E9180), fontSize: 14),
       contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
       enabledBorder: OutlineInputBorder(
-        borderSide: const BorderSide(color: Color(0xFFE2ECE6)),
-        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: Color(0xFFDDE8E0)),
+        borderRadius: BorderRadius.circular(14),
       ),
       focusedBorder: OutlineInputBorder(
         borderSide: const BorderSide(
-          color: Color(0xFF24613B),
+          color: Color(0xFF40916C),
           width: 1.5,
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
       ),
       errorBorder: OutlineInputBorder(
         // Add error styling
         borderSide: const BorderSide(color: Colors.redAccent),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
       ),
       focusedErrorBorder: OutlineInputBorder(
         // Add focused error styling
         borderSide: const BorderSide(color: Colors.redAccent, width: 1.5),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
       ),
     );
   }
@@ -79,6 +81,7 @@ class PTTextField extends StatelessWidget {
         autofillHints: autofillHints,
         enableSuggestions: enableSuggestions,
         autocorrect: autocorrect,
+        readOnly: readOnly,
         decoration: _buildDecoration(context),
         validator: validator,
       );
@@ -90,6 +93,7 @@ class PTTextField extends StatelessWidget {
         autofillHints: autofillHints,
         enableSuggestions: enableSuggestions,
         autocorrect: autocorrect,
+        readOnly: readOnly,
         decoration: _buildDecoration(context),
         style: const TextStyle(fontSize: 14),
       );

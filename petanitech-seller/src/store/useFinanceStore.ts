@@ -10,6 +10,7 @@ interface FinanceState {
 
   fetchFinance: () => Promise<void>;
   withdrawBalance: (amount: number, bankDetails: string) => Promise<void>;
+  reset: () => void;
 }
 
 export const useFinanceStore = create<FinanceState>((set, get) => ({
@@ -42,5 +43,14 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
     } finally {
       set({ isLoading: false });
     }
+  },
+
+  reset: () => {
+    set({
+      summary: null,
+      transactions: [],
+      isLoading: false,
+      error: null,
+    });
   },
 }));

@@ -34,19 +34,19 @@ interface Post {
 // Preset gambar bertema pertanian untuk kemudahan admin
 const IMAGE_PRESETS = [
   {
-    label: '🌾 Padi & Sawah',
+    label: 'ðŸŒ¾ Padi & Sawah',
     url: 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=800&q=80',
   },
   {
-    label: '🥬 Sayuran Segar',
+    label: 'ðŸ¥¬ Sayuran Segar',
     url: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80',
   },
   {
-    label: '🌽 Kebun Jagung',
+    label: 'ðŸŒ½ Kebun Jagung',
     url: 'https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=800&q=80',
   },
   {
-    label: '🚜 Modern Farming',
+    label: 'ðŸšœ Modern Farming',
     url: 'https://images.unsplash.com/photo-1586771107445-d3ca888129ff?auto=format&fit=crop&w=800&q=80',
   },
 ];
@@ -119,8 +119,16 @@ export default function PostsPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
     setSubmitError('');
+
+    if (Number(formData.sort) < 0) {
+      const msg = 'Urutan prioritas (Sort) tidak boleh bernilai minus (minimal 0).';
+      setSubmitError(msg);
+      alert(msg);
+      return;
+    }
+
+    setIsSubmitting(true);
 
     try {
       const payload = {
@@ -187,22 +195,22 @@ export default function PostsPage() {
       {/* HEADER & ACTION BUTTON */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#1F3527] tracking-tight">
+          <h1 className="text-2xl font-bold text-[#183326] tracking-tight">
             Komunitas & Post Artikel
           </h1>
-          <p className="text-xs text-[#687A6E] mt-1">
+          <p className="text-xs text-[#64746A] mt-1">
             Kelola konten artikel dan tips budidaya pertanian
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           {/* View Toggle (Kartu & Tabel seperti Lahan Pertanian) */}
-          <div className="flex items-center bg-[#EDF4EF] p-1 rounded-xl">
+          <div className="flex items-center bg-[#F2FBF5] p-1 rounded-xl">
             <button
               onClick={() => setViewMode('cards')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${viewMode === 'cards'
-                  ? 'bg-white text-[#1F3527] shadow-2xs'
-                  : 'text-[#687A6E] hover:text-[#1F3527]'
+                  ? 'bg-white text-[#183326] shadow-2xs'
+                  : 'text-[#64746A] hover:text-[#183326]'
                 }`}
               title="Tampilan Kartu"
             >
@@ -214,8 +222,8 @@ export default function PostsPage() {
             <button
               onClick={() => setViewMode('table')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${viewMode === 'table'
-                  ? 'bg-white text-[#1F3527] shadow-2xs'
-                  : 'text-[#687A6E] hover:text-[#1F3527]'
+                  ? 'bg-white text-[#183326] shadow-2xs'
+                  : 'text-[#64746A] hover:text-[#183326]'
                 }`}
               title="Tampilan Tabel Data"
             >
@@ -228,7 +236,7 @@ export default function PostsPage() {
 
           <button
             onClick={handleOpenAdd}
-            className="inline-flex items-center justify-center gap-2 bg-[#5A8C69] hover:bg-[#4B7A59] text-white px-4 py-2.5 rounded-xl font-semibold text-xs transition-colors"
+            className="pt-seller-btn inline-flex items-center justify-center gap-2 px-4 py-2.5 font-semibold text-xs shrink-0"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M12 4v16m8-8H4" />
@@ -251,11 +259,11 @@ export default function PostsPage() {
       )}
 
       {/* FILTER & SEARCH BAR */}
-      <div className="bg-white px-4 py-3 rounded-2xl border border-[#E4EDE7] shadow-[0_2px_10px_rgba(31,53,39,0.03)] flex flex-col md:flex-row gap-3 items-center justify-between">
+      <div className="bg-white px-4 py-3 rounded-2xl border border-[#DDE8E0] shadow-[0_2px_10px_rgba(31,53,39,0.03)] flex flex-col md:flex-row gap-3 items-center justify-between">
         {/* Search Input */}
         <div className="relative w-full md:w-96">
           <svg
-            className="w-4 h-4 text-[#78A385] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-4 h-4 text-[#629D70] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -267,12 +275,12 @@ export default function PostsPage() {
             placeholder="Cari artikel berdasarkan judul atau konten..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#DCE6DF] bg-[#F8FBF9] focus:bg-white focus:border-[#5A8C69] focus:ring-2 focus:ring-[#5A8C69]/20 outline-none text-xs text-[#1F3527] placeholder-[#98AA9E] transition"
+            className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#DDE8E0] bg-[#FAF9F6] focus:bg-white focus:border-[#40916C] focus:ring-2 focus:ring-[#40916C]/20 outline-none text-xs text-[#183326] placeholder-[#A3B4A5] transition"
           />
         </div>
 
         {/* Status Filter Tabs */}
-        <div className="flex gap-1.5 bg-[#EDF4EF] p-1 rounded-xl w-full md:w-auto">
+        <div className="flex gap-1.5 bg-[#F2FBF5] p-1 rounded-xl w-full md:w-auto">
           {(['all', 'published', 'draft'] as const).map((tab) => {
             const isActive = statusFilter === tab;
             return (
@@ -280,8 +288,8 @@ export default function PostsPage() {
                 key={tab}
                 onClick={() => setStatusFilter(tab)}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors ${isActive
-                    ? 'bg-white text-[#1F3527] shadow-2xs'
-                    : 'text-[#687A6E] hover:text-[#1F3527]'
+                    ? 'bg-white text-[#183326] shadow-2xs'
+                    : 'text-[#64746A] hover:text-[#183326]'
                   }`}
               >
                 {tab === 'all' ? 'Semua' : tab === 'published' ? 'Published' : 'Draft'}
@@ -293,27 +301,27 @@ export default function PostsPage() {
 
       {/* MODAL FORM TAMBAH / EDIT */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-[#1F3527]/35 backdrop-blur-xs flex items-center justify-center z-50 p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl shadow-xl w-full max-w-2xl overflow-hidden border border-[#E4EDE7] my-8 animate-in fade-in zoom-in duration-200">
-            <div className="px-6 py-5 bg-[#F4F8F5] border-b border-[#EBF2ED] flex justify-between items-center">
+        <div className="fixed inset-0 bg-[#183326]/35 backdrop-blur-xs flex items-center justify-center z-50 p-4 overflow-y-auto">
+          <div className="bg-white rounded-3xl shadow-xl w-full max-w-2xl overflow-hidden border border-[#DDE8E0] my-8 animate-in fade-in zoom-in duration-200">
+            <div className="px-6 py-5 bg-[#F2FBF5] border-b border-[#DDE8E0] flex justify-between items-center">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-[#EAF2EC] text-[#4B7A59] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-[#EAF4EE] text-[#367B5C] flex items-center justify-center">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
                   </svg>
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-[#1F3527]">
+                  <h2 className="text-base font-bold text-[#183326]">
                     {editingId ? 'Edit Artikel Pertanian' : 'Tambah Artikel Baru'}
                   </h2>
-                  <p className="text-[11px] text-[#687A6E]">
+                  <p className="text-[11px] text-[#64746A]">
                     Konten disinkronkan langsung ke aplikasi mobile PetaniTech
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-white hover:bg-[#EAF2EC] text-[#687A6E] border border-[#E4EDE7] flex items-center justify-center text-base leading-none transition-colors"
+                className="w-8 h-8 rounded-full bg-white hover:bg-[#EAF4EE] text-[#64746A] border border-[#DDE8E0] flex items-center justify-center text-base leading-none transition-colors"
               >
                 &times;
               </button>
@@ -328,7 +336,7 @@ export default function PostsPage() {
 
               {/* Judul Artikel */}
               <div>
-                <label className="block text-xs font-semibold text-[#355840] mb-1.5 uppercase tracking-wide">
+                <label className="block text-xs font-semibold text-[#31572C] mb-1.5 uppercase tracking-wide">
                   Judul Artikel <span className="text-[#B85C5C]">*</span>
                 </label>
                 <input
@@ -336,33 +344,33 @@ export default function PostsPage() {
                   required
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#DCE6DF] bg-[#F8FBF9] focus:bg-white focus:ring-2 focus:ring-[#5A8C69]/20 focus:border-[#5A8C69] outline-none text-[#1F3527] text-sm placeholder-[#98AA9E] transition"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#DDE8E0] bg-[#FAF9F6] focus:bg-white focus:ring-2 focus:ring-[#40916C]/20 focus:border-[#40916C] outline-none text-[#183326] text-sm placeholder-[#A3B4A5] transition"
                   placeholder="Contoh: Tips Menghadapi Hama Wereng pada Musim Hujan"
                 />
               </div>
 
               {/* URL Gambar Artikel + Preset & Live Preview */}
               <div>
-                <label className="block text-xs font-semibold text-[#355840] mb-1.5 uppercase tracking-wide">
+                <label className="block text-xs font-semibold text-[#31572C] mb-1.5 uppercase tracking-wide">
                   URL Gambar Banner Artikel
                 </label>
                 <input
                   type="text"
                   value={formData.image_url}
                   onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#DCE6DF] bg-[#F8FBF9] focus:bg-white focus:ring-2 focus:ring-[#5A8C69]/20 focus:border-[#5A8C69] outline-none text-[#1F3527] text-sm placeholder-[#98AA9E] transition"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#DDE8E0] bg-[#FAF9F6] focus:bg-white focus:ring-2 focus:ring-[#40916C]/20 focus:border-[#40916C] outline-none text-[#183326] text-sm placeholder-[#A3B4A5] transition"
                   placeholder="https://images.unsplash.com/... atau path aset /assets/..."
                 />
 
                 {/* Preset Cepat */}
                 <div className="mt-2.5 flex flex-wrap gap-2 items-center">
-                  <span className="text-[11px] text-[#687A6E] font-semibold">Preset Cepat:</span>
+                  <span className="text-[11px] text-[#64746A] font-semibold">Preset Cepat:</span>
                   {IMAGE_PRESETS.map((preset) => (
                     <button
                       type="button"
                       key={preset.label}
                       onClick={() => setFormData({ ...formData, image_url: preset.url })}
-                      className="px-2.5 py-1 text-[11px] font-medium bg-[#F4F8F5] hover:bg-[#EAF2EC] text-[#355840] rounded-lg border border-[#DCE6DF] transition"
+                      className="px-2.5 py-1 text-[11px] font-medium bg-[#F2FBF5] hover:bg-[#EAF4EE] text-[#31572C] rounded-lg border border-[#DDE8E0] transition"
                     >
                       {preset.label}
                     </button>
@@ -371,18 +379,18 @@ export default function PostsPage() {
 
                 {/* Live Preview Gambar */}
                 {formData.image_url && (
-                  <div className="mt-3 p-3 bg-[#F4F8F5] rounded-xl border border-[#E4EDE7] flex items-center gap-3">
+                  <div className="mt-3 p-3 bg-[#F2FBF5] rounded-xl border border-[#DDE8E0] flex items-center gap-3">
                     <img
                       src={formData.image_url}
                       alt="Preview"
-                      className="w-20 h-14 object-cover rounded-lg border border-[#DCE6DF]"
+                      className="w-20 h-14 object-cover rounded-lg border border-[#DDE8E0]"
                       onError={(e) => {
                         (e.target as HTMLImageElement).src =
                           'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=150&q=80';
                       }}
                     />
-                    <div className="text-xs text-[#687A6E]">
-                      <span className="font-semibold text-[#355840] block">Preview Banner Aktif</span>
+                    <div className="text-xs text-[#64746A]">
+                      <span className="font-semibold text-[#31572C] block">Preview Banner Aktif</span>
                       Gambar ini akan tampil sebagai banner artikel di Mobile App PetaniTech.
                     </div>
                   </div>
@@ -392,13 +400,13 @@ export default function PostsPage() {
               {/* Baris Status & Urutan */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#355840] mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-semibold text-[#31572C] mb-1.5 uppercase tracking-wide">
                     Status Publikasi
                   </label>
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl border border-[#DCE6DF] bg-[#F8FBF9] focus:bg-white focus:ring-2 focus:ring-[#5A8C69]/20 focus:border-[#5A8C69] outline-none text-[#1F3527] text-sm transition"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#DDE8E0] bg-[#FAF9F6] focus:bg-white focus:ring-2 focus:ring-[#40916C]/20 focus:border-[#40916C] outline-none text-[#183326] text-sm transition"
                   >
                     <option value="published">Published (Tampil di Mobile App)</option>
                     <option value="draft">Draft (Simpan Sementara)</option>
@@ -406,17 +414,37 @@ export default function PostsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#355840] mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-semibold text-[#31572C] mb-1.5 uppercase tracking-wide">
                     Urutan Prioritas (Sort)
                   </label>
                   <input
                     type="number"
+                    min={0}
                     value={formData.sort}
-                    onChange={(e) => setFormData({ ...formData, sort: parseInt(e.target.value) || 0 })}
-                    className="w-full px-4 py-2.5 rounded-xl border border-[#DCE6DF] bg-[#F8FBF9] focus:bg-white focus:ring-2 focus:ring-[#5A8C69]/20 focus:border-[#5A8C69] outline-none text-[#1F3527] text-sm transition"
+                    onKeyDown={(e) => {
+                      if (e.key === '-') {
+                        e.preventDefault();
+                        const msg = 'Urutan prioritas (Sort) tidak boleh bernilai minus (minimal 0).';
+                        setSubmitError(msg);
+                        alert(msg);
+                      }
+                    }}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      const parsed = parseInt(raw, 10);
+                      if (raw.includes('-') || (!Number.isNaN(parsed) && parsed < 0)) {
+                        const msg = 'Urutan prioritas (Sort) tidak boleh bernilai minus (minimal 0).';
+                        setSubmitError(msg);
+                        alert(msg);
+                        return;
+                      }
+                      setSubmitError('');
+                      setFormData({ ...formData, sort: Number.isNaN(parsed) ? 0 : parsed });
+                    }}
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#DDE8E0] bg-[#FAF9F6] focus:bg-white focus:ring-2 focus:ring-[#40916C]/20 focus:border-[#40916C] outline-none text-[#183326] text-sm transition"
                     placeholder="0"
                   />
-                  <span className="text-[11px] text-[#7D8F83] mt-1 block">
+                  <span className="text-[11px] text-[#7E9180] mt-1 block">
                     Nilai lebih kecil tampil lebih awal (default: 0).
                   </span>
                 </div>
@@ -424,7 +452,7 @@ export default function PostsPage() {
 
               {/* Konten Artikel */}
               <div>
-                <label className="block text-xs font-semibold text-[#355840] mb-1.5 uppercase tracking-wide">
+                <label className="block text-xs font-semibold text-[#31572C] mb-1.5 uppercase tracking-wide">
                   Isi Konten Artikel <span className="text-[#B85C5C]">*</span>
                 </label>
                 <textarea
@@ -432,17 +460,17 @@ export default function PostsPage() {
                   rows={6}
                   value={formData.content}
                   onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl border border-[#DCE6DF] bg-[#F8FBF9] focus:bg-white focus:ring-2 focus:ring-[#5A8C69]/20 focus:border-[#5A8C69] outline-none text-[#1F3527] text-sm resize-y leading-relaxed transition"
+                  className="w-full px-4 py-3 rounded-xl border border-[#DDE8E0] bg-[#FAF9F6] focus:bg-white focus:ring-2 focus:ring-[#40916C]/20 focus:border-[#40916C] outline-none text-[#183326] text-sm resize-y leading-relaxed transition"
                   placeholder="Tuliskan isi artikel dan tips pertanian secara lengkap di sini..."
                 />
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-4 border-t border-[#EBF2ED] flex gap-3 justify-end items-center">
+              <div className="pt-4 border-t border-[#DDE8E0] flex gap-3 justify-end items-center">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-5 py-2.5 text-xs font-semibold text-[#687A6E] bg-[#F4F8F5] hover:bg-[#EAF2EC] rounded-xl transition"
+                  className="px-5 py-2.5 text-xs font-semibold text-[#64746A] bg-[#F2FBF5] hover:bg-[#EAF4EE] rounded-xl transition"
                 >
                   Batal
                 </button>
@@ -451,7 +479,7 @@ export default function PostsPage() {
                   disabled={isSubmitting}
                   className={`px-6 py-2.5 text-xs text-white rounded-xl font-semibold transition-colors flex items-center justify-center min-w-[150px] ${isSubmitting
                       ? 'bg-[#94B89F] cursor-not-allowed'
-                      : 'bg-[#5A8C69] hover:bg-[#4B7A59]'
+                      : 'bg-[#40916C] hover:bg-[#367B5C]'
                     }`}
                 >
                   {isSubmitting ? (
@@ -473,21 +501,21 @@ export default function PostsPage() {
 
       {/* Loading State */}
       {isLoading ? (
-        <div className="bg-white rounded-3xl p-16 text-center border border-[#E4EDE7]">
+        <div className="bg-white rounded-3xl p-16 text-center border border-[#DDE8E0]">
           <div className="flex flex-col items-center justify-center gap-3">
-            <div className="w-7 h-7 border-2 border-[#5A8C69] border-t-transparent rounded-full animate-spin"></div>
-            <span className="text-xs font-medium text-[#687A6E]">Memuat data artikel PetaniTech...</span>
+            <div className="w-7 h-7 border-2 border-[#40916C] border-t-transparent rounded-full animate-spin"></div>
+            <span className="text-xs font-medium text-[#64746A]">Memuat data artikel PetaniTech...</span>
           </div>
         </div>
       ) : filteredPosts.length === 0 ? (
-        <div className="bg-white rounded-3xl p-16 text-center border border-[#E4EDE7]">
+        <div className="bg-white rounded-3xl p-16 text-center border border-[#DDE8E0]">
           <div className="flex flex-col items-center justify-center gap-2">
-            <p className="font-semibold text-sm text-[#1F3527]">Belum ada artikel yang cocok.</p>
-            <p className="text-xs text-[#7D8F83]">Klik &quot;Tambah Artikel&quot; untuk membuat postingan baru.</p>
+            <p className="font-semibold text-sm text-[#183326]">Belum ada artikel yang cocok.</p>
+            <p className="text-xs text-[#7E9180]">Klik &quot;Tambah Artikel&quot; untuk membuat postingan baru.</p>
           </div>
         </div>
       ) : viewMode === 'cards' ? (
-        /* ── TAMPILAN KARTU POST / ARTIKEL ── */
+        /* â”€â”€ TAMPILAN KARTU POST / ARTIKEL â”€â”€ */
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredPosts.map((post) => {
             const isPublished = post.status === 'published' || post.status === 'aktif';
@@ -495,11 +523,11 @@ export default function PostsPage() {
             return (
               <div
                 key={post.id}
-                className="bg-white rounded-3xl border border-[#E4EDE7] shadow-[0_2px_14px_rgba(31,53,39,0.03)] hover:shadow-[0_8px_24px_rgba(31,53,39,0.06)] transition-shadow overflow-hidden flex flex-col justify-between group"
+                className="bg-white rounded-3xl border border-[#DDE8E0] shadow-[0_2px_14px_rgba(31,53,39,0.03)] hover:shadow-[0_8px_24px_rgba(31,53,39,0.06)] transition-shadow overflow-hidden flex flex-col justify-between group"
               >
                 <div>
                   {/* Thumbnail Banner Image */}
-                  <div className="relative h-44 w-full overflow-hidden bg-[#F4F8F5] border-b border-[#EBF2ED]">
+                  <div className="relative h-44 w-full overflow-hidden bg-[#F2FBF5] border-b border-[#DDE8E0]">
                     <img
                       src={getThumbnailSrc(post)}
                       alt={post.title}
@@ -514,7 +542,7 @@ export default function PostsPage() {
                     <div className="absolute top-3.5 left-3.5">
                       <span
                         className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold backdrop-blur-md ${isPublished
-                            ? 'bg-[#EAF2EC]/95 text-[#355840]'
+                            ? 'bg-[#EAF4EE]/95 text-[#31572C]'
                             : 'bg-[#FBF3E4]/95 text-[#8D6529]'
                           }`}
                       >
@@ -524,7 +552,7 @@ export default function PostsPage() {
 
                     {/* Floating Sort Badge */}
                     <div className="absolute top-3.5 right-3.5">
-                      <span className="px-2.5 py-0.5 rounded-lg bg-[#1F3527]/60 backdrop-blur-md text-white font-mono text-[10px] font-medium">
+                      <span className="px-2.5 py-0.5 rounded-lg bg-[#183326]/60 backdrop-blur-md text-white font-mono text-[10px] font-medium">
                         Sort: {post.sort ?? 0}
                       </span>
                     </div>
@@ -533,12 +561,12 @@ export default function PostsPage() {
                   {/* Post Content */}
                   <div className="p-5 space-y-2">
                     <h3
-                      className="font-bold text-base text-[#1F3527] line-clamp-2 leading-snug group-hover:text-[#5A8C69] transition-colors"
+                      className="font-bold text-base text-[#183326] line-clamp-2 leading-snug group-hover:text-[#40916C] transition-colors"
                       title={post.title}
                     >
                       {post.title}
                     </h3>
-                    <p className="text-xs text-[#687A6E] line-clamp-3 leading-relaxed">
+                    <p className="text-xs text-[#64746A] line-clamp-3 leading-relaxed">
                       {post.content}
                     </p>
                   </div>
@@ -546,18 +574,18 @@ export default function PostsPage() {
 
                 <div>
                   {/* Author & Date Bar */}
-                  <div className="px-5 py-3 bg-[#F9FCFA] border-t border-[#EBF2ED] flex items-center justify-between text-xs text-[#687A6E]">
+                  <div className="px-5 py-3 bg-[#F9FCFA] border-t border-[#DDE8E0] flex items-center justify-between text-xs text-[#64746A]">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-md bg-[#EAF2EC] text-[#355840] flex items-center justify-center font-semibold text-[10px] uppercase">
+                      <div className="w-6 h-6 rounded-md bg-[#EAF4EE] text-[#31572C] flex items-center justify-center font-semibold text-[10px] uppercase">
                         {(post.user_created?.first_name || post.user_created?.email || 'A')[0]}
                       </div>
-                      <span className="text-[11px] font-medium text-[#1F3527] truncate max-w-[130px]">
+                      <span className="text-[11px] font-medium text-[#183326] truncate max-w-[130px]">
                         {post.user_created?.first_name
                           ? `${post.user_created.first_name} ${post.user_created.last_name || ''}`.trim()
                           : post.user_created?.email || 'Admin'}
                       </span>
                     </div>
-                    <span className="text-[10px] text-[#8A9B90]">
+                    <span className="text-[10px] text-[#7E9180]">
                       {post.date_created
                         ? new Date(post.date_created).toLocaleDateString('id-ID', {
                           day: 'numeric',
@@ -569,10 +597,10 @@ export default function PostsPage() {
                   </div>
 
                   {/* Action Buttons (Edit & Hapus) */}
-                  <div className="p-3.5 bg-white border-t border-[#EBF2ED] flex items-center justify-end gap-2">
+                  <div className="p-3.5 bg-white border-t border-[#DDE8E0] flex items-center justify-end gap-2">
                     <button
                       onClick={() => handleOpenEdit(post)}
-                      className="px-3 py-1.5 bg-[#EFF5F1] text-[#355840] hover:bg-[#E2EDE6] rounded-lg text-xs font-semibold transition-colors"
+                      className="px-3 py-1.5 bg-[#F2FBF5] text-[#31572C] hover:bg-[#DDE8E0] rounded-lg text-xs font-semibold transition-colors"
                     >
                       Edit
                     </button>
@@ -589,12 +617,12 @@ export default function PostsPage() {
           })}
         </div>
       ) : (
-        /* ── TAMPILAN TABEL POST / ARTIKEL ── */
-        <div className="bg-white rounded-3xl shadow-[0_2px_14px_rgba(31,53,39,0.03)] border border-[#E4EDE7] overflow-hidden">
+        /* â”€â”€ TAMPILAN TABEL POST / ARTIKEL â”€â”€ */
+        <div className="bg-white rounded-3xl shadow-[0_2px_14px_rgba(31,53,39,0.03)] border border-[#DDE8E0] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#F4F8F5] border-b border-[#E4EDE7] text-[#4B7A59] text-xs uppercase tracking-wider font-semibold">
+                <tr className="bg-[#F2FBF5] border-b border-[#DDE8E0] text-[#367B5C] text-xs uppercase tracking-wider font-semibold">
                   <th className="p-4 w-16 text-center">Banner</th>
                   <th className="p-4">Judul & Konten</th>
                   <th className="p-4">Penulis</th>
@@ -604,18 +632,18 @@ export default function PostsPage() {
                   <th className="p-4 text-center w-36">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EFF5F1] text-sm">
+              <tbody className="divide-y divide-[#F2FBF5] text-sm">
                 {filteredPosts.map((post) => {
                   const isPublished = post.status === 'published' || post.status === 'aktif';
 
                   return (
-                    <tr key={post.id} className="hover:bg-[#F7FAF8] transition-colors">
+                    <tr key={post.id} className="hover:bg-[#F2FBF5] transition-colors">
                       {/* Thumbnail */}
                       <td className="p-4 text-center">
                         <img
                           src={getThumbnailSrc(post)}
                           alt={post.title}
-                          className="w-12 h-12 rounded-xl object-cover border border-[#E4EDE7] mx-auto"
+                          className="w-12 h-12 rounded-xl object-cover border border-[#DDE8E0] mx-auto"
                           onError={(e) => {
                             (e.target as HTMLImageElement).src =
                               'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=150&q=80';
@@ -625,17 +653,17 @@ export default function PostsPage() {
 
                       {/* Judul & Cuplikan Konten */}
                       <td className="p-4 max-w-xs md:max-w-md">
-                        <div className="font-semibold text-[#1F3527] line-clamp-1">{post.title}</div>
-                        <div className="text-xs text-[#687A6E] line-clamp-1 mt-0.5">{post.content}</div>
+                        <div className="font-semibold text-[#183326] line-clamp-1">{post.title}</div>
+                        <div className="text-xs text-[#64746A] line-clamp-1 mt-0.5">{post.content}</div>
                       </td>
 
                       {/* Penulis */}
-                      <td className="p-4 text-[#687A6E] whitespace-nowrap">
+                      <td className="p-4 text-[#64746A] whitespace-nowrap">
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-lg bg-[#EAF2EC] text-[#355840] flex items-center justify-center font-semibold text-xs uppercase">
+                          <div className="w-7 h-7 rounded-lg bg-[#EAF4EE] text-[#31572C] flex items-center justify-center font-semibold text-xs uppercase">
                             {(post.user_created?.first_name || post.user_created?.email || 'A')[0]}
                           </div>
-                          <span className="text-xs font-medium text-[#1F3527]">
+                          <span className="text-xs font-medium text-[#183326]">
                             {post.user_created?.first_name
                               ? `${post.user_created.first_name} ${post.user_created.last_name || ''}`.trim()
                               : post.user_created?.email || 'Admin'}
@@ -647,7 +675,7 @@ export default function PostsPage() {
                       <td className="p-4 text-center whitespace-nowrap">
                         <span
                           className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${isPublished
-                              ? 'bg-[#EAF2EC] text-[#355840]'
+                              ? 'bg-[#EAF4EE] text-[#31572C]'
                               : 'bg-[#FBF3E4] text-[#8D6529]'
                             }`}
                         >
@@ -657,13 +685,13 @@ export default function PostsPage() {
 
                       {/* Urutan (Sort) */}
                       <td className="p-4 text-center">
-                        <span className="px-2.5 py-0.5 bg-[#F4F8F5] text-[#355840] rounded-md text-xs font-mono font-medium">
+                        <span className="px-2.5 py-0.5 bg-[#F2FBF5] text-[#31572C] rounded-md text-xs font-mono font-medium">
                           {post.sort ?? 0}
                         </span>
                       </td>
 
                       {/* Tanggal */}
-                      <td className="p-4 text-[#687A6E] text-xs whitespace-nowrap">
+                      <td className="p-4 text-[#64746A] text-xs whitespace-nowrap">
                         {post.date_created
                           ? new Date(post.date_created).toLocaleDateString('id-ID', {
                             day: 'numeric',
@@ -678,7 +706,7 @@ export default function PostsPage() {
                         <div className="flex items-center justify-center gap-2">
                           <button
                             onClick={() => handleOpenEdit(post)}
-                            className="px-3 py-1.5 bg-[#EFF5F1] text-[#355840] hover:bg-[#E2EDE6] rounded-lg text-xs font-semibold transition-colors"
+                            className="px-3 py-1.5 bg-[#F2FBF5] text-[#31572C] hover:bg-[#DDE8E0] rounded-lg text-xs font-semibold transition-colors"
                           >
                             Edit
                           </button>

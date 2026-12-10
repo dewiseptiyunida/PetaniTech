@@ -5,6 +5,21 @@ import { storage } from '@/services/storage';
 
 const STORAGE_KEY_MOVEMENTS = 'petani_tech_inventory_movements_v2';
 
+async function getScopedMovementsKey(): Promise<string> {
+  try {
+    const rawUser = await storage.getItem('petani_tech_user');
+    if (rawUser) {
+      const parsed = JSON.parse(rawUser) as { id?: string };
+      if (parsed?.id) {
+        return `${STORAGE_KEY_MOVEMENTS}_${parsed.id}`;
+      }
+    }
+  } catch {
+    // fallback to base key
+  }
+  return STORAGE_KEY_MOVEMENTS;
+}
+
 function mapProductToInventoryItem(p: Product): InventoryItem & { image?: string } {
   const status: InventoryItem['status'] =
     p.stock <= 0 ? 'Habis' : p.stock <= p.minStockAlert ? 'Menipis' : 'Aman';
@@ -32,7 +47,8 @@ function mapProductToInventoryItem(p: Product): InventoryItem & { image?: string
 
 class InventoryService {
   private async getStoredMovements(): Promise<InventoryMovement[]> {
-    const raw = await storage.getItem(STORAGE_KEY_MOVEMENTS);
+    const key = await getScopedMovementsKey();
+    const raw = await storage.getItem(key);
     if (!raw) return [];
     try {
       const parsed = JSON.parse(raw);
@@ -43,7 +59,12 @@ class InventoryService {
   }
 
   private async saveStoredMovements(movements: InventoryMovement[]): Promise<void> {
-    await storage.setItem(STORAGE_KEY_MOVEMENTS, JSON.stringify(movements));
+    try {
+      const key = await getScopedMovementsKey();
+      await storage.setItem(key, JSON.stringify(movements));
+    } catch (err) {
+      console.warn('saveStoredMovements warning:', err);
+    }
   }
 
   async getInventory(params?: { search?: string; status?: string; category?: string }): Promise<(InventoryItem & { image?: string })[]> {
@@ -88,6 +109,9 @@ class InventoryService {
     quantity: number,
     reason: string
   ): Promise<InventoryItem> {
+    if (quantity <= 0 || Number.isNaN(quantity)) {
+      throw new Error('Jumlah penambahan stok harus lebih dari 0');
+    }
     const prod = await productService.getProductById(inventoryId);
     if (!prod) throw new Error('Produk inventori tidak ditemukan');
     const before = prod.stock;
@@ -119,6 +143,9 @@ class InventoryService {
     quantity: number,
     reason: string
   ): Promise<InventoryItem> {
+    if (quantity <= 0 || Number.isNaN(quantity)) {
+      throw new Error('Jumlah pengurangan stok harus lebih dari 0');
+    }
     const prod = await productService.getProductById(inventoryId);
     if (!prod) throw new Error('Produk inventori tidak ditemukan');
     const before = prod.stock;

@@ -17,6 +17,7 @@ interface OrderState {
   completeOrder: (id: string) => Promise<void>;
   cancelOrder: (id: string, reason?: string) => Promise<void>;
   syncPaymentStatus: (orderNumber: string) => Promise<MidtransSyncResult>;
+  reset: () => void;
 }
 
 export const useOrderStore = create<OrderState>((set, get) => ({
@@ -73,5 +74,15 @@ export const useOrderStore = create<OrderState>((set, get) => ({
     const res = await orderService.syncMidtransStatus(orderNumber);
     await get().fetchOrders();
     return res;
+  },
+
+  reset: () => {
+    set({
+      orders: [],
+      isLoading: false,
+      activeTab: 'all',
+      searchQuery: '',
+      error: null,
+    });
   },
 }));

@@ -18,6 +18,7 @@ interface ProductState {
   updateProduct: (id: string, updates: Partial<Product>) => Promise<Product>;
   deleteProduct: (id: string) => Promise<void>;
   updateStock: (id: string, newStock: number) => Promise<void>;
+  reset: () => void;
 }
 
 export const useProductStore = create<ProductState>((set, get) => ({
@@ -94,5 +95,16 @@ export const useProductStore = create<ProductState>((set, get) => ({
   updateStock: async (id, newStock) => {
     await productService.updateStock(id, newStock);
     await get().fetchProducts();
+  },
+
+  reset: () => {
+    set({
+      products: [],
+      isLoading: false,
+      activeTab: 'all',
+      searchQuery: '',
+      selectedCategory: 'Semua',
+      error: null,
+    });
   },
 }));

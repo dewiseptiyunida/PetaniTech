@@ -19,15 +19,20 @@ func SecurityBoundary() gin.HandlerFunc {
 		c.Header("X-Content-Type-Options", "nosniff")
 		c.Header("X-Frame-Options", "DENY")
 		c.Header("Referrer-Policy", "no-referrer")
-		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 6<<20)
 		path := strings.TrimSuffix(c.Request.URL.Path, "/")
+		maxBodyBytes := int64(6 << 20)
+		if c.Request.Method == http.MethodPost && path == "/api/v1/auth/seller/register" {
+			// Allow two verification photos (KTP + NPWP) up to 5 MiB each plus form fields.
+			maxBodyBytes = 12 << 20
+		}
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxBodyBytes)
 		if path == "/health" || strings.HasPrefix(path, "/assets/") || strings.HasPrefix(path, "/api/v1/assets/") {
 			c.Next()
 			return
 		}
 		if c.Request.Method == http.MethodPost {
 			switch path {
-			case "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/admin/login", "/api/v1/auth/seller/login", "/api/v1/auth/seller/register", "/api/v1/payments/midtrans/notification", "/api/v1/shipping/cost", "/api/v1/promotions/validate":
+			case "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/google", "/api/v1/auth/password/request", "/api/v1/auth/password/reset", "/api/v1/auth/admin/login", "/api/v1/auth/seller/login", "/api/v1/auth/seller/register", "/api/v1/payments/midtrans/notification", "/api/v1/shipping/cost", "/api/v1/promotions/validate":
 				c.Next()
 				return
 			case "/api/v1/insects/detect":
@@ -118,6 +123,9 @@ func isAuthenticatedAppRoute(method, path string) bool {
 		return true
 	}
 	if path == "/api/v1/reviews" && method == http.MethodPost {
+		return true
+	}
+	if method == http.MethodGet && (path == "/api/v1/insects/dashboard" || path == "/api/v1/insects/history") {
 		return true
 	}
 	if matchesPathPrefix(path, []string{"/api/v1/orders"}) {

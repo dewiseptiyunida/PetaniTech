@@ -40,8 +40,8 @@ class PostSearchDelegate extends SearchDelegate {
           margin: const EdgeInsets.only(bottom: 10),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFE2ECE6)),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: const Color(0xFFDDE8E0)),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.04),
@@ -54,11 +54,11 @@ class PostSearchDelegate extends SearchDelegate {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
             ),
-            leading: const Icon(Icons.search_rounded, color: Color(0xFF24613B)),
+            leading: const Icon(Icons.search_rounded, color: Color(0xFF40916C)),
             title: Text(
               'Suggestion ${index + 1} for "$query"',
               style: const TextStyle(
-                color: Color(0xFF163A24),
+                color: Color(0xFF183326),
                 fontWeight: FontWeight.w600,
               ),
             ),

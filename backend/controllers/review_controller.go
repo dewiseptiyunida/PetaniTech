@@ -65,6 +65,66 @@ func resolveReviewerInfo(userID, userName, currentAvatar string) (string, string
 	return resolvedID, resolvedName, resolvedAvatar
 }
 
+type EnrichedProductReview struct {
+	models.ProductReview
+	SellerID    string `json:"sellerId,omitempty"`
+	SellerName  string `json:"sellerName,omitempty"`
+	StoreName   string `json:"storeName,omitempty"`
+	StoreAvatar string `json:"storeAvatar,omitempty"`
+}
+
+func resolveReviewSellerInfo(rev models.ProductReview) (string, string, string, string) {
+	var sellerID, sellerName, storeName, storeAvatar string
+
+	if strings.TrimSpace(rev.OrderID) != "" {
+		var ord models.SellerOrder
+		if err := config.DB.Where("id = ? OR order_number = ?", strings.TrimSpace(rev.OrderID), strings.TrimSpace(rev.OrderID)).First(&ord).Error; err == nil {
+			sellerID = strings.TrimSpace(ord.SellerID)
+			storeName = strings.TrimSpace(ord.StoreName)
+		}
+	}
+
+	if storeName == "" || sellerID == "" {
+		var prod models.SellerProduct
+		if strings.TrimSpace(rev.ProductID) != "" {
+			_ = config.DB.Where("id = ?", strings.TrimSpace(rev.ProductID)).First(&prod).Error
+		}
+		if prod.ID == "" && strings.TrimSpace(rev.ProductName) != "" {
+			_ = config.DB.Where("LOWER(name) = LOWER(?)", strings.TrimSpace(rev.ProductName)).First(&prod).Error
+		}
+		if prod.ID != "" {
+			if storeName == "" {
+				storeName = strings.TrimSpace(prod.StoreName)
+			}
+			if sellerName == "" {
+				sellerName = strings.TrimSpace(prod.SellerName)
+			}
+		}
+	}
+
+	var seller models.Seller
+	if sellerID != "" {
+		_ = config.DB.Where("id = ? OR store_id = ?", sellerID, sellerID).First(&seller).Error
+	}
+	if seller.ID == "" && storeName != "" {
+		_ = config.DB.Where("LOWER(store_name) = LOWER(?)", storeName).First(&seller).Error
+	}
+	if seller.ID == "" && sellerName != "" {
+		_ = config.DB.Where("LOWER(name) = LOWER(?)", sellerName).First(&seller).Error
+	}
+
+	if seller.ID != "" {
+		sellerID = seller.ID
+		sellerName = strings.TrimSpace(seller.Name)
+		if strings.TrimSpace(seller.StoreName) != "" {
+			storeName = strings.TrimSpace(seller.StoreName)
+		}
+		storeAvatar = strings.TrimSpace(seller.Avatar)
+	}
+
+	return sellerID, sellerName, storeName, storeAvatar
+}
+
 func GetProductReviews(c *gin.Context) {
 	var reviews []models.ProductReview
 	query := config.DB.Model(&models.ProductReview{}).Order("created_at DESC")
@@ -78,29 +138,16 @@ func GetProductReviews(c *gin.Context) {
 	if orderID := strings.TrimSpace(c.Query("order_id")); orderID != "" {
 		query = query.Where("order_id = ?", orderID)
 	}
-	if sellerID := strings.TrimSpace(c.Query("seller_id")); sellerID != "" {
-		var orderIDs []string
-		config.DB.Model(&models.SellerOrder{}).Where("seller_id = ?", sellerID).Pluck("id", &orderIDs)
-		if len(orderIDs) > 0 {
-			query = query.Where("order_id IN ?", orderIDs)
-		} else {
-			c.JSON(http.StatusOK, gin.H{"data": []models.ProductReview{}})
-			return
-		}
-	}
-	if storeName := strings.TrimSpace(c.Query("store_name")); storeName != "" {
-		var orderIDs []string
-		config.DB.Model(&models.SellerOrder{}).Where("LOWER(store_name) = LOWER(?)", storeName).Pluck("id", &orderIDs)
-		if len(orderIDs) > 0 {
-			query = query.Where("order_id IN ?", orderIDs)
-		}
-	}
+
+	filterSellerID := strings.TrimSpace(c.Query("seller_id"))
+	filterStoreName := strings.TrimSpace(c.Query("store_name"))
 
 	if err := query.Find(&reviews).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal memuat ulasan produk"})
 		return
 	}
 
+	enriched := make([]EnrichedProductReview, 0, len(reviews))
 	for i := range reviews {
 		hydrateReviewPhotos(&reviews[i])
 		resID, resName, resAvatar := resolveReviewerInfo(reviews[i].UserID, reviews[i].UserName, reviews[i].UserAvatar)
@@ -120,10 +167,25 @@ func GetProductReviews(c *gin.Context) {
 		if len(updates) > 0 {
 			config.DB.Model(&reviews[i]).Updates(updates)
 		}
+
+		sID, sName, stName, stAvatar := resolveReviewSellerInfo(reviews[i])
+		if filterSellerID != "" && sID != filterSellerID {
+			continue
+		}
+		if filterStoreName != "" && !strings.EqualFold(stName, filterStoreName) {
+			continue
+		}
+		enriched = append(enriched, EnrichedProductReview{
+			ProductReview: reviews[i],
+			SellerID:      sID,
+			SellerName:    sName,
+			StoreName:     stName,
+			StoreAvatar:   stAvatar,
+		})
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"data": reviews,
+		"data": enriched,
 	})
 }
 

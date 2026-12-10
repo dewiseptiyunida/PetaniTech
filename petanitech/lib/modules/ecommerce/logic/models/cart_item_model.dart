@@ -7,6 +7,7 @@ class CartItemModel {
   final int price;
   final IconData icon;
   final String shopName;
+  final String? shopPhoto;
   final String? variant;
   final String? image;
 
@@ -20,6 +21,7 @@ class CartItemModel {
     required this.price,
     required this.icon,
     this.shopName = 'Tani Makmur Official Store',
+    this.shopPhoto,
     this.variant,
     this.image,
     this.quantity = 1,
@@ -75,6 +77,13 @@ class CartItemModel {
           ? product['icon'] as IconData
           : _iconFromCodePointOrCategory(codePoint, category),
       shopName: product['shopName']?.toString() ?? 'Tani Makmur Official Store',
+      shopPhoto:
+          (product['shopPhoto'] ??
+                  product['store_photo'] ??
+                  product['seller_avatar'] ??
+                  product['storeAvatar'] ??
+                  product['shop_photo'])
+              ?.toString(),
       variant: product['variant']?.toString(),
       image: product['image']?.toString(),
       quantity: (product['quantity'] as num?)?.toInt() ?? 1,
@@ -91,6 +100,7 @@ class CartItemModel {
       'icon': icon,
       'iconCodePoint': icon.codePoint,
       'shopName': shopName,
+      if (shopPhoto != null && shopPhoto!.isNotEmpty) 'shopPhoto': shopPhoto,
       'variant': variant,
       'image': image,
       'quantity': quantity,
@@ -106,6 +116,7 @@ class CartItemModel {
       'price': price,
       'iconCodePoint': icon.codePoint,
       'shopName': shopName,
+      if (shopPhoto != null && shopPhoto!.isNotEmpty) 'shopPhoto': shopPhoto,
       'variant': variant,
       'image': image,
       'quantity': quantity,
@@ -118,6 +129,9 @@ class CartItemModel {
     final codePoint = (json['iconCodePoint'] as num?)?.toInt() ?? 0;
     final rawVariant = json['variant']?.toString();
     final rawImage = json['image']?.toString();
+    final rawShopPhoto =
+        (json['shopPhoto'] ?? json['store_photo'] ?? json['seller_avatar'])
+            ?.toString();
     return CartItemModel(
       productId: (json['productId'] ?? json['product_id'])?.toString(),
       name: json['name']?.toString() ?? 'Nama Produk',
@@ -127,6 +141,7 @@ class CartItemModel {
           ? json['icon'] as IconData
           : _iconFromCodePointOrCategory(codePoint, category),
       shopName: json['shopName']?.toString() ?? 'Tani Makmur Official Store',
+      shopPhoto: (rawShopPhoto != null && rawShopPhoto.isNotEmpty) ? rawShopPhoto : null,
       variant: (rawVariant != null && rawVariant.isNotEmpty) ? rawVariant : null,
       image: (rawImage != null && rawImage.isNotEmpty) ? rawImage : null,
       quantity: ((json['quantity'] as num?)?.toInt() ?? 1).clamp(1, 99999),
@@ -142,6 +157,7 @@ class CartItemModel {
       price: price,
       icon: icon,
       shopName: shopName,
+      shopPhoto: shopPhoto,
       variant: variant,
       image: image,
       quantity: quantity,

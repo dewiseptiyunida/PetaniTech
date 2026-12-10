@@ -19,9 +19,9 @@ class AddReviewScreen extends StatefulWidget {
 }
 
 class _AddReviewScreenState extends State<AddReviewScreen> {
-  final Color primaryGreen = const Color(0xFF24613B);
-  final Color lightGreen = const Color(0xFFEAF5EE);
-  final Color darkGreen = const Color(0xFF24613B);
+  final Color primaryGreen = const Color(0xFF40916C);
+  final Color lightGreen = const Color(0xFFEAF4EE);
+  final Color darkGreen = const Color(0xFF40916C);
 
   int _productRating = 0;
   int _courierRating = 0;
@@ -182,7 +182,7 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
     if (_productRating < 1) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Silakan pilih rating bintang produk (1–5) terlebih dahulu.'),
+          content: Text('Silakan pilih rating bintang produk (1Ã¢â‚¬â€œ5) terlebih dahulu.'),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -260,7 +260,7 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
   }
 
   String _ratingLabel(int rating) => switch (rating) {
-        0 => 'Ketuk bintang untuk memberi nilai (1–5)',
+        0 => 'Ketuk bintang untuk memberi nilai (1Ã¢â‚¬â€œ5)',
         1 => 'Sangat Buruk',
         2 => 'Buruk',
         3 => 'Cukup',
@@ -275,25 +275,25 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
         widget.order.items.isNotEmpty ? widget.order.items.first : null;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F8F5),
+      backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
         title: const Text(
           'Beri Penilaian',
           style: TextStyle(
             fontWeight: FontWeight.w800,
             fontSize: 18,
-            color: Color(0xFF163A24),
+            color: Color(0xFF183326),
           ),
         ),
-        backgroundColor: const Color(0xFFF2F8F5),
-        surfaceTintColor: const Color(0xFFF2F8F5),
+        backgroundColor: const Color(0xFFFAF9F6),
+        surfaceTintColor: const Color(0xFFFAF9F6),
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF163A24),
+            color: Color(0xFF183326),
             size: 19,
           ),
         ),
@@ -311,12 +311,12 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
                     widget.order,
                     firstItem,
                   ),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(22),
               child: Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(22),
                   border: Border.all(color: const Color(0xFFE8EFEA)),
                 ),
                 child: Row(
@@ -375,7 +375,7 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(22),
               border: Border.all(color: const Color(0xFFE9EDE5)),
             ),
             child: Column(
@@ -425,7 +425,7 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(22),
               border: Border.all(color: const Color(0xFFE9EDE5)),
             ),
             child: Column(
@@ -586,7 +586,7 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(22),
               border: Border.all(color: const Color(0xFFE9EDE5)),
             ),
             child: Column(
@@ -656,9 +656,7 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: primaryGreen,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
+                shape: const StadiumBorder(),
               ),
               child:
                   _isSubmitting

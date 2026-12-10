@@ -223,17 +223,17 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
             : null;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F8F5),
+      backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF2F8F5),
-        foregroundColor: const Color(0xFF163A24),
-        surfaceTintColor: const Color(0xFFF2F8F5),
+        backgroundColor: const Color(0xFFFAF9F6),
+        foregroundColor: const Color(0xFF183326),
+        surfaceTintColor: const Color(0xFFFAF9F6),
         elevation: 0,
         scrolledUnderElevation: 0,
         title: const Text(
           'Monitoring Lahan',
           style: TextStyle(
-            color: Color(0xFF163A24),
+            color: Color(0xFF183326),
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -244,7 +244,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
             child: Material(
               color: Colors.white,
               shape: const CircleBorder(
-                side: BorderSide(color: Color(0xFFE2ECE6)),
+                side: BorderSide(color: Color(0xFFDDE8E0)),
               ),
               child: InkWell(
                 customBorder: const CircleBorder(),
@@ -252,7 +252,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                 child: const SizedBox(
                   width: 40,
                   height: 40,
-                  child: Icon(Icons.refresh, color: Color(0xFF24613B)),
+                  child: Icon(Icons.refresh, color: Color(0xFF40916C)),
                 ),
               ),
             ),
@@ -269,8 +269,8 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFE2ECE6)),
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: const Color(0xFFDDE8E0)),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.04),
@@ -285,7 +285,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                     value: _selectedFarm,
                     icon: const Icon(
                       Icons.keyboard_arrow_down_rounded,
-                      color: Color(0xFF24613B),
+                      color: Color(0xFF40916C),
                     ),
                     items:
                         _farms
@@ -296,7 +296,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                                   '${f.name ?? 'Lahan'} (${f.address ?? '-'})',
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    color: Color(0xFF163A24),
+                                    color: Color(0xFF183326),
                                     fontWeight: FontWeight.w600,
                                     fontSize: 14,
                                   ),
@@ -320,7 +320,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: Colors.orange.shade50,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(22),
                   border: Border.all(color: Colors.orange.shade200),
                 ),
                 child: Text(
@@ -334,7 +334,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: const Color(0xFFE2ECE6)),
+                border: Border.all(color: const Color(0xFFDDE8E0)),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.04),
@@ -368,7 +368,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                     icon: Icons.thermostat,
                     title: 'Suhu Udara (Open-Meteo)',
                     value: _weather != null ? _valAt(_weather!.temperature2m, 1) : '-',
-                    unit: '°C',
+                    unit: 'Ã‚Â°C',
                   ),
                   _buildSensorCard(
                     icon: Icons.water_drop,
@@ -380,7 +380,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                     icon: Icons.wb_sunny_outlined,
                     title: 'Radiasi Cahaya',
                     value: _weather != null ? _valAt(_weather!.shortwaveRadiation, 0) : '-',
-                    unit: 'W/m²',
+                    unit: 'W/mÃ‚Â²',
                   ),
                   _buildSensorCard(
                     icon: Icons.air,
@@ -412,8 +412,8 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFE2ECE6)),
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: const Color(0xFFDDE8E0)),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.04),
@@ -427,10 +427,10 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEAF5EE),
+                        color: const Color(0xFFEAF4EE),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(Icons.grass, color: Color(0xFF24613B)),
+                      child: const Icon(Icons.grass, color: Color(0xFF40916C)),
                     ),
                     const SizedBox(width: 12),
                     const Expanded(
@@ -442,7 +442,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF163A24),
+                              color: Color(0xFF183326),
                             ),
                           ),
                           SizedBox(height: 4),
@@ -450,7 +450,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                             'Belum ada sensor tanah terhubung',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Color(0xFF5D6F63),
+                              color: Color(0xFF64746A),
                             ),
                           ),
                         ],
@@ -475,9 +475,9 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
   }) {
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         color: Colors.white,
-        border: Border.all(color: const Color(0xFFE2ECE6)),
+        border: Border.all(color: const Color(0xFFDDE8E0)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -492,7 +492,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 20, color: const Color(0xFF24613B)),
+            Icon(icon, size: 20, color: const Color(0xFF40916C)),
             Text(
               title,
               maxLines: 1,
@@ -500,7 +500,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
-                color: Color(0xFF5D6F63),
+                color: Color(0xFF64746A),
               ),
             ),
             Row(
@@ -512,7 +512,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                   style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF163A24),
+                    color: Color(0xFF183326),
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -521,7 +521,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w400,
-                    color: Color(0xFF7B8B81),
+                    color: Color(0xFF7E9180),
                   ),
                 ),
               ],

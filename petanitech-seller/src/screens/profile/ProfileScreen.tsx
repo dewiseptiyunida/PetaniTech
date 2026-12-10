@@ -9,18 +9,22 @@ import {
   Modal,
   Platform,
   Switch,
+  TouchableOpacity,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
-import { authService } from '@/services/authService';
+import { authService, SelectedImageFile } from '@/services/authService';
 import { resolveAvatarUrl } from '@/utils/avatar';
 import { Card } from '@/components/cards/Card';
 import { Button } from '@/components/common/Button';
 import { Badge } from '@/components/common/Badge';
 import { FadeInUp, PressableScale } from '@/components/common/Motion';
+import { DocumentUploadField } from '@/components/forms/DocumentUploadField';
+import { BankAccountModal } from '@/components/forms/BankAccountModal';
+import { WarehouseAddressModal } from '@/components/forms/WarehouseAddressModal';
 import { Input } from '@/components/forms/Input';
 import { ThemeSelector } from '@/components/theme/ThemeSelector';
 import { typography } from '@/theme/typography';
@@ -41,6 +45,9 @@ import {
   ShieldCheck,
   Bell,
   Star,
+  CreditCard,
+  FileBadge2,
+  AlertTriangle,
 } from 'lucide-react-native';
 
 export function ProfileScreen() {
@@ -50,6 +57,8 @@ export function ProfileScreen() {
   const bottomSpace = useBottomTabSpace(28);
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isBankModalOpen, setIsBankModalOpen] = useState(false);
+  const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [storeName, setStoreName] = useState(user?.storeName || '');
@@ -62,6 +71,96 @@ export function ProfileScreen() {
   const [storeIsOpen, setStoreIsOpen] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
+
+  const [ktpNumberDraft, setKtpNumberDraft] = useState<string | null>(null);
+  const [ktpImageDraft, setKtpImageDraft] = useState<string | null>(null);
+  const [npwpNumberDraft, setNpwpNumberDraft] = useState<string | null>(null);
+  const [npwpImageDraft, setNpwpImageDraft] = useState<string | null>(null);
+  const [isUploadingKtp, setIsUploadingKtp] = useState(false);
+  const [isUploadingNpwp, setIsUploadingNpwp] = useState(false);
+  const [isSavingDocs, setIsSavingDocs] = useState(false);
+
+  const ktpNumber = ktpNumberDraft ?? user?.ktpNumber ?? '';
+  const ktpImage = ktpImageDraft ?? user?.ktpImage ?? '';
+  const npwpNumber = npwpNumberDraft ?? user?.npwpNumber ?? '';
+  const npwpImage = npwpImageDraft ?? user?.npwpImage ?? '';
+
+  const statusBadgeVariant = useMemo((): 'success' | 'warning' | 'danger' | 'brand' => {
+    switch (user?.status) {
+      case 'Seller Terverifikasi':
+        return 'success';
+      case 'Menunggu Verifikasi':
+        return 'warning';
+      case 'Verifikasi Ditolak':
+      case 'Akun Ditangguhkan':
+        return 'danger';
+      default:
+        return 'brand';
+    }
+  }, [user?.status]);
+
+  const handleUploadLegalDoc = async (kind: 'ktp' | 'npwp', file: SelectedImageFile) => {
+    const setUploading = kind === 'ktp' ? setIsUploadingKtp : setIsUploadingNpwp;
+    setUploading(true);
+    try {
+      const uploadedPath = await authService.uploadDocument(file.uri, file.fileName, kind);
+      if (kind === 'ktp') {
+        setKtpImageDraft(uploadedPath);
+      } else {
+        setNpwpImageDraft(uploadedPath);
+      }
+      showFeedback(
+        `Foto ${kind.toUpperCase()} Terunggah`,
+        'Jangan lupa tekan tombol "Simpan & Ajukan Verifikasi" agar Admin dapat memeriksa dokumen Anda.',
+        'success'
+      );
+    } catch (err) {
+      showFeedback(
+        `Gagal Mengunggah ${kind.toUpperCase()}`,
+        err instanceof Error ? err.message : 'Terjadi kendala saat mengunggah foto dokumen.',
+        'error'
+      );
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleSaveLegalDocs = async () => {
+    if (!ktpNumber.trim() || !ktpImage.trim()) {
+      showFeedback('Data KTP Belum Lengkap', 'Nomor NIK KTP dan foto KTP wajib diisi.', 'error');
+      return;
+    }
+    if (!npwpNumber.trim() || !npwpImage.trim()) {
+      showFeedback('Data NPWP Belum Lengkap', 'Nomor NPWP dan foto NPWP wajib diisi.', 'error');
+      return;
+    }
+    setIsSavingDocs(true);
+    try {
+      await updateProfile({
+        ktpNumber: ktpNumber.trim(),
+        ktpImage: ktpImage.trim(),
+        npwpNumber: npwpNumber.trim(),
+        npwpImage: npwpImage.trim(),
+      });
+      setKtpNumberDraft(null);
+      setKtpImageDraft(null);
+      setNpwpNumberDraft(null);
+      setNpwpImageDraft(null);
+      showFeedback(
+        'Dokumen Verifikasi Tersimpan',
+        'KTP dan NPWP berhasil dikirim. Status akun Anda kini Menunggu Verifikasi Admin.',
+        'success'
+      );
+    } catch (err) {
+      showFeedback(
+        'Gagal Menyimpan Dokumen',
+        err instanceof Error ? err.message : 'Gagal menyimpan data verifikasi toko.',
+        'error'
+      );
+    } finally {
+      setIsSavingDocs(false);
+    }
+  };
 
   const resolvedUserAvatar = resolveAvatarUrl(user?.avatar);
 
@@ -415,22 +514,22 @@ export function ProfileScreen() {
                   adjustsFontSizeToFit
                   minimumFontScale={0.85}
                 >
-                  {user?.storeName || 'Toko Tani Makmur Fahda'}
+                  {user?.storeName || '-'}
                 </Text>
 
                 <View style={styles.badgeLine}>
-                  <Badge variant="brand" size="sm" dot>
-                    {user?.status || 'Seller Terverifikasi'}
+                  <Badge variant={statusBadgeVariant} size="sm" dot>
+                    {user?.status || 'Menunggu Verifikasi'}
                   </Badge>
                   <Text style={[styles.storeIdText, { color: isDark ? '#8BA899' : '#7E9180' }]}>
-                    ID: {user?.storeId || 'ID-AGRO-INDRAMAYU-01'}
+                    ID: {user?.storeId || '-'}
                   </Text>
                 </View>
 
                 <Text style={[styles.ownerText, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
                   Pemilik:{' '}
                   <Text style={[styles.ownerNameText, { color: isDark ? '#FFFFFF' : '#183326' }]}>
-                    {user?.name || 'Fahda Febriya'}
+                    {user?.name || '-'}
                   </Text>
                 </Text>
 
@@ -481,14 +580,11 @@ export function ProfileScreen() {
               size="md"
               leftIcon={<Edit3 size={15} color={isDark ? themeColors.mint : themeColors.primaryDark} />}
               onPress={() => {
-                setName(user?.name || 'Fahda Febriya');
-                setStoreName(user?.storeName || 'Toko Tani Makmur Fahda');
-                setEmail(user?.email || 'fahda@petanitech.id');
-                setPhone(user?.phone || '0812-3456-7890');
-                setStoreAddress(
-                  user?.storeAddress ||
-                    'Jl. Raya Indramayu - Cirebon No. 88, Kec. Jatibarang, Kab. Indramayu, Jawa Barat 45214'
-                );
+                setName(user?.name || '');
+                setStoreName(user?.storeName || '');
+                setEmail(user?.email || '');
+                setPhone(user?.phone || '');
+                setStoreAddress(user?.storeAddress || '');
                 setIsEditModalOpen(true);
               }}
               style={styles.editProfileBtn}
@@ -534,7 +630,7 @@ export function ProfileScreen() {
                   Nama Pemilik Toko
                 </Text>
                 <Text style={[styles.infoValue, { color: isDark ? '#FFFFFF' : '#183326' }]}>
-                  {user?.name || 'Fahda Febriya'}
+                  {user?.name || '-'}
                 </Text>
               </View>
             </View>
@@ -558,7 +654,7 @@ export function ProfileScreen() {
                   Email Resmi Toko
                 </Text>
                 <Text style={[styles.infoValue, { color: isDark ? '#FFFFFF' : '#183326' }]}>
-                  {user?.email || 'fahda@petanitech.id'}
+                  {user?.email || '-'}
                 </Text>
               </View>
             </View>
@@ -582,7 +678,7 @@ export function ProfileScreen() {
                   Nomor WhatsApp / Kontak
                 </Text>
                 <Text style={[styles.infoValue, { color: isDark ? '#FFFFFF' : '#183326' }]}>
-                  {user?.phone || '0812-3456-7890'}
+                  {user?.phone || '-'}
                 </Text>
               </View>
             </View>
@@ -602,18 +698,47 @@ export function ProfileScreen() {
                 <MapPin size={17} color="#F59E0B" />
               </View>
               <View style={styles.infoTextBox}>
-                <Text style={[styles.infoLabel, { color: isDark ? '#8BA899' : '#7E9180' }]}>
-                  Alamat Gudang Asal Pengiriman
-                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <Text style={[styles.infoLabel, { color: isDark ? '#8BA899' : '#7E9180' }]}>
+                    Alamat Gudang Asal Pengiriman
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => setIsAddressModalOpen(true)}
+                    activeOpacity={0.75}
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 4,
+                      paddingHorizontal: 9,
+                      paddingVertical: 4,
+                      borderRadius: 999,
+                      backgroundColor: isDark ? 'rgba(64, 145, 108, 0.22)' : '#EAF4EE',
+                    }}
+                  >
+                    <Edit3 size={11} color={isDark ? themeColors.mint : themeColors.primaryDark} />
+                    <Text
+                      style={{
+                        fontSize: 11,
+                        fontFamily: typography.fontFamily.semibold,
+                        color: isDark ? themeColors.mint : themeColors.primaryDark,
+                      }}
+                    >
+                      {user?.storeAddress?.trim() ? 'Ubah Alamat' : 'Atur Alamat'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
                 <Text
                   style={[
                     styles.infoValue,
                     styles.addressValue,
-                    { color: isDark ? '#FFFFFF' : '#183326' },
+                    {
+                      color: user?.storeAddress?.trim()
+                        ? isDark ? '#FFFFFF' : '#183326'
+                        : isDark ? '#FCD34D' : '#B45309',
+                    },
                   ]}
                 >
-                  {user?.storeAddress ||
-                    'Jl. Raya Indramayu - Cirebon No. 88, Kec. Jatibarang, Kab. Indramayu, Jawa Barat 45214'}
+                  {user?.storeAddress?.trim() || 'Belum diatur — silakan isi alamat gudang asli toko Anda'}
                 </Text>
               </View>
             </View>
@@ -656,8 +781,18 @@ export function ProfileScreen() {
                 </View>
               </View>
 
-              <Badge variant="brand" size="sm" dot>
-                Terverifikasi
+              <Badge
+                variant={
+                  user?.bankAccount?.bankName && user?.bankAccount?.accountNumber
+                    ? 'brand'
+                    : 'warning'
+                }
+                size="sm"
+                dot
+              >
+                {user?.bankAccount?.bankName && user?.bankAccount?.accountNumber
+                  ? 'Terdaftar'
+                  : 'Belum Diatur'}
               </Badge>
             </View>
 
@@ -673,7 +808,7 @@ export function ProfileScreen() {
             >
               <View style={styles.payoutBankRow}>
                 <Text style={[styles.payoutBankName, { color: isDark ? '#FFFFFF' : '#183326' }]}>
-                  {user?.bankAccount?.bankName || 'Belum diatur'}
+                  {user?.bankAccount?.bankName?.trim() || 'Belum diatur'}
                 </Text>
                 <Text style={[styles.payoutAccountNumber, { color: isDark ? '#D1F5E8' : '#2D6A4F' }]}>
                   {maskedAccountNumber}
@@ -685,10 +820,19 @@ export function ProfileScreen() {
                   Atas Nama:
                 </Text>
                 <Text style={[styles.payoutHolderName, { color: isDark ? '#FFFFFF' : '#183326' }]}>
-                  {user?.bankAccount?.accountHolder || user?.name || 'Mitra Petani Terdaftar'}
+                  {user?.bankAccount?.accountHolder?.trim() || '-'}
                 </Text>
               </View>
             </View>
+
+            <Button
+              variant="outline"
+              size="sm"
+              leftIcon={<Edit3 size={14} color={isDark ? themeColors.mint : themeColors.primaryDark} />}
+              onPress={() => setIsBankModalOpen(true)}
+            >
+              {user?.bankAccount?.accountNumber ? 'Ubah Rekening Pencairan' : 'Atur Rekening Pencairan'}
+            </Button>
 
             {/* Security Guarantee Note */}
             <View style={styles.payoutSecurityRow}>
@@ -697,6 +841,145 @@ export function ProfileScreen() {
                 Dilindungi verifikasi biometrik & notifikasi mutasi otomatis
               </Text>
             </View>
+          </Card>
+        </FadeInUp>
+
+        {/* 3B. LEGAL VERIFICATION DOCUMENTS (KTP & NPWP) */}
+        <FadeInUp delay={150}>
+          <Card
+            sheen
+            variant="elevated"
+            style={[
+              styles.sectionCard,
+              {
+                backgroundColor: isDark ? 'rgba(22, 58, 38, 0.75)' : '#FFFFFF',
+                borderColor: isDark ? 'rgba(209, 245, 232, 0.18)' : '#DDE8E0',
+              },
+            ]}
+          >
+            <View style={styles.payoutHeaderRow}>
+              <View style={styles.payoutTitleWrap}>
+                <View
+                  style={[
+                    styles.payoutIconCircle,
+                    { backgroundColor: isDark ? 'rgba(64, 145, 108, 0.22)' : '#EAF4EE' },
+                  ]}
+                >
+                  <FileBadge2 size={17} color={isDark ? themeColors.mint : themeColors.primary} />
+                </View>
+                <View style={styles.payoutTitleCol}>
+                  <Text style={[styles.payoutHeaderTitle, { color: isDark ? '#FFFFFF' : '#183326' }]}>
+                    Verifikasi Legalitas (KTP & NPWP)
+                  </Text>
+                  <Text style={[styles.payoutHeaderSub, { color: isDark ? '#8BA899' : '#7E9180' }]}>
+                    Diperiksa oleh Admin di Manajemen Seller
+                  </Text>
+                </View>
+              </View>
+
+              <Badge variant={statusBadgeVariant} size="sm" dot>
+                {user?.status || 'Menunggu Verifikasi'}
+              </Badge>
+            </View>
+
+            {user?.verificationNote ? (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'flex-start',
+                  gap: 8,
+                  padding: 10,
+                  borderRadius: 12,
+                  backgroundColor:
+                    user?.status === 'Verifikasi Ditolak'
+                      ? isDark
+                        ? 'rgba(239, 68, 68, 0.16)'
+                        : '#FEF2F2'
+                      : isDark
+                      ? 'rgba(245, 158, 11, 0.15)'
+                      : '#FFFBEB',
+                  borderWidth: 1,
+                  borderColor:
+                    user?.status === 'Verifikasi Ditolak'
+                      ? isDark
+                        ? 'rgba(239, 68, 68, 0.35)'
+                        : '#FECACA'
+                      : isDark
+                      ? 'rgba(245, 158, 11, 0.35)'
+                      : '#FDE68A',
+                }}
+              >
+                <AlertTriangle
+                  size={15}
+                  color={user?.status === 'Verifikasi Ditolak' ? '#EF4444' : '#D97706'}
+                  style={{ marginTop: 1 }}
+                />
+                <Text
+                  style={{
+                    flex: 1,
+                    fontSize: 12,
+                    lineHeight: 17,
+                    color:
+                      user?.status === 'Verifikasi Ditolak'
+                        ? isDark
+                          ? '#FCA5A5'
+                          : '#991B1B'
+                        : isDark
+                        ? '#FDE68A'
+                        : '#92400E',
+                  }}
+                >
+                  Catatan Admin: {user.verificationNote}
+                </Text>
+              </View>
+            ) : null}
+
+            <Input
+              label="Nomor NIK KTP Pemilik"
+              placeholder="16 digit NIK sesuai KTP"
+              value={ktpNumber}
+              onChangeText={setKtpNumberDraft}
+              leftIcon={<CreditCard size={17} color={isDark ? themeColors.mint : themeColors.primary} />}
+              keyboardType="number-pad"
+              required
+            />
+
+            <DocumentUploadField
+              label="Foto KTP"
+              hint="Pastikan NIK, nama, dan foto wajah pada KTP terbaca jelas."
+              imageUriOrPath={ktpImage}
+              isUploading={isUploadingKtp}
+              onSelectImage={(file) => handleUploadLegalDoc('ktp', file)}
+              required
+            />
+
+            <Input
+              label="Nomor NPWP Pemilik / Toko"
+              placeholder="Contoh: 09.254.294.3-407.000"
+              value={npwpNumber}
+              onChangeText={setNpwpNumberDraft}
+              leftIcon={<FileBadge2 size={17} color={isDark ? themeColors.mint : themeColors.primary} />}
+              required
+            />
+
+            <DocumentUploadField
+              label="Foto NPWP"
+              hint="Unggah foto kartu atau dokumen NPWP yang berlaku."
+              imageUriOrPath={npwpImage}
+              isUploading={isUploadingNpwp}
+              onSelectImage={(file) => handleUploadLegalDoc('npwp', file)}
+              required
+            />
+
+            <Button
+              variant="primary"
+              size="md"
+              isLoading={isSavingDocs}
+              disabled={isUploadingKtp || isUploadingNpwp}
+              onPress={() => void handleSaveLegalDocs()}
+            >
+              Simpan & Ajukan Verifikasi
+            </Button>
           </Card>
         </FadeInUp>
 
@@ -924,7 +1207,8 @@ export function ProfileScreen() {
               />
 
               <Input
-                label="Alamat Lengkap Gudang (Indramayu)"
+                label="Alamat Lengkap Gudang / Pengiriman"
+                placeholder="Contoh: Jl. Merdeka No. 10, Kec. Coblong, Kota Bandung, Jawa Barat 40132"
                 value={storeAddress}
                 onChangeText={setStoreAddress}
                 leftIcon={<MapPin size={18} color={isDark ? '#8BA899' : '#7E9180'} />}
@@ -1006,6 +1290,17 @@ export function ProfileScreen() {
           </View>
         </View>
       </Modal>
+      {/* 9. MODAL ATUR / UBAH REKENING PENCAIRAN */}
+      <BankAccountModal
+        visible={isBankModalOpen}
+        onClose={() => setIsBankModalOpen(false)}
+      />
+
+      {/* 10. MODAL ATUR / UBAH ALAMAT GUDANG PENGIRIMAN */}
+      <WarehouseAddressModal
+        visible={isAddressModalOpen}
+        onClose={() => setIsAddressModalOpen(false)}
+      />
     </SafeAreaView>
   );
 }

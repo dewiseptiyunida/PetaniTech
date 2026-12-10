@@ -17,9 +17,9 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
-  final Color primaryGreen = const Color(0xFF24613B);
-  final Color lightGreen = const Color(0xFFEAF5EE);
-  final Color darkGreen = const Color(0xFF24613B);
+  final Color primaryGreen = const Color(0xFF40916C);
+  final Color lightGreen = const Color(0xFFEAF4EE);
+  final Color darkGreen = const Color(0xFF40916C);
 
   late TextEditingController searchController;
   final ImagePicker imagePicker = ImagePicker();
@@ -256,19 +256,19 @@ class _SearchScreenState extends State<SearchScreen> {
     final filteredProducts = _searchResults;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F8F5),
+      backgroundColor: const Color(0xFFFAF9F6),
       body: SafeArea(
         child: Column(
           children: [
             Container(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-              color: const Color(0xFFF2F8F5),
+              color: const Color(0xFFFAF9F6),
               child: Row(
                 children: [
                   Material(
                     color: Colors.white,
                     shape: const CircleBorder(
-                      side: BorderSide(color: Color(0xFFE2ECE6)),
+                      side: BorderSide(color: Color(0xFFDDE8E0)),
                     ),
                     child: InkWell(
                       onTap: () => Navigator.pop(context),
@@ -278,7 +278,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         height: 42,
                         child: Icon(
                           Icons.arrow_back_ios_new_rounded,
-                          color: Color(0xFF163A24),
+                          color: Color(0xFF183326),
                           size: 18,
                         ),
                       ),
@@ -417,7 +417,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         style: TextStyle(
                           fontSize: 19,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF163A24),
+                          color: Color(0xFF183326),
                         ),
                       ),
                     ],
@@ -429,14 +429,14 @@ class _SearchScreenState extends State<SearchScreen> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEAF5EE),
+                    color: const Color(0xFFEAF4EE),
                     borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: const Color(0xFFE2ECE6)),
+                    border: Border.all(color: const Color(0xFFDDE8E0)),
                   ),
                   child: Text(
                     '${filteredProducts.length} produk',
                     style: const TextStyle(
-                      color: Color(0xFF24613B),
+                      color: Color(0xFF40916C),
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -490,13 +490,13 @@ class _SearchScreenState extends State<SearchScreen> {
                 width: 80,
                 height: 80,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFEAF5EE),
+                  color: Color(0xFFEAF4EE),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.search_off_rounded,
                   size: 40,
-                  color: Color(0xFF24613B),
+                  color: Color(0xFF40916C),
                 ),
               ),
               const SizedBox(height: 18),
@@ -505,14 +505,14 @@ class _SearchScreenState extends State<SearchScreen> {
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF163A24),
+                  color: Color(0xFF183326),
                 ),
               ),
               const SizedBox(height: 6),
               const Text(
                 'Coba gunakan kata kunci lain.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Color(0xFF5D6F63), fontSize: 13),
+                style: TextStyle(color: Color(0xFF64746A), fontSize: 13),
               ),
             ],
           ),
@@ -537,7 +537,7 @@ class _SearchScreenState extends State<SearchScreen> {
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(22),
           border: Border.all(color: const Color(0xFFE8EFEA)),
           boxShadow: [
             BoxShadow(
@@ -556,7 +556,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 width: double.infinity,
                 margin: const EdgeInsets.fromLTRB(7, 7, 7, 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF4F8F5),
+                  color: const Color(0xFFF2FBF5),
                   borderRadius: BorderRadius.circular(11),
                   border: Border.all(color: const Color(0xFFE8EFEA)),
                 ),
@@ -581,14 +581,14 @@ class _SearchScreenState extends State<SearchScreen> {
                                   return Icon(
                                     product['icon'] ?? Icons.eco_rounded,
                                     size: 36,
-                                    color: const Color(0xFF24613B),
+                                    color: const Color(0xFF40916C),
                                   );
                                 },
                               )
                               : Icon(
                                 product['icon'] ?? Icons.eco_rounded,
                                 size: 36,
-                                color: const Color(0xFF24613B),
+                                color: const Color(0xFF40916C),
                               ),
                     ),
                     if ((product['category']?.toString() ?? '').isNotEmpty)
@@ -606,7 +606,7 @@ class _SearchScreenState extends State<SearchScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: const Color(
-                                0xFF163A24,
+                                0xFF183326,
                               ).withValues(alpha: 0.84),
                               borderRadius: BorderRadius.circular(20),
                             ),
@@ -640,7 +640,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF163A24),
+                      color: Color(0xFF183326),
                       height: 1.2,
                     ),
                   ),
@@ -650,7 +650,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: Color(0xFF24613B),
+                      color: Color(0xFF40916C),
                       fontSize: 13.5,
                       fontWeight: FontWeight.w800,
                     ),
@@ -669,7 +669,7 @@ class _SearchScreenState extends State<SearchScreen> {
                             ? dynamicRating.toStringAsFixed(1)
                             : '-',
                         style: const TextStyle(
-                          color: Color(0xFF163A24),
+                          color: Color(0xFF183326),
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
                         ),
@@ -677,11 +677,11 @@ class _SearchScreenState extends State<SearchScreen> {
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
-                          '• $dynamicSold terjual',
+                          'Ã¢â‚¬Â¢ $dynamicSold terjual',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: Color(0xFF7B8B81),
+                            color: Color(0xFF7E9180),
                             fontSize: 10,
                           ),
                         ),

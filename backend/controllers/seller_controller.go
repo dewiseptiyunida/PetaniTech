@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"math"
 	"math/rand"
+	"mime/multipart"
 	"net/http"
+	"net/mail"
 	"strings"
 	"time"
 
@@ -41,6 +43,49 @@ func requireAuthenticatedSeller(c *gin.Context) (*models.Seller, error) {
 		return nil, fmt.Errorf("seller not found")
 	}
 	return &seller, nil
+}
+
+func resolveOptionalAuthenticatedSeller(c *gin.Context) *models.Seller {
+	seller, err := requireAuthenticatedSeller(c)
+	if err != nil {
+		return nil
+	}
+	return seller
+}
+
+func isAdminRequest(c *gin.Context) bool {
+	authHeader := strings.TrimSpace(c.GetHeader("Authorization"))
+	parts := strings.SplitN(authHeader, " ", 2)
+	if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
+		return false
+	}
+	claims, err := utils.ValidateToken(strings.TrimSpace(parts[1]))
+	if err != nil || claims["user_id"] == nil {
+		return false
+	}
+	var adminUser models.User
+	if err := config.DB.Where("id = ?", fmt.Sprintf("%v", claims["user_id"])).First(&adminUser).Error; err != nil {
+		return false
+	}
+	return strings.EqualFold(strings.TrimSpace(adminUser.Role), "admin") &&
+		!strings.EqualFold(strings.TrimSpace(adminUser.Status), "suspended")
+}
+
+func isSellerVerified(seller *models.Seller) bool {
+	return seller != nil && strings.EqualFold(strings.TrimSpace(seller.Status), "Seller Terverifikasi")
+}
+
+func sellerOwnsOrder(seller *models.Seller, order models.SellerOrder) bool {
+	if seller == nil {
+		return false
+	}
+	if strings.TrimSpace(order.SellerID) != "" && (order.SellerID == seller.ID || order.SellerID == seller.StoreID) {
+		return true
+	}
+	if strings.TrimSpace(order.StoreName) != "" && strings.EqualFold(strings.TrimSpace(order.StoreName), strings.TrimSpace(seller.StoreName)) {
+		return true
+	}
+	return false
 }
 
 // ── Auth Seller ─────────────────────────────────────────────────────────────
@@ -157,18 +202,90 @@ func SellerLogin(c *gin.Context) {
 }
 
 type SellerRegisterInput struct {
-	Name         string `json:"name" binding:"required"`
-	Email        string `json:"email" binding:"required,email"`
-	Phone        string `json:"phone" binding:"required"`
-	StoreName    string `json:"storeName" binding:"required"`
-	StoreAddress string `json:"storeAddress"`
-	Password     string `json:"password" binding:"required,min=12,max=72"`
+	Name          string `json:"name" binding:"required"`
+	Email         string `json:"email" binding:"required,email"`
+	Phone         string `json:"phone" binding:"required"`
+	StoreName     string `json:"storeName" binding:"required"`
+	StoreAddress  string `json:"storeAddress"`
+	OriginCityID  string `json:"originCityId"`
+	Password      string `json:"password" binding:"required,min=12,max=72"`
+	KtpNumber     string `json:"ktpNumber"`
+	KtpImage      string `json:"ktpImage"`
+	NpwpNumber    string `json:"npwpNumber"`
+	NpwpImage     string `json:"npwpImage"`
+	BankName      string `json:"bankName"`
+	AccountNumber string `json:"accountNumber"`
+	AccountHolder string `json:"accountHolder"`
 }
 
 func SellerRegister(c *gin.Context) {
+	contentType := strings.ToLower(c.GetHeader("Content-Type"))
+	isMultipart := strings.Contains(contentType, "multipart/form-data")
+
 	var input SellerRegisterInput
-	if err := c.ShouldBindJSON(&input); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Input tidak lengkap: " + err.Error()})
+	var ktpFileHeader *multipart.FileHeader
+	var npwpFileHeader *multipart.FileHeader
+
+	if isMultipart {
+		input.Name = strings.TrimSpace(c.PostForm("name"))
+		input.Email = strings.TrimSpace(c.PostForm("email"))
+		input.Phone = strings.TrimSpace(c.PostForm("phone"))
+		input.StoreName = strings.TrimSpace(c.PostForm("storeName"))
+		input.StoreAddress = strings.TrimSpace(c.PostForm("storeAddress"))
+		input.OriginCityID = strings.TrimSpace(c.PostForm("originCityId"))
+		input.Password = c.PostForm("password")
+		input.KtpNumber = strings.TrimSpace(c.PostForm("ktpNumber"))
+		input.KtpImage = strings.TrimSpace(c.PostForm("ktpImage"))
+		input.NpwpNumber = strings.TrimSpace(c.PostForm("npwpNumber"))
+		input.NpwpImage = strings.TrimSpace(c.PostForm("npwpImage"))
+		input.BankName = strings.TrimSpace(c.PostForm("bankName"))
+		input.AccountNumber = strings.TrimSpace(c.PostForm("accountNumber"))
+		input.AccountHolder = strings.TrimSpace(c.PostForm("accountHolder"))
+
+		if f, err := c.FormFile("ktpFile"); err == nil {
+			ktpFileHeader = f
+		} else if f, err := c.FormFile("ktpImage"); err == nil {
+			ktpFileHeader = f
+		}
+		if f, err := c.FormFile("npwpFile"); err == nil {
+			npwpFileHeader = f
+		} else if f, err := c.FormFile("npwpImage"); err == nil {
+			npwpFileHeader = f
+		}
+
+		if input.Name == "" || input.Email == "" || input.Phone == "" || input.StoreName == "" || input.Password == "" {
+			c.JSON(http.StatusBadRequest, gin.H{"message": "Input tidak lengkap: nama, email, nomor HP, nama toko, dan kata sandi wajib diisi"})
+			return
+		}
+		if _, err := mail.ParseAddress(input.Email); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"message": "Format email toko tidak valid"})
+			return
+		}
+		if len(input.Password) < 12 || len(input.Password) > 72 {
+			c.JSON(http.StatusBadRequest, gin.H{"message": "Kata sandi harus terdiri dari 12 hingga 72 karakter"})
+			return
+		}
+	} else {
+		if err := c.ShouldBindJSON(&input); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"message": "Input tidak lengkap: " + err.Error()})
+			return
+		}
+	}
+
+	if strings.TrimSpace(input.StoreAddress) == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Alamat gudang asal pengiriman wajib diisi"})
+		return
+	}
+	if strings.TrimSpace(input.KtpNumber) == "" || strings.TrimSpace(input.NpwpNumber) == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Nomor KTP (NIK) dan nomor NPWP wajib diisi"})
+		return
+	}
+	if ktpFileHeader == nil && strings.TrimSpace(input.KtpImage) == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Foto KTP pemilik toko wajib diunggah"})
+		return
+	}
+	if npwpFileHeader == nil && strings.TrimSpace(input.NpwpImage) == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Foto NPWP pemilik/toko wajib diunggah"})
 		return
 	}
 
@@ -178,11 +295,35 @@ func SellerRegister(c *gin.Context) {
 		return
 	}
 
+	if ktpFileHeader != nil {
+		savedKtp, statusCode, errMsg := saveUploadedImage(c, ktpFileHeader, "ktp")
+		if errMsg != "" {
+			c.JSON(statusCode, gin.H{"message": "Foto KTP tidak valid: " + errMsg})
+			return
+		}
+		input.KtpImage = savedKtp
+	}
+	if npwpFileHeader != nil {
+		savedNpwp, statusCode, errMsg := saveUploadedImage(c, npwpFileHeader, "npwp")
+		if errMsg != "" {
+			c.JSON(statusCode, gin.H{"message": "Foto NPWP tidak valid: " + errMsg})
+			return
+		}
+		input.NpwpImage = savedNpwp
+	}
+
 	pwd := input.Password
 	hashed, hashErr := bcrypt.GenerateFromPassword([]byte(pwd), bcrypt.DefaultCost)
 	if hashErr != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid password"})
 		return
+	}
+
+	bankName := strings.TrimSpace(input.BankName)
+	accountNo := strings.TrimSpace(input.AccountNumber)
+	accountHolder := strings.TrimSpace(input.AccountHolder)
+	if (bankName != "" || accountNo != "") && accountHolder == "" {
+		accountHolder = strings.ToUpper(strings.TrimSpace(input.Name))
 	}
 
 	now := time.Now()
@@ -195,16 +336,21 @@ func SellerRegister(c *gin.Context) {
 		Role:              "seller",
 		StoreName:         input.StoreName,
 		StoreID:           fmt.Sprintf("ID-AGRO-%d", 1000+rand.Intn(9000)),
-		Status:            "Seller Terverifikasi",
+		Status:            "Menunggu Verifikasi",
 		Avatar:            "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80",
-		StoreAddress:      input.StoreAddress,
+		StoreAddress:      strings.TrimSpace(input.StoreAddress),
+		OriginCityID:      strings.TrimSpace(input.OriginCityID),
 		JoinedDate:        now.Format("January 2006"),
+		KtpNumber:         strings.TrimSpace(input.KtpNumber),
+		KtpImage:          strings.TrimSpace(input.KtpImage),
+		NpwpNumber:        strings.TrimSpace(input.NpwpNumber),
+		NpwpImage:         strings.TrimSpace(input.NpwpImage),
 		Rating:            5.0,
 		TotalReview:       0,
 		Balance:           0,
-		BankName:          "Bank Rakyat Indonesia (BRI)",
-		BankAccountNo:     "4321-01-098765-53-2",
-		BankAccountHolder: strings.ToUpper(input.Name),
+		BankName:          bankName,
+		BankAccountNo:     accountNo,
+		BankAccountHolder: accountHolder,
 	}
 
 	if err := config.DB.Create(&newSeller).Error; err != nil {
@@ -229,7 +375,12 @@ type UpdateSellerProfileInput struct {
 	Phone        *string             `json:"phone"`
 	StoreName    *string             `json:"storeName"`
 	StoreAddress *string             `json:"storeAddress"`
+	OriginCityID *string             `json:"originCityId"`
 	Avatar       *string             `json:"avatar"`
+	KtpNumber    *string             `json:"ktpNumber"`
+	KtpImage     *string             `json:"ktpImage"`
+	NpwpNumber   *string             `json:"npwpNumber"`
+	NpwpImage    *string             `json:"npwpImage"`
 	BankAccount  *models.BankAccount `json:"bankAccount"`
 }
 
@@ -256,15 +407,64 @@ func UpdateSellerProfile(c *gin.Context) {
 		seller.StoreName = *input.StoreName
 	}
 	if input.StoreAddress != nil {
-		seller.StoreAddress = *input.StoreAddress
+		trimmedAddr := strings.TrimSpace(*input.StoreAddress)
+		if trimmedAddr == "" {
+			c.JSON(http.StatusBadRequest, gin.H{"message": "Alamat gudang asal pengiriman tidak boleh kosong"})
+			return
+		}
+		seller.StoreAddress = trimmedAddr
+	}
+	if input.OriginCityID != nil {
+		seller.OriginCityID = strings.TrimSpace(*input.OriginCityID)
 	}
 	if input.Avatar != nil {
 		seller.Avatar = *input.Avatar
 	}
+	legalDocsUpdated := false
+	if input.KtpNumber != nil {
+		next := strings.TrimSpace(*input.KtpNumber)
+		if next != seller.KtpNumber {
+			seller.KtpNumber = next
+			legalDocsUpdated = true
+		}
+	}
+	if input.KtpImage != nil {
+		next := strings.TrimSpace(*input.KtpImage)
+		if next != seller.KtpImage {
+			seller.KtpImage = next
+			legalDocsUpdated = true
+		}
+	}
+	if input.NpwpNumber != nil {
+		next := strings.TrimSpace(*input.NpwpNumber)
+		if next != seller.NpwpNumber {
+			seller.NpwpNumber = next
+			legalDocsUpdated = true
+		}
+	}
+	if input.NpwpImage != nil {
+		next := strings.TrimSpace(*input.NpwpImage)
+		if next != seller.NpwpImage {
+			seller.NpwpImage = next
+			legalDocsUpdated = true
+		}
+	}
+	if legalDocsUpdated && seller.Status != "Akun Ditangguhkan" {
+		seller.Status = "Menunggu Verifikasi"
+		seller.VerificationNote = ""
+		seller.VerifiedAt = nil
+	}
 	if input.BankAccount != nil {
-		seller.BankName = input.BankAccount.BankName
-		seller.BankAccountNo = input.BankAccount.AccountNumber
-		seller.BankAccountHolder = input.BankAccount.AccountHolder
+		bankName := strings.TrimSpace(input.BankAccount.BankName)
+		accNo := strings.TrimSpace(input.BankAccount.AccountNumber)
+		accHolder := strings.TrimSpace(input.BankAccount.AccountHolder)
+		if bankName == "" || accNo == "" || accHolder == "" {
+			c.JSON(http.StatusBadRequest, gin.H{"message": "Nama bank, nomor rekening, dan nama pemilik rekening wajib diisi lengkap"})
+			return
+		}
+		seller.BankName = bankName
+		seller.BankAccountNo = accNo
+		seller.BankAccountHolder = accHolder
 	}
 
 	if err := config.DB.Save(seller).Error; err != nil {
@@ -296,6 +496,15 @@ func hydrateOrderBuyerAvatar(order *models.SellerOrder) {
 func GetSellerOrders(c *gin.Context) {
 	var orders []models.SellerOrder
 	query := config.DB.Model(&models.SellerOrder{}).Preload("Items")
+
+	if strings.Contains(c.FullPath(), "/seller/orders") {
+		if seller := resolveOptionalAuthenticatedSeller(c); seller != nil {
+			query = query.Where("seller_id = ? OR LOWER(store_name) = LOWER(?)", seller.ID, seller.StoreName)
+		} else if !isAdminRequest(c) {
+			c.JSON(http.StatusUnauthorized, gin.H{"message": "Token seller diperlukan atau tidak valid"})
+			return
+		}
+	}
 
 	if search := c.Query("search"); search != "" {
 		q := "%" + strings.ToLower(search) + "%"
@@ -338,6 +547,12 @@ func GetSellerOrderByID(c *gin.Context) {
 		c.JSON(http.StatusNotFound, gin.H{"message": "Pesanan tidak ditemukan"})
 		return
 	}
+	if strings.Contains(c.FullPath(), "/seller/orders") {
+		if seller := resolveOptionalAuthenticatedSeller(c); seller != nil && !sellerOwnsOrder(seller, order) {
+			c.JSON(http.StatusForbidden, gin.H{"message": "Anda tidak memiliki akses ke pesanan toko lain"})
+			return
+		}
+	}
 	hydrateOrderBuyerAvatar(&order)
 
 	c.JSON(http.StatusOK, order)
@@ -360,6 +575,8 @@ func (e *apiOrderError) Error() string {
 
 func UpdateSellerOrderStatus(c *gin.Context) {
 	id := c.Param("id")
+	callerSeller := resolveOptionalAuthenticatedSeller(c)
+	isSellerScope := strings.Contains(c.FullPath(), "/seller/orders")
 
 	var input UpdateOrderStatusInput
 	if err := c.ShouldBindJSON(&input); err != nil {
@@ -379,6 +596,13 @@ func UpdateSellerOrderStatus(c *gin.Context) {
 				return &apiOrderError{statusCode: http.StatusNotFound, message: "Pesanan tidak ditemukan"}
 			}
 			return err
+		}
+
+		if isSellerScope && callerSeller != nil && !sellerOwnsOrder(callerSeller, order) {
+			return &apiOrderError{
+				statusCode: http.StatusForbidden,
+				message:    "Anda tidak memiliki akses untuk mengubah pesanan toko lain",
+			}
 		}
 
 		prevStatus = order.Status
@@ -502,6 +726,8 @@ type CreateOrderInput struct {
 	PromoCodeSnk       string                 `json:"promo_code"`
 	ShippingFee        float64                `json:"shippingFee"`
 	ShippingCost       float64                `json:"shipping_cost"`
+	ServiceFee         float64                `json:"serviceFee"`
+	ServiceFeeSnk      float64                `json:"service_fee"`
 	Courier            string                 `json:"courier"`
 	ShippingService    string                 `json:"shippingService"`
 	ShippingServiceSnk string                 `json:"shipping_service"`
@@ -567,6 +793,17 @@ func CreateOrder(c *gin.Context) {
 		shippingFee = 0
 	}
 
+	serviceFee := input.ServiceFee
+	if serviceFee <= 0 && input.ServiceFeeSnk > 0 {
+		serviceFee = input.ServiceFeeSnk
+	}
+	if serviceFee < 0 {
+		serviceFee = 0
+	}
+	if serviceFee > 10000 {
+		serviceFee = 10000
+	}
+
 	shippingService := strings.TrimSpace(input.ShippingService)
 	if shippingService == "" {
 		shippingService = strings.TrimSpace(input.ShippingServiceSnk)
@@ -617,6 +854,7 @@ func CreateOrder(c *gin.Context) {
 		PromoID:           "",
 		PromoCode:         "",
 		ShippingFee:       shippingFee,
+		ServiceFee:        serviceFee,
 		Courier:           courierLabel,
 		ShippingService:   shippingService,
 		DestinationCityID: destCityID,
@@ -725,20 +963,30 @@ func CreateOrder(c *gin.Context) {
 			items = append(items, itemModel)
 		}
 
-		// Lengkapi SellerID dari StoreName jika belum terisi
-		if order.SellerID == "" && order.StoreName != "" {
-			var seller models.Seller
-			if err := tx.Where("LOWER(store_name) = LOWER(?)", order.StoreName).First(&seller).Error; err == nil {
-				order.SellerID = seller.ID
+		// Lengkapi SellerID dari StoreName jika belum terisi dan pastikan toko sudah terverifikasi
+		var targetSeller models.Seller
+		if order.SellerID != "" {
+			_ = tx.Where("id = ? OR store_id = ?", order.SellerID, order.SellerID).First(&targetSeller).Error
+		}
+		if targetSeller.ID == "" && order.StoreName != "" {
+			if err := tx.Where("LOWER(store_name) = LOWER(?)", order.StoreName).First(&targetSeller).Error; err == nil {
+				order.SellerID = targetSeller.ID
 			}
 		}
 		if order.SellerID == "" {
 			var firstSeller models.Seller
-			if err := tx.Order("created_at ASC").First(&firstSeller).Error; err == nil {
+			if err := tx.Where("status = ?", "Seller Terverifikasi").Order("created_at ASC").First(&firstSeller).Error; err == nil {
+				targetSeller = firstSeller
 				order.SellerID = firstSeller.ID
 				if order.StoreName == "" {
 					order.StoreName = firstSeller.StoreName
 				}
+			}
+		}
+		if targetSeller.ID != "" && !isSellerVerified(&targetSeller) {
+			return &apiOrderError{
+				statusCode: http.StatusForbidden,
+				message:    fmt.Sprintf("Toko %s belum terverifikasi Admin sehingga belum dapat menerima pesanan", targetSeller.StoreName),
 			}
 		}
 
@@ -797,7 +1045,7 @@ func CreateOrder(c *gin.Context) {
 			}
 		}
 
-		expectedTotal := computedTotal - order.DiscountAmount + order.ShippingFee
+		expectedTotal := computedTotal - order.DiscountAmount + order.ShippingFee + order.ServiceFee
 		if expectedTotal < 0 {
 			expectedTotal = 0
 		}
@@ -829,6 +1077,8 @@ func CreateOrder(c *gin.Context) {
 
 func CancelOrder(c *gin.Context) {
 	id := c.Param("id")
+	callerSeller := resolveOptionalAuthenticatedSeller(c)
+	isSellerScope := strings.Contains(c.FullPath(), "/seller/orders")
 
 	var cancelInput struct {
 		Reason string `json:"reason"`
@@ -846,6 +1096,13 @@ func CancelOrder(c *gin.Context) {
 				return &apiOrderError{statusCode: http.StatusNotFound, message: "Pesanan tidak ditemukan"}
 			}
 			return err
+		}
+
+		if isSellerScope && callerSeller != nil && !sellerOwnsOrder(callerSeller, order) {
+			return &apiOrderError{
+				statusCode: http.StatusForbidden,
+				message:    "Anda tidak memiliki akses untuk membatalkan pesanan toko lain",
+			}
 		}
 
 		prevStatus := order.Status
@@ -968,9 +1225,19 @@ func WithdrawSellerBalance(c *gin.Context) {
 		return
 	}
 
+	if strings.TrimSpace(seller.BankName) == "" || strings.TrimSpace(seller.BankAccountNo) == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Rekening pencairan belum diatur. Silakan lengkapi rekening bank Anda di Profil atau Keuangan."})
+		return
+	}
+
 	if input.Amount > seller.Balance {
 		c.JSON(http.StatusBadRequest, gin.H{"message": "Jumlah penarikan melebihi saldo tersedia"})
 		return
+	}
+
+	bankTarget := fmt.Sprintf("%s (%s)", seller.BankName, seller.BankAccountNo)
+	if strings.TrimSpace(seller.BankAccountHolder) != "" {
+		bankTarget = fmt.Sprintf("%s a.n. %s", bankTarget, seller.BankAccountHolder)
 	}
 
 	now := time.Now()
@@ -982,7 +1249,7 @@ func WithdrawSellerBalance(c *gin.Context) {
 		Type:        "Pencairan",
 		Amount:      -input.Amount,
 		Status:      "Berhasil",
-		Description: fmt.Sprintf("Penarikan saldo ke Rekening %s", input.BankDetails),
+		Description: fmt.Sprintf("Penarikan saldo ke Rekening %s", bankTarget),
 		DateCreated: now,
 	}
 
@@ -1179,7 +1446,8 @@ func GetAdminSellers(c *gin.Context) {
 }
 
 type UpdateAdminSellerStatusInput struct {
-	Status string `json:"status" binding:"required"`
+	Status           string `json:"status" binding:"required"`
+	VerificationNote string `json:"verificationNote"`
 }
 
 func UpdateAdminSellerStatus(c *gin.Context) {
@@ -1196,7 +1464,41 @@ func UpdateAdminSellerStatus(c *gin.Context) {
 		return
 	}
 
-	seller.Status = input.Status
+	status := strings.TrimSpace(input.Status)
+	allowedStatuses := map[string]bool{
+		"Seller Terverifikasi": true,
+		"Menunggu Verifikasi":  true,
+		"Verifikasi Ditolak":   true,
+		"Seller Aktif":         true,
+		"Akun Ditangguhkan":    true,
+	}
+	if !allowedStatuses[status] {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Status seller tidak dikenali"})
+		return
+	}
+
+	note := strings.TrimSpace(input.VerificationNote)
+	switch status {
+	case "Seller Terverifikasi":
+		now := time.Now()
+		seller.VerifiedAt = &now
+		seller.VerificationNote = note
+	case "Verifikasi Ditolak":
+		seller.VerifiedAt = nil
+		if note == "" {
+			note = "Dokumen KTP atau NPWP belum sesuai/kurang jelas. Silakan unggah ulang."
+		}
+		seller.VerificationNote = note
+	case "Menunggu Verifikasi":
+		seller.VerifiedAt = nil
+		seller.VerificationNote = note
+	default:
+		if note != "" {
+			seller.VerificationNote = note
+		}
+	}
+
+	seller.Status = status
 	if err := config.DB.Save(&seller).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memperbarui status seller"})
 		return

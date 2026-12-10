@@ -47,6 +47,7 @@ func ConnectDatabase() {
 		&models.NotificationRead{},
 		&models.Promotion{},
 		&models.Commodity{},
+		&models.PasswordResetToken{},
 	)
 	if err != nil {
 		log.Fatal("Failed to migrate database!", err)
@@ -54,5 +55,8 @@ func ConnectDatabase() {
 
 	DB = database
 	SeedDatabase(database)
+	database.Model(&models.Seller{}).
+		Where("id = ? AND store_address = ?", "usr-seller-fahda", "Jl. Raya Indramayu - Cirebon No. 88, Kec. Jatibarang, Kab. Indramayu, Jawa Barat 45214").
+		Update("store_address", "")
 	fmt.Println("Database connection successfully opened and migrated")
 }

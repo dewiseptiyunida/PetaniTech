@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:petanitech_mobile/core/config.dart';
 import 'package:petanitech_mobile/data/repositories/user_repository.dart';
@@ -19,14 +20,15 @@ class ChatListScreen extends StatefulWidget {
 }
 
 class _ChatListScreenState extends State<ChatListScreen> {
-  static const Color primaryGreen = Color(0xFF24613B);
-  static const Color lightGreen = Color(0xFFEAF5EE);
+  static const Color primaryGreen = Color(0xFF40916C);
+  static const Color lightGreen = Color(0xFFEAF4EE);
 
   final TextEditingController _searchController = TextEditingController();
   final ApiClient _apiClient = ApiClient();
-  String _buyerName = 'nida';
+  String _buyerName = '';
   String? _buyerId;
   String? _buyerAvatar;
+  Timer? _refreshTimer;
 
   int _selectedTab = 0;
 
@@ -36,6 +38,9 @@ class _ChatListScreenState extends State<ChatListScreen> {
   void initState() {
     super.initState();
     _loadBuyerAndFetch();
+    _refreshTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (mounted) _fetchRooms();
+    });
   }
 
   Future<void> _loadBuyerAndFetch() async {
@@ -67,7 +72,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
     }
 
     if (_buyerName.isEmpty) {
-      _buyerName = 'nida';
+      _buyerName = 'Pembeli';
     }
 
     await _fetchRooms();
@@ -194,6 +199,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
 
   @override
   void dispose() {
+    _refreshTimer?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -203,11 +209,11 @@ class _ChatListScreenState extends State<ChatListScreen> {
     final chats = _filteredChats;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F8F5),
+      backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF2F8F5),
-        foregroundColor: const Color(0xFF163A24),
-        surfaceTintColor: const Color(0xFFF2F8F5),
+        backgroundColor: const Color(0xFFFAF9F6),
+        foregroundColor: const Color(0xFF183326),
+        surfaceTintColor: const Color(0xFFFAF9F6),
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: Padding(
@@ -215,14 +221,14 @@ class _ChatListScreenState extends State<ChatListScreen> {
           child: Material(
             color: Colors.white,
             shape: const CircleBorder(
-              side: BorderSide(color: Color(0xFFE2ECE6)),
+              side: BorderSide(color: Color(0xFFDDE8E0)),
             ),
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: () => Navigator.maybePop(context),
               child: const Icon(
                 Icons.arrow_back_ios_new_rounded,
-                color: Color(0xFF163A24),
+                color: Color(0xFF183326),
                 size: 18,
               ),
             ),
@@ -233,7 +239,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w800,
-            color: Color(0xFF163A24),
+            color: Color(0xFF183326),
           ),
         ),
       ),

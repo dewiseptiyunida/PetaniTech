@@ -29,6 +29,10 @@ func RegisterRoutes(router *gin.Engine) {
 		{
 			auth.POST("/register", controllers.Register)
 			auth.POST("/login", controllers.Login)
+			auth.POST("/google", controllers.GoogleLogin)
+			auth.POST("/password/request", controllers.RequestForgotPassword)
+			auth.POST("/password/reset", controllers.ResetPassword)
+			auth.POST("/password/change", middleware.AuthMiddleware(), controllers.ChangePassword)
 			auth.POST("/admin/login", controllers.AdminLogin)
 			auth.POST("/admin/login/", controllers.AdminLogin)
 
@@ -46,6 +50,10 @@ func RegisterRoutes(router *gin.Engine) {
 		// Public Stats Endpoint (Real-time count dari database untuk Admin Panel)
 		v1.GET("/stats", controllers.GetStats)
 		v1.GET("/stats/", controllers.GetStats)
+
+		// Live Weather Forecast Endpoint (Open-Meteo real-time meteorological forecast)
+		v1.GET("/weather/forecast", controllers.GetWeatherForecast)
+		v1.GET("/weather/forecast/", controllers.GetWeatherForecast)
 
 		// Public Asset Route di bawah /api/v1
 		v1.GET("/assets/*filepath", controllers.GetAsset)

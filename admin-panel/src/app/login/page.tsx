@@ -94,7 +94,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center p-6 sm:p-10 bg-[#EDF2EE]">
+    <div className="min-h-screen w-full flex items-center justify-center p-6 sm:p-10 bg-[#EAF4EE]">
       {siteKey && <Script
         src="https://www.google.com/recaptcha/api.js?render=explicit"
         strategy="afterInteractive"
@@ -102,12 +102,12 @@ export default function LoginPage() {
         onError={() => setErrorMsg('Google reCAPTCHA gagal dimuat. Periksa koneksi lalu muat ulang halaman.')}
       />}
       {/* Split-Panel Login Card (Matching Reference Layout with PetaniTech Soft Botanical Theme) */}
-      <div className="relative w-full max-w-[960px] bg-white rounded-[32px] p-4 sm:p-5 shadow-[0_22px_60px_rgba(31,53,39,0.08)] border border-[#E3ECE6] grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 overflow-hidden">
+      <div className="relative w-full max-w-[960px] bg-white rounded-[32px] p-4 sm:p-5 shadow-[0_22px_60px_rgba(31,53,39,0.08)] border border-[#DDE8E0] grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 overflow-hidden">
         {/* Subtle soft sage accent glow on top-right corner */}
-        <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-[#DCEADF]/60 blur-3xl pointer-events-none" />
+        <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-[#D1F5E8]/60 blur-3xl pointer-events-none" />
 
         {/* Left Illustration Panel */}
-        <div className="hidden md:flex md:col-span-6 rounded-[24px] bg-[#5B8367] text-white flex-col justify-between overflow-hidden relative min-h-[540px]">
+        <div className="hidden md:flex md:col-span-6 rounded-[24px] bg-[#40916C] text-white flex-col justify-between overflow-hidden relative min-h-[540px]">
           <div className="relative z-10 px-8 pt-9 pb-2">
             <h2 className="text-[28px] lg:text-[31px] font-bold leading-[1.22] tracking-tight text-white">
               Permudah kelola dalam satu dasbor
@@ -118,7 +118,7 @@ export default function LoginPage() {
           </div>
 
           <div className="relative z-0 mt-auto w-full">
-            <div className="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#5B8367] to-transparent pointer-events-none z-10" />
+            <div className="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#40916C] to-transparent pointer-events-none z-10" />
             <img
               src="/login-illustration.jpg"
               alt="Ilustrasi Admin PetaniTech"
@@ -132,7 +132,7 @@ export default function LoginPage() {
           <div className="max-w-[340px] w-full mx-auto">
             {/* Compact Centered Brand Lockup */}
             <div className="flex items-center justify-center gap-2.5 mb-5">
-              <div className="w-8 h-8 rounded-xl bg-[#EEF5F0] p-1 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-[#F2FBF5] p-1 flex items-center justify-center">
                 <Image
                   src="/logo.png"
                   alt="PetaniTech Logo"
@@ -190,7 +190,7 @@ export default function LoginPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   autoComplete="username"
                   aria-label="Email Akun"
-                  className="w-full px-4 py-3.5 rounded-xl border border-transparent bg-[#F3F6F4] text-sm text-[#1F3527] placeholder-[#8E9F94] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5A8C69]/20 focus:border-[#78A385] transition-all"
+                  className="w-full px-4 py-3.5 rounded-xl border border-transparent bg-[#F3F6F4] text-sm text-[#183326] placeholder-[#8E9F94] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#40916C]/20 focus:border-[#629D70] transition-all"
                   placeholder="Email"
                   required
                 />
@@ -203,7 +203,7 @@ export default function LoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="current-password"
                   aria-label="Kata Sandi"
-                  className="w-full pl-4 pr-11 py-3.5 rounded-xl border border-transparent bg-[#F3F6F4] text-sm text-[#1F3527] placeholder-[#8E9F94] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5A8C69]/20 focus:border-[#78A385] transition-all"
+                  className="w-full pl-4 pr-11 py-3.5 rounded-xl border border-transparent bg-[#F3F6F4] text-sm text-[#183326] placeholder-[#8E9F94] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#40916C]/20 focus:border-[#629D70] transition-all"
                   placeholder="Kata Sandi"
                   required
                 />
@@ -212,7 +212,7 @@ export default function LoginPage() {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#8A9B90] hover:text-[#5A8C69] transition-colors"
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#7E9180] hover:text-[#40916C] transition-colors"
                 >
                   {showPassword ? (
                     <svg
@@ -266,7 +266,7 @@ export default function LoginPage() {
                   disabled={isLoading || !captchaToken}
                   className={`w-full py-3.5 px-4 rounded-xl font-semibold text-sm transition-colors ${isLoading
                       ? 'bg-[#94B89F] text-white cursor-not-allowed'
-                      : 'bg-[#5A8C69] hover:bg-[#4B7A59] text-white'
+                      : 'bg-[#40916C] hover:bg-[#367B5C] text-white'
                     }`}
                 >
                   {isLoading ? (

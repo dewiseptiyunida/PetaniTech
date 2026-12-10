@@ -14,9 +14,9 @@ import (
 // resolveBuyerInfo dynamically looks up the real buyer account from models.User
 // and returns their registered avatar, ID, and actual account name.
 func resolveBuyerInfo(buyerID string, buyerName string, currentAvatar string) (string, string, string) {
-	resolvedAvatar := currentAvatar
-	resolvedID := buyerID
-	resolvedName := buyerName
+	resolvedAvatar := strings.TrimSpace(currentAvatar)
+	resolvedID := strings.TrimSpace(buyerID)
+	resolvedName := strings.TrimSpace(buyerName)
 
 	// Discard legacy stock photos from Unsplash
 	if strings.Contains(resolvedAvatar, "unsplash.com") {
@@ -24,20 +24,12 @@ func resolveBuyerInfo(buyerID string, buyerName string, currentAvatar string) (s
 	}
 
 	var user models.User
-	if buyerID != "" && !strings.HasPrefix(buyerID, "usr-buyer") {
-		config.DB.Where("id = ?", buyerID).First(&user)
+	if resolvedID != "" && !strings.HasPrefix(resolvedID, "usr-buyer") {
+		config.DB.Where("id = ?", resolvedID).First(&user)
 	}
-	if user.ID == "" && buyerName != "" {
-		trimmedName := strings.TrimSpace(buyerName)
-		config.DB.Where("LOWER(TRIM(CONCAT(first_name, ' ', last_name))) = LOWER(?) OR LOWER(first_name) = LOWER(?) OR email = ?",
-			trimmedName, trimmedName, trimmedName).First(&user)
-	}
-	// Fallback match with registered user account (Dewi Septiyunida -> nida, dewiseptiyunida@gmail.com)
-	if user.ID == "" {
-		trimmedName := strings.ToLower(strings.TrimSpace(buyerName))
-		if strings.Contains(trimmedName, "dewi") || strings.Contains(trimmedName, "nida") {
-			config.DB.Where("email = ? OR LOWER(first_name) = ?", "dewiseptiyunida@gmail.com", "nida").First(&user)
-		}
+	if user.ID == "" && resolvedName != "" {
+		config.DB.Where("LOWER(TRIM(CONCAT(first_name, ' ', last_name))) = LOWER(?) OR LOWER(first_name) = LOWER(?) OR LOWER(email) = LOWER(?)",
+			resolvedName, resolvedName, resolvedName).First(&user)
 	}
 
 	if user.ID != "" {
@@ -46,8 +38,8 @@ func resolveBuyerInfo(buyerID string, buyerName string, currentAvatar string) (s
 		if uName != "" {
 			resolvedName = uName
 		}
-		if user.Avatar != "" {
-			av := user.Avatar
+		if strings.TrimSpace(user.Avatar) != "" {
+			av := strings.TrimSpace(user.Avatar)
 			if !strings.HasPrefix(av, "http://") && !strings.HasPrefix(av, "https://") {
 				clean := strings.TrimPrefix(av, "/")
 				clean = strings.TrimPrefix(clean, "api/v1/")
@@ -75,12 +67,6 @@ func resolveSellerInfo(storeID string, storeName string, currentStoreAvatar stri
 	if seller.ID == "" && resolvedName != "" {
 		config.DB.Where("LOWER(store_name) = LOWER(?) OR LOWER(name) = LOWER(?)", resolvedName, resolvedName).First(&seller)
 	}
-	if seller.ID == "" {
-		config.DB.Where("id = ?", "usr-seller-fahda").First(&seller)
-	}
-	if seller.ID == "" {
-		config.DB.First(&seller)
-	}
 
 	if seller.ID != "" {
 		resolvedID = seller.ID
@@ -103,93 +89,14 @@ func resolveSellerInfo(storeID string, storeName string, currentStoreAvatar stri
 	return resolvedAvatar, resolvedID, resolvedName
 }
 
-// GetChatRooms handles GET /api/v1/chats and /api/v1/seller/chats
-func GetChatRooms(c *gin.Context) {
-	var rooms []models.ChatRoom
-	query := config.DB.Model(&models.ChatRoom{})
-
-	if storeName := c.Query("store_name"); storeName != "" {
-		query = query.Where("LOWER(store_name) LIKE ?", "%"+strings.ToLower(storeName)+"%")
-	}
-	if storeID := c.Query("store_id"); storeID != "" {
-		query = query.Where("store_id = ?", storeID)
-	}
-	if buyerName := c.Query("buyer_name"); buyerName != "" {
-		_, resID, resName := resolveBuyerInfo(c.Query("buyer_id"), buyerName, "")
-		if resID != "" && !strings.HasPrefix(resID, "usr-buyer") {
-			query = query.Where("buyer_id = ? OR LOWER(buyer_name) = ? OR LOWER(buyer_name) = ? OR LOWER(buyer_name) LIKE '%dewi%' OR LOWER(buyer_name) LIKE '%nida%'",
-				resID, strings.ToLower(resName), strings.ToLower(buyerName))
-		} else {
-			query = query.Where("LOWER(buyer_name) = ? OR LOWER(buyer_name) = ? OR LOWER(buyer_name) LIKE '%dewi%' OR LOWER(buyer_name) LIKE '%nida%'",
-				strings.ToLower(resName), strings.ToLower(buyerName))
-		}
-	}
-	if buyerID := c.Query("buyer_id"); buyerID != "" {
-		query = query.Where("buyer_id = ?", buyerID)
-	}
-	if search := c.Query("search"); search != "" {
-		q := "%" + strings.ToLower(search) + "%"
-		query = query.Where("LOWER(store_name) LIKE ? OR LOWER(buyer_name) LIKE ? OR LOWER(last_message) LIKE ?", q, q, q)
-	}
-
-	query = query.Order("last_message_at DESC, updated_at DESC")
-
-	if err := query.Find(&rooms).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal memuat daftar chat: " + err.Error()})
+func syncRoomParticipants(room *models.ChatRoom) {
+	if room == nil {
 		return
 	}
-
-	// Dynamic enrichment: sync latest buyer & seller avatar and name from registered accounts
-	for i := range rooms {
-		newAvatar, newID, newName := resolveBuyerInfo(rooms[i].BuyerID, rooms[i].BuyerName, rooms[i].BuyerAvatar)
-		newStoreAvatar, newStoreID, newStoreName := resolveSellerInfo(rooms[i].StoreID, rooms[i].StoreName, rooms[i].StoreAvatar)
-		updates := map[string]interface{}{}
-		if newAvatar != rooms[i].BuyerAvatar {
-			rooms[i].BuyerAvatar = newAvatar
-			updates["buyer_avatar"] = newAvatar
-		}
-		if newID != "" && (rooms[i].BuyerID == "" || strings.HasPrefix(rooms[i].BuyerID, "usr-buyer")) {
-			rooms[i].BuyerID = newID
-			updates["buyer_id"] = newID
-		}
-		if newName != "" && newName != rooms[i].BuyerName {
-			rooms[i].BuyerName = newName
-			updates["buyer_name"] = newName
-		}
-		if newStoreAvatar != "" && newStoreAvatar != rooms[i].StoreAvatar {
-			rooms[i].StoreAvatar = newStoreAvatar
-			updates["store_avatar"] = newStoreAvatar
-		}
-		if newStoreID != "" && rooms[i].StoreID == "" {
-			rooms[i].StoreID = newStoreID
-			updates["store_id"] = newStoreID
-		}
-		if newStoreName != "" && rooms[i].StoreName == "" {
-			rooms[i].StoreName = newStoreName
-			updates["store_name"] = newStoreName
-		}
-		if len(updates) > 0 {
-			config.DB.Model(&rooms[i]).Updates(updates)
-		}
-	}
-
-	c.JSON(http.StatusOK, rooms)
-}
-
-// GetChatRoomByID handles GET /api/v1/chats/:id
-func GetChatRoomByID(c *gin.Context) {
-	id := c.Param("id")
-	var room models.ChatRoom
-
-	if err := config.DB.Where("id = ?", id).First(&room).Error; err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"message": "Chat room tidak ditemukan"})
-		return
-	}
-
 	newAvatar, newID, newName := resolveBuyerInfo(room.BuyerID, room.BuyerName, room.BuyerAvatar)
 	newStoreAvatar, newStoreID, newStoreName := resolveSellerInfo(room.StoreID, room.StoreName, room.StoreAvatar)
 	updates := map[string]interface{}{}
-	if newAvatar != room.BuyerAvatar {
+	if newAvatar != "" && newAvatar != room.BuyerAvatar {
 		room.BuyerAvatar = newAvatar
 		updates["buyer_avatar"] = newAvatar
 	}
@@ -214,54 +121,139 @@ func GetChatRoomByID(c *gin.Context) {
 		updates["store_name"] = newStoreName
 	}
 	if len(updates) > 0 {
-		config.DB.Model(&room).Updates(updates)
+		config.DB.Model(room).Updates(updates)
+	}
+}
+
+// GetChatRooms handles GET /api/v1/chats and /api/v1/seller/chats
+func GetChatRooms(c *gin.Context) {
+	var rooms []models.ChatRoom
+	query := config.DB.Model(&models.ChatRoom{})
+
+	// If called on /seller/chats with an authenticated seller token, scope rooms to that seller
+	isSellerRoute := strings.Contains(c.FullPath(), "/seller/chats")
+	if isSellerRoute {
+		if seller, err := requireAuthenticatedSeller(c); err == nil && seller != nil {
+			query = query.Where(
+				"(store_id = ? OR store_id = ? OR LOWER(store_name) = LOWER(?))",
+				seller.ID, seller.StoreID, seller.StoreName,
+			)
+		}
 	}
 
+	if storeName := strings.TrimSpace(c.Query("store_name")); storeName != "" {
+		query = query.Where("LOWER(store_name) LIKE ?", "%"+strings.ToLower(storeName)+"%")
+	}
+	if storeID := strings.TrimSpace(c.Query("store_id")); storeID != "" {
+		query = query.Where("store_id = ?", storeID)
+	}
+
+	buyerID := strings.TrimSpace(c.Query("buyer_id"))
+	buyerName := strings.TrimSpace(c.Query("buyer_name"))
+	if buyerID != "" && buyerName != "" {
+		_, resID, resName := resolveBuyerInfo(buyerID, buyerName, "")
+		targetID := buyerID
+		if resID != "" && !strings.HasPrefix(resID, "usr-buyer") {
+			targetID = resID
+		}
+		query = query.Where(
+			"(buyer_id = ? OR LOWER(buyer_name) = LOWER(?) OR LOWER(buyer_name) = LOWER(?))",
+			targetID, resName, buyerName,
+		)
+	} else if buyerID != "" {
+		query = query.Where("buyer_id = ?", buyerID)
+	} else if buyerName != "" {
+		_, resID, resName := resolveBuyerInfo("", buyerName, "")
+		if resID != "" && !strings.HasPrefix(resID, "usr-buyer") {
+			query = query.Where(
+				"(buyer_id = ? OR LOWER(buyer_name) = LOWER(?) OR LOWER(buyer_name) = LOWER(?))",
+				resID, resName, buyerName,
+			)
+		} else {
+			query = query.Where("LOWER(buyer_name) = LOWER(?) OR LOWER(buyer_name) = LOWER(?)", resName, buyerName)
+		}
+	}
+
+	if search := strings.TrimSpace(c.Query("search")); search != "" {
+		q := "%" + strings.ToLower(search) + "%"
+		query = query.Where("LOWER(store_name) LIKE ? OR LOWER(buyer_name) LIKE ? OR LOWER(last_message) LIKE ?", q, q, q)
+	}
+
+	query = query.Order("last_message_at DESC, updated_at DESC")
+
+	if err := query.Find(&rooms).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal memuat daftar chat: " + err.Error()})
+		return
+	}
+
+	for i := range rooms {
+		syncRoomParticipants(&rooms[i])
+	}
+
+	c.JSON(http.StatusOK, rooms)
+}
+
+// GetChatRoomByID handles GET /api/v1/chats/:id
+func GetChatRoomByID(c *gin.Context) {
+	id := c.Param("id")
+	var room models.ChatRoom
+
+	if err := config.DB.Where("id = ?", id).First(&room).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"message": "Chat room tidak ditemukan"})
+		return
+	}
+
+	syncRoomParticipants(&room)
 	c.JSON(http.StatusOK, room)
+}
+
+func findChatRoomForParticipants(storeID, storeName, buyerID, buyerName string) (models.ChatRoom, bool) {
+	var room models.ChatRoom
+	_, resolvedStoreID, resolvedStoreName := resolveSellerInfo(storeID, storeName, "")
+	_, resolvedBuyerID, resolvedBuyerName := resolveBuyerInfo(buyerID, buyerName, "")
+
+	q := config.DB.Model(&models.ChatRoom{})
+	// Scope to the specific store
+	if resolvedStoreID != "" && resolvedStoreName != "" {
+		q = q.Where("(store_id = ? OR LOWER(store_name) = LOWER(?))", resolvedStoreID, resolvedStoreName)
+	} else if resolvedStoreID != "" {
+		q = q.Where("store_id = ?", resolvedStoreID)
+	} else if resolvedStoreName != "" {
+		q = q.Where("LOWER(store_name) = LOWER(?)", resolvedStoreName)
+	} else if strings.TrimSpace(storeName) != "" {
+		q = q.Where("LOWER(store_name) = LOWER(?)", strings.TrimSpace(storeName))
+	}
+
+	// Scope to the specific buyer
+	if resolvedBuyerID != "" && !strings.HasPrefix(resolvedBuyerID, "usr-buyer") && resolvedBuyerName != "" {
+		q = q.Where("(buyer_id = ? OR LOWER(buyer_name) = LOWER(?))", resolvedBuyerID, resolvedBuyerName)
+	} else if resolvedBuyerID != "" && !strings.HasPrefix(resolvedBuyerID, "usr-buyer") {
+		q = q.Where("buyer_id = ?", resolvedBuyerID)
+	} else if resolvedBuyerName != "" {
+		q = q.Where("LOWER(buyer_name) = LOWER(?)", resolvedBuyerName)
+	} else if strings.TrimSpace(buyerName) != "" {
+		q = q.Where("LOWER(buyer_name) = LOWER(?)", strings.TrimSpace(buyerName))
+	} else {
+		return room, false
+	}
+
+	if err := q.Order("last_message_at DESC").First(&room).Error; err == nil {
+		return room, true
+	}
+	return room, false
 }
 
 // GetChatMessages handles GET /api/v1/chats/:id/messages
 func GetChatMessages(c *gin.Context) {
 	roomID := c.Param("id")
 
-	// If query has store_name and buyer_name instead of a known room ID
 	if roomID == "find" || roomID == "by-store" {
-		storeName := c.Query("store_name")
-		buyerName := c.Query("buyer_name")
-		buyerID := c.Query("buyer_id")
-		_, resID, resName := resolveBuyerInfo(buyerID, buyerName, "")
+		storeName := strings.TrimSpace(c.Query("store_name"))
+		storeID := strings.TrimSpace(c.Query("store_id"))
+		buyerName := strings.TrimSpace(c.Query("buyer_name"))
+		buyerID := strings.TrimSpace(c.Query("buyer_id"))
 
-		var room models.ChatRoom
-		found := false
-
-		// 1. Try finding by buyer_id
-		if resID != "" && !strings.HasPrefix(resID, "usr-buyer") {
-			if err := config.DB.Where("buyer_id = ?", resID).First(&room).Error; err == nil {
-				found = true
-			}
-		}
-
-		// 2. Try finding by buyerName/resName
-		if !found {
-			q := config.DB.Model(&models.ChatRoom{})
-			if storeName != "" {
-				q = q.Where("LOWER(store_name) LIKE ?", "%"+strings.ToLower(storeName)+"%")
-			}
-			if err := q.Where("LOWER(buyer_name) = ? OR LOWER(buyer_name) = ? OR LOWER(buyer_name) LIKE '%dewi%' OR LOWER(buyer_name) LIKE '%nida%'",
-				strings.ToLower(resName), strings.ToLower(buyerName)).First(&room).Error; err == nil {
-				found = true
-			}
-		}
-
-		// 3. Fallback to room-dewi-fahda or any first room
-		if !found {
-			if err := config.DB.Where("id = ?", "room-dewi-fahda").First(&room).Error; err == nil {
-				found = true
-			} else if err := config.DB.First(&room).Error; err == nil {
-				found = true
-			}
-		}
-
+		room, found := findChatRoomForParticipants(storeID, storeName, buyerID, buyerName)
 		if found {
 			roomID = room.ID
 			c.Header("X-Room-Id", room.ID)
@@ -282,16 +274,25 @@ func GetChatMessages(c *gin.Context) {
 }
 
 type SendMessageInput struct {
-	RoomID      string `json:"roomId"`
-	StoreName   string `json:"storeName"`
-	StoreID     string `json:"storeId"`
-	BuyerName   string `json:"buyerName"`
-	BuyerID     string `json:"buyerId"`
-	BuyerAvatar string `json:"buyerAvatar"`
-	SenderType  string `json:"senderType" binding:"required"` // "buyer" | "seller"
-	SenderName  string `json:"senderName" binding:"required"`
-	Message     string `json:"message" binding:"required"`
-	ProductName string `json:"productName"`
+	RoomID       string  `json:"roomId"`
+	StoreName    string  `json:"storeName"`
+	StoreID      string  `json:"storeId"`
+	BuyerName    string  `json:"buyerName"`
+	BuyerID      string  `json:"buyerId"`
+	BuyerAvatar  string  `json:"buyerAvatar"`
+	SenderType   string  `json:"senderType" binding:"required"` // "buyer" | "seller"
+	SenderName   string  `json:"senderName" binding:"required"`
+	MessageType  string  `json:"messageType"` // "text" | "image" | "product" | "order"
+	Message      string  `json:"message"`
+	ImageURL     string  `json:"imageUrl"`
+	ProductID    string  `json:"productId"`
+	ProductName  string  `json:"productName"`
+	ProductPrice float64 `json:"productPrice"`
+	ProductImage string  `json:"productImage"`
+	OrderID      string  `json:"orderId"`
+	OrderNumber  string  `json:"orderNumber"`
+	OrderStatus  string  `json:"orderStatus"`
+	OrderTotal   float64 `json:"orderTotal"`
 }
 
 // SendMessage handles POST /api/v1/chats/messages
@@ -302,110 +303,88 @@ func SendMessage(c *gin.Context) {
 		return
 	}
 
+	msgType := strings.ToLower(strings.TrimSpace(input.MessageType))
+	if msgType == "" {
+		if strings.TrimSpace(input.ImageURL) != "" {
+			msgType = "image"
+		} else if strings.TrimSpace(input.OrderNumber) != "" || strings.TrimSpace(input.OrderID) != "" {
+			msgType = "order"
+		} else if strings.TrimSpace(input.ProductName) != "" && strings.TrimSpace(input.Message) == "" {
+			msgType = "product"
+		} else {
+			msgType = "text"
+		}
+	}
+
 	cleanMsg := strings.TrimSpace(input.Message)
 	if cleanMsg == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Pesan tidak boleh kosong"})
-		return
+		switch msgType {
+		case "image":
+			cleanMsg = "Mengirim foto"
+		case "product":
+			cleanMsg = "Produk: " + strings.TrimSpace(input.ProductName)
+		case "order":
+			cleanMsg = "Pesanan #" + strings.TrimSpace(input.OrderNumber)
+		default:
+			c.JSON(http.StatusBadRequest, gin.H{"message": "Pesan tidak boleh kosong"})
+			return
+		}
 	}
 
 	now := time.Now()
 	var room models.ChatRoom
 	foundRoom := false
 
-	// Dynamic resolution of buyer & seller real profile avatars from accounts!
+	// If seller is authenticated, ensure we use their canonical store info
+	if strings.EqualFold(input.SenderType, "seller") {
+		if seller, err := requireAuthenticatedSeller(c); err == nil && seller != nil {
+			if strings.TrimSpace(input.StoreID) == "" {
+				input.StoreID = seller.ID
+			}
+			if strings.TrimSpace(input.StoreName) == "" {
+				input.StoreName = seller.StoreName
+			}
+		}
+	}
+
 	resolvedAvatar, resolvedBuyerID, resolvedBuyerName := resolveBuyerInfo(input.BuyerID, input.BuyerName, input.BuyerAvatar)
 	resolvedStoreAvatar, resolvedStoreID, resolvedStoreName := resolveSellerInfo(input.StoreID, input.StoreName, "")
 
-	// 1. Find room by RoomID
-	if input.RoomID != "" {
-		if err := config.DB.Where("id = ?", input.RoomID).First(&room).Error; err == nil {
+	// 1. Find room by explicit RoomID
+	if strings.TrimSpace(input.RoomID) != "" {
+		if err := config.DB.Where("id = ?", strings.TrimSpace(input.RoomID)).First(&room).Error; err == nil {
 			foundRoom = true
 		}
 	}
 
-	// 2. Find room by buyer_id
-	if !foundRoom && resolvedBuyerID != "" && !strings.HasPrefix(resolvedBuyerID, "usr-buyer") {
-		if err := config.DB.Where("buyer_id = ?", resolvedBuyerID).First(&room).Error; err == nil {
-			foundRoom = true
-		}
-	}
-
-	// 3. Fallback find by StoreName & BuyerName (supporting aliases like nida/dewi)
+	// 2. Find room matching the exact (store, buyer) pair
 	if !foundRoom {
-		sName := input.StoreName
-		if sName == "" {
-			sName = "Toko Tani Makmur Fahda"
-		}
-		q := config.DB.Where("LOWER(store_name) LIKE ?", "%"+strings.ToLower(sName)+"%")
-		if err := q.Where("LOWER(buyer_name) = ? OR LOWER(buyer_name) = ? OR LOWER(buyer_name) LIKE '%dewi%' OR LOWER(buyer_name) LIKE '%nida%'",
-			strings.ToLower(resolvedBuyerName), strings.ToLower(input.BuyerName)).First(&room).Error; err == nil {
+		if matched, ok := findChatRoomForParticipants(input.StoreID, input.StoreName, input.BuyerID, input.BuyerName); ok {
+			room = matched
 			foundRoom = true
 		}
 	}
 
-	// 4. Fallback: If only room-dewi-fahda or any room exists, reuse it to prevent duplicate/split rooms
-	if !foundRoom {
-		if err := config.DB.Where("id = ?", "room-dewi-fahda").First(&room).Error; err == nil {
-			foundRoom = true
-		} else if err := config.DB.First(&room).Error; err == nil {
-			foundRoom = true
-		}
-	}
-
-	// If room exists, sync latest buyer avatar & name if available
 	if foundRoom {
-		updates := map[string]interface{}{}
-		if resolvedAvatar != "" && room.BuyerAvatar != resolvedAvatar {
-			room.BuyerAvatar = resolvedAvatar
-			updates["buyer_avatar"] = resolvedAvatar
-		}
-		if resolvedBuyerID != "" && (room.BuyerID == "" || strings.HasPrefix(room.BuyerID, "usr-buyer")) {
-			room.BuyerID = resolvedBuyerID
-			updates["buyer_id"] = resolvedBuyerID
-		}
-		if resolvedBuyerName != "" && room.BuyerName != resolvedBuyerName {
-			room.BuyerName = resolvedBuyerName
-			updates["buyer_name"] = resolvedBuyerName
-		}
-		if resolvedStoreAvatar != "" && room.StoreAvatar != resolvedStoreAvatar {
-			room.StoreAvatar = resolvedStoreAvatar
-			updates["store_avatar"] = resolvedStoreAvatar
-		}
-		if resolvedStoreID != "" && room.StoreID == "" {
-			room.StoreID = resolvedStoreID
-			updates["store_id"] = resolvedStoreID
-		}
-		if resolvedStoreName != "" && room.StoreName == "" {
-			room.StoreName = resolvedStoreName
-			updates["store_name"] = resolvedStoreName
-		}
-		if len(updates) > 0 {
-			config.DB.Model(&room).Updates(updates)
-		}
-	}
-
-	// 5. Create room only if absolutely no room was found
-	if !foundRoom {
+		syncRoomParticipants(&room)
+	} else {
 		sName := resolvedStoreName
 		if sName == "" {
-			sName = input.StoreName
+			sName = strings.TrimSpace(input.StoreName)
 		}
 		if sName == "" {
-			sName = "Toko Tani Makmur Fahda"
+			sName = "Toko PetaniTech"
 		}
 		bName := resolvedBuyerName
 		if bName == "" {
-			bName = input.BuyerName
+			bName = strings.TrimSpace(input.BuyerName)
 		}
 		if bName == "" {
-			bName = input.SenderName
+			bName = strings.TrimSpace(input.SenderName)
 		}
 		sID := resolvedStoreID
 		if sID == "" {
-			sID = input.StoreID
-		}
-		if sID == "" {
-			sID = "usr-seller-fahda"
+			sID = strings.TrimSpace(input.StoreID)
 		}
 
 		room = models.ChatRoom{
@@ -428,16 +407,24 @@ func SendMessage(c *gin.Context) {
 		}
 	}
 
-	// 4. Create ChatMessage
 	msg := models.ChatMessage{
-		ID:          fmt.Sprintf("msg-%d", now.UnixNano()),
-		RoomID:      room.ID,
-		SenderType:  input.SenderType,
-		SenderName:  input.SenderName,
-		Message:     cleanMsg,
-		ProductName: input.ProductName,
-		IsRead:      false,
-		CreatedAt:   now,
+		ID:           fmt.Sprintf("msg-%d", now.UnixNano()),
+		RoomID:       room.ID,
+		SenderType:   input.SenderType,
+		SenderName:   input.SenderName,
+		MessageType:  msgType,
+		Message:      cleanMsg,
+		ImageURL:     strings.TrimSpace(input.ImageURL),
+		ProductID:    strings.TrimSpace(input.ProductID),
+		ProductName:  strings.TrimSpace(input.ProductName),
+		ProductPrice: input.ProductPrice,
+		ProductImage: strings.TrimSpace(input.ProductImage),
+		OrderID:      strings.TrimSpace(input.OrderID),
+		OrderNumber:  strings.TrimSpace(input.OrderNumber),
+		OrderStatus:  strings.TrimSpace(input.OrderStatus),
+		OrderTotal:   input.OrderTotal,
+		IsRead:       false,
+		CreatedAt:    now,
 	}
 
 	if err := config.DB.Create(&msg).Error; err != nil {
@@ -445,10 +432,19 @@ func SendMessage(c *gin.Context) {
 		return
 	}
 
-	// 5. Update ChatRoom metadata
-	room.LastMessage = cleanMsg
+	preview := cleanMsg
+	switch msgType {
+	case "image":
+		preview = "[Foto] " + cleanMsg
+	case "product":
+		preview = "[Produk] " + strings.TrimSpace(input.ProductName)
+	case "order":
+		preview = "[Pesanan #" + strings.TrimSpace(input.OrderNumber) + "] " + cleanMsg
+	}
+
+	room.LastMessage = preview
 	room.LastMessageAt = now
-	if input.SenderType == "buyer" {
+	if strings.EqualFold(input.SenderType, "buyer") {
 		room.SellerUnread += 1
 	} else {
 		room.BuyerUnread += 1

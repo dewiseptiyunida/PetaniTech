@@ -29,9 +29,9 @@ class ShoppingCartScreen extends StatefulWidget {
 
 class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
   // Warna tema
-  final Color primaryGreen = const Color(0xFF24613B);
-  final Color lightGreen = const Color(0xFFEAF5EE);
-  final Color darkGreen = const Color(0xFF24613B);
+  final Color primaryGreen = const Color(0xFF40916C);
+  final Color lightGreen = const Color(0xFFEAF4EE);
+  final Color darkGreen = const Color(0xFF40916C);
 
   final ShoppingCartController _controller = ShoppingCartController.instance;
 
@@ -117,7 +117,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
     final items = _controller.items;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F8F5),
+      backgroundColor: const Color(0xFFFAF9F6),
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -162,7 +162,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
           Material(
             color: Colors.white,
             shape: const CircleBorder(
-              side: BorderSide(color: Color(0xFFE2ECE6)),
+              side: BorderSide(color: Color(0xFFDDE8E0)),
             ),
             child: InkWell(
               onTap: () => Navigator.pop(context),
@@ -172,7 +172,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
                 height: 42,
                 child: Icon(
                   Icons.arrow_back_ios_new_rounded,
-                  color: Color(0xFF163A24),
+                  color: Color(0xFF183326),
                   size: 18,
                 ),
               ),
@@ -183,7 +183,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
             child: Text(
               'Keranjang',
               style: TextStyle(
-                color: Color(0xFF163A24),
+                color: Color(0xFF183326),
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
               ),
@@ -195,7 +195,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
               Material(
                 color: Colors.white,
                 shape: const CircleBorder(
-                  side: BorderSide(color: Color(0xFFE2ECE6)),
+                  side: BorderSide(color: Color(0xFFDDE8E0)),
                 ),
                 child: InkWell(
                   onTap: _openChat,
@@ -205,7 +205,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
                     height: 42,
                     child: Icon(
                       Icons.chat_bubble_outline_rounded,
-                      color: Color(0xFF24613B),
+                      color: Color(0xFF40916C),
                       size: 20,
                     ),
                   ),
@@ -256,7 +256,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(color: const Color(0xFFE8EFEA)),
         boxShadow: [
           BoxShadow(
@@ -271,7 +271,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
           Checkbox(
             value: _controller.isAllSelected,
             onChanged: _toggleSelectAll,
-            activeColor: const Color(0xFF24613B),
+            activeColor: const Color(0xFF40916C),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(6),
             ),
@@ -281,7 +281,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
             style: TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF163A24),
+              color: Color(0xFF183326),
             ),
           ),
           const Spacer(),
@@ -324,7 +324,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
         alignment: Alignment.centerRight,
         decoration: BoxDecoration(
           color: Colors.redAccent.shade100,
-          borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         ),
         child: const Icon(
           Icons.delete_outline_rounded,
@@ -354,7 +354,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
               value: item.isSelected,
               onChanged:
                   (value) => _controller.toggleItemSelection(index, value),
-              activeColor: const Color(0xFF24613B),
+              activeColor: const Color(0xFF40916C),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(6),
               ),
@@ -481,9 +481,9 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
                               const SizedBox(width: 8),
                               Container(
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFF2F8F5),
+                                  color: const Color(0xFFFAF9F6),
                                   border: Border.all(
-                                    color: const Color(0xFFE2ECE6),
+                                    color: const Color(0xFFDDE8E0),
                                   ),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
@@ -613,13 +613,13 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
                 width: 84,
                 height: 84,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFEAF5EE),
+                  color: Color(0xFFEAF4EE),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.shopping_cart_outlined,
                   size: 40,
-                  color: Color(0xFF24613B),
+                  color: Color(0xFF40916C),
                 ),
               ),
               const SizedBox(height: 18),
@@ -629,7 +629,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF163A24),
+                  color: Color(0xFF183326),
                 ),
               ),
               const SizedBox(height: 8),
@@ -637,7 +637,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
                 'Produk yang kamu tambahkan ke keranjang akan muncul di sini.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Color(0xFF5D6F63),
+                  color: Color(0xFF64746A),
                   fontSize: 12.5,
                   height: 1.5,
                 ),
@@ -651,16 +651,14 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF24613B),
+                  backgroundColor: const Color(0xFF40916C),
                   foregroundColor: Colors.white,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 24,
                     vertical: 13,
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(999),
-                  ),
+                  shape: const StadiumBorder(),
                 ),
               ),
             ],
@@ -682,7 +680,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
         padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(22),
           border: Border.all(color: const Color(0xFFE8EFEA)),
           boxShadow: [
             BoxShadow(
@@ -702,7 +700,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
                   Text(
                     '${_controller.selectedCount} produk dipilih',
                     style: const TextStyle(
-                      color: Color(0xFF5D6F63),
+                      color: Color(0xFF64746A),
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -711,7 +709,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
                   Text(
                     'Rp ${_formatPrice(_controller.selectedTotal)}',
                     style: const TextStyle(
-                      color: Color(0xFF163A24),
+                      color: Color(0xFF183326),
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                     ),
@@ -731,9 +729,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
                   disabledForegroundColor: Colors.grey.shade500,
                   elevation: 3,
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                  shape: const StadiumBorder(),
                 ),
                 child: Row(
                   children: [

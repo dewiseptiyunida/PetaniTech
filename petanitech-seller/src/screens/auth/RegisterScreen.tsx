@@ -25,9 +25,14 @@ import {
   ChevronLeft,
   Sparkles,
   ArrowRight,
+  CreditCard,
+  FileBadge2,
+  Building2,
 } from 'lucide-react-native';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
+import { SelectedImageFile } from '@/services/authService';
+import { DocumentUploadField } from '@/components/forms/DocumentUploadField';
 import { Input } from '@/components/forms/Input';
 import { assets } from '@/assets';
 import { typography } from '@/theme/typography';
@@ -46,19 +51,37 @@ export function RegisterScreen() {
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [storeAddress, setStoreAddress] = useState('');
+  const [ktpNumber, setKtpNumber] = useState('');
+  const [npwpNumber, setNpwpNumber] = useState('');
+  const [ktpFile, setKtpFile] = useState<SelectedImageFile | undefined>(undefined);
+  const [npwpFile, setNpwpFile] = useState<SelectedImageFile | undefined>(undefined);
+  const [bankName, setBankName] = useState('');
+  const [accountNumber, setAccountNumber] = useState('');
+  const [accountHolder, setAccountHolder] = useState('');
   const [password, setPassword] = useState('');
 
   const showAlert = (title: string, message: string, variant: 'error' | 'success' = 'error') => {
-    if (Platform.OS === 'web') {
-      useToastStore.getState().addToast({ title, message, variant });
-    } else {
+    useToastStore.getState().addToast({ title, message, variant });
+    if (Platform.OS !== 'web') {
       Alert.alert(title, message);
     }
   };
 
   const handleRegister = async () => {
-    if (!name.trim() || !storeName.trim() || !phone.trim() || !email.trim() || !password) {
-      showAlert('Data Belum Lengkap', 'Mohon lengkapi seluruh formulir registrasi toko termasuk kata sandi.');
+    if (!name.trim() || !storeName.trim() || !phone.trim() || !email.trim() || !storeAddress.trim() || !password) {
+      showAlert('Data Belum Lengkap', 'Mohon lengkapi seluruh formulir registrasi toko termasuk alamat gudang dan kata sandi.');
+      return;
+    }
+    if (password.length < 12) {
+      showAlert('Kata Sandi Terlalu Pendek', 'Kata sandi toko minimal 12 karakter untuk keamanan akun.');
+      return;
+    }
+    if (!ktpNumber.trim() || !ktpFile) {
+      showAlert('KTP Diperlukan', 'Mohon isi nomor NIK KTP dan unggah foto KTP pemilik toko.');
+      return;
+    }
+    if (!npwpNumber.trim() || !npwpFile) {
+      showAlert('NPWP Diperlukan', 'Mohon isi nomor NPWP dan unggah foto NPWP pemilik/toko.');
       return;
     }
     try {
@@ -68,9 +91,20 @@ export function RegisterScreen() {
         phone: phone.trim(),
         email: email.trim(),
         storeAddress: storeAddress.trim(),
+        ktpNumber: ktpNumber.trim(),
+        npwpNumber: npwpNumber.trim(),
+        ktpFile,
+        npwpFile,
+        bankName: bankName.trim(),
+        accountNumber: accountNumber.trim(),
+        accountHolder: accountHolder.trim(),
         password,
       });
-      showAlert('Sukses', 'Toko Anda berhasil terdaftar!', 'success');
+      showAlert(
+        'Pendaftaran Berhasil',
+        'Toko terdaftar dan sedang menunggu verifikasi KTP & NPWP oleh Admin.',
+        'success'
+      );
     } catch (err: unknown) {
       showAlert('Gagal', err instanceof Error ? err.message : 'Gagal mendaftar');
     }
@@ -323,7 +357,7 @@ export function RegisterScreen() {
 
                 <Input
                   label="Alamat Gudang / Pengiriman"
-                  placeholder="Indramayu, Jawa Barat"
+                  placeholder="Contoh: Jl. Raya..., Kec..., Kab./Kota..., Provinsi"
                   value={storeAddress}
                   onChangeText={setStoreAddress}
                   leftIcon={<MapPin size={18} color={themeColors.primary} />}
@@ -332,8 +366,73 @@ export function RegisterScreen() {
                 />
 
                 <Input
+                  label="Nomor NIK KTP Pemilik"
+                  placeholder="16 digit NIK sesuai KTP"
+                  value={ktpNumber}
+                  onChangeText={setKtpNumber}
+                  leftIcon={<CreditCard size={18} color={themeColors.primary} />}
+                  keyboardType="number-pad"
+                  returnKeyType="next"
+                  required
+                />
+
+                <DocumentUploadField
+                  label="Foto KTP Pemilik"
+                  hint="Pastikan NIK dan nama pada KTP terlihat jelas untuk verifikasi Admin."
+                  imageUriOrPath={ktpFile?.uri}
+                  onSelectImage={setKtpFile}
+                  required
+                />
+
+                <Input
+                  label="Nomor NPWP Pemilik / Toko"
+                  placeholder="Contoh: 09.254.294.3-407.000"
+                  value={npwpNumber}
+                  onChangeText={setNpwpNumber}
+                  leftIcon={<FileBadge2 size={18} color={themeColors.primary} />}
+                  returnKeyType="next"
+                  required
+                />
+
+                <DocumentUploadField
+                  label="Foto NPWP"
+                  hint="Diperlukan untuk verifikasi legalitas toko oleh Admin Petani Tech."
+                  imageUriOrPath={npwpFile?.uri}
+                  onSelectImage={setNpwpFile}
+                  required
+                />
+
+                <Input
+                  label="Bank Pencairan (Opsional)"
+                  placeholder="Contoh: BCA / BRI / Mandiri / BNI"
+                  value={bankName}
+                  onChangeText={setBankName}
+                  leftIcon={<Building2 size={18} color={themeColors.primary} />}
+                  returnKeyType="next"
+                />
+
+                <Input
+                  label="Nomor Rekening Asli (Opsional)"
+                  placeholder="Masukkan nomor rekening untuk pencairan saldo"
+                  value={accountNumber}
+                  onChangeText={(v) => setAccountNumber(v.replace(/[^0-9-\s]/g, ''))}
+                  leftIcon={<CreditCard size={18} color={themeColors.primary} />}
+                  keyboardType="number-pad"
+                  returnKeyType="next"
+                />
+
+                <Input
+                  label="Nama Pemilik Rekening (Opsional)"
+                  placeholder="Sesuai buku tabungan"
+                  value={accountHolder}
+                  onChangeText={setAccountHolder}
+                  leftIcon={<User size={18} color={themeColors.primary} />}
+                  returnKeyType="next"
+                />
+
+                <Input
                   label="Kata Sandi Baru"
-                  placeholder="Minimal 6 karakter"
+                  placeholder="Minimal 12 karakter"
                   value={password}
                   onChangeText={setPassword}
                   leftIcon={<Lock size={18} color={themeColors.primary} />}

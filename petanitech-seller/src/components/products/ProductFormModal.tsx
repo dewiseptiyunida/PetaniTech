@@ -13,6 +13,11 @@ import { Modal } from '@/components/common/Modal';
 import { Button } from '@/components/common/Button';
 import { ProductCategory, CreateProductInput } from '@/types';
 import { resolveProductImage } from '@/utils/productImage';
+import {
+  isNegativeNumericInput,
+  rejectNegativeInput,
+  showSellerAlert,
+} from '@/utils/validation';
 import { typography } from '@/theme/typography';
 import { useTheme } from '@/theme/ThemeContext';
 import {
@@ -61,7 +66,12 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       : '15'
   );
   const [imageUrl, setImageUrl] = useState(initialData?.image || '');
+  const [numericError, setNumericError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  const showAlert = (title: string, message: string) => {
+    showSellerAlert(title, message, 'error');
+  };
 
   useEffect(() => {
     if (isOpen) {
@@ -85,6 +95,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
           : '15'
       );
       setImageUrl(initialData?.image || '');
+      setNumericError(null);
     }
   }, [isOpen, initialData]);
 
@@ -141,19 +152,46 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
     }
   };
 
+  const handlePriceChange = (value: string) => {
+    rejectNegativeInput(value, 'Harga jual', setPrice, setNumericError);
+  };
+
+  const handleStockChange = (value: string) => {
+    rejectNegativeInput(value, 'Stok tersedia', setStock, setNumericError);
+  };
+
+  const handleMinStockChange = (value: string) => {
+    rejectNegativeInput(value, 'Batas peringatan stok', setMinStockAlert, setNumericError);
+  };
+
   const handleSubmit = async () => {
     const numPrice = Number(price);
     const numStock = Number(stock);
+    const numMinStock = minStockAlert.trim() !== '' ? Number(minStockAlert) : 10;
+
+    if (
+      isNegativeNumericInput(price) ||
+      isNegativeNumericInput(stock) ||
+      isNegativeNumericInput(minStockAlert) ||
+      numPrice < 0 ||
+      numStock < 0 ||
+      numMinStock < 0
+    ) {
+      const msg = 'Harga jual, stok tersedia, dan batas peringatan stok tidak boleh bernilai minus.';
+      setNumericError(msg);
+      showAlert('Angka Minus Ditolak', msg);
+      return;
+    }
+
     if (
       !name.trim() ||
       price.trim() === '' ||
       stock.trim() === '' ||
       Number.isNaN(numPrice) ||
       Number.isNaN(numStock) ||
-      numPrice < 0 ||
-      numStock < 0
+      Number.isNaN(numMinStock)
     ) {
-      Alert.alert('Data Tidak Valid', 'Nama produk, harga jual (>= 0), dan jumlah stok (>= 0) wajib diisi.');
+      showAlert('Data Tidak Valid', 'Nama produk, harga jual (>= 0), dan jumlah stok (>= 0) wajib diisi.');
       return;
     }
 
@@ -166,10 +204,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
         stock: numStock,
         unit: unit.trim(),
         description: description.trim(),
-        minStockAlert:
-          minStockAlert.trim() !== '' && !Number.isNaN(Number(minStockAlert))
-            ? Number(minStockAlert)
-            : 10,
+        minStockAlert: numMinStock,
         image: imageUrl || undefined,
       });
       onClose();
@@ -381,9 +416,13 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
               Harga Jual (Rp) *
             </Text>
             <TextInput
-              style={[styles.input, dynamicInputStyle]}
+              style={[
+                styles.input,
+                dynamicInputStyle,
+                numericError ? { borderColor: '#EF4444' } : null,
+              ]}
               value={price}
-              onChangeText={setPrice}
+              onChangeText={handlePriceChange}
               placeholder="85000"
               keyboardType="numeric"
               placeholderTextColor={colors.inputPlaceholder}
@@ -394,9 +433,13 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
               Stok Tersedia *
             </Text>
             <TextInput
-              style={[styles.input, dynamicInputStyle]}
+              style={[
+                styles.input,
+                dynamicInputStyle,
+                numericError ? { borderColor: '#EF4444' } : null,
+              ]}
               value={stock}
-              onChangeText={setStock}
+              onChangeText={handleStockChange}
               placeholder="50"
               keyboardType="numeric"
               placeholderTextColor={colors.inputPlaceholder}
@@ -404,15 +447,25 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
           </View>
         </View>
 
+        {numericError ? (
+          <View style={styles.errorBanner}>
+            <Text style={styles.errorBannerText}>{numericError}</Text>
+          </View>
+        ) : null}
+
         {/* Batas Peringatan Menipis */}
         <View style={styles.fieldGroup}>
           <Text style={[styles.label, { color: isDark ? '#FFFFFF' : '#183326' }]}>
             Batas Peringatan Menipis (Alert)
           </Text>
           <TextInput
-            style={[styles.input, dynamicInputStyle]}
+            style={[
+              styles.input,
+              dynamicInputStyle,
+              numericError ? { borderColor: '#EF4444' } : null,
+            ]}
             value={minStockAlert}
-            onChangeText={setMinStockAlert}
+            onChangeText={handleMinStockChange}
             placeholder="15"
             keyboardType="numeric"
             placeholderTextColor={colors.inputPlaceholder}
@@ -595,5 +648,19 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingTop: 12,
     borderTopWidth: 1,
+  },
+  errorBanner: {
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FECACA',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  errorBannerText: {
+    color: '#DC2626',
+    fontSize: 12,
+    fontWeight: '600',
+    fontFamily: typography.fontFamily.semibold,
   },
 });

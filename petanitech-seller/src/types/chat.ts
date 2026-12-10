@@ -1,10 +1,21 @@
+export type ChatMessageType = 'text' | 'image' | 'product' | 'order';
+
 export interface ChatMessage {
   id: string;
   roomId: string;
   senderType: 'buyer' | 'seller';
   senderName: string;
+  messageType?: ChatMessageType;
   message: string;
+  imageUrl?: string;
+  productId?: string;
   productName?: string;
+  productPrice?: number;
+  productImage?: string;
+  orderId?: string;
+  orderNumber?: string;
+  orderStatus?: string;
+  orderTotal?: number;
   isRead: boolean;
   createdAt: string;
 }
@@ -34,6 +45,15 @@ export interface SendMessagePayload {
   buyerAvatar?: string;
   senderType: 'buyer' | 'seller';
   senderName: string;
+  messageType?: ChatMessageType;
   message: string;
+  imageUrl?: string;
+  productId?: string;
   productName?: string;
+  productPrice?: number;
+  productImage?: string;
+  orderId?: string;
+  orderNumber?: string;
+  orderStatus?: string;
+  orderTotal?: number;
 }

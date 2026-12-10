@@ -6,6 +6,21 @@ import orderService from '@/services/orderService';
 
 const STORAGE_KEY_INVOICES = 'petani_tech_invoices';
 
+async function getScopedInvoicesKey(): Promise<string> {
+  try {
+    const rawUser = await storage.getItem('petani_tech_user');
+    if (rawUser) {
+      const parsed = JSON.parse(rawUser) as { id?: string };
+      if (parsed?.id) {
+        return `${STORAGE_KEY_INVOICES}_${parsed.id}`;
+      }
+    }
+  } catch {
+    // fallback to base key
+  }
+  return STORAGE_KEY_INVOICES;
+}
+
 /**
  * Validates whether an order qualifies for a final sales invoice.
  *
@@ -56,7 +71,8 @@ class InvoiceService {
    * Retrieves raw invoices stored in local persistence
    */
   private async getLocalInvoices(): Promise<Invoice[]> {
-    const raw = await storage.getItem(STORAGE_KEY_INVOICES);
+    const key = await getScopedInvoicesKey();
+    const raw = await storage.getItem(key);
     if (!raw) {
       return [];
     }
@@ -71,7 +87,8 @@ class InvoiceService {
    * Persists invoices list to local storage
    */
   private async saveLocalInvoices(invoices: Invoice[]): Promise<void> {
-    await storage.setItem(STORAGE_KEY_INVOICES, JSON.stringify(invoices));
+    const key = await getScopedInvoicesKey();
+    await storage.setItem(key, JSON.stringify(invoices));
   }
 
   /**
@@ -117,7 +134,7 @@ class InvoiceService {
       transactionDate: order.createdAt,
       issuedAt,
       paymentStatus:
-        order.paymentStatus === 'Menunggu Pembayaran' ? 'Menunggu Pembayaran' : 'Lunas',
+        order.paymentStatus === 'Lunas' ? 'Lunas' : 'Menunggu Pembayaran',
       paymentMethod: order.paymentMethod,
       courier: courierDisplay,
       shippingService: order.shippingService,
@@ -126,14 +143,12 @@ class InvoiceService {
       note: order.note,
 
       seller: {
-        storeName: order.storeName || currentUser?.storeName || 'Toko Tani Makmur Fahda',
-        storeAddress:
-          currentUser?.storeAddress ||
-          'Jl. Raya Indramayu - Cirebon No. 88, Kec. Jatibarang, Kab. Indramayu, Jawa Barat 45214',
-        storePhone: currentUser?.phone || '0812-3456-7890',
-        storeEmail: currentUser?.email || 'fahda@petanitech.id',
-        storeId: currentUser?.storeId || 'ID-AGRO-INDRAMAYU-01',
-        sellerName: currentUser?.name || 'Fahda Febriya',
+        storeName: order.storeName || currentUser?.storeName || 'Toko Penjual',
+        storeAddress: currentUser?.storeAddress?.trim() || '-',
+        storePhone: currentUser?.phone?.trim() || '-',
+        storeEmail: currentUser?.email?.trim() || '-',
+        storeId: currentUser?.storeId?.trim() || '-',
+        sellerName: currentUser?.name?.trim() || '-',
       },
 
       buyer: {
@@ -153,12 +168,12 @@ class InvoiceService {
       })),
 
       subtotal,
-      discount: 0,
+      discount: order.discountAmount || 0,
       shippingFee,
       additionalFee,
       totalAmount: order.totalAmount,
       thankYouNote: `Terima kasih telah berbelanja kebutuhan pertanian di ${
-        order.storeName || currentUser?.storeName || 'Toko Tani Makmur Fahda'
+        order.storeName || currentUser?.storeName || 'Toko Penjual'
       } - Petani Tech!`,
     };
   }
@@ -198,7 +213,7 @@ class InvoiceService {
       } else {
         const nextTracking = order.trackingNumber || existing.trackingNumber;
         const nextPaymentStatus: Invoice['paymentStatus'] =
-          order.paymentStatus === 'Menunggu Pembayaran' ? 'Menunggu Pembayaran' : 'Lunas';
+          order.paymentStatus === 'Lunas' ? 'Lunas' : 'Menunggu Pembayaran';
         if (
           nextTracking !== existing.trackingNumber ||
           nextPaymentStatus !== existing.paymentStatus ||
@@ -302,6 +317,36 @@ class InvoiceService {
   async getInvoiceByOrderId(orderId: string): Promise<Invoice | undefined> {
     const invoices = await this.getLocalInvoices();
     return invoices.find((inv) => inv.orderId === orderId);
+  }
+
+  /**
+   * Returns an existing invoice for an order or builds a snapshot on-demand
+   * so Rincian Pesanan can always display & print the nota.
+   */
+  async getOrCreateInvoiceForOrder(order: Order): Promise<Invoice> {
+    const invoices = await this.getLocalInvoices();
+    const existing = invoices.find(
+      (inv) => inv.orderId === order.id || inv.orderNumber === order.orderNumber
+    );
+    const nextPaymentStatus: Invoice['paymentStatus'] =
+      order.paymentStatus === 'Lunas' ? 'Lunas' : 'Menunggu Pembayaran';
+
+    if (existing) {
+      return {
+        ...existing,
+        trackingNumber: order.trackingNumber || existing.trackingNumber,
+        paymentStatus: nextPaymentStatus,
+        shippingService: order.shippingService ?? existing.shippingService,
+        destinationCityId: order.destinationCityId ?? existing.destinationCityId,
+      };
+    }
+
+    const snapshot = await this.buildInvoiceSnapshot(order);
+    if (isOrderEligibleForInvoice(order)) {
+      const updated = [snapshot, ...invoices];
+      await this.saveLocalInvoices(updated);
+    }
+    return snapshot;
   }
 }
 

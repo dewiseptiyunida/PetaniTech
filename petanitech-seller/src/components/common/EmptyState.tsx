@@ -5,6 +5,7 @@ import {
   SearchX,
   Package,
   ShoppingCart,
+  CreditCard,
   Inbox,
 } from 'lucide-react-native';
 import { Button } from './Button';
@@ -16,37 +17,31 @@ export type EmptyStateVariant = 'products' | 'orders' | 'transactions' | 'search
 
 const VARIANT_CONFIG = {
   products: {
-    emoji: '🌱',
     title: 'Belum Ada Produk',
     description: 'Tambahkan produk pertanian pertama Anda untuk mulai berjualan ke ribuan petani mitra.',
     icon: Package,
   },
   orders: {
-    emoji: '📦',
     title: 'Belum Ada Pesanan',
     description: 'Aktifkan program promosi musim tanam untuk mendatangkan pesanan baru.',
     icon: ShoppingCart,
   },
   transactions: {
-    emoji: '💳',
     title: 'Belum Ada Transaksi',
     description: 'Riwayat transaksi keuangan toko akan muncul di sini setelah ada pesanan selesai.',
-    icon: Inbox,
+    icon: CreditCard,
   },
   search: {
-    emoji: '🔍',
     title: 'Hasil Pencarian Kosong',
     description: 'Tidak ada data yang sesuai dengan kata kunci atau filter yang Anda pilih.',
     icon: SearchX,
   },
   error: {
-    emoji: '⚠️',
     title: 'Terjadi Kesalahan',
     description: 'Gagal memuat data. Periksa koneksi internet dan coba lagi.',
     icon: AlertCircle,
   },
   default: {
-    emoji: '📋',
     title: 'Data Kosong',
     description: 'Belum ada data yang tersedia untuk ditampilkan saat ini.',
     icon: Inbox,
@@ -75,14 +70,14 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   variant = 'default',
   title,
   description,
-  emoji,
+  emoji: _emoji,
   action,
   secondaryAction,
   style,
 }) => {
   const { isDark } = useTheme();
   const config = VARIANT_CONFIG[variant];
-  const displayEmoji = emoji ?? config.emoji;
+  const IconComponent = config.icon;
   const displayTitle = title ?? config.title;
   const displayDesc = description ?? config.description;
 
@@ -101,7 +96,19 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
           },
         ]}
       >
-        <Text style={styles.emojiText}>{displayEmoji}</Text>
+        <IconComponent
+          size={30}
+          color={
+            variant === 'error'
+              ? isDark
+                ? '#FCA5A5'
+                : colors.semantic.danger.DEFAULT
+              : isDark
+              ? '#A7F3D0'
+              : '#2D6A4F'
+          }
+          strokeWidth={1.9}
+        />
       </View>
 
       <Text

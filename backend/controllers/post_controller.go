@@ -50,6 +50,10 @@ func CreatePost(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
+	if input.Sort < 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Urutan prioritas (sort) tidak boleh bernilai minus"})
+		return
+	}
 
 	img := input.ImageURL
 	if img == "" {
@@ -174,6 +178,10 @@ func UpdatePost(c *gin.Context) {
 	var input UpdatePostInput
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	if input.Sort != nil && *input.Sort < 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Urutan prioritas (sort) tidak boleh bernilai minus"})
 		return
 	}
 

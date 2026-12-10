@@ -1,7 +1,23 @@
 import { create } from 'zustand';
-import { ChatMessage, ChatRoom } from '@/types/chat';
+import { ChatMessage, ChatMessageType, ChatRoom } from '@/types/chat';
 import { chatService } from '@/services/chatService';
 import { authService } from '@/services/authService';
+
+interface SendChatInput {
+  roomId?: string;
+  buyerName?: string;
+  messageType?: ChatMessageType;
+  message: string;
+  imageUrl?: string;
+  productId?: string;
+  productName?: string;
+  productPrice?: number;
+  productImage?: string;
+  orderId?: string;
+  orderNumber?: string;
+  orderStatus?: string;
+  orderTotal?: number;
+}
 
 interface ChatState {
   rooms: ChatRoom[];
@@ -16,13 +32,9 @@ interface ChatState {
   selectRoom: (room: ChatRoom | null) => void;
   openRoomWithBuyer: (buyerName: string, storeName?: string) => Promise<ChatRoom>;
   fetchMessages: (roomId: string) => Promise<void>;
-  sendMessage: (payload: {
-    roomId?: string;
-    buyerName?: string;
-    message: string;
-    productName?: string;
-  }) => Promise<ChatMessage | null>;
+  sendMessage: (payload: SendChatInput) => Promise<ChatMessage | null>;
   markAsRead: (roomId: string) => Promise<void>;
+  reset: () => void;
 }
 
 export const useChatStore = create<ChatState>((set, get) => ({
@@ -37,7 +49,12 @@ export const useChatStore = create<ChatState>((set, get) => ({
   fetchRooms: async (search?: string) => {
     set({ isLoading: true, error: null });
     try {
-      const data = await chatService.getRooms({ search });
+      const currentUser = await authService.getCurrentUser().catch(() => null);
+      const data = await chatService.getRooms({
+        search,
+        storeId: currentUser?.id || currentUser?.storeId,
+        storeName: currentUser?.storeName,
+      });
       const unreadTotal = data.reduce((acc, r) => acc + (r.sellerUnread || 0), 0);
       set({ rooms: data, unreadTotal, isLoading: false });
     } catch (err: unknown) {
@@ -65,7 +82,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     if (!room) {
       const currentUser = await authService.getCurrentUser().catch(() => null);
       const sName = storeName || currentUser?.storeName || 'Toko Penjual';
-      const sId = currentUser?.storeId || '';
+      const sId = currentUser?.id || currentUser?.storeId || '';
       const nowIso = new Date().toISOString();
 
       room = {
@@ -102,8 +119,25 @@ export const useChatStore = create<ChatState>((set, get) => ({
     }
   },
 
-  sendMessage: async ({ roomId, buyerName, message, productName }) => {
-    if (!message.trim()) return null;
+  sendMessage: async (payload) => {
+    const {
+      roomId,
+      buyerName,
+      messageType,
+      message,
+      imageUrl,
+      productId,
+      productName,
+      productPrice,
+      productImage,
+      orderId,
+      orderNumber,
+      orderStatus,
+      orderTotal,
+    } = payload;
+
+    const hasAttachment = Boolean(imageUrl || productName || orderNumber || orderId);
+    if (!message.trim() && !hasAttachment) return null;
 
     set({ isSending: true });
     try {
@@ -111,8 +145,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
       const active = get().activeRoom;
 
       const targetRoomId = roomId || active?.id;
-      const targetStoreName = active?.storeName || currentUser?.storeName || 'Toko Tani Makmur Fahda';
-      const targetStoreId = active?.storeId || currentUser?.storeId || 'usr-seller-fahda';
+      const targetStoreName = active?.storeName || currentUser?.storeName || 'Toko Penjual';
+      const targetStoreId = active?.storeId || currentUser?.id || currentUser?.storeId || '';
       const targetBuyerName = buyerName || active?.buyerName || 'Pembeli';
 
       const sent = await chatService.sendMessage({
@@ -120,18 +154,28 @@ export const useChatStore = create<ChatState>((set, get) => ({
         storeName: targetStoreName,
         storeId: targetStoreId,
         buyerName: targetBuyerName,
+        buyerId: active?.buyerId,
         buyerAvatar: active?.buyerAvatar,
         senderType: 'seller',
-        senderName: currentUser?.name || 'Penjual',
+        senderName: currentUser?.name || currentUser?.storeName || 'Penjual',
+        messageType,
         message: message.trim(),
+        imageUrl,
+        productId,
         productName,
+        productPrice,
+        productImage,
+        orderId,
+        orderNumber,
+        orderStatus,
+        orderTotal,
       });
 
-      // Optimistic update messages map
       const rid = sent.roomId || targetRoomId;
       if (rid) {
         set((state) => {
-          const currentList = state.messages[rid] || (targetRoomId ? state.messages[targetRoomId] : []) || [];
+          const currentList =
+            state.messages[rid] || (targetRoomId ? state.messages[targetRoomId] : []) || [];
           const updatedList = currentList.some((m) => m.id === sent.id)
             ? currentList
             : [...currentList, sent];
@@ -149,9 +193,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
         });
       }
 
-      // Refresh rooms list in background
       void get().fetchRooms();
-
       return sent;
     } catch (err: unknown) {
       set({
@@ -174,10 +216,31 @@ export const useChatStore = create<ChatState>((set, get) => ({
           (acc, r) => acc + (r.sellerUnread || 0),
           0
         );
-        return { rooms: updatedRooms, unreadTotal };
+        const currentRoomMessages = state.messages[roomId];
+        const updatedMessages = currentRoomMessages
+          ? {
+              ...state.messages,
+              [roomId]: currentRoomMessages.map((m) =>
+                m.senderType !== 'seller' && !m.isRead ? { ...m, isRead: true } : m
+              ),
+            }
+          : state.messages;
+        return { rooms: updatedRooms, unreadTotal, messages: updatedMessages };
       });
     } catch {
       // Ignore
     }
+  },
+
+  reset: () => {
+    set({
+      rooms: [],
+      activeRoom: null,
+      messages: {},
+      isLoading: false,
+      isSending: false,
+      error: null,
+      unreadTotal: 0,
+    });
   },
 }));

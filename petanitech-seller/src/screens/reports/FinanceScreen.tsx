@@ -5,7 +5,6 @@ import {
   View,
   ScrollView,
   Modal,
-  Alert,
   ActivityIndicator,
   RefreshControl,
   KeyboardAvoidingView,
@@ -22,7 +21,13 @@ import { FilterChip, FilterChipGroup } from '@/components/common/FilterChip';
 import { EmptyState } from '@/components/common/EmptyState';
 import { FadeInUp, PressableScale } from '@/components/common/Motion';
 import { Input } from '@/components/forms/Input';
+import { BankAccountModal } from '@/components/forms/BankAccountModal';
 import { formatRupiah } from '@/utils/formatters';
+import {
+  isNegativeNumericInput,
+  rejectNegativeInput,
+  showSellerAlert,
+} from '@/utils/validation';
 import { typography } from '@/theme/typography';
 import { useTheme } from '@/theme/ThemeContext';
 import { useBottomTabSpace } from '@/navigation/hooks';
@@ -41,6 +46,7 @@ import {
   Receipt,
   RotateCw,
   Sparkles,
+  Edit3,
 } from 'lucide-react-native';
 
 type FilterType = 'all' | 'Penjualan' | 'Pencairan';
@@ -53,7 +59,9 @@ export function FinanceScreen() {
   const { user } = useAuthStore();
 
   const [isWithdrawModalOpen, setIsWithdrawModalOpen] = useState(false);
+  const [isBankModalOpen, setIsBankModalOpen] = useState(false);
   const [withdrawAmount, setWithdrawAmount] = useState('');
+  const [withdrawError, setWithdrawError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [filterType, setFilterType] = useState<FilterType>('all');
@@ -73,22 +81,29 @@ export function FinanceScreen() {
   };
 
   const handleWithdraw = async () => {
+    if (isNegativeNumericInput(withdrawAmount)) {
+      const msg = 'Nominal penarikan dana tidak boleh bernilai minus.';
+      setWithdrawError(msg);
+      showSellerAlert('Angka Minus Ditolak', msg, 'error');
+      return;
+    }
     const num = Number(withdrawAmount);
     if (!withdrawAmount || isNaN(num) || num <= 0) {
-      Alert.alert('Nominal Tidak Valid', 'Masukkan nominal penarikan dana yang valid.');
+      showSellerAlert('Nominal Tidak Valid', 'Masukkan nominal penarikan dana yang valid.', 'error');
       return;
     }
 
     if (num < 50000) {
-      Alert.alert('Minimal Penarikan', 'Nominal penarikan dana minimal Rp 50.000.');
+      showSellerAlert('Minimal Penarikan', 'Nominal penarikan dana minimal Rp 50.000.', 'error');
       return;
     }
 
     const available = summary?.availableBalance || 0;
     if (num > available) {
-      Alert.alert(
+      showSellerAlert(
         'Saldo Tidak Mencukupi',
-        `Nominal penarikan (${formatRupiah(num)}) melebihi saldo tersedia (${formatRupiah(available)}).`
+        `Nominal penarikan (${formatRupiah(num)}) melebihi saldo tersedia (${formatRupiah(available)}).`,
+        'error'
       );
       return;
     }
@@ -96,9 +111,10 @@ export function FinanceScreen() {
     const bankName = user?.bankAccount?.bankName?.trim();
     const accNumber = user?.bankAccount?.accountNumber?.trim();
     if (!bankName || !accNumber) {
-      Alert.alert(
+      showSellerAlert(
         'Rekening Bank Belum Diatur',
-        'Silakan atur rekening bank tujuan Anda terlebih dahulu sebelum melakukan penarikan dana.'
+        'Silakan atur rekening bank tujuan Anda terlebih dahulu sebelum melakukan penarikan dana.',
+        'error'
       );
       return;
     }
@@ -110,12 +126,14 @@ export function FinanceScreen() {
       await withdrawBalance(num, bankInfo);
       setIsWithdrawModalOpen(false);
       setWithdrawAmount('');
-      Alert.alert(
+      setWithdrawError(null);
+      showSellerAlert(
         'Penarikan Berhasil Diproses',
-        `Pencairan dana ${formatRupiah(num)} sedang dikirim ke rekening ${bankInfo}. Saldo Anda telah diperbarui.`
+        `Pencairan dana ${formatRupiah(num)} sedang dikirim ke rekening ${bankInfo}. Saldo Anda telah diperbarui.`,
+        'success'
       );
     } catch (err: unknown) {
-      Alert.alert('Gagal Memproses Penarikan', err instanceof Error ? err.message : 'Terjadi kesalahan sistem.');
+      showSellerAlert('Gagal Memproses Penarikan', err instanceof Error ? err.message : 'Terjadi kesalahan sistem.', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -682,8 +700,18 @@ export function FinanceScreen() {
 
               {/* Verification Status Badge */}
               <View style={styles.payoutBadgeWrap}>
-                <Badge variant="brand" size="sm" dot>
-                  Terverifikasi
+                <Badge
+                  variant={
+                    user?.bankAccount?.bankName && user?.bankAccount?.accountNumber
+                      ? 'brand'
+                      : 'warning'
+                  }
+                  size="sm"
+                  dot
+                >
+                  {user?.bankAccount?.bankName && user?.bankAccount?.accountNumber
+                    ? 'Terdaftar'
+                    : 'Belum Diatur'}
                 </Badge>
               </View>
             </View>
@@ -734,10 +762,19 @@ export function FinanceScreen() {
                   style={[styles.payoutHolderName, { color: isDark ? '#FFFFFF' : '#183326' }]}
                   numberOfLines={1}
                 >
-                  {user?.bankAccount?.accountHolder || user?.name || 'Mitra Petani Terdaftar'}
+                  {user?.bankAccount?.accountHolder?.trim() || '-'}
                 </Text>
               </View>
             </View>
+
+            <Button
+              variant="outline"
+              size="sm"
+              leftIcon={<Edit3 size={14} color={isDark ? themeColors.mint : themeColors.primary} />}
+              onPress={() => setIsBankModalOpen(true)}
+            >
+              {user?.bankAccount?.accountNumber ? 'Ubah Rekening Pencairan' : 'Atur Rekening Pencairan'}
+            </Button>
 
             {/* Security Guarantee Note */}
             <View
@@ -1032,10 +1069,13 @@ export function FinanceScreen() {
               <Input
                 label="Nominal Penarikan (Rp)"
                 value={withdrawAmount}
-                onChangeText={setWithdrawAmount}
+                onChangeText={(val) =>
+                  rejectNegativeInput(val, 'Nominal penarikan', setWithdrawAmount, setWithdrawError)
+                }
                 keyboardType="numeric"
                 placeholder="Contoh: 1000000"
                 hint="Minimal penarikan dana Rp 50.000"
+                error={withdrawError ?? undefined}
               />
 
               {/* Quick Amount Chips */}
@@ -1106,12 +1146,27 @@ export function FinanceScreen() {
                 <View style={styles.modalBankHeader}>
                   <Building2 size={15} color={isDark ? themeColors.mint : themeColors.primary} />
                   <Text style={[styles.modalBankTitle, { color: isDark ? '#FFFFFF' : '#183326' }]}>
-                    {user?.bankAccount?.bankName || 'Bank Rakyat Indonesia (BRI)'}
+                    {user?.bankAccount?.bankName?.trim() || 'Rekening bank belum diatur'}
                   </Text>
                 </View>
                 <Text style={[styles.modalBankAcc, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
-                  {maskedAccountNumber} • a.n. {user?.bankAccount?.accountHolder || user?.name || 'Mitra Penjual'}
+                  {user?.bankAccount?.accountNumber
+                    ? `${maskedAccountNumber} • a.n. ${user?.bankAccount?.accountHolder || user?.name || '-'}`
+                    : 'Atur rekening bank asli Anda terlebih dahulu sebelum menarik saldo.'}
                 </Text>
+                {!user?.bankAccount?.accountNumber && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onPress={() => {
+                      setIsWithdrawModalOpen(false);
+                      setIsBankModalOpen(true);
+                    }}
+                    style={{ marginTop: 4 }}
+                  >
+                    Atur Rekening Sekarang
+                  </Button>
+                )}
                 <Text style={[styles.modalBankGuarantee, { color: isDark ? '#8BA899' : '#7E9180' }]}>
                   ✓ Transfer otomatis diproses dalam 1-5 menit
                 </Text>
@@ -1142,6 +1197,11 @@ export function FinanceScreen() {
           </View>
         </KeyboardAvoidingView>
       </Modal>
+      {/* 6. MODAL ATUR / UBAH REKENING PENCAIRAN */}
+      <BankAccountModal
+        visible={isBankModalOpen}
+        onClose={() => setIsBankModalOpen(false)}
+      />
     </SafeAreaView>
   );
 }

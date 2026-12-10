@@ -10,18 +10,25 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useInventoryStore } from '@/store/useInventoryStore';
+import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
 import { InventoryItem } from '@/types';
 import { Card } from '@/components/cards/Card';
 import { Button } from '@/components/common/Button';
 import { Badge } from '@/components/common/Badge';
 import { EmptyState } from '@/components/common/EmptyState';
+import { SellerVerificationBanner } from '@/components/common/SellerVerificationBanner';
 import { FilterChip, FilterChipGroup } from '@/components/common/FilterChip';
 import { FadeInUp, PressableScale } from '@/components/common/Motion';
 import { SearchInput } from '@/components/forms/SearchInput';
 import { Input } from '@/components/forms/Input';
 import { formatRupiah, PRODUCT_CATEGORIES } from '@/constants';
 import { resolveProductImage } from '@/utils/productImage';
+import {
+  isNegativeNumericInput,
+  rejectNegativeInput,
+  showSellerAlert,
+} from '@/utils/validation';
 import { typography } from '@/theme/typography';
 import { useTheme } from '@/theme/ThemeContext';
 import { useBottomTabSpace, useSellerNavigation } from '@/navigation/hooks';
@@ -73,11 +80,14 @@ export function InventoryScreen() {
   } = useInventoryStore();
 
   const toast = useToastStore();
+  const user = useAuthStore((state) => state.user);
+  const isVerifiedSeller = user?.status === 'Seller Terverifikasi';
 
   const [selectedItem, setSelectedItem] = useState<InventoryItem | null>(null);
   const [modalMode, setModalMode] = useState<ModalMode>(null);
   const [qty, setQty] = useState('');
   const [reason, setReason] = useState('');
+  const [qtyError, setQtyError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -86,10 +96,19 @@ export function InventoryScreen() {
   }, [fetchInventory, fetchSuppliers]);
 
   const openModal = (item: InventoryItem, mode: ModalMode) => {
+    if ((mode === 'add' || mode === 'remove') && !isVerifiedSeller) {
+      showSellerAlert(
+        'Menunggu Verifikasi Admin',
+        `Akun toko Anda berstatus "${user?.status || 'Menunggu Verifikasi'}". Penyesuaian stok hanya tersedia setelah verifikasi Admin.`,
+        'error'
+      );
+      return;
+    }
     setSelectedItem(item);
     setModalMode(mode);
     setQty('');
     setReason('');
+    setQtyError(null);
     if (mode === 'movement') {
       fetchMovements(item.id);
     }
@@ -100,22 +119,54 @@ export function InventoryScreen() {
     setModalMode(null);
     setQty('');
     setReason('');
+    setQtyError(null);
   };
 
   const handleSubmitStock = async () => {
-    if (!selectedItem || !qty || !reason.trim()) return;
+    if (!selectedItem) return;
+
+    if (isNegativeNumericInput(qty)) {
+      const msg = 'Jumlah stok tidak boleh bernilai minus.';
+      setQtyError(msg);
+      showSellerAlert('Angka Minus Ditolak', msg, 'error');
+      return;
+    }
+
+    const numQty = Number(qty.trim());
+    if (!qty.trim() || Number.isNaN(numQty) || numQty <= 0) {
+      const msg = 'Masukkan jumlah stok yang valid (lebih dari 0).';
+      setQtyError(msg);
+      showSellerAlert('Jumlah Tidak Valid', msg, 'error');
+      return;
+    }
+
+    if (modalMode === 'remove' && numQty > selectedItem.currentStock) {
+      const msg = `Jumlah pengurangan (${numQty}) melebihi sisa stok saat ini (${selectedItem.currentStock} ${selectedItem.unit}).`;
+      setQtyError(msg);
+      showSellerAlert('Stok Tidak Mencukupi', msg, 'error');
+      return;
+    }
+
+    const finalReason =
+      reason.trim() ||
+      (modalMode === 'add' ? 'Penambahan stok masuk' : 'Pengurangan stok keluar');
+
+    setQtyError(null);
     setIsSubmitting(true);
     try {
       if (modalMode === 'add') {
-        await addStock(selectedItem.id, Number(qty), reason);
-        toast.success('Stok Berhasil Masuk', `+${qty} ${selectedItem.unit} telah ditambahkan`);
+        await addStock(selectedItem.id, numQty, finalReason);
+        closeModal();
+        toast.success('Stok Berhasil Masuk', `+${numQty} ${selectedItem.unit} telah ditambahkan`);
       } else if (modalMode === 'remove') {
-        await removeStock(selectedItem.id, Number(qty), reason);
-        toast.warning('Stok Berhasil Keluar', `-${qty} ${selectedItem.unit} telah dikurangi`);
+        await removeStock(selectedItem.id, numQty, finalReason);
+        closeModal();
+        toast.warning('Stok Berhasil Keluar', `-${numQty} ${selectedItem.unit} telah dikurangi`);
       }
-      closeModal();
     } catch (err: unknown) {
-      toast.error('Gagal', err instanceof Error ? err.message : 'Terjadi kesalahan');
+      const msg = err instanceof Error ? err.message : 'Gagal menyimpan perubahan stok';
+      setQtyError(msg);
+      showSellerAlert('Gagal Menyimpan Stok', msg, 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -238,6 +289,7 @@ export function InventoryScreen() {
         contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomSpace }]}
         showsVerticalScrollIndicator={false}
       >
+        <SellerVerificationBanner />
         {/* KPI Summary Cards — 2x2 Grid with Protected Text Layout */}
         {summary ? (
           <FadeInUp delay={40}>
@@ -808,14 +860,15 @@ export function InventoryScreen() {
               <Input
                 label={`Jumlah (${selectedItem?.unit || 'Item'})`}
                 value={qty}
-                onChangeText={setQty}
+                onChangeText={(val) => rejectNegativeInput(val, 'Jumlah stok', setQty, setQtyError)}
                 keyboardType="numeric"
                 placeholder="0"
+                error={qtyError ?? undefined}
                 autoFocus
               />
 
               <Input
-                label="Keterangan / Alasan"
+                label="Keterangan / Alasan (Opsional)"
                 value={reason}
                 onChangeText={setReason}
                 placeholder="Contoh: Kiriman dari distributor / Retur pembeli"

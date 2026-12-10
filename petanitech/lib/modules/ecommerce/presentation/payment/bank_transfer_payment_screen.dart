@@ -31,10 +31,10 @@ class BankTransferPaymentScreen extends StatefulWidget {
 
 class _BankTransferPaymentScreenState
     extends State<BankTransferPaymentScreen> {
-  final Color primaryGreen = const Color(0xFF24613B);
-  final Color lightGreen = const Color(0xFFEAF5EE);
-  final Color darkGreen = const Color(0xFF24613B);
-  final Color bgGrey = const Color(0xFFF2F8F5);
+  final Color primaryGreen = const Color(0xFF40916C);
+  final Color lightGreen = const Color(0xFFEAF4EE);
+  final Color darkGreen = const Color(0xFF40916C);
+  final Color bgGrey = const Color(0xFFFAF9F6);
 
   Timer? _timer;
   late final DateTime _paymentDeadline;
@@ -59,7 +59,8 @@ class _BankTransferPaymentScreenState
 
     _updateRemainingTime();
 
-    if (order?.paymentVaNumber != null && order!.paymentVaNumber!.isNotEmpty) {
+    if ((order?.paymentVaNumber != null && order!.paymentVaNumber!.isNotEmpty) ||
+        (order?.paymentBillKey != null && order!.paymentBillKey!.isNotEmpty)) {
       _midtransVaNumber = order.paymentVaNumber;
       _midtransBillKey = order.paymentBillKey;
       _midtransBillerCode = order.paymentBillerCode;
@@ -118,6 +119,7 @@ class _BankTransferPaymentScreenState
       } else {
         setState(() {
           _vaError =
+              orderController.lastError ??
               'Nomor Virtual Account belum tersedia dari Midtrans. Silakan muat ulang.';
         });
       }
@@ -272,7 +274,20 @@ class _BankTransferPaymentScreenState
   // ============================================================
 
   void _payLater() {
-    Navigator.pop(context);
+    if (widget.checkoutOrigin != null || !Navigator.canPop(context)) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder:
+              (_) => OrderDetailScreen(
+                orderId: widget.orderNumber,
+                fromSource: widget.checkoutOrigin,
+              ),
+        ),
+      );
+    } else {
+      Navigator.pop(context);
+    }
   }
 
   Future<void> _checkPaymentStatus() async {
@@ -307,15 +322,19 @@ class _BankTransferPaymentScreenState
             behavior: SnackBarBehavior.floating,
           ),
         );
-        if (Navigator.canPop(context)) {
-          Navigator.pop(context, true);
-        } else {
+        if (widget.checkoutOrigin != null || !Navigator.canPop(context)) {
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
-              builder: (_) => OrderDetailScreen(orderId: widget.orderNumber),
+              builder:
+                  (_) => OrderDetailScreen(
+                    orderId: widget.orderNumber,
+                    fromSource: widget.checkoutOrigin,
+                  ),
             ),
           );
+        } else {
+          Navigator.pop(context, true);
         }
       } else if (updated.status == OrderStatus.cancelled) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -356,15 +375,15 @@ class _BankTransferPaymentScreenState
       backgroundColor: bgGrey,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: const Color(0xFFF2F8F5),
-        surfaceTintColor: const Color(0xFFF2F8F5),
+        backgroundColor: const Color(0xFFFAF9F6),
+        surfaceTintColor: const Color(0xFFFAF9F6),
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
         title: const Text(
           'Pembayaran Transfer Bank',
           style: TextStyle(
-            color: Color(0xFF163A24),
+            color: Color(0xFF183326),
             fontSize: 18,
             fontWeight: FontWeight.w800,
           ),
@@ -396,7 +415,7 @@ class _BankTransferPaymentScreenState
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: const Color(0xFFEDEFEB),
         ),
@@ -471,7 +490,7 @@ class _BankTransferPaymentScreenState
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: const Color(0xFFEDEFEB),
         ),
@@ -547,7 +566,7 @@ class _BankTransferPaymentScreenState
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: const Color(0xFFEDEFEB),
         ),
@@ -708,9 +727,7 @@ class _BankTransferPaymentScreenState
                         horizontal: 12,
                         vertical: 8,
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
+                      shape: const StadiumBorder(),
                     ),
                   ),
                 ],
@@ -760,9 +777,7 @@ class _BankTransferPaymentScreenState
                       horizontal: 12,
                       vertical: 8,
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
+                    shape: const StadiumBorder(),
                     textStyle: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w800,
@@ -795,7 +810,7 @@ class _BankTransferPaymentScreenState
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: const Color(0xFFEDEFEB),
         ),
@@ -984,9 +999,7 @@ class _BankTransferPaymentScreenState
                   backgroundColor: primaryGreen,
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
+                  shape: const StadiumBorder(),
                 ),
               ),
             ),
@@ -999,9 +1012,7 @@ class _BankTransferPaymentScreenState
                 style: OutlinedButton.styleFrom(
                   side: BorderSide(color: primaryGreen.withValues(alpha: 0.5)),
                   foregroundColor: darkGreen,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
+                  shape: const StadiumBorder(),
                 ),
                 child: const Text(
                   'Bayar Nanti',

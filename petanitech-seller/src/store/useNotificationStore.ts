@@ -11,6 +11,7 @@ interface NotificationState {
   fetchNotifications: () => Promise<void>;
   markAsRead: (id: string) => Promise<void>;
   markAllAsRead: () => Promise<void>;
+  reset: () => void;
 }
 
 export const useNotificationStore = create<NotificationState>((set, get) => ({
@@ -53,5 +54,13 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
     } catch {
       // ignore offline error
     }
+  },
+
+  reset: () => {
+    set({
+      notifications: [],
+      unreadCount: 0,
+      isLoading: false,
+    });
   },
 }));

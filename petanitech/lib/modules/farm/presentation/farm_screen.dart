@@ -26,12 +26,12 @@ class _FarmScreenState extends State<FarmScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F8F5),
+      backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
         title: const Text(
           'Lahan',
           style: TextStyle(
-            color: Color(0xFF163A24),
+            color: Color(0xFF183326),
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -41,7 +41,7 @@ class _FarmScreenState extends State<FarmScreen> {
             child: Material(
               color: Colors.white,
               shape: const CircleBorder(
-                side: BorderSide(color: Color(0xFFE2ECE6)),
+                side: BorderSide(color: Color(0xFFDDE8E0)),
               ),
               child: InkWell(
                 customBorder: const CircleBorder(),
@@ -56,15 +56,15 @@ class _FarmScreenState extends State<FarmScreen> {
                 child: const SizedBox(
                   width: 40,
                   height: 40,
-                  child: Icon(Icons.add, color: Color(0xFF24613B)),
+                  child: Icon(Icons.add, color: Color(0xFF40916C)),
                 ),
               ),
             ),
           ),
         ],
-        backgroundColor: const Color(0xFFF2F8F5),
-        foregroundColor: const Color(0xFF163A24),
-        surfaceTintColor: const Color(0xFFF2F8F5),
+        backgroundColor: const Color(0xFFFAF9F6),
+        foregroundColor: const Color(0xFF183326),
+        surfaceTintColor: const Color(0xFFFAF9F6),
         elevation: 0,
         scrolledUnderElevation: 0,
       ),
@@ -77,20 +77,20 @@ class _FarmScreenState extends State<FarmScreen> {
             TextField(
               decoration: InputDecoration(
                 hintText: 'Cari',
-                prefixIcon: const Icon(Icons.search, color: Color(0xFF24613B)),
+                prefixIcon: const Icon(Icons.search, color: Color(0xFF40916C)),
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
-                  borderSide: const BorderSide(color: Color(0xFFE2ECE6)),
+                  borderSide: const BorderSide(color: Color(0xFFDDE8E0)),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
-                  borderSide: const BorderSide(color: Color(0xFFE2ECE6)),
+                  borderSide: const BorderSide(color: Color(0xFFDDE8E0)),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
-                  borderSide: const BorderSide(color: Color(0xFF24613B)),
+                  borderSide: const BorderSide(color: Color(0xFF40916C)),
                 ),
                 contentPadding: const EdgeInsets.symmetric(vertical: 8.0),
               ),
@@ -133,9 +133,9 @@ class _FarmScreenState extends State<FarmScreen> {
                                   (item.areaUnit != null &&
                                           item.areaUnit!.isNotEmpty)
                                       ? (item.areaUnit == 'm2'
-                                          ? 'm²'
+                                          ? 'mÂ²'
                                           : item.areaUnit!)
-                                      : 'm²',
+                                      : 'mÂ²',
                               polygon:
                                   (item.location?.coordinates != null &&
                                           item

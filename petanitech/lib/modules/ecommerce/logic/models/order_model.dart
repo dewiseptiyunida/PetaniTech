@@ -15,7 +15,7 @@ extension OrderStatusInfo on OrderStatus {
     OrderStatus.awaitingPayment => const Color(0xFFE69B26),
     OrderStatus.processing => const Color(0xFF3978C5),
     OrderStatus.shipped => const Color(0xFF7B61B5),
-    OrderStatus.completed => const Color(0xFF24613B),
+    OrderStatus.completed => const Color(0xFF40916C),
     OrderStatus.cancelled => const Color(0xFFD9534F),
   };
 
@@ -340,6 +340,8 @@ class OrderModel {
       if (promoCode != null && promoCode!.isNotEmpty) 'promoCode': promoCode,
       'shippingFee': shippingCost,
       'shipping_cost': shippingCost,
+      'serviceFee': serviceFee,
+      'service_fee': serviceFee,
       'courier': courier,
       'shipping_service': shippingService ?? courierService,
       if (destinationCityId != null && destinationCityId!.isNotEmpty)
@@ -486,7 +488,10 @@ class OrderModel {
       promoCode:
           json['promoCode']?.toString() ?? json['promo_code']?.toString(),
       shippingCost: (json['shippingFee'] as num?)?.toInt() ?? 0,
-      serviceFee: 1000,
+      serviceFee:
+          (json['serviceFee'] as num?)?.toInt() ??
+          (json['service_fee'] as num?)?.toInt() ??
+          1000,
       reviewed: json['reviewed'] == true,
       paymentQrUrl:
           json['paymentQrUrl']?.toString() ??

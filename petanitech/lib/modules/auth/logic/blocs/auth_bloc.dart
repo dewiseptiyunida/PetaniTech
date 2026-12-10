@@ -12,6 +12,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   AuthBloc(this.authRepository) : super(AuthInitial()) {
     on<AuthLogin>(_onLogin);
+    on<AuthGoogleLogin>(_onGoogleLogin);
     on<AuthRegister>(_onRegister);
     on<AuthForgotPassword>(_onForgotPassword);
   }
@@ -27,6 +28,19 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     result.fold((failure) => emit(AuthFailure(failure)), (user) {
       return emit(AuthSuccess(user));
     });
+  }
+
+  Future<void> _onGoogleLogin(
+    AuthGoogleLogin event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+
+    final result = await authRepository.loginWithGoogle();
+    result.fold(
+      (failure) => emit(AuthFailure(failure)),
+      (user) => emit(AuthSuccess(user)),
+    );
   }
 
   void _onRegister(AuthRegister event, Emitter<AuthState> emit) async {

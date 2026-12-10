@@ -17,6 +17,7 @@ interface InvoiceState {
   setSelectedPeriod: (period: InvoiceFilterPeriod) => void;
   setSelectedInvoice: (invoice: Invoice | null) => void;
   printInvoice: (invoice: Invoice, paperSize?: InvoicePaperSize) => Promise<boolean>;
+  reset: () => void;
 }
 
 export const useInvoiceStore = create<InvoiceState>((set, get) => ({
@@ -80,5 +81,16 @@ export const useInvoiceStore = create<InvoiceState>((set, get) => ({
         .error('Gagal Mencetak Nota', 'Terjadi gangguan saat memproses pencetakan.');
       return false;
     }
+  },
+
+  reset: () => {
+    set({
+      invoices: [],
+      isLoading: false,
+      searchQuery: '',
+      selectedPeriod: 'all',
+      selectedInvoice: null,
+      error: null,
+    });
   },
 }));

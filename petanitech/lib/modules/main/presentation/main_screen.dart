@@ -16,12 +16,17 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   Timer? _notifTimer;
+  late final UserBloc _userBloc;
+  late final NotificationBloc _notificationBloc;
 
   @override
   void initState() {
     super.initState();
-    final userBloc = Modular.get<UserBloc>();
-    userBloc.add(LoadUser());
+    _userBloc = Modular.get<UserBloc>();
+    _notificationBloc = Modular.get<NotificationBloc>();
+    if (!_userBloc.isClosed) {
+      _userBloc.add(LoadUser());
+    }
     _refreshNotifications();
     _notifTimer = Timer.periodic(
       const Duration(seconds: 20),
@@ -30,10 +35,10 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   void _refreshNotifications() {
-    if (!mounted) return;
-    final userState = Modular.get<UserBloc>().state;
+    if (!mounted || _userBloc.isClosed || _notificationBloc.isClosed) return;
+    final userState = _userBloc.state;
     final uid = userState is UserLoaded ? userState.user.id : null;
-    Modular.get<NotificationBloc>().add(GetNotificationEvent(userId: uid));
+    _notificationBloc.add(GetNotificationEvent(userId: uid));
   }
 
   @override

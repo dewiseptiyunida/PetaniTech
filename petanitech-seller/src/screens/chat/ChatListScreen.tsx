@@ -9,9 +9,8 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { BlurView } from 'expo-blur';
 import { useSellerNavigation, useBottomTabSpace } from '@/navigation/hooks';
 import { useTheme } from '@/theme/ThemeContext';
 import { useChatStore } from '@/store/useChatStore';
@@ -19,21 +18,15 @@ import { ChatRoom } from '@/types/chat';
 import { resolveAvatarUrl } from '@/utils/avatar';
 import { SearchInput } from '@/components/forms/SearchInput';
 import { FadeInUp, PressableScale } from '@/components/common/Motion';
-import { Badge } from '@/components/common/Badge';
 import {
   MessageCircle,
   ArrowLeft,
   RotateCw,
-  Clock,
-  User,
-  Check,
-  CheckCheck,
 } from 'lucide-react-native';
 
 export function ChatListScreen() {
   const navigation = useSellerNavigation();
   const { colors: themeColors, isDark } = useTheme();
-  const insets = useSafeAreaInsets();
   const bottomSpace = useBottomTabSpace(24);
 
   const {
@@ -51,7 +44,11 @@ export function ChatListScreen() {
 
   useEffect(() => {
     fetchRooms();
-  }, [fetchRooms]);
+    const timer = setInterval(() => {
+      fetchRooms(searchQuery);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [fetchRooms, searchQuery]);
 
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);

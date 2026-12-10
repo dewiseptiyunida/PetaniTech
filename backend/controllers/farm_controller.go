@@ -51,6 +51,12 @@ func CreateFarm(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
+	if strings.TrimSpace(input.AreaSize) != "" {
+		if areaVal, err := strconv.ParseFloat(strings.ReplaceAll(strings.TrimSpace(input.AreaSize), ",", "."), 64); err != nil || areaVal < 0 {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Luas lahan tidak boleh bernilai minus"})
+			return
+		}
+	}
 
 	status := input.Status
 	if status == "" || strings.EqualFold(status, "active") {
@@ -149,6 +155,12 @@ func UpdateFarm(c *gin.Context) {
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
+	}
+	if strings.TrimSpace(input.AreaSize) != "" {
+		if areaVal, err := strconv.ParseFloat(strings.ReplaceAll(strings.TrimSpace(input.AreaSize), ",", "."), 64); err != nil || areaVal < 0 {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Luas lahan tidak boleh bernilai minus"})
+			return
+		}
 	}
 
 	if err := config.DB.Model(&farm).Updates(input).Error; err != nil {

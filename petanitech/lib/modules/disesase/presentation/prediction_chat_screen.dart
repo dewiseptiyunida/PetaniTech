@@ -63,11 +63,11 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
   Future<String?>? _historyImageUrlFuture;
 
   // Theme colors
-  final Color primaryColor = const Color(0xFF24613B);
-  final Color accentColor = const Color(0xFF24613B);
-  final Color userBubbleColor = const Color(0xFF24613B);
-  final Color botBubbleColor = const Color(0xFFEAF5EE);
-  final Color backgroundColor = const Color(0xFFF2F8F5);
+  final Color primaryColor = const Color(0xFF40916C);
+  final Color accentColor = const Color(0xFF40916C);
+  final Color userBubbleColor = const Color(0xFF40916C);
+  final Color botBubbleColor = const Color(0xFFEAF4EE);
+  final Color backgroundColor = const Color(0xFFFAF9F6);
 
   @override
   void initState() {
@@ -323,7 +323,7 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
       Widget textWidget;
       final trimmed = line.trim();
 
-      if (RegExp(r'^[🦠🏠💡👁️⚠️🔧💊🛡️🌾🚨].*:$').hasMatch(trimmed)) {
+      if (RegExp(r'^[Ã°Å¸Â¦Â Ã°Å¸ÂÂ Ã°Å¸â€™Â¡Ã°Å¸â€˜ÂÃ¯Â¸ÂÃ¢Å¡Â Ã¯Â¸ÂÃ°Å¸â€Â§Ã°Å¸â€™Å Ã°Å¸â€ºÂ¡Ã¯Â¸ÂÃ°Å¸Å’Â¾Ã°Å¸Å¡Â¨].*:$').hasMatch(trimmed)) {
         textWidget = Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
@@ -371,7 +371,7 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
             ],
           ),
         );
-      } else if (RegExp(r'^[📉⏱️🏪📖🕐💰]').hasMatch(trimmed)) {
+      } else if (RegExp(r'^[Ã°Å¸â€œâ€°Ã¢ÂÂ±Ã¯Â¸ÂÃ°Å¸ÂÂªÃ°Å¸â€œâ€“Ã°Å¸â€¢ÂÃ°Å¸â€™Â°]').hasMatch(trimmed)) {
         textWidget = Container(
           padding: const EdgeInsets.only(left: 16, right: 8, top: 2, bottom: 2),
           child: Text(
@@ -422,7 +422,7 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(22),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.1),
@@ -504,9 +504,7 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
                             foregroundColor: Colors.white,
                             elevation: 0,
                             padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
+                            shape: const StadiumBorder(),
                           ),
                           child: const Text(
                             'Coba Lagi',
@@ -1077,7 +1075,7 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
       margin: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.08),
@@ -1254,7 +1252,7 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
                             '${result.topPredictions?.length ?? 0}',
                             style: const TextStyle(
                               fontSize: 10,
-                              color: Color(0xFF24613B),
+                              color: Color(0xFF40916C),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -1426,7 +1424,7 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
   }
 
   Color _getConfidenceColor(double confidence) {
-    if (confidence >= 80) return const Color(0xFF24613B);
+    if (confidence >= 80) return const Color(0xFF40916C);
     if (confidence >= 60) return Colors.orange;
     return Colors.red;
   }
@@ -1847,15 +1845,15 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF2F8F5),
-        surfaceTintColor: const Color(0xFFF2F8F5),
+        backgroundColor: const Color(0xFFFAF9F6),
+        surfaceTintColor: const Color(0xFFFAF9F6),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(
               widget.isHistoryMode ? 'Detail Riwayat' : 'Diagnosa & Konsultasi',
               style: const TextStyle(
-                color: Color(0xFF163A24),
+                color: Color(0xFF183326),
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -1882,20 +1880,20 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
         elevation: 0,
         scrolledUnderElevation: 0,
         systemOverlayStyle: SystemUiOverlayStyle.dark,
-        iconTheme: const IconThemeData(color: Color(0xFF163A24)),
+        iconTheme: const IconThemeData(color: Color(0xFF183326)),
         leading: Padding(
           padding: const EdgeInsets.all(7),
           child: Material(
             color: Colors.white,
             shape: const CircleBorder(
-              side: BorderSide(color: Color(0xFFE2ECE6)),
+              side: BorderSide(color: Color(0xFFDDE8E0)),
             ),
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: () => Navigator.maybePop(context),
               child: const Icon(
                 Icons.arrow_back_ios_new_rounded,
-                color: Color(0xFF163A24),
+                color: Color(0xFF183326),
                 size: 18,
               ),
             ),
@@ -1908,7 +1906,7 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
               child: Material(
                 color: Colors.white,
                 shape: const CircleBorder(
-                  side: BorderSide(color: Color(0xFFE2ECE6)),
+                  side: BorderSide(color: Color(0xFFDDE8E0)),
                 ),
                 child: InkWell(
                   customBorder: const CircleBorder(),
@@ -1916,7 +1914,7 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
                   child: const SizedBox(
                     width: 40,
                     height: 40,
-                    child: Icon(Icons.refresh, color: Color(0xFF24613B)),
+                    child: Icon(Icons.refresh, color: Color(0xFF40916C)),
                   ),
                 ),
               ),
@@ -1927,7 +1925,7 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
               child: Material(
                 color: Colors.white,
                 shape: const CircleBorder(
-                  side: BorderSide(color: Color(0xFFE2ECE6)),
+                  side: BorderSide(color: Color(0xFFDDE8E0)),
                 ),
                 child: InkWell(
                   customBorder: const CircleBorder(),
@@ -1935,7 +1933,7 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
                   child: const SizedBox(
                     width: 40,
                     height: 40,
-                    child: Icon(Icons.history, color: Color(0xFF24613B)),
+                    child: Icon(Icons.history, color: Color(0xFF40916C)),
                   ),
                 ),
               ),

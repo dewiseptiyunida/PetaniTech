@@ -2,18 +2,16 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:petanitech_mobile/core/config.dart';
 import 'package:petanitech_mobile/modules/device/models/insect_detection_model.dart';
+import 'package:petanitech_mobile/utils/client/api_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Service komunikasi HTTP untuk perangkat IoT Smart Trap Penggerek Padi
 class InsectService {
-  final Dio _dio = Dio();
+  final ApiClient _apiClient = ApiClient();
   static String get defaultEndpoint => appUrl;
   static const String _prefKeyCustomHost = 'custom_esp32_api_url';
 
-  InsectService() {
-    _dio.options.connectTimeout = const Duration(seconds: 4);
-    _dio.options.receiveTimeout = const Duration(seconds: 4);
-  }
+  InsectService();
 
   /// Mendapatkan Base URL aktif (default: http://192.168.18.9:8080/api/v1)
   Future<String> getBaseUrl() async {
@@ -44,11 +42,15 @@ class InsectService {
       final baseUrl = await getBaseUrl();
       final uri = '$baseUrl/insects/dashboard';
 
-      final response = await _dio.get(
+      final response = await _apiClient.dio.get(
         uri,
         queryParameters: {
           if (deviceId != null && deviceId.isNotEmpty) 'device_id': deviceId,
         },
+        options: Options(
+          sendTimeout: const Duration(seconds: 4),
+          receiveTimeout: const Duration(seconds: 4),
+        ),
       );
 
       if (response.statusCode == 200 && response.data != null) {

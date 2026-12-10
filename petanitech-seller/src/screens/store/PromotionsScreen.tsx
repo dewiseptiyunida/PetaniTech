@@ -20,9 +20,16 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { FilterChip, FilterChipGroup } from '@/components/common/FilterChip';
 import { FadeInUp, PressableScale } from '@/components/common/Motion';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
+import { SellerVerificationBanner } from '@/components/common/SellerVerificationBanner';
 import { SearchInput } from '@/components/forms/SearchInput';
 import { Input } from '@/components/forms/Input';
+import { useAuthStore } from '@/store/useAuthStore';
 import { formatRupiah } from '@/constants';
+import {
+  isNegativeNumericInput,
+  rejectNegativeInput,
+  showSellerAlert,
+} from '@/utils/validation';
 import { typography } from '@/theme/typography';
 import { useTheme } from '@/theme/ThemeContext';
 import { useBottomTabSpace, useSellerNavigation } from '@/navigation/hooks';
@@ -49,6 +56,8 @@ export function PromotionsScreen() {
   const { colors: themeColors, isDark } = useTheme();
   const navigation = useSellerNavigation();
   const bottomSpace = useBottomTabSpace(28);
+  const user = useAuthStore((state) => state.user);
+  const isVerifiedSeller = user?.status === 'Seller Terverifikasi';
 
   const handleGoBack = () => {
     if (navigation.canGoBack()) {
@@ -77,6 +86,7 @@ export function PromotionsScreen() {
   const [targetCategory, setTargetCategory] = useState('Semua Kategori');
   const [quota, setQuota] = useState('100');
   const [durationDays, setDurationDays] = useState(30);
+  const [promoNumericError, setPromoNumericError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Delete confirmation
@@ -105,7 +115,18 @@ export function PromotionsScreen() {
     }
   };
 
+  const requireVerifiedSeller = (): boolean => {
+    if (isVerifiedSeller) return true;
+    showSellerAlert(
+      'Menunggu Verifikasi Admin',
+      `Akun toko Anda berstatus "${user?.status || 'Menunggu Verifikasi'}". Fitur promosi dapat digunakan setelah verifikasi Admin.`,
+      'error'
+    );
+    return false;
+  };
+
   const openCreateModal = () => {
+    if (!requireVerifiedSeller()) return;
     setEditingPromo(null);
     setPromoCode('');
     setPromoName('');
@@ -149,16 +170,35 @@ export function PromotionsScreen() {
 
   const handleSavePromo = async () => {
     if (!promoName.trim() || !discountValue) {
-      Alert.alert('Perhatian', 'Lengkapi nama promosi dan nominal diskon.');
+      showSellerAlert('Perhatian', 'Lengkapi nama promosi dan nominal diskon.', 'error');
+      return;
+    }
+    if (
+      isNegativeNumericInput(discountValue) ||
+      isNegativeNumericInput(quota) ||
+      isNegativeNumericInput(maxDiscount) ||
+      isNegativeNumericInput(minPurchase)
+    ) {
+      const msg = 'Nilai diskon, kuota, maks. potongan, dan min. pembelian tidak boleh bernilai minus.';
+      setPromoNumericError(msg);
+      showSellerAlert('Angka Minus Ditolak', msg, 'error');
       return;
     }
     const discNum = Number(discountValue);
+    const quotaNum = Number(quota);
+    const maxDiscNum = maxDiscount.trim() ? Number(maxDiscount) : 0;
+    const minPurchNum = minPurchase.trim() ? Number(minPurchase) : 0;
+
     if (isNaN(discNum) || discNum <= 0) {
-      Alert.alert('Perhatian', 'Nilai diskon harus lebih besar dari 0.');
+      showSellerAlert('Perhatian', 'Nilai diskon harus lebih besar dari 0.', 'error');
       return;
     }
     if (discountType === 'percentage' && discNum > 100) {
-      Alert.alert('Perhatian', 'Persentase diskon maksimal 100%.');
+      showSellerAlert('Perhatian', 'Persentase diskon maksimal 100%.', 'error');
+      return;
+    }
+    if (isNaN(quotaNum) || quotaNum <= 0 || isNaN(maxDiscNum) || maxDiscNum < 0 || isNaN(minPurchNum) || minPurchNum < 0) {
+      showSellerAlert('Perhatian', 'Kuota harus > 0 serta maks. potongan dan min. pembelian minimal 0.', 'error');
       return;
     }
 
@@ -200,6 +240,7 @@ export function PromotionsScreen() {
   };
 
   const handleToggleStatus = async (promo: Promotion) => {
+    if (!requireVerifiedSeller()) return;
     const nextStatus: PromotionStatus = promo.status === 'Aktif' ? 'Nonaktif' : 'Aktif';
     try {
       await promotionService.updatePromotion(promo.id, { status: nextStatus });
@@ -373,6 +414,7 @@ export function PromotionsScreen() {
           />
         }
       >
+        <SellerVerificationBanner />
         {/* KPI Summary Cards — 2x2 Responsive Grid */}
         <FadeInUp delay={40}>
           <View style={styles.kpiContainer}>
@@ -1094,7 +1136,14 @@ export function PromotionsScreen() {
                   <Input
                     label={discountType === 'percentage' ? 'Diskon (%) *' : 'Potongan (Rp) *'}
                     value={discountValue}
-                    onChangeText={setDiscountValue}
+                    onChangeText={(val) =>
+                      rejectNegativeInput(
+                        val,
+                        discountType === 'percentage' ? 'Diskon (%)' : 'Potongan (Rp)',
+                        setDiscountValue,
+                        setPromoNumericError
+                      )
+                    }
                     keyboardType="numeric"
                     placeholder={discountType === 'percentage' ? '15' : '20000'}
                   />
@@ -1103,7 +1152,9 @@ export function PromotionsScreen() {
                   <Input
                     label="Kuota Voucher *"
                     value={quota}
-                    onChangeText={setQuota}
+                    onChangeText={(val) =>
+                      rejectNegativeInput(val, 'Kuota voucher', setQuota, setPromoNumericError)
+                    }
                     keyboardType="numeric"
                     placeholder="100"
                   />
@@ -1114,7 +1165,9 @@ export function PromotionsScreen() {
                 <Input
                   label="Maks. Potongan (Rp, opsional)"
                   value={maxDiscount}
-                  onChangeText={setMaxDiscount}
+                  onChangeText={(val) =>
+                    rejectNegativeInput(val, 'Maksimal potongan', setMaxDiscount, setPromoNumericError)
+                  }
                   keyboardType="numeric"
                   placeholder="Contoh: 50000"
                 />
@@ -1123,9 +1176,12 @@ export function PromotionsScreen() {
               <Input
                 label="Minimum Pembelian (Rp)"
                 value={minPurchase}
-                onChangeText={setMinPurchase}
+                onChangeText={(val) =>
+                  rejectNegativeInput(val, 'Minimum pembelian', setMinPurchase, setPromoNumericError)
+                }
                 keyboardType="numeric"
                 placeholder="50000"
+                error={promoNumericError ?? undefined}
               />
 
               <View style={styles.formGroup}>

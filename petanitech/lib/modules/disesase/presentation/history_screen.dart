@@ -67,7 +67,7 @@ class _HistoryScreenState extends State<HistoryScreen>
   late final Animation<Offset> _slideAnimation;
 
   // Theming
-  final Color primaryColor = const Color(0xFF24613B);
+  final Color primaryColor = const Color(0xFF40916C);
 
   // Logging flag
   static const bool _enableLog = false;
@@ -381,7 +381,7 @@ class _HistoryScreenState extends State<HistoryScreen>
   String _getAdvicePreview(String advice) {
     final cleanAdvice =
         advice
-            .replaceAll(RegExp(r'[🦠🏠💡👁️⚠️🔧💊🛡️🌾🚨]'), '')
+            .replaceAll(RegExp(r'[ðŸ¦ ðŸ ðŸ’¡ðŸ‘ï¸âš ï¸ðŸ”§ðŸ’ŠðŸ›¡ï¸ðŸŒ¾ðŸš¨]'), '')
             .replaceAll(RegExp(r'\d+\.'), '')
             .trim();
 
@@ -398,19 +398,19 @@ class _HistoryScreenState extends State<HistoryScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F8F5),
+      backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF2F8F5),
-        surfaceTintColor: const Color(0xFFF2F8F5),
+        backgroundColor: const Color(0xFFFAF9F6),
+        surfaceTintColor: const Color(0xFFFAF9F6),
         title: const Text(
           'Riwayat Diagnosa',
           style: TextStyle(
-            color: Color(0xFF163A24),
+            color: Color(0xFF183326),
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        foregroundColor: const Color(0xFF163A24),
+        foregroundColor: const Color(0xFF183326),
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: Padding(
@@ -418,14 +418,14 @@ class _HistoryScreenState extends State<HistoryScreen>
           child: Material(
             color: Colors.white,
             shape: const CircleBorder(
-              side: BorderSide(color: Color(0xFFE2ECE6)),
+              side: BorderSide(color: Color(0xFFDDE8E0)),
             ),
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: () => Navigator.maybePop(context),
               child: const Icon(
                 Icons.arrow_back_ios_new_rounded,
-                color: Color(0xFF163A24),
+                color: Color(0xFF183326),
                 size: 18,
               ),
             ),
@@ -437,7 +437,7 @@ class _HistoryScreenState extends State<HistoryScreen>
             child: Material(
               color: Colors.white,
               shape: const CircleBorder(
-                side: BorderSide(color: Color(0xFFE2ECE6)),
+                side: BorderSide(color: Color(0xFFDDE8E0)),
               ),
               child: InkWell(
                 customBorder: const CircleBorder(),
@@ -445,7 +445,7 @@ class _HistoryScreenState extends State<HistoryScreen>
                 child: const SizedBox(
                   width: 40,
                   height: 40,
-                  child: Icon(Icons.filter_list, color: Color(0xFF24613B)),
+                  child: Icon(Icons.filter_list, color: Color(0xFF40916C)),
                 ),
               ),
             ),
@@ -607,7 +607,7 @@ class _HistoryCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE2ECE6)),
+        border: Border.all(color: const Color(0xFFDDE8E0)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.08),
@@ -720,13 +720,13 @@ class _DiseaseRow extends StatelessWidget {
           decoration: BoxDecoration(
             color:
                 isHealthy
-                    ? const Color(0xFF24613B).withValues(alpha: 0.1)
+                    ? const Color(0xFF40916C).withValues(alpha: 0.1)
                     : Colors.red.withOpacity(0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(
             isHealthy ? Icons.eco : Icons.warning,
-            color: isHealthy ? const Color(0xFF24613B) : Colors.red,
+            color: isHealthy ? const Color(0xFF40916C) : Colors.red,
             size: 20,
           ),
         ),
@@ -747,7 +747,7 @@ class _DiseaseRow extends StatelessWidget {
                 item.diseaseCategory,
                 style: TextStyle(
                   fontSize: 12,
-                  color: isHealthy ? const Color(0xFF24613B) : Colors.red,
+                  color: isHealthy ? const Color(0xFF40916C) : Colors.red,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -826,14 +826,14 @@ class _DeleteInfo extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('• Data diagnosa akan dihapus permanen', style: warningStyle),
+          Text('â€¢ Data diagnosa akan dihapus permanen', style: warningStyle),
           Text(
-            '• Gambar yang terkait akan dihapus dari server',
+            'â€¢ Gambar yang terkait akan dihapus dari server',
             style: warningStyle,
           ),
-          Text('• Riwayat chat akan ikut terhapus', style: warningStyle),
+          Text('â€¢ Riwayat chat akan ikut terhapus', style: warningStyle),
           Text(
-            '• Aksi ini tidak dapat dibatalkan',
+            'â€¢ Aksi ini tidak dapat dibatalkan',
             style: warningStyle.copyWith(fontWeight: FontWeight.bold),
           ),
         ],

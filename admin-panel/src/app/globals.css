@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f3f7f4;
-  --foreground: #1f3527;
-  --pt-primary: #5a8c69;
-  --pt-primary-hover: #4b7a59;
-  --pt-primary-dark: #355840;
-  --pt-accent: #7aa686;
-  --pt-moss: #8fa67a;
-  --pt-mint: #e3efe7;
-  --pt-light-mint: #f4f8f5;
-  --pt-leaf: #eff5e1;
-  --pt-forest: #1f3527;
-  --pt-secondary: #687a6e;
+  --background: #FAF9F6;
+  --foreground: #183326;
+  --pt-primary: #40916C;
+  --pt-primary-hover: #367B5C;
+  --pt-primary-dark: #31572C;
+  --pt-accent: #629D70;
+  --pt-moss: #90A955;
+  --pt-mint: #D1F5E8;
+  --pt-light-mint: #F2FBF5;
+  --pt-leaf: #ECF39E;
+  --pt-forest: #183326;
+  --pt-secondary: #64746A;
   --pt-surface: #ffffff;
-  --pt-border: #e4ede7;
+  --pt-border: #DDE8E0;
 }
 
 @theme inline {
@@ -37,11 +37,40 @@
 }
 
 body {
-  background: #f3f7f4;
+  background: #FAF9F6;
   color: var(--foreground);
   font-family: var(--font-poppins), 'Poppins', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Seller-aligned botanical surface & button effects */
+.pt-seller-ambient {
+  background-color: #EAF2EC;
+  background-image:
+    radial-gradient(circle at 8% 6%, rgba(209, 245, 232, 0.70) 0%, transparent 40%),
+    radial-gradient(circle at 92% 14%, rgba(236, 243, 158, 0.32) 0%, transparent 36%),
+    linear-gradient(135deg, #E5EEE8 0%, #ECF4EE 38%, #F4FAF6 72%, #E8F2EB 100%);
+}
+
+.pt-seller-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(249, 250, 247, 0.92) 100%);
+  border: 1px solid #DDE8E0;
+  border-radius: 22px;
+  box-shadow: 0 4px 16px rgba(45, 106, 79, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.pt-seller-btn {
+  background: linear-gradient(135deg, #5E9B6C 0%, #457F53 100%);
+  color: #FFFFFF;
+  border-radius: 9999px;
+  box-shadow: 0 4px 12px rgba(45, 106, 79, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: filter 150ms ease, transform 150ms ease;
+}
+
+.pt-seller-btn:hover {
+  filter: brightness(1.04);
 }
 
 /* Custom Scrollbar styled softly for PetaniTech */
@@ -50,13 +79,13 @@ body {
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #eff5f1;
+  background: #F2FBF5;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cad9cf;
+  background: #A3B4A5;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #9fb8a7;
+  background: #64746A;
 }
 

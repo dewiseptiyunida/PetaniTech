@@ -109,6 +109,9 @@ type StatusResponse struct {
 	TransactionStatus string     `json:"transaction_status"`
 	FraudStatus       string     `json:"fraud_status,omitempty"`
 	VaNumbers         []VaNumber `json:"va_numbers,omitempty"`
+	PermataVaNumber   string     `json:"permata_va_number,omitempty"`
+	BillKey           string     `json:"bill_key,omitempty"`
+	BillerCode        string     `json:"biller_code,omitempty"`
 	SettlementTime    string     `json:"settlement_time,omitempty"`
 }
 

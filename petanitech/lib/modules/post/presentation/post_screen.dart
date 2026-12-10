@@ -24,15 +24,15 @@ class _PostScreenState extends State<PostScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F8F5),
+      backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF2F8F5),
-        foregroundColor: const Color(0xFF163A24),
-        surfaceTintColor: const Color(0xFFF2F8F5),
+        backgroundColor: const Color(0xFFFAF9F6),
+        foregroundColor: const Color(0xFF183326),
+        surfaceTintColor: const Color(0xFFFAF9F6),
         title: const Text(
           'Berita',
           style: TextStyle(
-            color: Color(0xFF163A24),
+            color: Color(0xFF183326),
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -45,7 +45,7 @@ class _PostScreenState extends State<PostScreen> {
             child: Material(
               color: Colors.white,
               shape: const CircleBorder(
-                side: BorderSide(color: Color(0xFFE2ECE6)),
+                side: BorderSide(color: Color(0xFFDDE8E0)),
               ),
               child: InkWell(
                 customBorder: const CircleBorder(),
@@ -55,7 +55,7 @@ class _PostScreenState extends State<PostScreen> {
                 child: const SizedBox(
                   width: 40,
                   height: 40,
-                  child: Icon(Icons.search, color: Color(0xFF24613B)),
+                  child: Icon(Icons.search, color: Color(0xFF40916C)),
                 ),
               ),
             ),
@@ -132,7 +132,7 @@ class _PostScreenState extends State<PostScreen> {
                               Modular.get<PostBloc>().add(RefreshPosts());
                             },
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF24613B),
+                              backgroundColor: const Color(0xFF40916C),
                               foregroundColor: Colors.white,
                               shape: const StadiumBorder(),
                             ),
@@ -161,7 +161,7 @@ class _PostScreenState extends State<PostScreen> {
                       title: item.title ?? '',
                       image: item.image?.id ?? '',
                       date: DateFormat(
-                        'dd MMMM yyyy · hh:mm',
+                        'dd MMMM yyyy Â· hh:mm',
                         context.locale.toString(),
                       ).format(item.dateCreated ?? DateTime.now()),
                       author:

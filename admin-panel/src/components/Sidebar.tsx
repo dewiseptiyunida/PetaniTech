@@ -3,7 +3,12 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 
-export default function Sidebar() {
+interface SidebarProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+export default function Sidebar({ isOpen = false, onClose }: SidebarProps) {
   const pathname = usePathname();
 
   const navItems = [
@@ -54,12 +59,12 @@ export default function Sidebar() {
     },
   ];
 
-  return (
-    <aside className="w-64 shrink-0 bg-[#F7FAF8] text-[#1F3527] flex flex-col border-r border-[#E8F0EB]">
+  const renderSidebarBody = (isMobile = false) => (
+    <aside className="w-64 h-full shrink-0 bg-gradient-to-b from-[#F2FBF5] via-[#F7FCF9] to-[#FAF9F6] text-[#183326] flex flex-col border-r border-[#DDE8E0]">
       {/* Brand Header */}
-      <div className="h-20 flex items-center px-6 border-b border-[#EBF2ED]">
+      <div className="h-16 sm:h-20 flex items-center justify-between px-5 sm:px-6 border-b border-[#DDE8E0]">
         <div className="flex items-center space-x-3">
-          <div className="w-9 h-9 rounded-xl bg-[#EAF2EC] p-1.5 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#D1F5E8] to-[#EAF4EE] border border-[#DDE8E0] p-1.5 flex items-center justify-center shadow-2xs">
             <Image
               src="/logo.png"
               alt="PetaniTech Logo"
@@ -70,38 +75,53 @@ export default function Sidebar() {
             />
           </div>
           <div>
-            <span className="font-bold text-base tracking-tight text-[#1F3527] block leading-tight">
+            <span className="font-bold text-base tracking-tight text-[#183326] block leading-tight">
               PetaniTech
             </span>
-            <p className="text-[10px] font-medium text-[#687A6E] tracking-wide uppercase">
+            <p className="text-[10px] font-medium text-[#64746A] tracking-wide uppercase">
               Admin Panel
             </p>
           </div>
         </div>
+        {isMobile && onClose ? (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup menu"
+            className="lg:hidden w-8 h-8 rounded-full bg-white border border-[#DDE8E0] flex items-center justify-center text-[#64746A] hover:text-[#183326]"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        ) : null}
       </div>
 
       {/* Navigation Section */}
-      <div className="px-6 pt-6 pb-2">
-        <p className="text-[10px] font-semibold text-[#8A9B90] uppercase tracking-wider">
+      <div className="px-6 pt-5 pb-2">
+        <p className="text-[10px] font-semibold text-[#7E9180] uppercase tracking-wider">
           Menu Utama
         </p>
       </div>
-      <nav className="flex-1 px-4 space-y-1 overflow-y-auto">
+      <nav className="flex-1 px-4 space-y-1.5 overflow-y-auto">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           return (
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-colors group ${isActive
-                ? 'bg-[#E6F0E9] text-[#264A33] font-semibold'
-                : 'text-[#687A6E] hover:text-[#1F3527] hover:bg-[#EFF5F1] font-medium'
+              onClick={() => {
+                if (isMobile && onClose) onClose();
+              }}
+              className={`flex items-center gap-3 px-3.5 py-2.5 rounded-full text-sm transition-all group ${isActive
+                ? 'bg-gradient-to-r from-[#5E9B6C] to-[#457F53] text-white font-semibold shadow-[0_4px_12px_rgba(45,106,79,0.20)]'
+                : 'text-[#64746A] hover:text-[#183326] hover:bg-[#EAF4EE]/80 font-medium'
                 }`}
             >
               <span
                 className={`transition-colors shrink-0 ${isActive
-                  ? 'text-[#4F7E5F]'
-                  : 'text-[#84A38D] group-hover:text-[#4F7E5F]'
+                  ? 'text-[#ECF39E]'
+                  : 'text-[#629D70] group-hover:text-[#31572C]'
                   }`}
               >
                 {item.icon}
@@ -113,12 +133,29 @@ export default function Sidebar() {
       </nav>
 
       {/* Footer System Status */}
-      <div className="px-6 py-5 border-t border-[#EBF2ED] flex items-center justify-between text-xs">
-        <div>
-          <p className="font-semibold text-[#1F3527]">Sistem Aktif</p>
+      <div className="px-6 py-4 border-t border-[#DDE8E0] flex items-center justify-between text-xs">
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-[#40916C] shadow-[0_0_8px_rgba(64,145,108,0.5)]" />
+          <p className="font-semibold text-[#183326]">Sistem Aktif</p>
         </div>
       </div>
     </aside>
+  );
+
+  return (
+    <>
+      <div className="hidden lg:flex shrink-0">{renderSidebarBody(false)}</div>
+      {isOpen ? (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-[#183326]/40 backdrop-blur-[2px]"
+            onClick={onClose}
+            aria-hidden="true"
+          />
+          <div className="relative z-10 h-full shadow-2xl">{renderSidebarBody(true)}</div>
+        </div>
+      ) : null}
+    </>
   );
 }
 

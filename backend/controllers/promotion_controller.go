@@ -113,6 +113,18 @@ func GetPromotions(c *gin.Context) {
 	var promos []models.Promotion
 	query := config.DB.Model(&models.Promotion{}).Order("created_at DESC")
 
+	if strings.Contains(c.FullPath(), "/seller/promotions") {
+		if seller := resolveOptionalAuthenticatedSeller(c); seller != nil {
+			query = query.Where(
+				"seller_id = ? OR seller_id = ? OR LOWER(store_name) = LOWER(?)",
+				seller.ID, seller.StoreID, seller.StoreName,
+			)
+		} else if !isAdminRequest(c) {
+			c.JSON(http.StatusUnauthorized, gin.H{"message": "Token seller atau administrator diperlukan"})
+			return
+		}
+	}
+
 	if status := strings.TrimSpace(c.Query("status")); status != "" && status != "all" {
 		query = query.Where("LOWER(status) = LOWER(?)", status)
 	}
@@ -145,11 +157,21 @@ func CreatePromotion(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"message": "Data promosi tidak valid: " + err.Error()})
 		return
 	}
+	if input.DiscountValue <= 0 || input.MaxDiscount < 0 || input.MinPurchase < 0 || input.TotalQuota <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Nilai diskon, maks. diskon, min. pembelian, dan kuota tidak boleh bernilai minus"})
+		return
+	}
 
 	seller, sellerErr := requireAuthenticatedSeller(c)
 	var sellerID string
 	var storeName string
 	if sellerErr == nil && seller != nil {
+		if !isSellerVerified(seller) {
+			c.JSON(http.StatusForbidden, gin.H{
+				"message": fmt.Sprintf("Akun toko Anda berstatus '%s'. Tunggu verifikasi Admin sebelum membuat promosi.", seller.Status),
+			})
+			return
+		}
 		sellerID = seller.ID
 		storeName = seller.StoreName
 	} else {
@@ -252,10 +274,28 @@ func CreatePromotion(c *gin.Context) {
 
 func UpdatePromotion(c *gin.Context) {
 	id := strings.TrimSpace(c.Param("id"))
+	seller := resolveOptionalAuthenticatedSeller(c)
+	isAdmin := isAdminRequest(c)
+	if seller == nil && !isAdmin {
+		c.JSON(http.StatusUnauthorized, gin.H{"message": "Token seller atau administrator diperlukan"})
+		return
+	}
+
 	var promo models.Promotion
 	if err := config.DB.Where("id = ? OR LOWER(code) = LOWER(?)", id, id).First(&promo).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"message": "Promosi tidak ditemukan"})
 		return
+	}
+	if seller != nil {
+		owns := promo.SellerID == seller.ID || promo.SellerID == seller.StoreID || strings.EqualFold(promo.StoreName, seller.StoreName)
+		if !owns {
+			c.JSON(http.StatusForbidden, gin.H{"message": "Anda tidak memiliki akses mengubah promosi toko lain"})
+			return
+		}
+		if !isSellerVerified(seller) {
+			c.JSON(http.StatusForbidden, gin.H{"message": "Akun toko Anda belum diverifikasi Admin"})
+			return
+		}
 	}
 
 	var input struct {
@@ -274,6 +314,13 @@ func UpdatePromotion(c *gin.Context) {
 	}
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"message": "Data pembaruan tidak valid"})
+		return
+	}
+	if (input.DiscountValue != nil && *input.DiscountValue <= 0) ||
+		(input.MaxDiscount != nil && *input.MaxDiscount < 0) ||
+		(input.MinPurchase != nil && *input.MinPurchase < 0) ||
+		(input.TotalQuota != nil && *input.TotalQuota <= 0) {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Nilai diskon, maks. diskon, min. pembelian, dan kuota tidak boleh bernilai minus"})
 		return
 	}
 
@@ -327,6 +374,24 @@ func UpdatePromotion(c *gin.Context) {
 
 func DeletePromotion(c *gin.Context) {
 	id := strings.TrimSpace(c.Param("id"))
+	seller := resolveOptionalAuthenticatedSeller(c)
+	isAdmin := isAdminRequest(c)
+	if seller == nil && !isAdmin {
+		c.JSON(http.StatusUnauthorized, gin.H{"message": "Token seller atau administrator diperlukan"})
+		return
+	}
+	if seller != nil {
+		var promo models.Promotion
+		if err := config.DB.Where("id = ?", id).First(&promo).Error; err != nil {
+			c.JSON(http.StatusNotFound, gin.H{"message": "Promosi tidak ditemukan"})
+			return
+		}
+		owns := promo.SellerID == seller.ID || promo.SellerID == seller.StoreID || strings.EqualFold(promo.StoreName, seller.StoreName)
+		if !owns {
+			c.JSON(http.StatusForbidden, gin.H{"message": "Anda tidak memiliki akses menghapus promosi toko lain"})
+			return
+		}
+	}
 	res := config.DB.Where("id = ?", id).Delete(&models.Promotion{})
 	if res.Error != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal menghapus promosi"})

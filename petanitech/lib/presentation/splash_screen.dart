@@ -145,7 +145,7 @@ class _SplashScreenState extends State<SplashScreen>
                           'PetaniTech',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Color(0xFF163A24),
+                            color: Color(0xFF183326),
                             fontSize: 26,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.2,

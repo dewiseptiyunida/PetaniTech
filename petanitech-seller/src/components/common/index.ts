@@ -12,6 +12,7 @@ export * from './SectionHeader';
 export * from './ListItem';
 export * from './LoadingState';
 export * from './ConfirmationModal';
+export * from './SellerVerificationBanner';
 export * from '@/components/forms/Input';
 export * from '@/components/forms/SearchInput';
 export * from '@/components/cards/Card';

@@ -16,3 +16,9 @@ String get appUrl {
 
 final String appName = "Petanitech";
 
+const String googleWebClientId = String.fromEnvironment(
+  'GOOGLE_WEB_CLIENT_ID',
+  defaultValue:
+      '306920986129-ms5r5hi7vf7pcaeuo6glvfo7oo7gode3.apps.googleusercontent.com',
+);
+

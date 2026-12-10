@@ -22,6 +22,7 @@ interface InventoryState {
   setFilterStatus: (status: string) => void;
   setFilterCategory: (category: string) => void;
   setSearchQuery: (query: string) => void;
+  reset: () => void;
 }
 
 export const useInventoryStore = create<InventoryState>((set, get) => ({
@@ -101,5 +102,19 @@ export const useInventoryStore = create<InventoryState>((set, get) => ({
   setSearchQuery: (query) => {
     set({ searchQuery: query });
     get().fetchInventory();
+  },
+
+  reset: () => {
+    set({
+      items: [],
+      movements: [],
+      suppliers: [],
+      summary: null,
+      isLoading: false,
+      error: null,
+      filterStatus: 'all',
+      filterCategory: 'Semua',
+      searchQuery: '',
+    });
   },
 }));

@@ -137,9 +137,9 @@ export function buildInvoicePdfBinary(invoice: Invoice): string {
   strokeRect(marginX, currentY - 80, colWidth, 96, 0.8, 0.867, 0.91, 0.878);
   drawText('IDENTITAS PENJUAL', marginX + 12, currentY + 3, 9, true, 0.251, 0.569, 0.424);
   drawText(invoice.seller.storeName, marginX + 12, currentY - 12, 11, true, 0.094, 0.2, 0.149);
-  drawText(`Pemilik: ${invoice.seller.sellerName || 'Fahda Febriya'}`, marginX + 12, currentY - 26, 8.5);
+  drawText(`Pemilik: ${invoice.seller.sellerName || '-'}`, marginX + 12, currentY - 26, 8.5);
   drawText(
-    `Telp: ${invoice.seller.storePhone || '0812-3456-7890'} | Email: ${invoice.seller.storeEmail || 'fahda@petanitech.id'}`,
+    `Telp: ${invoice.seller.storePhone || '-'} | Email: ${invoice.seller.storeEmail || '-'}`,
     marginX + 12,
     currentY - 40,
     8.5

@@ -27,7 +27,7 @@ import { resolveProductImage } from '@/utils/productImage';
 import { resolveAvatarUrl } from '@/utils/avatar';
 import { typography } from '@/theme/typography';
 import { useTheme } from '@/theme/ThemeContext';
-import { FadeInUp, PressableScale } from '@/components/common';
+import { FadeInUp, PressableScale, SellerVerificationBanner } from '@/components/common';
 import {
   TrendingUp,
   Package,
@@ -52,6 +52,40 @@ import {
   Star,
   CheckCheck,
 } from 'lucide-react-native';
+
+function formatNotifTime(isoString?: string): string {
+  if (!isoString) return '';
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return '';
+
+  const now = new Date();
+  const isToday =
+    date.getDate() === now.getDate() &&
+    date.getMonth() === now.getMonth() &&
+    date.getFullYear() === now.getFullYear();
+
+  if (isToday) {
+    return `${date.getHours().toString().padStart(2, '0')}:${date
+      .getMinutes()
+      .toString()
+      .padStart(2, '0')}`;
+  }
+
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  const isYesterday =
+    date.getDate() === yesterday.getDate() &&
+    date.getMonth() === yesterday.getMonth() &&
+    date.getFullYear() === yesterday.getFullYear();
+
+  if (isYesterday) {
+    return 'Kemarin';
+  }
+
+  return `${date.getDate().toString().padStart(2, '0')}/${(date.getMonth() + 1)
+    .toString()
+    .padStart(2, '0')}/${date.getFullYear().toString().slice(-2)}`;
+}
 
 export function DashboardScreen() {
   const navigation = useSellerNavigation();
@@ -90,6 +124,7 @@ export function DashboardScreen() {
   }, [user?.id, user?.storeName]);
 
   useEffect(() => {
+    if (!user?.id) return;
     fetchProducts();
     fetchOrders();
     fetchFinance();
@@ -103,7 +138,7 @@ export function DashboardScreen() {
       fetchChatRooms();
     }, 20000);
     return () => clearInterval(timer);
-  }, [fetchProducts, fetchOrders, fetchFinance, fetchInvoices, fetchChatRooms, fetchNotifications, loadReviews]);
+  }, [user?.id, fetchProducts, fetchOrders, fetchFinance, fetchInvoices, fetchChatRooms, fetchNotifications, loadReviews]);
 
   const activeProductsCount = products.filter((p) => p.status === 'Aktif').length;
   const lowStockCount = products.filter((p) => p.stock > 0 && p.stock <= p.minStockAlert).length;
@@ -298,24 +333,64 @@ export function DashboardScreen() {
 
               {/* Dedicated Top Action Bar: Verification Badge & Predictable Settings Controls */}
               <View style={styles.headerTopBar}>
-                <View
+                <PressableScale
+                  onPress={() => navigation.navigate('Profile')}
                   style={[
                     styles.verifiedPill,
                     {
-                      backgroundColor: isDark ? 'rgba(236, 243, 158, 0.20)' : '#EAF5EE',
-                      borderColor: isDark ? 'rgba(236, 243, 158, 0.35)' : '#C6E2D0',
+                      backgroundColor:
+                        user?.status === 'Seller Terverifikasi'
+                          ? isDark
+                            ? 'rgba(236, 243, 158, 0.20)'
+                            : '#EAF5EE'
+                          : user?.status === 'Verifikasi Ditolak' ||
+                            user?.status === 'Akun Ditangguhkan'
+                          ? isDark
+                            ? 'rgba(239, 68, 68, 0.22)'
+                            : '#FEF2F2'
+                          : isDark
+                          ? 'rgba(245, 158, 11, 0.22)'
+                          : '#FFFBEB',
+                      borderColor:
+                        user?.status === 'Seller Terverifikasi'
+                          ? isDark
+                            ? 'rgba(236, 243, 158, 0.35)'
+                            : '#C6E2D0'
+                          : user?.status === 'Verifikasi Ditolak' ||
+                            user?.status === 'Akun Ditangguhkan'
+                          ? isDark
+                            ? 'rgba(239, 68, 68, 0.4)'
+                            : '#FECACA'
+                          : isDark
+                          ? 'rgba(245, 158, 11, 0.4)'
+                          : '#FDE68A',
                     },
                   ]}
+                  accessibilityLabel="Status verifikasi toko"
                 >
                   <Text
                     style={[
                       styles.verifiedPillText,
-                      { color: isDark ? '#ECF39E' : '#2D6A4F' },
+                      {
+                        color:
+                          user?.status === 'Seller Terverifikasi'
+                            ? isDark
+                              ? '#ECF39E'
+                              : '#2D6A4F'
+                            : user?.status === 'Verifikasi Ditolak' ||
+                              user?.status === 'Akun Ditangguhkan'
+                            ? isDark
+                              ? '#FCA5A5'
+                              : '#B91C1C'
+                            : isDark
+                            ? '#FDE68A'
+                            : '#B45309',
+                      },
                     ]}
                   >
-                    TERVERIFIKASI
+                    {(user?.status || 'Menunggu Verifikasi').toUpperCase()}
                   </Text>
-                </View>
+                </PressableScale>
 
                 {/* Chat, Theme & Notification Controls */}
                 <View style={styles.headerActionRow}>
@@ -444,7 +519,7 @@ export function DashboardScreen() {
                         ]}
                         numberOfLines={1}
                       >
-                        {user?.storeAddress?.split(',').slice(-2).join(',').trim() || user?.storeAddress || '-'}
+                        {user?.storeAddress?.split(',').slice(-2).join(',').trim() || user?.storeAddress || 'Alamat gudang belum diatur'}
                       </Text>
                     </View>
                     <Text
@@ -461,6 +536,11 @@ export function DashboardScreen() {
                 </View>
               </View>
             </View>
+          </FadeInUp>
+
+          {/* 1B. Banner Status Verifikasi Admin */}
+          <FadeInUp delay={30}>
+            <SellerVerificationBanner />
           </FadeInUp>
 
           {/* 2. Status Pesanan Saya: Crisp White Card with Soft Pastel Icon Boxes */}
@@ -1121,10 +1201,21 @@ export function DashboardScreen() {
               backgroundColor: isDark ? '#122E1E' : '#FFFFFF',
               borderTopLeftRadius: 24,
               borderTopRightRadius: 24,
-              padding: 18,
+              overflow: 'hidden',
             }}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                paddingHorizontal: 18,
+                paddingTop: 18,
+                paddingBottom: 14,
+                borderBottomWidth: 1,
+                borderBottomColor: isDark ? 'rgba(209, 245, 232, 0.10)' : '#EDF2EE',
+              }}
+            >
               <View>
                 <Text style={{ fontSize: 17, fontWeight: '800', color: isDark ? '#FFFFFF' : '#183326' }}>
                   Notifikasi Toko
@@ -1169,75 +1260,144 @@ export function DashboardScreen() {
               </View>
             </View>
 
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 24 }}>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
               {notifications.length === 0 ? (
-                <View style={{ paddingVertical: 32, alignItems: 'center' }}>
+                <View style={{ paddingVertical: 40, paddingHorizontal: 18, alignItems: 'center' }}>
                   <Bell size={32} color={isDark ? '#64746A' : '#94A39B'} />
                   <Text style={{ marginTop: 8, fontSize: 13, color: isDark ? '#A7C4B5' : '#64746A' }}>
                     Belum ada notifikasi baru saat ini.
                   </Text>
                 </View>
               ) : (
-                notifications.map((n) => (
-                  <TouchableOpacity
-                    key={n.id}
-                    onPress={() => void handleOpenNotificationItem(n)}
-                    activeOpacity={0.75}
-                    style={{
-                      padding: 12,
-                      borderRadius: 14,
-                      borderWidth: 1,
-                      borderColor: n.isRead
-                        ? isDark ? 'rgba(209, 245, 232, 0.10)' : '#EDF2EE'
-                        : isDark ? 'rgba(209, 245, 232, 0.35)' : '#A7D7B8',
-                      backgroundColor: n.isRead
-                        ? isDark ? 'rgba(255,255,255,0.03)' : '#FAFBF9'
-                        : isDark ? 'rgba(64, 145, 108, 0.18)' : '#F0FAF3',
-                      flexDirection: 'row',
-                      gap: 10,
-                      alignItems: 'flex-start',
-                    }}
-                  >
-                    <View
-                      style={{
-                        width: 34,
-                        height: 34,
-                        borderRadius: 10,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        backgroundColor:
-                          n.type === 'chat'
-                            ? '#E0F2FE'
-                            : n.type === 'stock'
-                            ? '#FEF3C7'
-                            : n.type === 'review'
-                            ? '#FCE7F3'
-                            : '#EAF5EE',
-                      }}
-                    >
-                      {n.type === 'chat' ? (
-                        <MessageCircle size={17} color="#0284C7" />
-                      ) : n.type === 'stock' ? (
-                        <AlertTriangle size={17} color="#D97706" />
-                      ) : n.type === 'review' ? (
-                        <Star size={17} color="#DB2777" />
-                      ) : (
-                        <Truck size={17} color="#2D6A4F" />
-                      )}
+                notifications.map((n, index) => {
+                  const iconBg =
+                    n.type === 'chat'
+                      ? isDark ? 'rgba(2, 132, 199, 0.20)' : '#E0F2FE'
+                      : n.type === 'stock'
+                      ? isDark ? 'rgba(217, 119, 6, 0.22)' : '#FEF3C7'
+                      : n.type === 'review'
+                      ? isDark ? 'rgba(219, 39, 119, 0.22)' : '#FCE7F3'
+                      : isDark ? 'rgba(45, 106, 79, 0.28)' : '#EAF5EE';
+
+                  return (
+                    <View key={n.id}>
+                      <TouchableOpacity
+                        onPress={() => void handleOpenNotificationItem(n)}
+                        activeOpacity={0.7}
+                        style={{
+                          paddingHorizontal: 18,
+                          paddingVertical: 13,
+                          backgroundColor: n.isRead
+                            ? 'transparent'
+                            : isDark
+                            ? 'rgba(64, 145, 108, 0.14)'
+                            : '#F3FAF5',
+                          flexDirection: 'row',
+                          gap: 12,
+                          alignItems: 'center',
+                        }}
+                      >
+                        <View
+                          style={{
+                            width: 44,
+                            height: 44,
+                            borderRadius: 22,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            backgroundColor: iconBg,
+                          }}
+                        >
+                          {n.type === 'chat' ? (
+                            <MessageCircle size={19} color={isDark ? '#7DD3FC' : '#0284C7'} />
+                          ) : n.type === 'stock' ? (
+                            <AlertTriangle size={19} color={isDark ? '#FCD34D' : '#D97706'} />
+                          ) : n.type === 'review' ? (
+                            <Star size={19} color={isDark ? '#F9A8D4' : '#DB2777'} />
+                          ) : (
+                            <Truck size={19} color={isDark ? '#A7F3D0' : '#2D6A4F'} />
+                          )}
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <View
+                            style={{
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: 8,
+                            }}
+                          >
+                            <Text
+                              numberOfLines={1}
+                              style={{
+                                flex: 1,
+                                fontSize: 13.5,
+                                fontWeight: n.isRead ? '600' : '800',
+                                color: isDark ? '#FFFFFF' : '#183326',
+                              }}
+                            >
+                              {n.title}
+                            </Text>
+                            <Text
+                              style={{
+                                fontSize: 11,
+                                fontWeight: n.isRead ? '500' : '700',
+                                color: n.isRead
+                                  ? isDark ? '#8BA899' : '#8A9A90'
+                                  : isDark ? '#6EE7B7' : '#2D6A4F',
+                              }}
+                            >
+                              {formatNotifTime(n.createdAt)}
+                            </Text>
+                          </View>
+                          <View
+                            style={{
+                              flexDirection: 'row',
+                              alignItems: 'flex-end',
+                              justifyContent: 'space-between',
+                              gap: 10,
+                              marginTop: 3,
+                            }}
+                          >
+                            <Text
+                              numberOfLines={2}
+                              style={{
+                                flex: 1,
+                                fontSize: 12,
+                                lineHeight: 17,
+                                fontWeight: n.isRead ? '400' : '600',
+                                color: n.isRead
+                                  ? isDark ? '#A7C4B5' : '#64746A'
+                                  : isDark ? '#E2F8ED' : '#2D4739',
+                              }}
+                            >
+                              {n.message}
+                            </Text>
+                            {!n.isRead ? (
+                              <View
+                                style={{
+                                  width: 9,
+                                  height: 9,
+                                  borderRadius: 4.5,
+                                  backgroundColor: isDark ? '#34D399' : '#2D6A4F',
+                                  marginBottom: 4,
+                                }}
+                              />
+                            ) : null}
+                          </View>
+                        </View>
+                      </TouchableOpacity>
+                      {index < notifications.length - 1 ? (
+                        <View
+                          style={{
+                            height: 1,
+                            marginLeft: 74,
+                            backgroundColor: isDark ? 'rgba(209, 245, 232, 0.08)' : '#EEF3EF',
+                          }}
+                        />
+                      ) : null}
                     </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={{ fontSize: 13, fontWeight: n.isRead ? '600' : '800', color: isDark ? '#FFFFFF' : '#183326' }}>
-                        {n.title}
-                      </Text>
-                      <Text style={{ fontSize: 11.5, color: isDark ? '#D1F5E8' : '#5F7061', marginTop: 2, lineHeight: 16 }}>
-                        {n.message}
-                      </Text>
-                    </View>
-                    {!n.isRead ? (
-                      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#10B981', marginTop: 5 }} />
-                    ) : null}
-                  </TouchableOpacity>
-                ))
+                  );
+                })
               )}
             </ScrollView>
           </View>

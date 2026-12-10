@@ -27,6 +27,7 @@ export interface OrderCardProps {
   onDetailPress?: () => void;
   onCancelPress?: () => void;
   onSyncPaymentPress?: () => void;
+  isSyncingPayment?: boolean;
   // Backward compatibility legacy props
   onActionPress?: () => void;
   actionLabel?: string;
@@ -60,6 +61,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   onDetailPress,
   onCancelPress,
   onSyncPaymentPress,
+  isSyncingPayment = false,
   onActionPress,
   actionLabel,
   style,
@@ -370,16 +372,22 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
       {/* 6. Contextual Action Buttons Row */}
       <View style={styles.actionBtnGroup}>
-        {/* Cek Bayar Midtrans (Menunggu Pembayaran) */}
-        {order.status === 'Menunggu Pembayaran' && onSyncPaymentPress ? (
+        {/* Cek Bayar Midtrans (Pesanan Non-COD Belum Lunas) */}
+        {onSyncPaymentPress &&
+        order.status !== 'Dibatalkan' &&
+        order.status !== 'Selesai' &&
+        order.paymentStatus !== 'Lunas' &&
+        !(order.paymentMethod || '').toLowerCase().includes('cod') &&
+        !(order.paymentMethod || '').toLowerCase().includes('bayar di tempat') ? (
           <Button
             variant="primary"
             size="sm"
+            isLoading={isSyncingPayment}
             leftIcon={<RotateCw size={12} color="#FFFFFF" />}
             onPress={onSyncPaymentPress}
             style={styles.actionBtn}
           >
-            Cek Bayar
+            {isSyncingPayment ? 'Mengecek...' : 'Cek Bayar'}
           </Button>
         ) : null}
 

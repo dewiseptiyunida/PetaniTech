@@ -7,9 +7,9 @@ class OrderConfirmationScreen extends StatelessWidget {
 
   const OrderConfirmationScreen({super.key, required this.order});
 
-  final Color primaryGreen = const Color(0xFF24613B);
-  final Color lightGreen = const Color(0xFFEAF5EE);
-  final Color darkGreen = const Color(0xFF24613B);
+  final Color primaryGreen = const Color(0xFF40916C);
+  final Color lightGreen = const Color(0xFFEAF4EE);
+  final Color darkGreen = const Color(0xFF40916C);
 
   String _formatPrice(int price) {
     return price.toString().replaceAllMapped(
@@ -35,7 +35,7 @@ class OrderConfirmationScreen extends StatelessWidget {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFF2F8F5),
+        backgroundColor: const Color(0xFFFAF9F6),
         body: ListView(
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 24, 16, 30),
@@ -64,7 +64,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                       color:
                           isAwaiting
                               ? const Color(0xFFFEF6E6)
-                              : const Color(0xFFEAF5EE),
+                              : const Color(0xFFEAF4EE),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -74,7 +74,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                       color:
                           isAwaiting
                               ? const Color(0xFFB7791F)
-                              : const Color(0xFF24613B),
+                              : const Color(0xFF40916C),
                       size: 44,
                     ),
                   ),
@@ -87,7 +87,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF163A24),
+                      color: Color(0xFF183326),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -96,7 +96,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF24613B),
+                      color: Color(0xFF40916C),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -128,7 +128,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          'Status: ${order.status.label} • ${order.paymentStatus}',
+                          'Status: ${order.status.label} Ã¢â‚¬Â¢ ${order.paymentStatus}',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
@@ -149,7 +149,7 @@ class OrderConfirmationScreen extends StatelessWidget {
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(22),
                 border: Border.all(color: const Color(0xFFEDEFEB)),
               ),
               child: Column(
@@ -219,9 +219,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                       foregroundColor: darkGreen,
                       side: BorderSide(color: primaryGreen, width: 1.5),
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
+                      shape: const StadiumBorder(),
                     ),
                     child: const Text(
                       'Kembali ke E-commerce',
@@ -251,9 +249,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                       backgroundColor: primaryGreen,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
+                      shape: const StadiumBorder(),
                     ),
                     child: const Text(
                       'Lihat Pesanan',

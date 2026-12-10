@@ -61,6 +61,7 @@ class _FarmCreateScreenState extends State<FarmCreateScreen> {
         ownershipType: _ownershipType,
       );
 
+      if (!mounted) return;
       result.fold(
         (error) {
           ScaffoldMessenger.of(
@@ -69,16 +70,20 @@ class _FarmCreateScreenState extends State<FarmCreateScreen> {
         },
         (farm) {
           Modular.get<FarmBloc>().add(RefreshFarms());
-          ScaffoldMessenger.of(context).showSnackBar(
+          final messenger = ScaffoldMessenger.of(context);
+          FocusManager.instance.primaryFocus?.unfocus();
+          Navigator.pop(context, true);
+          messenger.showSnackBar(
             const SnackBar(content: Text('Lahan berhasil ditambahkan!')),
           );
-          Navigator.pop(context);
         },
       );
     } catch (e) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Terjadi kesalahan: $e')));
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Terjadi kesalahan: $e')));
+      }
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -89,18 +94,18 @@ class _FarmCreateScreenState extends State<FarmCreateScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F8F5),
+      backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
         title: const Text(
           'Tambah Lahan Baru',
           style: TextStyle(
-            color: Color(0xFF163A24),
+            color: Color(0xFF183326),
             fontWeight: FontWeight.w800,
           ),
         ),
-        backgroundColor: const Color(0xFFF2F8F5),
-        foregroundColor: const Color(0xFF163A24),
-        surfaceTintColor: const Color(0xFFF2F8F5),
+        backgroundColor: const Color(0xFFFAF9F6),
+        foregroundColor: const Color(0xFF183326),
+        surfaceTintColor: const Color(0xFFFAF9F6),
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: Padding(
@@ -108,14 +113,14 @@ class _FarmCreateScreenState extends State<FarmCreateScreen> {
           child: Material(
             color: Colors.white,
             shape: const CircleBorder(
-              side: BorderSide(color: Color(0xFFE2ECE6)),
+              side: BorderSide(color: Color(0xFFDDE8E0)),
             ),
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: () => Navigator.maybePop(context),
               child: const Icon(
                 Icons.arrow_back_ios_new_rounded,
-                color: Color(0xFF163A24),
+                color: Color(0xFF183326),
                 size: 18,
               ),
             ),
@@ -129,7 +134,7 @@ class _FarmCreateScreenState extends State<FarmCreateScreen> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: const Color(0xFFE2ECE6)),
+            border: Border.all(color: const Color(0xFFDDE8E0)),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.04),
@@ -179,7 +184,7 @@ class _FarmCreateScreenState extends State<FarmCreateScreen> {
                 items: const [
                   DropdownMenuItem(
                     value: 'm2',
-                    child: Text('Meter Persegi (m²)'),
+                    child: Text('Meter Persegi (mÂ²)'),
                   ),
                   DropdownMenuItem(value: 'ha', child: Text('Hektar (ha)')),
                   DropdownMenuItem(value: 'bata', child: Text('Bata / Tumbak')),

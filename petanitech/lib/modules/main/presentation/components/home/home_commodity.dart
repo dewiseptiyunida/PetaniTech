@@ -33,7 +33,7 @@ class HomeCommodity extends StatelessWidget {
                   child: Text(
                     "Komoditas",
                     style: TextStyle(
-                      color: Color(0xFF163A24),
+                      color: Color(0xFF183326),
                       fontWeight: FontWeight.w800,
                       fontSize: 17,
                     ),
@@ -69,7 +69,7 @@ Widget _listCommodities(List<CommodityModel> commodities) {
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(22),
             border: Border.all(color: const Color(0xFFE8EFEA)),
             boxShadow: [
               BoxShadow(
@@ -89,7 +89,7 @@ Widget _listCommodities(List<CommodityModel> commodities) {
                 height: 60,
                 padding: const EdgeInsets.all(8.0),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEAF5EE),
+                  color: const Color(0xFFEAF4EE),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: commodities[index].image.trim().isNotEmpty
@@ -101,13 +101,13 @@ Widget _listCommodities(List<CommodityModel> commodities) {
                       errorBuilder:
                           (_, __, ___) => const Icon(
                             Icons.eco_rounded,
-                            color: Color(0xFF24613B),
+                            color: Color(0xFF40916C),
                             size: 28,
                           ),
                     )
                     : const Icon(
                       Icons.eco_rounded,
-                      color: Color(0xFF24613B),
+                      color: Color(0xFF40916C),
                       size: 28,
                     ),
               ),
@@ -123,7 +123,7 @@ Widget _listCommodities(List<CommodityModel> commodities) {
                     style: const TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF163A24),
+                      color: Color(0xFF183326),
                       height: 1.2,
                     ),
                   ),
@@ -140,8 +140,8 @@ Widget _listCommodities(List<CommodityModel> commodities) {
 Widget _shimmerListCommodities(bool enable) {
   return Shimmer.fromColors(
     enabled: enable,
-    baseColor: const Color(0xFFE2ECE6),
-    highlightColor: const Color(0xFFF2F8F5),
+    baseColor: const Color(0xFFDDE8E0),
+    highlightColor: const Color(0xFFFAF9F6),
     child: SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -158,7 +158,7 @@ Widget _shimmerListCommodities(bool enable) {
             ),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(22),
             ),
           );
         }),

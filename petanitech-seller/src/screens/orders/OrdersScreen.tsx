@@ -33,9 +33,16 @@ import { resolveAvatarUrl } from '@/utils/avatar';
 import { typography } from '@/theme/typography';
 import { useTheme } from '@/theme/ThemeContext';
 import { useSellerNavigation, useBottomTabSpace } from '@/navigation/hooks';
-import { invoiceService, isOrderEligibleForInvoice } from '@/services/invoiceService';
+import {
+  formatInvoiceNumber,
+  invoiceService,
+} from '@/services/invoiceService';
 import { useInvoiceStore } from '@/store/useInvoiceStore';
 import { useChatStore } from '@/store/useChatStore';
+import { useToastStore } from '@/store/useToastStore';
+import { InvoiceDetailModal } from '@/components/invoices/InvoiceDetailModal';
+import { PrintSizeSelectModal } from '@/components/invoices/PrintSizeSelectModal';
+import { Invoice, InvoicePaperSize } from '@/types/invoice';
 import {
   Truck,
   Phone,
@@ -51,6 +58,8 @@ import {
   RotateCw,
   Package,
   MessageCircle,
+  Printer,
+  Eye,
 } from 'lucide-react-native';
 
 const TABS: { key: OrderFilterTab; label: string }[] = [
@@ -87,6 +96,10 @@ export function OrdersScreen() {
   const [isShipping, setIsShipping] = useState(false);
 
   const [selectedOrderReceipt, setSelectedOrderReceipt] = useState<Order | null>(null);
+  const [returnToReceiptOrder, setReturnToReceiptOrder] = useState<Order | null>(null);
+  const [activeOrderInvoice, setActiveOrderInvoice] = useState<Invoice | null>(null);
+  const [printTargetInvoice, setPrintTargetInvoice] = useState<Invoice | null>(null);
+  const [isPreparingInvoice, setIsPreparingInvoice] = useState(false);
 
   // Cancel order confirmation modal state
   const [cancelTargetOrder, setCancelTargetOrder] = useState<Order | null>(null);
@@ -200,6 +213,26 @@ export function OrdersScreen() {
     }
   };
 
+  const showPaymentNotice = (
+    title: string,
+    message: string,
+    variant: 'success' | 'info' | 'warning' | 'error'
+  ) => {
+    useToastStore.getState().addToast({ title, message, variant });
+    if (Platform.OS !== 'web') {
+      Alert.alert(title, message);
+    }
+  };
+
+  const isNonCodUnpaidOrder = (order: Order): boolean => {
+    const pm = (order.paymentMethod || '').toLowerCase();
+    const isCod = pm.includes('cod') || pm.includes('bayar di tempat');
+    if (isCod) return false;
+    if (order.status === 'Dibatalkan' || order.status === 'Selesai') return false;
+    if ((order.paymentStatus || '').toLowerCase() === 'lunas') return false;
+    return true;
+  };
+
   const handleSyncPayment = async (order: Order) => {
     if (isSyncingPaymentId) return;
     setIsSyncingPaymentId(order.id);
@@ -209,21 +242,78 @@ export function OrdersScreen() {
         setSelectedOrderReceipt(res.order);
       }
       const statusLabel = res.paymentStatus || res.orderStatus;
-      Alert.alert(
-        'Sinkronisasi Pembayaran Midtrans',
-        `No. Pesanan: ${order.orderNumber}\nStatus Pesanan: ${res.orderStatus}\nStatus Pembayaran: ${statusLabel}${
-          res.transactionStatus ? `\nMidtrans: ${res.transactionStatus.toUpperCase()}` : ''
-        }`
+      if (!res.sync) {
+        showPaymentNotice(
+          'Status Pembayaran (Lokal)',
+          `${order.orderNumber}: ${res.orderStatus} • ${statusLabel}. ${res.message}`,
+          'warning'
+        );
+        return;
+      }
+
+      const isPaid =
+        statusLabel.toLowerCase() === 'lunas' ||
+        res.transactionStatus === 'settlement' ||
+        res.transactionStatus === 'capture';
+      const isCancelled =
+        res.orderStatus === 'Dibatalkan' ||
+        ['expire', 'cancel', 'deny'].includes(res.transactionStatus);
+
+      showPaymentNotice(
+        isPaid
+          ? 'Pembayaran Diterima (Lunas)'
+          : isCancelled
+          ? 'Pembayaran Kedaluwarsa / Dibatalkan'
+          : 'Status Pembayaran Diperiksa',
+        `Pesanan ${order.orderNumber}: ${res.orderStatus} (${statusLabel})${
+          res.transactionStatus ? ` • Midtrans: ${res.transactionStatus.toUpperCase()}` : ''
+        }`,
+        isPaid ? 'success' : isCancelled ? 'warning' : 'info'
       );
     } catch (err) {
-      Alert.alert(
+      showPaymentNotice(
         'Gagal Sinkronisasi Midtrans',
         err instanceof Error
           ? err.message
-          : 'Tidak dapat memeriksa status pembayaran ke Midtrans saat ini.'
+          : 'Tidak dapat memeriksa status pembayaran ke Midtrans saat ini.',
+        'error'
       );
     } finally {
       setIsSyncingPaymentId(null);
+    }
+  };
+
+  const handleOpenOrderInvoice = async (order: Order, openPrintDirectly = false) => {
+    if (isPreparingInvoice) return;
+    setIsPreparingInvoice(true);
+    try {
+      const inv = await invoiceService.getOrCreateInvoiceForOrder(order);
+      setReturnToReceiptOrder(order);
+      setSelectedOrderReceipt(null);
+      if (openPrintDirectly) {
+        setPrintTargetInvoice(inv);
+      } else {
+        setActiveOrderInvoice(inv);
+      }
+    } catch (err) {
+      showPaymentNotice(
+        'Gagal Membuka Nota',
+        err instanceof Error ? err.message : 'Tidak dapat menyiapkan nota pesanan.',
+        'error'
+      );
+    } finally {
+      setIsPreparingInvoice(false);
+    }
+  };
+
+  const handleExecutePrint = async (size: InvoicePaperSize) => {
+    if (!printTargetInvoice) return;
+    const inv = printTargetInvoice;
+    setPrintTargetInvoice(null);
+    await useInvoiceStore.getState().printInvoice(inv, size);
+    if (returnToReceiptOrder && !activeOrderInvoice) {
+      setSelectedOrderReceipt(returnToReceiptOrder);
+      setReturnToReceiptOrder(null);
     }
   };
 
@@ -532,10 +622,11 @@ export function OrdersScreen() {
                     : undefined
                 }
                 onSyncPaymentPress={
-                  order.status === 'Menunggu Pembayaran'
+                  isNonCodUnpaidOrder(order)
                     ? () => handleSyncPayment(order)
                     : undefined
                 }
+                isSyncingPayment={isSyncingPaymentId === order.id}
               />
             </FadeInUp>
           ))
@@ -1067,7 +1158,7 @@ export function OrdersScreen() {
 
                 {/* 6. Contextual Detail Actions */}
                 <View style={styles.detailActionsRow}>
-                  {selectedOrderReceipt.status === 'Menunggu Pembayaran' ? (
+                  {isNonCodUnpaidOrder(selectedOrderReceipt) ? (
                     <>
                       <Button
                         variant="primary"
@@ -1148,25 +1239,63 @@ export function OrdersScreen() {
                   )}
                 </View>
 
-                {/* 7. Shortcut to Nota Penjualan */}
-                {isOrderEligibleForInvoice(selectedOrderReceipt) && (
-                  <Button
-                    variant="outline"
-                    size="md"
-                    style={{ marginTop: 10, width: '100%' }}
-                    leftIcon={<Receipt size={15} color={themeColors.primary} />}
-                    onPress={async () => {
-                      const currentOrder = selectedOrderReceipt;
-                      setSelectedOrderReceipt(null);
-                      const inv = await invoiceService.getInvoiceByOrderId(currentOrder.id);
-                      if (inv) {
-                        useInvoiceStore.getState().setSelectedInvoice(inv);
-                      }
-                      navigation.navigate('Invoices');
-                    }}
+                {/* 7. Nota Penjualan langsung di Rincian Pesanan */}
+                {selectedOrderReceipt.status !== 'Dibatalkan' && (
+                  <View
+                    style={[
+                      styles.infoSectionCard,
+                      {
+                        backgroundColor: isDark ? 'rgba(64, 145, 108, 0.14)' : '#F5FAF7',
+                        borderColor: isDark ? 'rgba(209, 245, 232, 0.22)' : '#CBE5D4',
+                      },
+                    ]}
                   >
-                    Lihat Nota Penjualan
-                  </Button>
+                    <View style={[styles.sectionHeaderRow, { justifyContent: 'space-between' }]}>
+                      <View style={styles.sectionHeaderRow}>
+                        <Receipt size={15} color={isDark ? themeColors.mint : themeColors.primary} />
+                        <Text style={[styles.sectionCardTitle, { color: isDark ? '#FFFFFF' : '#183326' }]}>
+                          Nota Penjualan
+                        </Text>
+                      </View>
+                      <Badge
+                        variant={selectedOrderReceipt.paymentStatus === 'Lunas' ? 'success' : 'warning'}
+                        size="sm"
+                        dot
+                      >
+                        {selectedOrderReceipt.paymentStatus === 'Lunas' ? 'Lunas' : 'Belum Lunas'}
+                      </Badge>
+                    </View>
+
+                    <Text style={{ fontSize: 12, color: isDark ? '#D1F5E8' : '#355840', fontFamily: typography.fontFamily.semibold }}>
+                      No. Nota: {formatInvoiceNumber(selectedOrderReceipt)}
+                    </Text>
+                    <Text style={{ fontSize: 11, color: isDark ? '#A7C4B5' : '#64746A', lineHeight: 16 }}>
+                      Lihat rincian nota resmi atau cetak struk thermal (58mm/80mm) & dokumen A4 langsung dari pesanan ini.
+                    </Text>
+
+                    <View style={{ flexDirection: 'row', gap: 8, marginTop: 2 }}>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        style={{ flex: 1 }}
+                        isLoading={isPreparingInvoice}
+                        leftIcon={<Eye size={14} color={isDark ? themeColors.mint : themeColors.primary} />}
+                        onPress={() => void handleOpenOrderInvoice(selectedOrderReceipt, false)}
+                      >
+                        Lihat Nota
+                      </Button>
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        style={{ flex: 1 }}
+                        isLoading={isPreparingInvoice}
+                        leftIcon={<Printer size={14} color="#FFFFFF" />}
+                        onPress={() => void handleOpenOrderInvoice(selectedOrderReceipt, true)}
+                      >
+                        Cetak Nota
+                      </Button>
+                    </View>
+                  </View>
                 )}
               </ScrollView>
             ) : null}
@@ -1185,6 +1314,36 @@ export function OrdersScreen() {
         cancelLabel="Kembali"
         type="danger"
         isLoading={isCancelling}
+      />
+
+      {/* MODAL: DETAIL NOTA PENJUALAN LANGSUNG DARI RINCIAN PESANAN */}
+      <InvoiceDetailModal
+        visible={!!activeOrderInvoice}
+        invoice={activeOrderInvoice}
+        onClose={() => {
+          setActiveOrderInvoice(null);
+          if (returnToReceiptOrder) {
+            setSelectedOrderReceipt(returnToReceiptOrder);
+            setReturnToReceiptOrder(null);
+          }
+        }}
+        onPrint={(inv) => {
+          setActiveOrderInvoice(null);
+          setPrintTargetInvoice(inv);
+        }}
+      />
+
+      {/* MODAL: PILIH UKURAN CETAK NOTA */}
+      <PrintSizeSelectModal
+        visible={!!printTargetInvoice}
+        onClose={() => {
+          setPrintTargetInvoice(null);
+          if (returnToReceiptOrder) {
+            setSelectedOrderReceipt(returnToReceiptOrder);
+            setReturnToReceiptOrder(null);
+          }
+        }}
+        onSelectSize={(size) => void handleExecutePrint(size)}
       />
     </SafeAreaView>
   );

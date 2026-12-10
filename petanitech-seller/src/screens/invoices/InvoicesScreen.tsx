@@ -612,7 +612,6 @@ export function InvoicesScreen() {
           ) : (
             <EmptyState
               variant={searchQuery ? 'search' : 'default'}
-              emoji={searchQuery ? '🔍' : '🧾'}
               title={
                 searchQuery
                   ? 'Nota Tidak Ditemukan'

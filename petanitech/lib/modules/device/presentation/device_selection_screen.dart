@@ -10,11 +10,11 @@ class DeviceSelectionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F8F5),
+      backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF2F8F5),
-        surfaceTintColor: const Color(0xFFF2F8F5),
-        foregroundColor: const Color(0xFF163A24),
+        backgroundColor: const Color(0xFFFAF9F6),
+        surfaceTintColor: const Color(0xFFFAF9F6),
+        foregroundColor: const Color(0xFF183326),
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: Padding(
@@ -22,14 +22,14 @@ class DeviceSelectionScreen extends StatelessWidget {
           child: Material(
             color: Colors.white,
             shape: const CircleBorder(
-              side: BorderSide(color: Color(0xFFE2ECE6)),
+              side: BorderSide(color: Color(0xFFDDE8E0)),
             ),
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: () => Navigator.maybePop(context),
               child: const Icon(
                 Icons.arrow_back_ios_new_rounded,
-                color: Color(0xFF163A24),
+                color: Color(0xFF183326),
                 size: 18,
               ),
             ),
@@ -38,7 +38,7 @@ class DeviceSelectionScreen extends StatelessWidget {
         title: const Text(
           'Pilih Perangkat IoT',
           style: TextStyle(
-            color: Color(0xFF163A24),
+            color: Color(0xFF183326),
             fontSize: 18,
             fontWeight: FontWeight.w800,
           ),
@@ -50,7 +50,7 @@ class DeviceSelectionScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Header Banner Ringkasan Ekosistem IoT ────────────────────────
+            // Ã¢â€â‚¬Ã¢â€â‚¬ Header Banner Ringkasan Ekosistem IoT Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
             _buildSummaryBanner(),
             const SizedBox(height: 20),
 
@@ -72,7 +72,7 @@ class DeviceSelectionScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            // ── Opsi 1: Deteksi & Pengendali Hama Serangga (Terhubung / Aktif) ─
+            // Ã¢â€â‚¬Ã¢â€â‚¬ Opsi 1: Deteksi & Pengendali Hama Serangga (Terhubung / Aktif) Ã¢â€â‚¬
             _buildDeviceCard(
               context: context,
               title: 'Deteksi & Pengendali Hama Serangga',
@@ -81,11 +81,11 @@ class DeviceSelectionScreen extends StatelessWidget {
               description:
                   'Sistem otomatis berumpan feromon dengan sensor LDR, penyedot blower 10 detik, dan validasi Decision Tree.',
               icon: Icons.pest_control_rounded,
-              iconColor: const Color(0xFF24613B),
-              iconBgColor: const Color(0xFFEAF5EE),
+              iconColor: const Color(0xFF40916C),
+              iconBgColor: const Color(0xFFEAF4EE),
               isConnected: true,
               statusLabel: 'Terhubung / Aktif',
-              hardwareDetail: 'ESP32 (esp32_trap_01) • Sensor LDR Pin 27',
+              hardwareDetail: 'ESP32 (esp32_trap_01) Ã¢â‚¬Â¢ Sensor LDR Pin 27',
               features: const [
                 'Sensor LDR',
                 'Blower 10s',
@@ -100,7 +100,7 @@ class DeviceSelectionScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            // ── Opsi 2: Monitoring Suhu & Kelembapan (Belum Terhubung / Coming Soon)
+            // Ã¢â€â‚¬Ã¢â€â‚¬ Opsi 2: Monitoring Suhu & Kelembapan (Belum Terhubung / Coming Soon)
             _buildDeviceCard(
               context: context,
               title: 'Monitoring Suhu & Kelembapan',
@@ -113,7 +113,7 @@ class DeviceSelectionScreen extends StatelessWidget {
               iconBgColor: const Color(0xFFFFF3E0),
               isConnected: false,
               statusLabel: 'Belum Terhubung / Coming Soon',
-              hardwareDetail: 'Sensor DHT22 / Soil Moisture • Belum Terpasang',
+              hardwareDetail: 'Sensor DHT22 / Soil Moisture Ã¢â‚¬Â¢ Belum Terpasang',
               features: const [
                 'Suhu Udara',
                 'Kelembapan Udara',
@@ -131,7 +131,7 @@ class DeviceSelectionScreen extends StatelessWidget {
     );
   }
 
-  // ── WIDGET: Banner Ringkasan ───────────────────────────────────────────────
+  // Ã¢â€â‚¬Ã¢â€â‚¬ WIDGET: Banner Ringkasan Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
   Widget _buildSummaryBanner() {
     return Container(
       width: double.infinity,
@@ -145,7 +145,7 @@ class DeviceSelectionScreen extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
             color: AppTheme.primaryColor.withValues(alpha: 0.25),
@@ -183,7 +183,7 @@ class DeviceSelectionScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  '1 Perangkat Aktif  •  1 Dalam Tahap Integrasi',
+                  '1 Perangkat Aktif  Ã¢â‚¬Â¢  1 Dalam Tahap Integrasi',
                   style: TextStyle(
                     color: Colors.white70,
                     fontSize: 12,
@@ -198,7 +198,7 @@ class DeviceSelectionScreen extends StatelessWidget {
     );
   }
 
-  // ── WIDGET: Card Opsi Perangkat IoT ────────────────────────────────────────
+  // Ã¢â€â‚¬Ã¢â€â‚¬ WIDGET: Card Opsi Perangkat IoT Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
   Widget _buildDeviceCard({
     required BuildContext context,
     required String title,
@@ -223,11 +223,11 @@ class DeviceSelectionScreen extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(22),
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(22),
           border: Border.all(
             color: isConnected
                 ? Colors.green.shade200
@@ -396,9 +396,7 @@ class DeviceSelectionScreen extends StatelessWidget {
                       ? AppTheme.accentColor
                       : Colors.grey.shade200,
                   elevation: isConnected ? 1 : 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+                  shape: const StadiumBorder(),
                   padding: const EdgeInsets.symmetric(vertical: 10),
                 ),
                 onPressed: onTap,
@@ -427,7 +425,7 @@ class DeviceSelectionScreen extends StatelessWidget {
     );
   }
 
-  // ── MODAL: Detail Coming Soon untuk Perangkat Suhu & Kelembapan ───────────
+  // Ã¢â€â‚¬Ã¢â€â‚¬ MODAL: Detail Coming Soon untuk Perangkat Suhu & Kelembapan Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
   void _showComingSoonModal(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -523,9 +521,9 @@ class DeviceSelectionScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 6),
                     Text(
-                      '• Pemantauan suhu & kelembapan udara per menit\n'
-                      '• Sensor kelembapan tanah (Soil Moisture) otomatis\n'
-                      '• Peringatan kekeringan dan rekomendasi jadwal irigasi',
+                      'Ã¢â‚¬Â¢ Pemantauan suhu & kelembapan udara per menit\n'
+                      'Ã¢â‚¬Â¢ Sensor kelembapan tanah (Soil Moisture) otomatis\n'
+                      'Ã¢â‚¬Â¢ Peringatan kekeringan dan rekomendasi jadwal irigasi',
                       style: TextStyle(
                         fontSize: 11.5,
                         color: Colors.black54,
@@ -541,9 +539,7 @@ class DeviceSelectionScreen extends StatelessWidget {
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.accentColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
+                    shape: const StadiumBorder(),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                   onPressed: () => Navigator.pop(ctx),
@@ -563,4 +559,3 @@ class DeviceSelectionScreen extends StatelessWidget {
     );
   }
 }
-

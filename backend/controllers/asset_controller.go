@@ -108,28 +108,17 @@ func resolveContainedAssetPath(baseDir, relInput string) (string, bool) {
 	return absTarget, true
 }
 
-// UploadFile handles multipart file uploads (e.g. avatars, pictures)
-func UploadFile(c *gin.Context) {
-	file, err := c.FormFile("file")
-	if err != nil {
-		file, err = c.FormFile("avatar")
-		if err != nil {
-			file, err = c.FormFile("image")
-		}
-	}
-
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "No file uploaded or invalid form field"})
-		return
+// saveUploadedImage validates and persists an uploaded image to uploads/ and returns the saved filename.
+func saveUploadedImage(c *gin.Context, file *multipart.FileHeader, prefixFallback string) (string, int, string) {
+	if file == nil {
+		return "", http.StatusBadRequest, "No file uploaded"
 	}
 	if file.Size > 5<<20 {
-		c.JSON(413, gin.H{"error": "Image exceeds 5 MiB"})
-		return
+		return "", http.StatusRequestEntityTooLarge, "Image exceeds 5 MiB"
 	}
 	stream, openErr := file.Open()
 	if openErr != nil {
-		c.JSON(400, gin.H{"error": "Invalid image"})
-		return
+		return "", http.StatusBadRequest, "Invalid image"
 	}
 	buffer := make([]byte, 512)
 	n, _ := stream.Read(buffer)
@@ -138,17 +127,14 @@ func UploadFile(c *gin.Context) {
 	allowed := map[string]string{"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif"}
 	imageExt, valid := allowed[mime]
 	if !valid {
-		c.JSON(400, gin.H{"error": "Only JPEG, PNG, WebP and GIF images allowed"})
-		return
+		return "", http.StatusBadRequest, "Only JPEG, PNG, WebP and GIF images allowed"
 	}
 
 	if err := os.MkdirAll("uploads", os.ModePerm); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create uploads directory"})
-		return
+		return "", http.StatusInternalServerError, "Failed to create uploads directory"
 	}
 
-	ext := strings.ToLower(filepath.Ext(file.Filename))
-	ext = imageExt
+	ext := imageExt
 	if ext == "" || len(ext) > 6 {
 		contentType := strings.ToLower(file.Header.Get("Content-Type"))
 		switch {
@@ -172,7 +158,11 @@ func UploadFile(c *gin.Context) {
 		return '_'
 	}, baseName)
 	if baseName == "" || baseName == "blob" {
-		baseName = "upload"
+		if prefixFallback != "" {
+			baseName = prefixFallback
+		} else {
+			baseName = "upload"
+		}
 	}
 	if len(baseName) > 32 {
 		baseName = baseName[:32]
@@ -181,7 +171,29 @@ func UploadFile(c *gin.Context) {
 	uniqueName := fmt.Sprintf("%s_%d%s", strings.ToLower(baseName), time.Now().UnixNano(), ext)
 	dst := filepath.Join("uploads", uniqueName)
 	if err := c.SaveUploadedFile(file, dst); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save file"})
+		return "", http.StatusInternalServerError, "Failed to save file"
+	}
+	return uniqueName, http.StatusOK, ""
+}
+
+// UploadFile handles multipart file uploads (e.g. avatars, pictures)
+func UploadFile(c *gin.Context) {
+	file, err := c.FormFile("file")
+	if err != nil {
+		file, err = c.FormFile("avatar")
+		if err != nil {
+			file, err = c.FormFile("image")
+		}
+	}
+
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "No file uploaded or invalid form field"})
+		return
+	}
+
+	uniqueName, statusCode, errMsg := saveUploadedImage(c, file, "upload")
+	if errMsg != "" {
+		c.JSON(statusCode, gin.H{"error": errMsg})
 		return
 	}
 

@@ -10,6 +10,7 @@ import 'package:petanitech_mobile/modules/auth/auth_module.dart';
 import 'package:petanitech_mobile/modules/auth/logic/blocs/auth_bloc.dart';
 import 'package:petanitech_mobile/modules/auth/logic/blocs/auth_event.dart';
 import 'package:petanitech_mobile/modules/auth/logic/blocs/auth_state.dart';
+import 'package:petanitech_mobile/modules/main/main_module.dart';
 import 'package:petanitech_mobile/presentation/components/button.dart';
 import 'package:petanitech_mobile/presentation/components/textfield.dart';
 
@@ -26,6 +27,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _rePasswordController = TextEditingController();
+  bool _submitting = false;
 
   final nameValidator = ValidationBuilder().required().build();
   final emailValidator =
@@ -53,7 +55,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             height: 80,
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(22),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.1),
@@ -64,7 +66,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
             child: const Padding(
               padding: EdgeInsets.all(20),
-              child: CircularProgressIndicator(color: Color(0xFF24613B)),
+              child: CircularProgressIndicator(color: Color(0xFF40916C)),
             ),
           ),
         );
@@ -115,16 +117,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
       child: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthLoading) {
+            _submitting = true;
             _showLoader(context);
           } else {
+            _submitting = false;
             _hideLoader(context);
-            if (state is RegisterSuccess) {
+            if (state is AuthSuccess) {
+              Modular.to.navigate(AppModule.mainRoute + MainModule.homeRoute);
+            } else if (state is RegisterSuccess) {
               Modular.to.pushReplacementNamed(
                 AppModule.authRoute + AuthModule.loginRoute,
               );
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  backgroundColor: const Color(0xFF24613B),
+                  backgroundColor: const Color(0xFF40916C),
                   content: Text(tr('form_validation.register.success')),
                 ),
               );
@@ -164,11 +170,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.94),
                         borderRadius: BorderRadius.circular(30),
-                        border: Border.all(color: const Color(0xFFE2ECE6)),
+                        border: Border.all(color: const Color(0xFFDDE8E0)),
                         boxShadow: [
                           BoxShadow(
                             color: const Color(
-                              0xFF163A24,
+                              0xFF183326,
                             ).withValues(alpha: 0.12),
                             blurRadius: 32,
                             offset: const Offset(0, 16),
@@ -191,7 +197,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               'Selamat Datang',
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                color: Color(0xFF163A24),
+                                color: Color(0xFF183326),
                                 fontSize: 22,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -201,7 +207,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               'Daftar untuk membuat akun PetaniTech Anda.',
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                color: Color(0xFF5D6F63),
+                                color: Color(0xFF64746A),
                                 fontSize: 13,
                                 height: 1.45,
                               ),
@@ -258,7 +264,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             _compactButton(
                               PTButton(
                                 label: tr('auth.register_with_google'),
-                                onPressed: () {},
+                                onPressed: () {
+                                  if (_submitting) return;
+                                  Modular.get<AuthBloc>().add(
+                                    AuthGoogleLogin(),
+                                  );
+                                },
                                 styleBuilder: OutlinedButtonStyleBuilder(),
                                 icon: Image.asset(
                                   PTAsset.iconGoogle,
