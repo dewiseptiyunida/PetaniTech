@@ -14,6 +14,7 @@ import (
 	"backend-petani-tech/config"
 	"backend-petani-tech/models"
 	"backend-petani-tech/pkg/utils"
+
 	"github.com/gin-gonic/gin"
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
@@ -619,6 +620,7 @@ func UpdateSellerOrderStatus(c *gin.Context) {
 			}
 		}
 
+		now := time.Now()
 		order.Status = input.Status
 		if input.TrackingNumber != "" {
 			order.TrackingNumber = input.TrackingNumber
@@ -626,8 +628,19 @@ func UpdateSellerOrderStatus(c *gin.Context) {
 		if input.Note != "" {
 			order.Note = input.Note
 		}
-		if input.Status == "Selesai" && order.PaymentStatus != "Dibatalkan" {
-			order.PaymentStatus = "Lunas"
+		if input.Status == "Dikirim" && order.ShippedAt == nil {
+			order.ShippedAt = &now
+		}
+		if input.Status == "Selesai" {
+			if order.CompletedAt == nil {
+				order.CompletedAt = &now
+			}
+			if order.PaymentStatus != "Dibatalkan" {
+				order.PaymentStatus = "Lunas"
+				if order.PaidAt == nil {
+					order.PaidAt = &now
+				}
+			}
 		} else if input.Status == "Dibatalkan" && order.PaymentStatus != "Lunas" {
 			order.PaymentStatus = "Dibatalkan"
 		}

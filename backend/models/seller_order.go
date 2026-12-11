@@ -16,15 +16,15 @@ type SellerOrderItem struct {
 }
 
 type SellerOrder struct {
-	ID             string            `gorm:"primaryKey;type:varchar(64)" json:"id"`
-	OrderNumber    string            `gorm:"type:varchar(64);uniqueIndex;not null" json:"orderNumber"`
-	SellerID       string            `gorm:"type:varchar(64);index" json:"sellerId,omitempty"`
-	StoreName      string            `gorm:"type:varchar(255)" json:"storeName,omitempty"`
-	BuyerName      string            `gorm:"type:varchar(255);not null" json:"buyerName"`
-	BuyerPhone     string            `gorm:"type:varchar(50)" json:"buyerPhone"`
-	BuyerAvatar    string            `gorm:"type:text" json:"buyerAvatar,omitempty"`
-	BuyerAddress   string            `gorm:"type:text" json:"buyerAddress"`
-	Status         string            `gorm:"type:varchar(50);default:'Diproses'" json:"status"`
+	ID                string            `gorm:"primaryKey;type:varchar(64)" json:"id"`
+	OrderNumber       string            `gorm:"type:varchar(64);uniqueIndex;not null" json:"orderNumber"`
+	SellerID          string            `gorm:"type:varchar(64);index" json:"sellerId,omitempty"`
+	StoreName         string            `gorm:"type:varchar(255)" json:"storeName,omitempty"`
+	BuyerName         string            `gorm:"type:varchar(255);not null" json:"buyerName"`
+	BuyerPhone        string            `gorm:"type:varchar(50)" json:"buyerPhone"`
+	BuyerAvatar       string            `gorm:"type:text" json:"buyerAvatar,omitempty"`
+	BuyerAddress      string            `gorm:"type:text" json:"buyerAddress"`
+	Status            string            `gorm:"type:varchar(50);default:'Diproses'" json:"status"`
 	TotalAmount       float64           `gorm:"type:numeric(12,2)" json:"totalAmount"`
 	DiscountAmount    float64           `gorm:"type:numeric(12,2);default:0" json:"discountAmount,omitempty"`
 	PromoID           string            `gorm:"type:varchar(64)" json:"promoId,omitempty"`
@@ -48,4 +48,7 @@ type SellerOrder struct {
 	Items             []SellerOrderItem `gorm:"foreignKey:OrderID;references:ID" json:"items"`
 	CreatedAt         string            `gorm:"type:varchar(50)" json:"createdAt"`
 	DateCreated       time.Time         `gorm:"autoCreateTime" json:"dateCreated"`
+	PaidAt            *time.Time        `json:"paidAt,omitempty"`
+	ShippedAt         *time.Time        `json:"shippedAt,omitempty"`
+	CompletedAt       *time.Time        `json:"completedAt,omitempty"`
 }

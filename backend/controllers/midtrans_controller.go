@@ -14,6 +14,7 @@ import (
 	"backend-petani-tech/config"
 	"backend-petani-tech/models"
 	"backend-petani-tech/pkg/midtrans"
+
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
@@ -467,10 +468,16 @@ func applyMidtransStatusUpdate(orderLookupID, txStatus, fraudStatus string, outO
 		}
 
 		if newOrderStatus != order.Status || newPaymentStatus != order.PaymentStatus {
-			if err := tx.Model(&order).Updates(map[string]interface{}{
+			updates := map[string]interface{}{
 				"status":         newOrderStatus,
 				"payment_status": newPaymentStatus,
-			}).Error; err != nil {
+			}
+			if newPaymentStatus == "Lunas" && order.PaidAt == nil {
+				now := time.Now()
+				updates["paid_at"] = &now
+				order.PaidAt = &now
+			}
+			if err := tx.Model(&order).Updates(updates).Error; err != nil {
 				return err
 			}
 			order.Status = newOrderStatus

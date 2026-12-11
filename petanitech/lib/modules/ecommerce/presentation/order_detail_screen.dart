@@ -99,9 +99,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
   String _rupiah(int value) =>
       'Rp ${value.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (m) => '${m[1]}.')}';
-  String _formatDateTime(DateTime date) =>
-      '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year} '
-      '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')} WIB';
+  String _formatDateTime(DateTime date) {
+    final wib = date.toUtc().add(const Duration(hours: 7));
+    return '${wib.day.toString().padLeft(2, '0')}/${wib.month.toString().padLeft(2, '0')}/${wib.year} '
+        '${wib.hour.toString().padLeft(2, '0')}:${wib.minute.toString().padLeft(2, '0')} WIB';
+  }
 
   void _onBackPressed() {
     final order = _controller.findById(widget.orderId);
@@ -920,55 +922,58 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               title: 'Rincian Pembayaran',
               children: [
                 _row('Metode Pembayaran', order.paymentMethod),
-                Row(
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        'Nota Pesanan / Faktur',
-                        style: TextStyle(color: Colors.black54, fontSize: 12),
+                if (order.status == OrderStatus.completed)
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Nota Pesanan / Faktur',
+                          style: TextStyle(color: Colors.black54, fontSize: 12),
+                        ),
                       ),
-                    ),
-                    Material(
-                      color: _lightGreen.withOpacity(0.65),
-                      borderRadius: BorderRadius.circular(10),
-                      child: InkWell(
-                        onTap: () => _openInvoice(order),
+                      Material(
+                        color: _lightGreen.withOpacity(0.65),
                         borderRadius: BorderRadius.circular(10),
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 7,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.receipt_long_rounded,
-                                color: _darkGreen,
-                                size: 15,
-                              ),
-                              SizedBox(width: 5),
-                              Text(
-                                'Lihat Nota',
-                                style: TextStyle(
+                        child: InkWell(
+                          onTap: () => _openInvoice(order),
+                          borderRadius: BorderRadius.circular(10),
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 7,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.receipt_long_rounded,
                                   color: _darkGreen,
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
+                                  size: 15,
                                 ),
-                              ),
-                              SizedBox(width: 3),
-                              Icon(
-                                Icons.chevron_right_rounded,
-                                color: _darkGreen,
-                                size: 16,
-                              ),
-                            ],
+                                SizedBox(width: 5),
+                                Text(
+                                  'Lihat Nota',
+                                  style: TextStyle(
+                                    color: _darkGreen,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                SizedBox(width: 3),
+                                Icon(
+                                  Icons.chevron_right_rounded,
+                                  color: _darkGreen,
+                                  size: 16,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  )
+                else
+                  _row('Nota Pesanan / Faktur', 'Belum tersedia'),
               ],
             ),
             const SizedBox(height: 12),
@@ -1259,7 +1264,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
   Widget _shippingCard(OrderModel order) {
     final hasTrackingNumber = order.trackingNumber.trim().isNotEmpty;
-    final courierName = '${order.courier} ${order.courierService}'.trim();
+    final courierText = order.courier.trim();
+    final serviceText = order.courierService.trim();
+    final courierName =
+        (serviceText.isEmpty ||
+                courierText.toLowerCase().contains(serviceText.toLowerCase()))
+            ? courierText
+            : '$courierText $serviceText'.trim();
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 5, 16, 10),
