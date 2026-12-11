@@ -150,8 +150,8 @@ Widget _a(
   final rainVal = index < weatherData.rain.length ? weatherData.rain[index] : 0.0;
   final tipText =
       rainVal >= 2.0
-          ? 'Ada perkiraan hujan hari ini â€” tunda penyemprotan & cek saluran air lahan Â· '
-          : 'Cuaca mendukung untuk pemupukan dan perawatan tanaman, ketuk untuk prakiraan 16 hari Â· ';
+          ? 'Ada perkiraan hujan hari ini — tunda penyemprotan & cek saluran air lahan · '
+          : 'Cuaca mendukung untuk pemupukan dan perawatan tanaman, ketuk untuk prakiraan 16 hari · ';
   final locParts = [
     geocodingData?.address.village ?? '',
     geocodingData?.address.county ?? '',

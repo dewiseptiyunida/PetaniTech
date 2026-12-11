@@ -119,7 +119,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
     if (today.precipitationMm >= 1.0 || today.precipitationProbability >= 40) {
       return 'Cuaca cenderung berawan hingga gerimis ringan. Cukup baik untuk pemupukan susulan, namun tetap pantau kelembapan daun dan hama.';
     }
-    return 'Cuaca cerah (${today.tempMin.toStringAsFixed(0)}Ã‚\u00B0Ã¢â‚¬â€œ${today.tempMax.toStringAsFixed(0)}Ã‚\u00B0C). Sangat baik untuk penyemprotan tanaman, penyiangan, dan panen.';
+    return 'Cuaca cerah (${today.tempMin.toStringAsFixed(0)}Â\u00B0–${today.tempMax.toStringAsFixed(0)}Â\u00B0C). Sangat baik untuk penyemprotan tanaman, penyiangan, dan panen.';
   }
 
   Widget _metricChip(IconData icon, String label) {
@@ -362,7 +362,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
                                     crossAxisAlignment: CrossAxisAlignment.end,
                                     children: [
                                       Text(
-                                        '${_forecast!.currentTemp.toStringAsFixed(1)}Ã‚\u00B0C',
+                                        '${_forecast!.currentTemp.toStringAsFixed(1)}Â\u00B0C',
                                         style: const TextStyle(
                                           fontSize: 28,
                                           fontWeight: FontWeight.w800,
@@ -371,7 +371,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
                                       ),
                                       if (todayForecast != null)
                                         Text(
-                                          '${todayForecast.tempMin.toStringAsFixed(0)}Ã‚\u00B0 / ${todayForecast.tempMax.toStringAsFixed(0)}Ã‚\u00B0C',
+                                          '${todayForecast.tempMin.toStringAsFixed(0)}Â\u00B0 / ${todayForecast.tempMax.toStringAsFixed(0)}Â\u00B0C',
                                           style: const TextStyle(
                                             fontSize: 11.5,
                                             color: Color(0xFF64746A),
@@ -635,7 +635,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
                                     ),
                                   ),
                                   Text(
-                                    '${item.tempMin.toStringAsFixed(0)}Ã‚\u00B0-${item.tempMax.toStringAsFixed(0)}Ã‚\u00B0',
+                                    '${item.tempMin.toStringAsFixed(0)}Â\u00B0-${item.tempMax.toStringAsFixed(0)}Â\u00B0',
                                     style: const TextStyle(
                                       fontSize: 10,
                                       color: Color(0xFF7E9180),

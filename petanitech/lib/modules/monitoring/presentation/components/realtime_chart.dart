@@ -102,7 +102,7 @@ class RealtimeFarmChart extends StatelessWidget {
                   dataSource: radiationData,
                   xValueMapper: (SensorData data, _) => data.time,
                   yValueMapper: (SensorData data, _) => data.value,
-                  name: 'Radiasi (/10 W/mÂ²)',
+                  name: 'Radiasi (/10 W/m²)',
                   color: const Color(0xFFB18A36),
                   width: 2.0,
                   markerSettings: const MarkerSettings(isVisible: false),
@@ -135,7 +135,7 @@ class RealtimeFarmChart extends StatelessWidget {
               title: 'Radiasi Cahaya',
               value:
                   currentRadiation != null
-                      ? '${currentRadiation!.toStringAsFixed(0)} W/mÂ²'
+                      ? '${currentRadiation!.toStringAsFixed(0)} W/m²'
                       : '-',
               color: const Color(0xFFB18A36),
             ),

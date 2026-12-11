@@ -860,7 +860,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   ],
                                   const SizedBox(height: 3),
                                   Text(
-                                    '${item.quantity} Ã— ${_rupiah(item.price)}',
+                                    '${item.quantity} × ${_rupiah(item.price)}',
                                     style: const TextStyle(
                                       color: Colors.black54,
                                       fontSize: 11.5,
@@ -868,7 +868,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   ),
                                   const SizedBox(height: 3),
                                   const Text(
-                                    'Lihat halaman produk â€º',
+                                    'Lihat halaman produk ›',
                                     style: TextStyle(
                                       color: _darkGreen,
                                       fontSize: 11,

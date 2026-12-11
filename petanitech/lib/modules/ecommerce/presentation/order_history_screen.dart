@@ -576,7 +576,7 @@ class _OrderCard extends StatelessWidget {
                                 const SizedBox(height: 2),
                               ],
                               Text(
-                                '${first.quantity} barang Ã— ${_rupiah(first.price)}',
+                                '${first.quantity} barang × ${_rupiah(first.price)}',
                                 style: const TextStyle(
                                   color: Colors.black54,
                                   fontSize: 11.5,
@@ -594,7 +594,7 @@ class _OrderCard extends StatelessWidget {
                                 )
                               else if (order.status == OrderStatus.completed)
                                 const Text(
-                                  'Ketuk produk untuk lihat halaman produk â€º',
+                                  'Ketuk produk untuk lihat halaman produk ›',
                                   style: TextStyle(
                                     color: _darkGreen,
                                     fontSize: 10.5,

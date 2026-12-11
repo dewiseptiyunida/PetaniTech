@@ -50,7 +50,7 @@ class DeviceSelectionScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Ã¢â€â‚¬Ã¢â€â‚¬ Header Banner Ringkasan Ekosistem IoT Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+            // ── Header Banner Ringkasan Ekosistem IoT ────────────────────────
             _buildSummaryBanner(),
             const SizedBox(height: 20),
 
@@ -72,7 +72,7 @@ class DeviceSelectionScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            // Ã¢â€â‚¬Ã¢â€â‚¬ Opsi 1: Deteksi & Pengendali Hama Serangga (Terhubung / Aktif) Ã¢â€â‚¬
+            // ── Opsi 1: Deteksi & Pengendali Hama Serangga (Terhubung / Aktif) ─
             _buildDeviceCard(
               context: context,
               title: 'Deteksi & Pengendali Hama Serangga',
@@ -100,7 +100,7 @@ class DeviceSelectionScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            // Ã¢â€â‚¬Ã¢â€â‚¬ Opsi 2: Monitoring Suhu & Kelembapan (Belum Terhubung / Coming Soon)
+            // ── Opsi 2: Monitoring Suhu & Kelembapan (Belum Terhubung / Coming Soon)
             _buildDeviceCard(
               context: context,
               title: 'Monitoring Suhu & Kelembapan',
@@ -131,7 +131,7 @@ class DeviceSelectionScreen extends StatelessWidget {
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ WIDGET: Banner Ringkasan Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── WIDGET: Banner Ringkasan ───────────────────────────────────────────────
   Widget _buildSummaryBanner() {
     return Container(
       width: double.infinity,
@@ -198,7 +198,7 @@ class DeviceSelectionScreen extends StatelessWidget {
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ WIDGET: Card Opsi Perangkat IoT Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── WIDGET: Card Opsi Perangkat IoT ────────────────────────────────────────
   Widget _buildDeviceCard({
     required BuildContext context,
     required String title,
@@ -425,7 +425,7 @@ class DeviceSelectionScreen extends StatelessWidget {
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ MODAL: Detail Coming Soon untuk Perangkat Suhu & Kelembapan Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── MODAL: Detail Coming Soon untuk Perangkat Suhu & Kelembapan ───────────
   void _showComingSoonModal(BuildContext context) {
     showModalBottomSheet(
       context: context,

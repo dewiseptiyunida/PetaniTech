@@ -161,7 +161,7 @@ class _PostScreenState extends State<PostScreen> {
                       title: item.title ?? '',
                       image: item.image?.id ?? '',
                       date: DateFormat(
-                        'dd MMMM yyyy Â· hh:mm',
+                        'dd MMMM yyyy · hh:mm',
                         context.locale.toString(),
                       ).format(item.dateCreated ?? DateTime.now()),
                       author:

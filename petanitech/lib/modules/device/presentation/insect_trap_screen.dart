@@ -327,7 +327,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ 1. INDIKATOR STATUS BLOWER AKTIF (10 DETIK) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── 1. INDIKATOR STATUS BLOWER AKTIF (10 DETIK) ───────────────────────────
   Widget _buildBlowerStatusCard() {
     final bool isActive = _isBlowerActive;
     final int sec = _blowerSecondsRemaining;
@@ -459,7 +459,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ 2. DUA CARD PERBANDINGAN UTAMA (REKAPITULASI RESET OTOMATIS 1 HARI) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── 2. DUA CARD PERBANDINGAN UTAMA (REKAPITULASI RESET OTOMATIS 1 HARI) ────
   Widget _buildComparisonSection() {
     // Nilai rekapitulasi harian (ter-reset otomatis setiap satu hari / 24 jam)
     final int todayLdr = _dashboardData?.todaySensorDetected ?? 0;
@@ -623,7 +623,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ 3. TINGKAT KERAWANAN SAWAH & REKOMENDASI AI Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── 3. TINGKAT KERAWANAN SAWAH & REKOMENDASI AI ───────────────────────────
   Widget _buildDangerLevelCard() {
     final dangerLevel = _dashboardData?.dangerLevel ?? 'AMAN';
     final dangerBadge = _dashboardData?.dangerBadge ?? 'Populasi Terkendali';
@@ -744,7 +744,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ 4. ARSIP RIWAYAT DETEKSI SIKLUS 30 HARI Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── 4. ARSIP RIWAYAT DETEKSI SIKLUS 30 HARI ────────────────────────────────
   Widget _buildArchiveHistorySection() {
     final allList = _dashboardData?.allDetections ?? [];
 
@@ -1093,7 +1093,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ Banner Info Siklus 30 Hari Aktif Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── Banner Info Siklus 30 Hari Aktif ─────────────────────────────────────
   Widget _buildCycleInfoBanner() {
     final cycleDays = _dashboardData?.cycleDays ?? 30;
     final cycleTotal = _dashboardData?.cycleSensorDetected ?? 0;
@@ -1154,7 +1154,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
           ),
           const SizedBox(height: 6),
           Text(
-            'Periode: ${dateFormat.format(startDate.toLocal())} Ã¢â‚¬â€œ ${dateFormat.format(now.toLocal())}',
+            'Periode: ${dateFormat.format(startDate.toLocal())} – ${dateFormat.format(now.toLocal())}',
             style: const TextStyle(fontSize: 11, color: Colors.black54),
           ),
           const SizedBox(height: 6),
@@ -1193,7 +1193,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ Chip Pemilih Hari Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── Chip Pemilih Hari ────────────────────────────────────────────────────
   Widget _buildDayChip(String label, int count) {
     final bool isSelected = _selectedDayFilter == label;
     return ChoiceChip(
@@ -1218,7 +1218,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ Chip Pemilih Tanggal Kustom (DatePicker) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── Chip Pemilih Tanggal Kustom (DatePicker) ─────────────────────────────
   Widget _buildCustomDateChip(int count) {
     final bool isSelected = _selectedDayFilter == 'Pilih Tanggal';
     final String label = _selectedCustomDate != null
@@ -1247,7 +1247,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ DatePicker untuk Memilih Tanggal dalam Rentang Siklus 30 Hari Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── DatePicker untuk Memilih Tanggal dalam Rentang Siklus 30 Hari ─────────
   Future<void> _pickCustomDate(BuildContext context) async {
     final now = DateTime.now();
     final earliest = now.subtract(const Duration(days: 29));
@@ -1285,7 +1285,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
     }
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ Chip Pemilih Status Validasi AI Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── Chip Pemilih Status Validasi AI ──────────────────────────────────────
   Widget _buildStatusChip(String label, int count, Color? chipColor, {IconData? icon}) {
     final bool isSelected = _selectedStatusFilter == label;
     final Color activeColor = chipColor ?? AppTheme.accentColor;

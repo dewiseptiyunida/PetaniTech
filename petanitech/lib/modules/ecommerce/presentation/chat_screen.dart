@@ -734,7 +734,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Halo! Ã°Å¸â€˜â€¹\nTanyakan info produk, stok, harga, atau pengiriman langsung kepada ${widget.storeName}.',
+              'Halo! 👋\nTanyakan info produk, stok, harga, atau pengiriman langsung kepada ${widget.storeName}.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13.5,

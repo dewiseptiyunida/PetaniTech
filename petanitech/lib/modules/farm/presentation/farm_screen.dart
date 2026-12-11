@@ -133,9 +133,9 @@ class _FarmScreenState extends State<FarmScreen> {
                                   (item.areaUnit != null &&
                                           item.areaUnit!.isNotEmpty)
                                       ? (item.areaUnit == 'm2'
-                                          ? 'mÂ²'
+                                          ? 'm²'
                                           : item.areaUnit!)
-                                      : 'mÂ²',
+                                      : 'm²',
                               polygon:
                                   (item.location?.coordinates != null &&
                                           item

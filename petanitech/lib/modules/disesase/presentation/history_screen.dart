@@ -381,7 +381,7 @@ class _HistoryScreenState extends State<HistoryScreen>
   String _getAdvicePreview(String advice) {
     final cleanAdvice =
         advice
-            .replaceAll(RegExp(r'[ðŸ¦ ðŸ ðŸ’¡ðŸ‘ï¸âš ï¸ðŸ”§ðŸ’ŠðŸ›¡ï¸ðŸŒ¾ðŸš¨]'), '')
+            .replaceAll(RegExp(r'[🦠🏠💡👁️⚠️🔧💊🛡️🌾🚨]'), '')
             .replaceAll(RegExp(r'\d+\.'), '')
             .trim();
 

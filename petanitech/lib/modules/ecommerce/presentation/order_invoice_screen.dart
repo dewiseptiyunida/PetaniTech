@@ -55,7 +55,7 @@ class OrderInvoiceScreen extends StatelessWidget {
     return null;
   }
 
-  // â”€â”€ CETAK NOTA (BOTTOM SHEET) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── CETAK NOTA (BOTTOM SHEET) ──────────────────────────────────
 
   Future<void> _showPrintOptions(BuildContext context) async {
     await showModalBottomSheet<void>(
@@ -91,7 +91,7 @@ class OrderInvoiceScreen extends StatelessWidget {
                 context,
                 thermal: false,
                 title: 'Dokumen PDF (A4)',
-                subtitle: '210 Ã— 297 mm',
+                subtitle: '210 × 297 mm',
                 icon: Icons.picture_as_pdf_outlined,
               ),
               const SizedBox(height: 10),
@@ -208,7 +208,7 @@ class OrderInvoiceScreen extends StatelessWidget {
     );
   }
 
-  // â”€â”€ BUILD UTAMA â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── BUILD UTAMA ────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
@@ -220,9 +220,9 @@ class OrderInvoiceScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
           child: Column(
             children: [
-              // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+              // ══════════════════════════════════════════════════
               //  LEMBAR NOTA PUTIH (Clean & Professional)
-              // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+              // ══════════════════════════════════════════════════
               Container(
                 width: double.infinity,
                 constraints: const BoxConstraints(maxWidth: 720),
@@ -242,7 +242,7 @@ class OrderInvoiceScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // â”€â”€ 1. HEADER NOTA & BRANDING â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                    // ── 1. HEADER NOTA & BRANDING ────────────────
                     Center(
                       child: Column(
                         children: [
@@ -289,7 +289,7 @@ class OrderInvoiceScreen extends StatelessWidget {
                     const Divider(height: 1, thickness: 1, color: _dividerColor),
                     const SizedBox(height: 16),
 
-                    // â”€â”€ 2. INFORMASI PEMBELI & PENJUAL (2 Kolom) â”€
+                    // ── 2. INFORMASI PEMBELI & PENJUAL (2 Kolom) ─
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -346,7 +346,7 @@ class OrderInvoiceScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
 
-                    // â”€â”€ 3. DETAIL TRANSAKSI (2x2 Grid) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                    // ── 3. DETAIL TRANSAKSI (2x2 Grid) ───────────
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                       decoration: BoxDecoration(
@@ -400,7 +400,7 @@ class OrderInvoiceScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 18),
 
-                    // â”€â”€ 4. RINCIAN PESANAN (TABEL 6 KOLOM) â”€â”€â”€â”€â”€â”€â”€
+                    // ── 4. RINCIAN PESANAN (TABEL 6 KOLOM) ───────
                     const Text(
                       'Rincian Pesanan',
                       style: TextStyle(
@@ -428,7 +428,7 @@ class OrderInvoiceScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
 
-                    // â”€â”€ 5. RINGKASAN PEMBAYARAN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                    // ── 5. RINGKASAN PEMBAYARAN ──────────────────
                     Align(
                       alignment: Alignment.centerRight,
                       child: ConstrainedBox(
@@ -474,7 +474,7 @@ class OrderInvoiceScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 20),
 
-                    // â”€â”€ 6. FOOTER NOTA â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                    // ── 6. FOOTER NOTA ───────────────────────────
                     const Divider(height: 1, color: _dividerColor),
                     const SizedBox(height: 10),
                     const Center(
@@ -507,9 +507,9 @@ class OrderInvoiceScreen extends StatelessWidget {
                 ),
               ),
 
-              // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+              // ══════════════════════════════════════════════════
               //  BAGIAN LUAR LEMBAR NOTA (TOMBOL AKSI)
-              // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+              // ══════════════════════════════════════════════════
               const SizedBox(height: 18),
 
               // Tombol Cetak Nota
@@ -542,7 +542,7 @@ class OrderInvoiceScreen extends StatelessWidget {
                   child: const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     child: Text(
-                      'â† Kembali ke Pesanan',
+                      '← Kembali ke Pesanan',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -560,7 +560,7 @@ class OrderInvoiceScreen extends StatelessWidget {
     );
   }
 
-  // â”€â”€ WIDGET PENDUKUNG â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── WIDGET PENDUKUNG ───────────────────────────────────────────
 
   Widget _infoItem(String label, String value) => RichText(
         text: TextSpan(
@@ -578,7 +578,7 @@ class OrderInvoiceScreen extends StatelessWidget {
               ),
             ),
             TextSpan(
-              text: value.trim().isNotEmpty ? value.trim() : 'â€”',
+              text: value.trim().isNotEmpty ? value.trim() : '—',
               style: const TextStyle(fontWeight: FontWeight.w500),
             ),
           ],
@@ -599,7 +599,7 @@ class OrderInvoiceScreen extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            value.isNotEmpty ? value : 'â€”',
+            value.isNotEmpty ? value : '—',
             style: TextStyle(
               fontSize: 10.5,
               fontWeight: isHighlight ? FontWeight.w700 : FontWeight.w500,
@@ -649,7 +649,7 @@ class OrderInvoiceScreen extends StatelessWidget {
               _td('${entry.key + 1}', align: TextAlign.center),
               _td(item.productName, bold: true),
               _td(
-                item.variant?.trim().isNotEmpty == true ? item.variant! : 'â€”',
+                item.variant?.trim().isNotEmpty == true ? item.variant! : '—',
                 color: _textSecondary,
                 align: TextAlign.left,
               ),

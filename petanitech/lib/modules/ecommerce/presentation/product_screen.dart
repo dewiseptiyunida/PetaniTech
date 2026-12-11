@@ -1141,7 +1141,7 @@ class _ProductScreenState extends State<ProductScreen> {
                 );
               },
               child: Text(
-                'Lihat Semua Ulasan  Ã¢â‚¬Âº',
+                'Lihat Semua Ulasan  ›',
                 style: TextStyle(
                   color: darkGreen,
                   fontWeight: FontWeight.w800,

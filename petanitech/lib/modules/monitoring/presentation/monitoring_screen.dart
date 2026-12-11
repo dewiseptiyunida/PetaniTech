@@ -368,7 +368,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                     icon: Icons.thermostat,
                     title: 'Suhu Udara (Open-Meteo)',
                     value: _weather != null ? _valAt(_weather!.temperature2m, 1) : '-',
-                    unit: 'Ã‚\u00B0C',
+                    unit: 'Â\u00B0C',
                   ),
                   _buildSensorCard(
                     icon: Icons.water_drop,
@@ -380,7 +380,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                     icon: Icons.wb_sunny_outlined,
                     title: 'Radiasi Cahaya',
                     value: _weather != null ? _valAt(_weather!.shortwaveRadiation, 0) : '-',
-                    unit: 'W/mÃ‚Â²',
+                    unit: 'W/m²',
                   ),
                   _buildSensorCard(
                     icon: Icons.air,

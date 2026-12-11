@@ -323,7 +323,7 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
       Widget textWidget;
       final trimmed = line.trim();
 
-      if (RegExp(r'^[Ã°Å¸Â¦Â Ã°Å¸ÂÂ Ã°Å¸â€™Â¡Ã°Å¸â€˜ÂÃ¯Â¸ÂÃ¢Å¡Â Ã¯Â¸ÂÃ°Å¸â€Â§Ã°Å¸â€™Å Ã°Å¸â€ºÂ¡Ã¯Â¸ÂÃ°Å¸Å’Â¾Ã°Å¸Å¡Â¨].*:$').hasMatch(trimmed)) {
+      if (RegExp(r'^[🦠🏠💡👁️⚠️🔧💊🛡️🌾🚨].*:$').hasMatch(trimmed)) {
         textWidget = Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
@@ -371,7 +371,7 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
             ],
           ),
         );
-      } else if (RegExp(r'^[Ã°Å¸â€œâ€°Ã¢ÂÂ±Ã¯Â¸ÂÃ°Å¸ÂÂªÃ°Å¸â€œâ€“Ã°Å¸â€¢ÂÃ°Å¸â€™Â°]').hasMatch(trimmed)) {
+      } else if (RegExp(r'^[📉⏱️🏪📖🕐💰]').hasMatch(trimmed)) {
         textWidget = Container(
           padding: const EdgeInsets.only(left: 16, right: 8, top: 2, bottom: 2),
           child: Text(

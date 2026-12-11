@@ -95,7 +95,7 @@ Widget _a(BuildContext context, PostModel post) {
                         const SizedBox(width: 4),
                         Text(
                           DateFormat(
-                            'dd MMMM yyyy Â· hh:mm',
+                            'dd MMMM yyyy · hh:mm',
                           ).format(post.dateCreated ?? DateTime.now()),
                           style: Theme.of(
                             context,

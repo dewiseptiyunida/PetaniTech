@@ -76,7 +76,7 @@ class _FarmingScreenState extends State<FarmingScreen> {
     } else if (unit == 'bata' || unit == 'tumbak') {
       return (size * 14.0) / 10000.0;
     }
-    // Default m2 / mÃ‚Â²
+    // Default m2 / m²
     return size / 10000.0;
   }
 
@@ -88,7 +88,7 @@ class _FarmingScreenState extends State<FarmingScreen> {
             ? _formatNumber(size.round())
             : (farm.areaSize ?? '0');
     final rawUnit = (farm.areaUnit ?? 'm2').trim();
-    final unitStr = rawUnit.toLowerCase() == 'm2' ? 'mÃ‚Â²' : rawUnit;
+    final unitStr = rawUnit.toLowerCase() == 'm2' ? 'm²' : rawUnit;
     return '$sizeStr $unitStr';
   }
 
@@ -570,7 +570,7 @@ class __WeatherPredictionPanelState extends State<_WeatherPredictionPanel> {
                 const Icon(Icons.location_on_rounded, size: 14, color: Color(0xFF40916C)),
                 const SizedBox(width: 4),
                 Text(
-                  '${_forecast!.locationName} \u2022 ${_forecast!.currentTemp.toStringAsFixed(1)}Ã‚\u00B0C \u2022 Kelembapan ${_forecast!.currentHumidity.toStringAsFixed(0)}%',
+                  '${_forecast!.locationName} \u2022 ${_forecast!.currentTemp.toStringAsFixed(1)}Â\u00B0C \u2022 Kelembapan ${_forecast!.currentHumidity.toStringAsFixed(0)}%',
                   style: const TextStyle(fontSize: 12, color: Color(0xFF64746A), fontWeight: FontWeight.w600),
                 ),
               ],
@@ -642,7 +642,7 @@ class __WeatherPredictionPanelState extends State<_WeatherPredictionPanel> {
         leading: Icon(icon, color: mm >= 5.0 ? Colors.blue.shade700 : (mm >= 1.0 ? Colors.blueGrey : Colors.orange.shade700)),
         title: Text(formatter.format(item.date)),
         subtitle: Text(
-          '$label (${mm.toStringAsFixed(1)} mm \u2022 Peluang ${item.precipitationProbability}% \u2022 ${item.tempMin.toStringAsFixed(0)}Ã‚\u00B0-${item.tempMax.toStringAsFixed(0)}Ã‚\u00B0C)',
+          '$label (${mm.toStringAsFixed(1)} mm \u2022 Peluang ${item.precipitationProbability}% \u2022 ${item.tempMin.toStringAsFixed(0)}Â\u00B0-${item.tempMax.toStringAsFixed(0)}Â\u00B0C)',
         ),
       );
     });
