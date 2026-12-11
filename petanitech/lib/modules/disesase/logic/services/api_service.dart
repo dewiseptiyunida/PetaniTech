@@ -9,7 +9,6 @@ import 'package:uuid/uuid.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:petanitech_mobile/core/config.dart';
-import 'package:petanitech_mobile/utils/client/api_client.dart';
 
 import '../models/prediction_model.dart';
 import '../models/chat_model.dart';
@@ -48,12 +47,7 @@ class ApiService {
   }
 
   Future<String> _getUserId() async {
-    final authenticatedID = await ApiClient.authenticatedUserId();
-    if (authenticatedID != null) {
-      _userId = authenticatedID;
-      return authenticatedID;
-    }
-
+    if (_userId != null) return _userId!;
     await _getDeviceInfo();
     _userId =
         (_deviceId != null && _deviceId!.isNotEmpty && _deviceId != 'unknown')
@@ -240,12 +234,11 @@ class ApiService {
 
           // Simpan prediction_id
           if (jsonData['prediction_id'] != null) {
-            final key = await ApiClient.userScopedPreferenceKey(
-              'current_prediction_id',
-              userId: userId,
-            );
             final prefs = await SharedPreferences.getInstance();
-            await prefs.setString(key, jsonData['prediction_id']);
+            await prefs.setString(
+              'current_prediction_id',
+              jsonData['prediction_id'],
+            );
           }
           return result;
         } catch (e) {
@@ -270,14 +263,10 @@ class ApiService {
   }) async {
     try {
       await initializeSession();
+      predictionId ??= (await SharedPreferences.getInstance()).getString(
+        'current_prediction_id',
+      );
       final userId = await _getUserId();
-      if (predictionId == null) {
-        final key = await ApiClient.userScopedPreferenceKey(
-          'current_prediction_id',
-          userId: userId,
-        );
-        predictionId = (await SharedPreferences.getInstance()).getString(key);
-      }
 
       final uri = Uri.parse('$baseUrl/chat');
       final body = {
@@ -321,7 +310,9 @@ class ApiService {
   }) async {
     try {
       await initializeSession();
-      final encoded = Uri.encodeComponent(await _getUserId());
+      final deviceInfo = await _getDeviceInfo();
+      final deviceId = deviceInfo['device_id'] ?? await _getUserId();
+      final encoded = Uri.encodeComponent(deviceId);
 
       final response = await _makeRequest(
         'GET',
@@ -439,7 +430,11 @@ class ApiService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('user_id');
     await prefs.remove('current_prediction_id');
+    await prefs.remove('device_info');
+    await prefs.remove('fallback_device_id');
     _userId = null;
+    _deviceId = null;
+    _deviceInfo = null;
   }
 
   Future<String?> getCurrentUserId() async {

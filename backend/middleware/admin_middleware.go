@@ -49,3 +49,31 @@ func AdminOnly() gin.HandlerFunc {
 		c.Next()
 	}
 }
+
+// SellerOrAdminOnly ensures the authenticated identity is an active seller or admin.
+func SellerOrAdminOnly() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		userIDVal, exists := c.Get("user_id")
+		userID, ok := userIDVal.(string)
+		if !exists || !ok || strings.TrimSpace(userID) == "" {
+			c.JSON(http.StatusForbidden, gin.H{"error": "Akses ditolak: khusus Seller atau Administrator"})
+			c.Abort()
+			return
+		}
+
+		var seller models.Seller
+		if err := config.DB.Where("id = ?", userID).First(&seller).Error; err == nil {
+			statusLower := strings.ToLower(strings.TrimSpace(seller.Status))
+			if statusLower == "suspended" || statusLower == "akun ditangguhkan" {
+				c.JSON(http.StatusForbidden, gin.H{"error": "Akses ditolak: akun Seller sedang ditangguhkan"})
+				c.Abort()
+				return
+			}
+			c.Set("seller_user", seller)
+			c.Next()
+			return
+		}
+
+		AdminOnly()(c)
+	}
+}

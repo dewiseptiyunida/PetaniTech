@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
@@ -23,8 +24,15 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  late final AuthBloc _authBloc;
   bool _submitting = false;
   bool _isLoaderOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _authBloc = Modular.get<AuthBloc>();
+  }
 
   void _showLoader(BuildContext context) {
     if (_isLoaderOpen) return;
@@ -39,7 +47,7 @@ class _LoginScreenState extends State<LoginScreen> {
             height: 80,
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(22),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.1),
@@ -50,7 +58,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             child: const Padding(
               padding: EdgeInsets.all(20),
-              child: CircularProgressIndicator(color: Color(0xFF24613B)),
+              child: CircularProgressIndicator(color: Color(0xFF40916C)),
             ),
           ),
         );
@@ -88,7 +96,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider.value(
-      value: Modular.get<AuthBloc>(),
+      value: _authBloc,
       child: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthLoading) {
@@ -136,11 +144,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.94),
                         borderRadius: BorderRadius.circular(30),
-                        border: Border.all(color: const Color(0xFFE2ECE6)),
+                        border: Border.all(color: const Color(0xFFDDE8E0)),
                         boxShadow: [
                           BoxShadow(
                             color: const Color(
-                              0xFF163A24,
+                              0xFF183326,
                             ).withValues(alpha: 0.12),
                             blurRadius: 32,
                             offset: const Offset(0, 16),
@@ -181,6 +189,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             icon: Icons.email,
                             controller: _emailController,
                             hintText: tr('auth.email'),
+                            keyboardType: TextInputType.emailAddress,
+                            autofillHints: kIsWeb ? const <String>[] : null,
+                            enableSuggestions: !kIsWeb,
+                            autocorrect: !kIsWeb,
                           ),
                           const SizedBox(height: 14),
                           PTTextField(
@@ -188,6 +200,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             controller: _passwordController,
                             hintText: tr('auth.password'),
                             isPassword: true,
+                            autofillHints:
+                                kIsWeb
+                                    ? const <String>[AutofillHints.newPassword]
+                                    : null,
+                            enableSuggestions: false,
+                            autocorrect: false,
                           ),
                           Align(
                             alignment: Alignment.centerRight,
@@ -226,9 +244,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                   );
                                   return;
                                 }
-                                Modular.get<AuthBloc>().add(
-                                  AuthLogin(email, password),
-                                );
+                                if (!_authBloc.isClosed) {
+                                  _authBloc.add(
+                                    AuthLogin(email, password),
+                                  );
+                                }
                               },
                               styleBuilder: PrimaryButtonStyleBuilder(),
                               icon: const Icon(
@@ -243,7 +263,9 @@ class _LoginScreenState extends State<LoginScreen> {
                               label: tr('auth.login_with_google'),
                               onPressed: () {
                                 if (_submitting) return;
-                                Modular.get<AuthBloc>().add(AuthGoogleLogin());
+                                if (!_authBloc.isClosed) {
+                                  _authBloc.add(AuthGoogleLogin());
+                                }
                               },
                               styleBuilder: OutlinedButtonStyleBuilder(),
                               icon: Image.asset(PTAsset.iconGoogle, width: 20),

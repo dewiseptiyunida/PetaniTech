@@ -73,8 +73,8 @@ class UserAvatarWidget extends StatelessWidget {
     this.avatarUrl,
     required this.name,
     this.radius = 20,
-    this.backgroundColor = const Color(0xFFEAF5EE),
-    this.foregroundColor = const Color(0xFF24613B),
+    this.backgroundColor = const Color(0xFFEAF4EE),
+    this.foregroundColor = const Color(0xFF40916C),
     this.fallbackIcon = Icons.person_rounded,
   });
 

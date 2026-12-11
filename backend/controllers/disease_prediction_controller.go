@@ -19,8 +19,8 @@ type UpdatePredictionInput struct {
 }
 
 func CreatePrediction(c *gin.Context) {
-	userID, ok := authenticatedUserID(c)
-	if !ok {
+	userID, exists := c.Get("user_id")
+	if !exists {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
 		return
 	}
@@ -32,7 +32,7 @@ func CreatePrediction(c *gin.Context) {
 	}
 
 	prediction := models.DiseasePrediction{
-		UserID:           userID,
+		UserID:           userID.(string),
 		ImageURL:         input.ImageURL,
 		PredictionResult: input.PredictionResult,
 	}
@@ -45,13 +45,8 @@ func CreatePrediction(c *gin.Context) {
 }
 
 func GetPredictions(c *gin.Context) {
-	userID, ok := authenticatedUserID(c)
-	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
-		return
-	}
 	var predictions []models.DiseasePrediction
-	if err := config.DB.Preload("User").Where("user_id = ?", userID).Order("created_at DESC").Find(&predictions).Error; err != nil {
+	if err := config.DB.Preload("User").Order("created_at DESC").Find(&predictions).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch predictions"})
 		return
 	}
@@ -59,14 +54,9 @@ func GetPredictions(c *gin.Context) {
 }
 
 func GetPredictionByID(c *gin.Context) {
-	userID, ok := authenticatedUserID(c)
-	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
-		return
-	}
 	id := c.Param("id")
 	var prediction models.DiseasePrediction
-	if err := config.DB.Preload("User").Where("id = ? AND user_id = ?", id, userID).First(&prediction).Error; err != nil {
+	if err := config.DB.Preload("User").Where("id = ?", id).First(&prediction).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Prediction not found"})
 		return
 	}
@@ -74,14 +64,9 @@ func GetPredictionByID(c *gin.Context) {
 }
 
 func UpdatePrediction(c *gin.Context) {
-	userID, ok := authenticatedUserID(c)
-	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
-		return
-	}
 	id := c.Param("id")
 	var prediction models.DiseasePrediction
-	if err := config.DB.Where("id = ? AND user_id = ?", id, userID).First(&prediction).Error; err != nil {
+	if err := config.DB.Where("id = ?", id).First(&prediction).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Prediction not found"})
 		return
 	}
@@ -100,14 +85,9 @@ func UpdatePrediction(c *gin.Context) {
 }
 
 func DeletePrediction(c *gin.Context) {
-	userID, ok := authenticatedUserID(c)
-	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
-		return
-	}
 	id := c.Param("id")
 	var prediction models.DiseasePrediction
-	if err := config.DB.Where("id = ? AND user_id = ?", id, userID).First(&prediction).Error; err != nil {
+	if err := config.DB.Where("id = ?", id).First(&prediction).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Prediction not found"})
 		return
 	}

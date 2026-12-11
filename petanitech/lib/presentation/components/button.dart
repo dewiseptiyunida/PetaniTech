@@ -9,10 +9,10 @@ class PrimaryButtonStyleBuilder implements ButtonStyleBuilder {
   ButtonStyle buildStyle(BuildContext context, {double? height}) {
     return ElevatedButton.styleFrom(
       elevation: 0,
-      minimumSize: Size(double.infinity, height ?? 52.0),
-      backgroundColor: const Color(0xFF24613B),
+      minimumSize: Size(double.infinity, height ?? 50.0),
+      backgroundColor: const Color(0xFF40916C),
       foregroundColor: Colors.white,
-      padding: const EdgeInsets.symmetric(vertical: 14.0, horizontal: 20.0),
+      padding: const EdgeInsets.symmetric(vertical: 14.0, horizontal: 22.0),
       shape: const StadiumBorder(),
     );
   }
@@ -23,10 +23,14 @@ class SecondaryButtonStyleBuilder implements ButtonStyleBuilder {
   ButtonStyle buildStyle(BuildContext context, {double? height}) {
     return ElevatedButton.styleFrom(
       elevation: 0,
-      minimumSize: Size(double.infinity, height ?? 52.0),
-      backgroundColor: const Color(0xFF24613B),
-      foregroundColor: Colors.white,
-      padding: const EdgeInsets.symmetric(vertical: 14.0, horizontal: 20.0),
+      minimumSize: Size(double.infinity, height ?? 48.0),
+      backgroundColor: const Color(0xFFF2FBF5),
+      foregroundColor: const Color(0xFF31572C),
+      side: const BorderSide(
+        color: Color(0xFFDDE8E0),
+        width: 1.5,
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 13.0, horizontal: 20.0),
       shape: const StadiumBorder(),
     );
   }
@@ -36,13 +40,14 @@ class OutlinedButtonStyleBuilder implements ButtonStyleBuilder {
   @override
   ButtonStyle buildStyle(BuildContext context, {double? height}) {
     return OutlinedButton.styleFrom(
-      minimumSize: Size(double.infinity, height ?? 52.0),
+      minimumSize: Size(double.infinity, height ?? 48.0),
       backgroundColor: Colors.white,
-      foregroundColor: const Color(0xFF24613B),
+      foregroundColor: const Color(0xFF31572C),
       side: const BorderSide(
-        color: Color(0xFFE2ECE6),
+        color: Color(0xFF40916C),
         width: 1.5,
       ),
+      padding: const EdgeInsets.symmetric(vertical: 13.0, horizontal: 20.0),
       shape: const StadiumBorder(),
     );
   }
@@ -71,47 +76,91 @@ class PTButton extends StatelessWidget {
     final style = styleBuilder.buildStyle(context, height: height);
 
     if (styleBuilder is OutlinedButtonStyleBuilder) {
-      return OutlinedButton.icon(
+      return OutlinedButton(
         onPressed: onPressed,
         style: style,
-        icon: icon ?? const SizedBox.shrink(),
-        label: Text(
-          label,
-          style: TextStyle(
-            color: const Color(0xFF24613B),
-            fontSize: fontSize ?? 15.0,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        child: _buildChild(const Color(0xFF31572C), FontWeight.w700, 15.0),
       );
     }
 
-    return ElevatedButton(
-      onPressed: onPressed,
-      style: style,
-      child:
-          icon != null
-              ? Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  icon!,
-                  const SizedBox(width: 8.0),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: fontSize ?? 16.0,
-                      fontWeight: FontWeight.bold,
+    if (styleBuilder is SecondaryButtonStyleBuilder) {
+      return ElevatedButton(
+        onPressed: onPressed,
+        style: style,
+        child: _buildChild(const Color(0xFF31572C), FontWeight.w700, 15.0),
+      );
+    }
+
+    // Primary gradient pill button matching PetaniTech Seller
+    final resolvedHeight = height ?? 50.0;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF5E9B6C), Color(0xFF457F53)],
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+        ),
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF2D6A4F).withValues(alpha: 0.16),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(999),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(999),
+          child: SizedBox(
+            width: double.infinity,
+            height: resolvedHeight,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned(
+                  top: 1,
+                  left: 16,
+                  right: 16,
+                  child: Container(
+                    height: 1.5,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.30),
+                      borderRadius: BorderRadius.circular(1),
                     ),
                   ),
-                ],
-              )
-              : Text(
-                label,
-                style: TextStyle(
-                  fontSize: fontSize ?? 16.0,
-                  fontWeight: FontWeight.bold,
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: _buildChild(Colors.white, FontWeight.w700, 15.0),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildChild(Color textColor, FontWeight weight, double defaultSize) {
+    final labelWidget = Text(
+      label,
+      style: TextStyle(
+        color: textColor,
+        fontSize: fontSize ?? defaultSize,
+        fontWeight: weight,
+        letterSpacing: 0.2,
+      ),
+    );
+    if (icon == null) return labelWidget;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [icon!, const SizedBox(width: 8.0), labelWidget],
     );
   }
 }

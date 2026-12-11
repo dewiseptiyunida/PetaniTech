@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:petanitech_mobile/utils/client/api_client.dart';
 import '../models/order_model.dart';
 import '../services/order_storage_service.dart';
 
@@ -11,7 +10,6 @@ class OrderController extends ChangeNotifier {
   final OrderStorageService _storageService;
   final List<OrderModel> _orders;
   bool _isLoaded = false;
-  int _sessionVersion = 0;
   Timer? _expiryTimer;
   String? _lastError;
 
@@ -54,10 +52,8 @@ class OrderController extends ChangeNotifier {
   }
 
   Future<void> _doLoad() async {
-    final sessionVersion = _sessionVersion;
     // 1. Ambil dari local cache dulu agar instan di UI
     final loaded = await _storageService.loadOrders();
-    if (sessionVersion != _sessionVersion) return;
     if (_orders.isEmpty && loaded.isNotEmpty) {
       _orders.addAll(loaded);
       _sortOrders();
@@ -67,7 +63,6 @@ class OrderController extends ChangeNotifier {
 
     // 2. Sinkronkan dengan backend Go secara real-time
     await refreshOrders();
-    if (sessionVersion != _sessionVersion) return;
 
     await _cancelExpiredOrders();
     _expiryTimer ??= Timer.periodic(
@@ -78,81 +73,66 @@ class OrderController extends ChangeNotifier {
 
   /// Sinkronisasi langsung data pesanan dari backend Go
   Future<void> refreshOrders() async {
-    final sessionVersion = _sessionVersion;
-    final result = await _storageService.fetchOrdersFromBackend();
-    if (sessionVersion != _sessionVersion || !result.success) return;
-    final localById = <String, OrderModel>{
-      for (final order in _orders) order.id: order,
-    };
-    final mergedOrders =
-        result.orders.map((remote) {
-          final local = localById[remote.id];
-          if (local == null) return remote;
-          return OrderModel(
-            id: remote.id,
-            shopName: remote.shopName,
-            createdAt: remote.createdAt,
-            status: remote.status,
-            items: remote.items,
-            receiver: remote.receiver,
-            phone: remote.phone,
-            addressLabel: remote.addressLabel ?? local.addressLabel,
-            shippingAddress: remote.shippingAddress,
-            courier: remote.courier,
-            courierService: remote.courierService,
-            trackingNumber: remote.trackingNumber,
-            paymentMethod: remote.paymentMethod,
-            paymentStatus: remote.paymentStatus,
-            paidAt: remote.paidAt ?? local.paidAt,
-            shippedAt: remote.shippedAt ?? local.shippedAt,
-            completedAt: remote.completedAt ?? local.completedAt,
-            paymentExpiresAt: remote.paymentExpiresAt ?? local.paymentExpiresAt,
-            cancellationReason:
-                remote.cancellationReason ?? local.cancellationReason,
-            discountAmount:
-                remote.discountAmount > 0
-                    ? remote.discountAmount
-                    : local.discountAmount,
-            promoId: remote.promoId ?? local.promoId,
-            promoCode: remote.promoCode ?? local.promoCode,
-            shippingCost: remote.shippingCost,
-            serviceFee: remote.serviceFee,
-            reviewed: remote.reviewed || local.reviewed,
-            paymentQrUrl: remote.paymentQrUrl ?? local.paymentQrUrl,
-            paymentQrString: remote.paymentQrString ?? local.paymentQrString,
-            paymentVaNumber: remote.paymentVaNumber ?? local.paymentVaNumber,
-            paymentBillKey: remote.paymentBillKey ?? local.paymentBillKey,
-            paymentBillerCode:
-                remote.paymentBillerCode ?? local.paymentBillerCode,
-            checkoutOrigin: remote.checkoutOrigin ?? local.checkoutOrigin,
-          );
-        }).toList();
-    if (sessionVersion != _sessionVersion) return;
-    _orders
-      ..clear()
-      ..addAll(mergedOrders);
-    _sortOrders();
-    _isLoaded = true;
-    notifyListeners();
-    await _persist();
-  }
-
-  void resetForNewSession() {
-    _sessionVersion++;
-    _expiryTimer?.cancel();
-    _expiryTimer = null;
-    _loadFuture = null;
-    _isLoaded = false;
-    _orders.clear();
-    _lastError = null;
-    notifyListeners();
+    final backendOrders = await _storageService.fetchOrdersFromBackend();
+    if (backendOrders.isNotEmpty) {
+      final localById = <String, OrderModel>{
+        for (final order in _orders) order.id: order,
+      };
+      final mergedOrders =
+          backendOrders.map((remote) {
+            final local = localById[remote.id];
+            if (local == null) return remote;
+            return OrderModel(
+              id: remote.id,
+              shopName: remote.shopName,
+              createdAt: remote.createdAt,
+              status: remote.status,
+              items: remote.items,
+              receiver: remote.receiver,
+              phone: remote.phone,
+              addressLabel: remote.addressLabel ?? local.addressLabel,
+              shippingAddress: remote.shippingAddress,
+              courier: remote.courier,
+              courierService: remote.courierService,
+              trackingNumber: remote.trackingNumber,
+              paymentMethod: remote.paymentMethod,
+              paymentStatus: remote.paymentStatus,
+              paidAt: remote.paidAt ?? local.paidAt,
+              shippedAt: remote.shippedAt ?? local.shippedAt,
+              completedAt: remote.completedAt ?? local.completedAt,
+              paymentExpiresAt:
+                  remote.paymentExpiresAt ?? local.paymentExpiresAt,
+              cancellationReason:
+                  remote.cancellationReason ?? local.cancellationReason,
+              discountAmount:
+                  remote.discountAmount > 0
+                      ? remote.discountAmount
+                      : local.discountAmount,
+              promoId: remote.promoId ?? local.promoId,
+              promoCode: remote.promoCode ?? local.promoCode,
+              shippingCost: remote.shippingCost,
+              serviceFee: remote.serviceFee,
+              reviewed: remote.reviewed || local.reviewed,
+              paymentQrUrl: remote.paymentQrUrl ?? local.paymentQrUrl,
+              paymentQrString: remote.paymentQrString ?? local.paymentQrString,
+              paymentVaNumber: remote.paymentVaNumber ?? local.paymentVaNumber,
+              paymentBillKey: remote.paymentBillKey ?? local.paymentBillKey,
+              paymentBillerCode:
+                  remote.paymentBillerCode ?? local.paymentBillerCode,
+              checkoutOrigin: remote.checkoutOrigin ?? local.checkoutOrigin,
+            );
+          }).toList();
+      _orders.clear();
+      _orders.addAll(mergedOrders);
+      _sortOrders();
+      _isLoaded = true;
+      notifyListeners();
+      await _persist();
+    }
   }
 
   Future<void> _persist() async {
-    final sessionVersion = _sessionVersion;
-    final userId = await ApiClient.authenticatedUserId();
-    if (sessionVersion != _sessionVersion) return;
-    await _storageService.saveOrders(_orders, userId: userId);
+    await _storageService.saveOrders(_orders);
   }
 
   /// Batas pembayaran: QRIS 10 menit, transfer bank 24 jam.
@@ -312,12 +292,16 @@ class OrderController extends ChangeNotifier {
     String? bank,
     double? grossAmount,
   }) async {
+    _lastError = null;
     final res = await _storageService.chargeMidtrans(
       orderId: orderId,
       paymentType: paymentType,
       bank: bank,
       grossAmount: grossAmount,
     );
+    if (res == null) {
+      _lastError = _storageService.lastMidtransError;
+    }
     if (res != null) {
       final index = _orders.indexWhere((o) => o.id == orderId);
       if (index >= 0) {
@@ -335,9 +319,23 @@ class OrderController extends ChangeNotifier {
     return res;
   }
 
+  /// Mengambil bytes gambar QRIS Midtrans dengan token autentikasi
+  Future<Uint8List?> fetchMidtransQrisImageBytes(String orderId) async {
+    _lastError = null;
+    final bytes = await _storageService.fetchMidtransQrisImageBytes(orderId);
+    if (bytes == null) {
+      _lastError = _storageService.lastMidtransError;
+    }
+    return bytes;
+  }
+
   /// Sinkronisasi manual status pembayaran Midtrans (Sync API)
   Future<OrderModel?> syncPaymentStatus(String orderId) async {
+    _lastError = null;
     final updated = await _storageService.syncMidtransStatus(orderId);
+    if (updated == null) {
+      _lastError = _storageService.lastMidtransError;
+    }
     if (updated != null) {
       final isPaid =
           updated.status == OrderStatus.processing ||

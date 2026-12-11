@@ -46,7 +46,7 @@ class HomeSliderState extends State<HomeSlider> {
                 borderRadius: BorderRadius.circular(999),
                 color:
                     _currentPage == index
-                        ? const Color(0xFF24613B)
+                        ? const Color(0xFF40916C)
                         : const Color(0xFFCFE0D6),
               ),
             ),

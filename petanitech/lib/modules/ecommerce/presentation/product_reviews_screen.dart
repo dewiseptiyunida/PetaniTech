@@ -22,9 +22,9 @@ class ProductReviewsScreen extends StatefulWidget {
 }
 
 class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
-  final Color primaryGreen = const Color(0xFF24613B);
-  final Color lightGreen = const Color(0xFFEAF5EE);
-  final Color darkGreen = const Color(0xFF24613B);
+  final Color primaryGreen = const Color(0xFF40916C);
+  final Color lightGreen = const Color(0xFFEAF4EE);
+  final Color darkGreen = const Color(0xFF40916C);
 
   int? _selectedStar; // null means 'Semua'
   String? _selectedVariant; // null means 'Semua Varian'
@@ -78,18 +78,18 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
     final totalCount = allProductReviews.length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F8F5),
+      backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
         title: const Text(
           'Ulasan Pembeli',
           style: TextStyle(
             fontWeight: FontWeight.w800,
             fontSize: 18,
-            color: Color(0xFF163A24),
+            color: Color(0xFF183326),
           ),
         ),
-        backgroundColor: const Color(0xFFF2F8F5),
-        surfaceTintColor: const Color(0xFFF2F8F5),
+        backgroundColor: const Color(0xFFFAF9F6),
+        surfaceTintColor: const Color(0xFFFAF9F6),
         elevation: 0,
         scrolledUnderElevation: 0,
         titleSpacing: 0,
@@ -97,7 +97,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
           onPressed: () => Navigator.pop(context),
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF163A24),
+            color: Color(0xFF183326),
             size: 19,
           ),
         ),
@@ -419,7 +419,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(color: const Color(0xFFE9EDE5)),
       ),
       child: Column(
@@ -556,7 +556,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
           alignment: Alignment.topRight,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(22),
               child: ReviewPhotoWidget(path: path, fit: BoxFit.contain),
             ),
             IconButton(

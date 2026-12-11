@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:petanitech_mobile/core/config.dart';
@@ -6,23 +7,30 @@ import 'package:petanitech_mobile/utils/client/api_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/order_model.dart';
 
-class OrdersFetchResult {
-  final bool success;
-  final List<OrderModel> orders;
-
-  const OrdersFetchResult({required this.success, required this.orders});
-}
-
 class OrderStorageService {
   static const String _storageKey = 'petanitech_orders_history_v1';
   final ApiClient _apiClient = ApiClient();
+  String? lastMidtransError;
+
+  String _extractDioError(DioException e, String fallback) {
+    final data = e.response?.data;
+    if (data is Map) {
+      final msg = data['error'] ?? data['message'];
+      if (msg != null && msg.toString().trim().isNotEmpty) {
+        return msg.toString().trim();
+      }
+    }
+    if (e.message != null && e.message!.trim().isNotEmpty) {
+      return e.message!.trim();
+    }
+    return fallback;
+  }
 
   /// Memuat riwayat pesanan dari cache lokal (SharedPreferences).
   Future<List<OrderModel>> loadOrders() async {
     try {
-      final key = await ApiClient.userScopedPreferenceKey(_storageKey);
       final prefs = await SharedPreferences.getInstance();
-      final jsonString = prefs.getString(key);
+      final jsonString = prefs.getString(_storageKey);
       if (jsonString == null || jsonString.isEmpty) {
         return [];
       }
@@ -41,7 +49,7 @@ class OrderStorageService {
 
   /// Mengambil data pesanan langsung dari backend Go (GET /api/v1/orders).
   /// Sekaligus memperbarui cache lokal untuk performa dan offline fallback.
-  Future<OrdersFetchResult> fetchOrdersFromBackend() async {
+  Future<List<OrderModel>> fetchOrdersFromBackend() async {
     try {
       final response = await _apiClient.dio.get(
         '$appUrl/orders',
@@ -71,14 +79,14 @@ class OrderStorageService {
           }
         }
 
-        return OrdersFetchResult(success: true, orders: backendOrders);
+        return backendOrders;
       }
     } catch (e) {
       debugPrint(
         '[OrderStorageService] Error fetching orders from backend: $e',
       );
     }
-    return const OrdersFetchResult(success: false, orders: []);
+    return [];
   }
 
   /// Membuat pesanan baru ke backend Go (POST /api/v1/orders).
@@ -104,7 +112,9 @@ class OrderStorageService {
       }
       final data = response.data;
       final msg =
-          data is Map ? (data['error'] ?? data['message'])?.toString() : null;
+          data is Map
+              ? (data['error'] ?? data['message'])?.toString()
+              : null;
       return (
         success: false,
         errorMessage: msg ?? 'Gagal membuat pesanan (${response.statusCode})',
@@ -112,7 +122,9 @@ class OrderStorageService {
     } on DioException catch (e) {
       final data = e.response?.data;
       final msg =
-          data is Map ? (data['error'] ?? data['message'])?.toString() : null;
+          data is Map
+              ? (data['error'] ?? data['message'])?.toString()
+              : null;
       debugPrint('[OrderStorageService] Error creating order to backend: $e');
       return (
         success: false,
@@ -160,6 +172,7 @@ class OrderStorageService {
     String? bank,
     double? grossAmount,
   }) async {
+    lastMidtransError = null;
     try {
       final response = await _apiClient.dio.post(
         '$appUrl/payments/midtrans/charge',
@@ -180,17 +193,57 @@ class OrderStorageService {
         if (data is Map<String, dynamic>) return data;
         if (data is Map) return Map<String, dynamic>.from(data);
       }
-    } catch (e) {
+      lastMidtransError =
+          'Gagal membuat transaksi Midtrans (${response.statusCode}).';
+    } on DioException catch (e) {
+      lastMidtransError = _extractDioError(
+        e,
+        'Gagal terhubung ke server pembayaran Midtrans.',
+      );
       debugPrint('[OrderStorageService] Error charging midtrans: $e');
+    } catch (e) {
+      lastMidtransError = 'Gagal terhubung ke server pembayaran Midtrans.';
+      debugPrint('[OrderStorageService] Error charging midtrans: $e');
+    }
+    return null;
+  }
+
+  /// Mengambil gambar QRIS Midtrans melalui proxy backend dengan token autentikasi
+  Future<Uint8List?> fetchMidtransQrisImageBytes(String orderId) async {
+    lastMidtransError = null;
+    try {
+      final response = await _apiClient.dio.get<List<int>>(
+        '$appUrl/payments/midtrans/qris-image/${Uri.encodeComponent(orderId)}?t=${DateTime.now().millisecondsSinceEpoch}',
+        options: Options(
+          responseType: ResponseType.bytes,
+          receiveTimeout: const Duration(seconds: 15),
+          sendTimeout: const Duration(seconds: 15),
+        ),
+      );
+      final bytes = response.data;
+      if (response.statusCode == 200 && bytes != null && bytes.isNotEmpty) {
+        return Uint8List.fromList(bytes);
+      }
+      lastMidtransError = 'Gambar QRIS Midtrans kosong atau belum tersedia.';
+    } on DioException catch (e) {
+      lastMidtransError = _extractDioError(
+        e,
+        'Gagal memuat gambar QRIS dari Midtrans.',
+      );
+      debugPrint('[OrderStorageService] Error fetching QRIS image: $e');
+    } catch (e) {
+      lastMidtransError = 'Gagal memuat gambar QRIS dari Midtrans.';
+      debugPrint('[OrderStorageService] Error fetching QRIS image: $e');
     }
     return null;
   }
 
   /// Sinkronisasi / cek status pembayaran secara manual ke backend Go
   Future<OrderModel?> syncMidtransStatus(String orderId) async {
+    lastMidtransError = null;
     try {
       final response = await _apiClient.dio.get(
-        '$appUrl/payments/midtrans/status/$orderId',
+        '$appUrl/payments/midtrans/status/${Uri.encodeComponent(orderId)}',
         options: Options(
           receiveTimeout: const Duration(seconds: 15),
           sendTimeout: const Duration(seconds: 15),
@@ -205,22 +258,27 @@ class OrderStorageService {
           return updated;
         }
       }
+      lastMidtransError =
+          'Gagal memeriksa status pembayaran (${response.statusCode}).';
+    } on DioException catch (e) {
+      lastMidtransError = _extractDioError(
+        e,
+        'Gagal memeriksa status pembayaran ke Midtrans.',
+      );
+      debugPrint('[OrderStorageService] Error syncing midtrans status: $e');
     } catch (e) {
+      lastMidtransError = 'Gagal memeriksa status pembayaran ke Midtrans.';
       debugPrint('[OrderStorageService] Error syncing midtrans status: $e');
     }
     return null;
   }
 
   /// Menyimpan daftar pesanan ke SharedPreferences.
-  Future<void> saveOrders(List<OrderModel> orders, {String? userId}) async {
+  Future<void> saveOrders(List<OrderModel> orders) async {
     try {
-      final key = await ApiClient.userScopedPreferenceKey(
-        _storageKey,
-        userId: userId,
-      );
       final prefs = await SharedPreferences.getInstance();
       final jsonString = jsonEncode(orders.map((o) => o.toJson()).toList());
-      await prefs.setString(key, jsonString);
+      await prefs.setString(_storageKey, jsonString);
     } catch (e) {
       debugPrint('[OrderStorageService] Error saving orders to storage: $e');
     }
@@ -229,9 +287,8 @@ class OrderStorageService {
   /// Menghapus seluruh riwayat pesanan dari penyimpanan lokal.
   Future<void> clearOrders() async {
     try {
-      final key = await ApiClient.userScopedPreferenceKey(_storageKey);
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(key, '[]');
+      await prefs.setString(_storageKey, '[]');
     } catch (e) {
       debugPrint('[OrderStorageService] Error clearing orders storage: $e');
     }

@@ -21,9 +21,7 @@ func main() {
 	// Load environment variables
 	err := godotenv.Load()
 	if err != nil {
-		if fallbackErr := godotenv.Load("backend/.env"); fallbackErr != nil {
-			log.Printf("Warning: unable to load .env or backend/.env: %v; %v", err, fallbackErr)
-		}
+		log.Println("Warning: Error loading .env file or file not found")
 	}
 
 	// Initialize Database and AutoMigrate

@@ -90,13 +90,13 @@ class _ShippingInfoSheetState extends State<_ShippingInfoSheet> {
                 ),
                 const SizedBox(height: 12),
                 Container(
-                  color: const Color(0xFFF2F8F5),
+                  color: const Color(0xFFFAF9F6),
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                   child: Row(
                     children: [
                       const Icon(
                         Icons.location_on_outlined,
-                        color: Color(0xFF24613B),
+                        color: Color(0xFF40916C),
                       ),
                       const SizedBox(width: 10),
                       const Text(
@@ -139,7 +139,7 @@ class _ShippingInfoSheetState extends State<_ShippingInfoSheet> {
                                 : '${_rupiah(estimate.minimumCost)} - ${_rupiah(estimate.maximumCost)}';
                         Navigator.pop(
                           context,
-                          '${estimate.serviceName} • $costLabel',
+                          '${estimate.serviceName} \u2022 $costLabel',
                         );
                       },
                       child: Padding(
@@ -209,9 +209,9 @@ class ProductScreen extends StatefulWidget {
 }
 
 class _ProductScreenState extends State<ProductScreen> {
-  final Color primaryGreen = const Color(0xFF24613B);
-  final Color lightGreen = const Color(0xFFEAF5EE);
-  final Color darkGreen = const Color(0xFF24613B);
+  final Color primaryGreen = const Color(0xFF40916C);
+  final Color lightGreen = const Color(0xFFEAF4EE);
+  final Color darkGreen = const Color(0xFF40916C);
 
   String selectedShipping = 'Pilih pengiriman';
   int _currentImageIndex = 0;
@@ -379,7 +379,7 @@ class _ProductScreenState extends State<ProductScreen> {
     final String category = product['category'] ?? 'Produk';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F8F5),
+      backgroundColor: const Color(0xFFFAF9F6),
       bottomNavigationBar: _bottomAction(),
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
@@ -727,7 +727,7 @@ class _ProductScreenState extends State<ProductScreen> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(color: primaryGreen.withOpacity(0.45)),
       ),
       child: Column(
@@ -814,7 +814,7 @@ class _ProductScreenState extends State<ProductScreen> {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          '${promo.name} • Ketuk untuk salin',
+                          '${promo.name} \u2022 Ketuk untuk salin',
                           style: TextStyle(
                             fontSize: 10,
                             color: Colors.grey.shade700,
@@ -840,7 +840,7 @@ class _ProductScreenState extends State<ProductScreen> {
         padding: const EdgeInsets.fromLTRB(16, 14, 13, 14),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(22),
           border: Border.all(color: const Color(0xFFEDEFEB)),
           boxShadow: [
             BoxShadow(
@@ -1059,9 +1059,7 @@ class _ProductScreenState extends State<ProductScreen> {
                 ),
                 style: OutlinedButton.styleFrom(
                   side: BorderSide(color: primaryGreen),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  shape: const StadiumBorder(),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 11,
                     vertical: 9,
@@ -1143,7 +1141,7 @@ class _ProductScreenState extends State<ProductScreen> {
                 );
               },
               child: Text(
-                'Lihat Semua Ulasan  ›',
+                'Lihat Semua Ulasan  Ã¢â‚¬Âº',
                 style: TextStyle(
                   color: darkGreen,
                   fontWeight: FontWeight.w800,
@@ -1260,7 +1258,7 @@ class _ProductScreenState extends State<ProductScreen> {
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(color: const Color(0xFFEDEFEB)),
         boxShadow: [
           BoxShadow(
@@ -1349,9 +1347,7 @@ class _ProductScreenState extends State<ProductScreen> {
                     foregroundColor: Colors.white,
                     elevation: 4,
                     shadowColor: primaryGreen.withOpacity(.30),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(17),
-                    ),
+                    shape: const StadiumBorder(),
                   ),
                   child: const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -1425,7 +1421,7 @@ class _ProductScreenState extends State<ProductScreen> {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: Colors.redAccent,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(22),
                       border: Border.all(color: Colors.white, width: 1.5),
                     ),
                     child: Text(
@@ -1894,6 +1890,10 @@ class _ProductScreenState extends State<ProductScreen> {
                                     widget.product,
                                   );
                                   productData['price'] = unitPrice;
+                                  if (_resolvedStorePhoto != null &&
+                                      _resolvedStorePhoto!.trim().isNotEmpty) {
+                                    productData['shopPhoto'] = _resolvedStorePhoto;
+                                  }
                                   if (localVariant != null) {
                                     productData['variant'] = localVariant;
                                   }
@@ -1933,9 +1933,7 @@ class _ProductScreenState extends State<ProductScreen> {
                                   : primaryGreen,
                           foregroundColor: Colors.white,
                           elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
+                          shape: const StadiumBorder(),
                         ),
                         child: Text(
                           isBuyNow ? 'Beli Sekarang' : 'Masukkan Keranjang',
@@ -2061,13 +2059,17 @@ class _ProductScreenState extends State<ProductScreen> {
         widget.product['shopName']?.toString() ??
         widget.product['store_name']?.toString() ??
         'Toko Tani Makmur Fahda';
+    final imgs = _productImages;
     Navigator.push(
       context,
       MaterialPageRoute(
         builder:
             (_) => ChatScreen(
               storeName: storeName,
+              productId: widget.product['id']?.toString(),
               productName: widget.product['name']?.toString(),
+              productPrice: _currentPrice,
+              productImage: imgs.isNotEmpty ? imgs.first : null,
               storePhoto:
                   _resolvedStorePhoto ??
                   widget.product['shopPhoto']?.toString() ??

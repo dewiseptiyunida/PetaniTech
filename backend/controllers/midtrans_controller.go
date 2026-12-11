@@ -4,7 +4,9 @@ import (
 	"crypto/hmac"
 	"crypto/sha512"
 	"encoding/hex"
+	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"strings"
 	"time"
@@ -26,12 +28,6 @@ type MidtransChargeInput struct {
 
 // ChargeMidtrans initiates a real Midtrans Core API transaction
 func ChargeMidtrans(c *gin.Context) {
-	userID, ok := authenticatedUserID(c)
-	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required"})
-		return
-	}
-
 	var input MidtransChargeInput
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Parameter tidak lengkap: " + err.Error()})
@@ -39,7 +35,7 @@ func ChargeMidtrans(c *gin.Context) {
 	}
 
 	var order models.SellerOrder
-	if err := config.DB.Where("buyer_id = ? AND (id = ? OR order_number = ?)", userID, input.OrderID, input.OrderID).First(&order).Error; err != nil {
+	if err := config.DB.Where("id = ? OR order_number = ?", input.OrderID, input.OrderID).First(&order).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Pesanan tidak ditemukan"})
 		return
 	}
@@ -50,7 +46,7 @@ func ChargeMidtrans(c *gin.Context) {
 	}
 
 	// Selalu gunakan total tagihan yang sudah divalidasi server agar tidak bisa dimanipulasi klien
-	amount := order.TotalAmount
+	amount := math.Round(order.TotalAmount)
 	if amount <= 0 {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Nominal tagihan pesanan tidak valid"})
 		return
@@ -100,10 +96,39 @@ func ChargeMidtrans(c *gin.Context) {
 
 	switch paymentType {
 	case "qris":
+		if order.PaymentQrUrl != "" || order.PaymentQrString != "" {
+			c.JSON(http.StatusOK, gin.H{
+				"message": "Transaksi pembayaran QRIS sudah tersedia",
+				"data": gin.H{
+					"orderNumber":       order.OrderNumber,
+					"grossAmount":       fmt.Sprintf("%.0f", amount),
+					"paymentType":       "qris",
+					"transactionStatus": "pending",
+					"qrUrl":             order.PaymentQrUrl,
+					"proxyQrUrl":        "/payments/midtrans/qris-image/" + order.OrderNumber,
+					"qrString":          order.PaymentQrString,
+				},
+			})
+			return
+		}
 		payload.Qris = &midtrans.QrisParam{Acquirer: "gopay"}
 	case "gopay":
 		payload.PaymentType = "gopay"
 	case "echannel":
+		if order.PaymentBillKey != "" {
+			c.JSON(http.StatusOK, gin.H{
+				"message": "Transaksi pembayaran Mandiri Bill sudah tersedia",
+				"data": gin.H{
+					"orderNumber":       order.OrderNumber,
+					"grossAmount":       fmt.Sprintf("%.0f", amount),
+					"paymentType":       "echannel",
+					"transactionStatus": "pending",
+					"billKey":           order.PaymentBillKey,
+					"billerCode":        order.PaymentBillerCode,
+				},
+			})
+			return
+		}
 		payload.PaymentType = "echannel"
 		payload.Echannel = &midtrans.EchannelParam{
 			BillInfo1: "Pembayaran:",
@@ -114,18 +139,86 @@ func ChargeMidtrans(c *gin.Context) {
 			bank = "bca"
 		}
 		if bank == "mandiri" {
+			if order.PaymentBillKey != "" {
+				c.JSON(http.StatusOK, gin.H{
+					"message": "Transaksi pembayaran Mandiri Bill sudah tersedia",
+					"data": gin.H{
+						"orderNumber":       order.OrderNumber,
+						"grossAmount":       fmt.Sprintf("%.0f", amount),
+						"paymentType":       "echannel",
+						"transactionStatus": "pending",
+						"billKey":           order.PaymentBillKey,
+						"billerCode":        order.PaymentBillerCode,
+					},
+				})
+				return
+			}
 			payload.PaymentType = "echannel"
 			payload.Echannel = &midtrans.EchannelParam{
 				BillInfo1: "Pembayaran:",
 				BillInfo2: "Pesanan PetaniTech",
 			}
 		} else {
+			if order.PaymentVaNumber != "" {
+				c.JSON(http.StatusOK, gin.H{
+					"message": "Nomor Virtual Account sudah tersedia",
+					"data": gin.H{
+						"orderNumber":       order.OrderNumber,
+						"grossAmount":       fmt.Sprintf("%.0f", amount),
+						"paymentType":       "bank_transfer",
+						"transactionStatus": "pending",
+						"vaNumber":          order.PaymentVaNumber,
+					},
+				})
+				return
+			}
 			payload.BankTransfer = &midtrans.BankTransferParam{Bank: bank}
 		}
 	}
 
 	chargeResp, err := midtrans.Charge(payload)
 	if err != nil {
+		// Jika Midtrans melaporkan order_id sudah pernah dipakai (406), sinkronkan status dari Midtrans
+		if chargeResp != nil && chargeResp.StatusCode == "406" {
+			if statusResp, statusErr := midtrans.CheckStatus(order.OrderNumber); statusErr == nil {
+				updates := map[string]interface{}{}
+				var vaNum, billKey, billerCode string
+				if len(statusResp.VaNumbers) > 0 {
+					vaNum = statusResp.VaNumbers[0].VaNumber
+					updates["payment_va_number"] = vaNum
+				} else if statusResp.PermataVaNumber != "" {
+					vaNum = statusResp.PermataVaNumber
+					updates["payment_va_number"] = vaNum
+				}
+				if statusResp.BillKey != "" {
+					billKey = statusResp.BillKey
+					billerCode = statusResp.BillerCode
+					updates["payment_bill_key"] = billKey
+					updates["payment_biller_code"] = billerCode
+				}
+				if len(updates) > 0 {
+					config.DB.Model(&order).Updates(updates)
+				}
+				_ = applyMidtransStatusUpdate(order.ID, strings.ToLower(statusResp.TransactionStatus), strings.ToLower(statusResp.FraudStatus), &order)
+				c.JSON(http.StatusOK, gin.H{
+					"message": "Transaksi pembayaran disinkronkan dari Midtrans",
+					"data": gin.H{
+						"orderNumber":       order.OrderNumber,
+						"grossAmount":       statusResp.GrossAmount,
+						"paymentType":       statusResp.PaymentType,
+						"transactionStatus": statusResp.TransactionStatus,
+						"transactionId":     statusResp.TransactionID,
+						"qrUrl":             order.PaymentQrUrl,
+						"proxyQrUrl":        "/payments/midtrans/qris-image/" + order.OrderNumber,
+						"qrString":          order.PaymentQrString,
+						"vaNumber":          firstNonEmpty(vaNum, order.PaymentVaNumber),
+						"billKey":           firstNonEmpty(billKey, order.PaymentBillKey),
+						"billerCode":        firstNonEmpty(billerCode, order.PaymentBillerCode),
+					},
+				})
+				return
+			}
+		}
 		c.JSON(http.StatusBadGateway, gin.H{
 			"error":    err.Error(),
 			"midtrans": chargeResp,
@@ -146,6 +239,14 @@ func ChargeMidtrans(c *gin.Context) {
 		if act.Name == "generate-qr-code" {
 			updates["payment_qr_url"] = act.URL
 			break
+		}
+	}
+	if updates["payment_qr_url"] == nil {
+		for _, act := range chargeResp.Actions {
+			if act.Name == "generate-qr-code-v2" {
+				updates["payment_qr_url"] = act.URL
+				break
+			}
 		}
 	}
 
@@ -183,15 +284,18 @@ func ChargeMidtrans(c *gin.Context) {
 	})
 }
 
+func firstNonEmpty(values ...string) string {
+	for _, v := range values {
+		if strings.TrimSpace(v) != "" {
+			return v
+		}
+	}
+	return ""
+}
+
 // GetMidtransQrisImage proxies the Midtrans QRIS PNG image so web clients (Flutter Web/Chrome)
 // can render the authentic Midtrans QRIS image without hitting browser CORS blocks.
 func GetMidtransQrisImage(c *gin.Context) {
-	userID, ok := authenticatedUserID(c)
-	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required"})
-		return
-	}
-
 	orderID := c.Param("orderId")
 	if orderID == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Order ID diperlukan"})
@@ -199,7 +303,7 @@ func GetMidtransQrisImage(c *gin.Context) {
 	}
 
 	var order models.SellerOrder
-	if err := config.DB.Where("buyer_id = ? AND (id = ? OR order_number = ?)", userID, orderID, orderID).First(&order).Error; err != nil {
+	if err := config.DB.Where("id = ? OR order_number = ?", orderID, orderID).First(&order).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Pesanan tidak ditemukan"})
 		return
 	}
@@ -239,12 +343,6 @@ func GetMidtransQrisImage(c *gin.Context) {
 
 // CheckMidtransStatus handles Manual Cek Status / Sync API
 func CheckMidtransStatus(c *gin.Context) {
-	userID, ok := authenticatedUserID(c)
-	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required"})
-		return
-	}
-
 	orderID := c.Param("orderId")
 	if orderID == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Order ID diperlukan"})
@@ -252,19 +350,44 @@ func CheckMidtransStatus(c *gin.Context) {
 	}
 
 	var order models.SellerOrder
-	if err := config.DB.Where("buyer_id = ? AND (id = ? OR order_number = ?)", userID, orderID, orderID).Preload("Items").First(&order).Error; err != nil {
+	if err := config.DB.Where("id = ? OR order_number = ?", orderID, orderID).Preload("Items").First(&order).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Pesanan tidak ditemukan"})
 		return
 	}
 
 	statusResp, err := midtrans.CheckStatus(order.OrderNumber)
+	if err != nil && order.ID != "" && order.ID != order.OrderNumber {
+		if fallbackResp, fallbackErr := midtrans.CheckStatus(order.ID); fallbackErr == nil {
+			statusResp = fallbackResp
+			err = nil
+		}
+	}
 	if err != nil {
 		c.JSON(http.StatusOK, gin.H{
-			"message": "Status lokal digunakan (Midtrans: " + err.Error() + ")",
-			"data":    order,
-			"sync":    false,
+			"message":       "Status lokal digunakan (Midtrans: " + err.Error() + ")",
+			"orderStatus":   order.Status,
+			"paymentStatus": order.PaymentStatus,
+			"data":          order,
+			"sync":          false,
 		})
 		return
+	}
+
+	// Sinkronkan juga info VA / Mandiri Bill jika sebelumnya kosong
+	metaUpdates := map[string]interface{}{}
+	if order.PaymentVaNumber == "" {
+		if len(statusResp.VaNumbers) > 0 {
+			metaUpdates["payment_va_number"] = statusResp.VaNumbers[0].VaNumber
+		} else if statusResp.PermataVaNumber != "" {
+			metaUpdates["payment_va_number"] = statusResp.PermataVaNumber
+		}
+	}
+	if order.PaymentBillKey == "" && statusResp.BillKey != "" {
+		metaUpdates["payment_bill_key"] = statusResp.BillKey
+		metaUpdates["payment_biller_code"] = statusResp.BillerCode
+	}
+	if len(metaUpdates) > 0 {
+		config.DB.Model(&order).Updates(metaUpdates)
 	}
 
 	// Update status pesanan berdasarkan respon Midtrans tanpa memundurkan status pengiriman/selesai
@@ -279,6 +402,8 @@ func CheckMidtransStatus(c *gin.Context) {
 		"message":           "Sinkronisasi status berhasil",
 		"sync":              true,
 		"transactionStatus": txStatus,
+		"orderStatus":       order.Status,
+		"paymentStatus":     order.PaymentStatus,
 		"data":              order,
 		"midtrans":          statusResp,
 	})

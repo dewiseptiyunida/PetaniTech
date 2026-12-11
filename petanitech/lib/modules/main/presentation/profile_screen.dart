@@ -8,14 +8,14 @@ import 'package:image_picker/image_picker.dart';
 import 'package:petanitech_mobile/core/app_module.dart';
 import 'package:petanitech_mobile/core/consts.dart';
 import 'package:petanitech_mobile/core/app_theme.dart';
+import 'package:petanitech_mobile/presentation/components/seller_ambient_background.dart';
 import 'package:petanitech_mobile/data/models/user_model.dart';
 import 'package:petanitech_mobile/logic/blocs/user/user_bloc.dart';
-import 'package:petanitech_mobile/logic/blocs/notification/notification_bloc.dart';
-import 'package:petanitech_mobile/logic/blocs/notification/notification_event.dart';
 import 'package:petanitech_mobile/modules/auth/auth_module.dart';
+import 'package:petanitech_mobile/modules/auth/data/repositories/auth_repository.dart';
+import 'package:petanitech_mobile/modules/auth/presentation/forgot_password_screen.dart';
 import 'package:petanitech_mobile/modules/ecommerce/logic/controllers/address_controller.dart';
 import 'package:petanitech_mobile/modules/ecommerce/logic/controllers/order_controller.dart';
-import 'package:petanitech_mobile/modules/ecommerce/logic/controllers/shopping_cart_controller.dart';
 import 'package:petanitech_mobile/modules/ecommerce/logic/models/checkout_model.dart';
 import 'package:petanitech_mobile/modules/ecommerce/logic/models/order_model.dart';
 import 'package:petanitech_mobile/modules/ecommerce/presentation/order_history_screen.dart';
@@ -24,9 +24,9 @@ import 'package:petanitech_mobile/presentation/components/button.dart';
 import 'package:petanitech_mobile/presentation/components/textfield.dart';
 import 'package:petanitech_mobile/utils/client/api_client.dart';
 
-const _green = Color(0xFF24613B);
-const _lightGreen = Color(0xFFEAF5EE);
-const _darkGreen = Color(0xFF24613B);
+const _green = Color(0xFF40916C);
+const _lightGreen = Color(0xFFEAF4EE);
+const _darkGreen = Color(0xFF40916C);
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -38,12 +38,19 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   final OrderController _orderCtrl = orderController;
   final AddressController _addressCtrl = AddressController.instance;
+  late final UserBloc _userBloc;
+  UserModel? _lastLoadedUser;
 
   @override
   void initState() {
     super.initState();
+    _userBloc = Modular.get<UserBloc>();
     _orderCtrl.addListener(_refresh);
     _addressCtrl.addListener(_refresh);
+    final currentUserState = _userBloc.state;
+    if (currentUserState is UserLoaded) {
+      _lastLoadedUser = currentUserState.user;
+    }
     _addressCtrl.loadAddresses();
   }
 
@@ -61,19 +68,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F8F5),
-      body: BlocListener<UserBloc, UserState>(
-        bloc: Modular.get<UserBloc>(),
+      backgroundColor: const Color(0xFFEAF2EC),
+      body: SellerAmbientBackground(
+        child: BlocListener<UserBloc, UserState>(
+        bloc: _userBloc,
         listener: (context, state) {
           if (state is UserLoaded) {
-            _addressCtrl.loadAddresses();
+            _lastLoadedUser = state.user;
+            if (!_addressCtrl.isLoading) {
+              _addressCtrl.loadAddresses();
+            }
           }
         },
         child: BlocBuilder<UserBloc, UserState>(
-          bloc: Modular.get<UserBloc>(),
+          bloc: _userBloc,
           builder: (context, state) {
-            if (state is UserLoaded) {
-              final user = state.user;
+            final UserModel? activeUser =
+                state is UserLoaded ? state.user : _lastLoadedUser;
+            if (activeUser != null) {
+              final user = activeUser;
               return SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 child: Column(
@@ -87,7 +100,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 20),
                     _savedAddressesSection(context, user, _addressCtrl),
                     const SizedBox(height: 24),
-                    _utilitiesPanel(context),
+                    _utilitiesPanel(context, user),
                     const SizedBox(height: 120),
                   ],
                 ),
@@ -112,9 +125,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       const SizedBox(height: 16),
                       ElevatedButton(
-                        onPressed:
-                            () => Modular.get<UserBloc>().add(LoadUser()),
+                        onPressed: () {
+                          if (!_userBloc.isClosed) {
+                            _userBloc.add(LoadUser());
+                          }
+                        },
                         child: const Text('Muat Ulang Profil'),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          try {
+                            await ApiClient.clearTokens();
+                          } catch (_) {}
+                          if (!context.mounted) return;
+                          Modular.to.navigate(
+                            AppModule.authRoute + AuthModule.loginRoute,
+                          );
+                        },
+                        icon: const Icon(Icons.logout, size: 18),
+                        label: Text(tr('profile.logout')),
                       ),
                     ],
                   ),
@@ -124,13 +154,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               return const Center(
                 child: Padding(
                   padding: EdgeInsets.all(40.0),
-                  child: CircularProgressIndicator(color: Color(0xFF24613B)),
+                  child: CircularProgressIndicator(color: Color(0xFF40916C)),
                 ),
               );
             }
           },
         ),
       ),
+    ),
     );
   }
 }
@@ -168,13 +199,13 @@ Widget _profileHeader(BuildContext context, UserModel user) {
                     shape: BoxShape.circle,
                     border: Border.all(
                       width: 3,
-                      color: const Color(0xFFEAF5EE),
+                      color: const Color(0xFFEAF4EE),
                     ),
-                    color: const Color(0xFFF4F8F5),
+                    color: const Color(0xFFF2FBF5),
                   ),
                   child: CircleAvatar(
                     radius: 34,
-                    backgroundColor: const Color(0xFFEAF5EE),
+                    backgroundColor: const Color(0xFFEAF4EE),
                     backgroundImage:
                         (user.avatar != null && user.avatar!.trim().isNotEmpty)
                             ? CachedNetworkImageProvider(
@@ -186,7 +217,7 @@ Widget _profileHeader(BuildContext context, UserModel user) {
                             ? const Icon(
                               Icons.person_rounded,
                               size: 34,
-                              color: Color(0xFF24613B),
+                              color: Color(0xFF40916C),
                             )
                             : null,
                   ),
@@ -197,14 +228,14 @@ Widget _profileHeader(BuildContext context, UserModel user) {
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEAF5EE),
+                      color: const Color(0xFFEAF4EE),
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white, width: 2),
                     ),
                     child: const Icon(
                       Icons.edit_rounded,
                       size: 13,
-                      color: Color(0xFF24613B),
+                      color: Color(0xFF40916C),
                     ),
                   ),
                 ),
@@ -222,7 +253,7 @@ Widget _profileHeader(BuildContext context, UserModel user) {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: Color(0xFF163A24),
+                    color: Color(0xFF183326),
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.2,
@@ -252,7 +283,7 @@ Widget _profileHeader(BuildContext context, UserModel user) {
   );
 }
 
-// ─── My Orders Section ────────────────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ My Orders Section Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 Widget _myOrdersSection(BuildContext context, OrderController ctrl) {
   final awaitingCount = ctrl.countByStatus(OrderStatus.awaitingPayment);
@@ -294,12 +325,12 @@ Widget _myOrdersSection(BuildContext context, OrderController ctrl) {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEAF5EE),
+                    color: const Color(0xFFEAF4EE),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
                     Icons.receipt_long_rounded,
-                    color: Color(0xFF24613B),
+                    color: Color(0xFF40916C),
                     size: 20,
                   ),
                 ),
@@ -309,7 +340,7 @@ Widget _myOrdersSection(BuildContext context, OrderController ctrl) {
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
-                    color: Color(0xFF163A24),
+                    color: Color(0xFF183326),
                   ),
                 ),
                 const Spacer(),
@@ -320,7 +351,7 @@ Widget _myOrdersSection(BuildContext context, OrderController ctrl) {
                       Text(
                         'Lihat Riwayat',
                         style: TextStyle(
-                          color: Color(0xFF24613B),
+                          color: Color(0xFF40916C),
                           fontWeight: FontWeight.w700,
                           fontSize: 12.5,
                         ),
@@ -328,7 +359,7 @@ Widget _myOrdersSection(BuildContext context, OrderController ctrl) {
                       SizedBox(width: 2),
                       Icon(
                         Icons.chevron_right,
-                        color: Color(0xFF24613B),
+                        color: Color(0xFF40916C),
                         size: 16,
                       ),
                     ],
@@ -365,9 +396,9 @@ Widget _myOrdersSection(BuildContext context, OrderController ctrl) {
                   icon: Icons.local_shipping_outlined,
                   label: 'Dikirim',
                   badge: shippedCount,
-                  badgeColor: const Color(0xFF24613B),
-                  bgColor: const Color(0xFFEAF5EE),
-                  iconColor: const Color(0xFF24613B),
+                  badgeColor: const Color(0xFF40916C),
+                  bgColor: const Color(0xFFEAF4EE),
+                  iconColor: const Color(0xFF40916C),
                   onTap: () => goToHistory(OrderStatus.shipped),
                 ),
                 _orderShortcut(
@@ -451,7 +482,7 @@ Widget _orderShortcut({
               style: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF163A24),
+                color: Color(0xFF183326),
               ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -464,23 +495,16 @@ Widget _orderShortcut({
 }
 
 Widget _personalInformation(BuildContext context, UserModel user) {
-  final phone = user.phone?.trim() ?? '';
-  final address = user.location?.trim() ?? '';
-
-  final phoneIncomplete = phone.isEmpty || phone == '-';
-  final addressIncomplete = address.isEmpty || address == '-';
-  final profileIncomplete = phoneIncomplete || addressIncomplete;
-
   return Container(
     margin: const EdgeInsets.symmetric(horizontal: Consts.padding16),
-    padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
     decoration: BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(24),
-      border: Border.all(color: const Color(0xFFE2ECE6)),
+      border: Border.all(color: const Color(0xFFDDE8E0)),
       boxShadow: [
         BoxShadow(
-          color: const Color(0xFF163A24).withValues(alpha: 0.04),
+          color: const Color(0xFF183326).withValues(alpha: 0.04),
           blurRadius: 12,
           offset: const Offset(0, 4),
         ),
@@ -496,7 +520,7 @@ Widget _personalInformation(BuildContext context, UserModel user) {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: const Color(0xFFEAF5EE),
+                color: const Color(0xFFEAF4EE),
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Row(
@@ -504,14 +528,14 @@ Widget _personalInformation(BuildContext context, UserModel user) {
                 children: [
                   const Icon(
                     Icons.edit_rounded,
-                    color: Color(0xFF24613B),
+                    color: Color(0xFF40916C),
                     size: 13,
                   ),
                   const SizedBox(width: 4),
                   Text(
                     tr('profile.edit'),
                     style: const TextStyle(
-                      color: Color(0xFF24613B),
+                      color: Color(0xFF40916C),
                       fontWeight: FontWeight.w700,
                       fontSize: 12,
                     ),
@@ -522,62 +546,15 @@ Widget _personalInformation(BuildContext context, UserModel user) {
           ),
         ),
         const SizedBox(height: 8),
-
-        _infoTile(
-          Icons.email,
-          tr('profile.email'),
-          user.email?.trim().isNotEmpty == true ? user.email!.trim() : '-',
-        ),
+        _infoTile(Icons.email, tr('profile.email'), '${user.email}'),
         const Divider(height: 1, color: Color(0xFFEAF0EB)),
-
-        _infoTile(
-          Icons.phone_android,
-          tr('profile.phone'),
-          phoneIncomplete ? 'Belum diisi' : phone,
-        ),
+        _infoTile(Icons.phone_android, tr('profile.phone'), user.phone ?? '-'),
         const Divider(height: 1, color: Color(0xFFEAF0EB)),
-
         _infoTile(
           Icons.location_on,
           tr('profile.address'),
-          addressIncomplete ? 'Belum diisi' : address,
+          user.location ?? '-',
         ),
-
-        if (profileIncomplete) ...[
-          const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFF7E8),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFF3D9A5)),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  Icons.info_outline_rounded,
-                  color: Color(0xFFB7791F),
-                  size: 20,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Silakan lengkapi data diri Anda, '
-                    'agar dapat melakukan pemesanan produk.',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      height: 1.5,
-                      color: Color(0xFF79551D),
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ],
     ),
   );
@@ -592,10 +569,10 @@ Widget _infoTile(IconData icon, String label, String value) {
           width: 42,
           height: 42,
           decoration: BoxDecoration(
-            color: const Color(0xFFEAF5EE),
+            color: const Color(0xFFEAF4EE),
             borderRadius: BorderRadius.circular(13),
           ),
-          child: Icon(icon, color: const Color(0xFF24613B), size: 19),
+          child: Icon(icon, color: const Color(0xFF40916C), size: 19),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -606,7 +583,7 @@ Widget _infoTile(IconData icon, String label, String value) {
                 label,
                 style: const TextStyle(
                   fontSize: 12,
-                  color: Color(0xFF7B8B81),
+                  color: Color(0xFF7E9180),
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -616,7 +593,7 @@ Widget _infoTile(IconData icon, String label, String value) {
                 style: const TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF163A24),
+                  color: Color(0xFF183326),
                 ),
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
@@ -645,10 +622,10 @@ Widget _savedAddressesSection(
     decoration: BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(24),
-      border: Border.all(color: const Color(0xFFE2ECE6)),
+      border: Border.all(color: const Color(0xFFDDE8E0)),
       boxShadow: [
         BoxShadow(
-          color: const Color(0xFF163A24).withValues(alpha: 0.04),
+          color: const Color(0xFF183326).withValues(alpha: 0.04),
           blurRadius: 12,
           offset: const Offset(0, 4),
         ),
@@ -658,47 +635,53 @@ Widget _savedAddressesSection(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Expanded(
-              child: Text(
-                'Alamat Pengiriman',
-                style: TextStyle(
-                  color: Color(0xFF163A24),
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
+            const Text(
+              'Alamat Pengiriman',
+              style: TextStyle(
+                color: Color(0xFF183326),
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
               ),
             ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: TextButton.icon(
-                onPressed: () {
-                  showAddressFormSheet(
-                    context,
-                    defaultReceiver:
-                        defaultReceiver.isNotEmpty ? defaultReceiver : null,
-                    defaultPhone:
-                        (defaultPhone != null && defaultPhone.isNotEmpty)
-                            ? defaultPhone
-                            : null,
-                  );
-                },
-                style: TextButton.styleFrom(
-                  backgroundColor: const Color(0xFFEAF5EE),
-                  foregroundColor: const Color(0xFF24613B),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 6,
-                  ),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            TextButton.icon(
+              onPressed: () {
+                showAddressFormSheet(
+                  context,
+                  useRootNavigator: true,
+                  defaultReceiver:
+                      defaultReceiver.isNotEmpty ? defaultReceiver : null,
+                  defaultPhone:
+                      (defaultPhone != null && defaultPhone.isNotEmpty)
+                          ? defaultPhone
+                          : null,
+                );
+              },
+              style: TextButton.styleFrom(
+                backgroundColor: const Color(0xFFEAF4EE),
+                foregroundColor: const Color(0xFF40916C),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
                 ),
-                icon: const Icon(Icons.add_location_alt_outlined, size: 15),
-                label: const Text(
-                  'Tambah Alamat',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              icon: const Icon(
+                Icons.add_location_alt_outlined,
+                size: 15,
+                color: Color(0xFF40916C),
+              ),
+              label: const Text(
+                'Tambah Alamat',
+                style: TextStyle(
+                  color: Color(0xFF40916C),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -709,7 +692,7 @@ Widget _savedAddressesSection(
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
             child: Center(
-              child: CircularProgressIndicator(color: Color(0xFF24613B)),
+              child: CircularProgressIndicator(color: Color(0xFF40916C)),
             ),
           )
         else if (addresses.isEmpty)
@@ -717,9 +700,9 @@ Widget _savedAddressesSection(
             width: double.infinity,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFFF4F8F5),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFE2ECE6)),
+              color: const Color(0xFFF2FBF5),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: const Color(0xFFDDE8E0)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -829,6 +812,7 @@ Widget _savedAddressesSection(
                         onPressed: () {
                           showAddressFormSheet(
                             context,
+                            useRootNavigator: true,
                             existing: addr,
                             defaultReceiver:
                                 defaultReceiver.isNotEmpty
@@ -888,7 +872,7 @@ Widget _savedAddressesSection(
   );
 }
 
-Widget _utilitiesPanel(BuildContext context) {
+Widget _utilitiesPanel(BuildContext context, UserModel user) {
   return Container(
     padding: EdgeInsets.symmetric(horizontal: Consts.padding16),
     child: Column(
@@ -896,6 +880,11 @@ Widget _utilitiesPanel(BuildContext context) {
       children: [
         _sectionTitle(tr('profile.other')),
         const SizedBox(height: 8),
+        _utilityTile(
+          Icons.lock_reset_rounded,
+          'Lupa / Reset Kata Sandi',
+          onTap: () => _showPasswordOptionsSheet(context, user),
+        ),
         _utilityTile(
           Icons.help_outline,
           tr('profile.help'),
@@ -916,10 +905,6 @@ Widget _utilitiesPanel(BuildContext context) {
           onTap: () async {
             try {
               await ApiClient.clearTokens();
-              OrderController.instance.resetForNewSession();
-              AddressController.instance.resetForNewSession();
-              ShoppingCartController.instance.resetForNewSession();
-              Modular.get<NotificationBloc>().add(ResetNotificationEvent());
             } catch (error) {
               debugPrint('[PROFILE LOGOUT] Failed to clear session: $error');
               if (!context.mounted) return;
@@ -943,15 +928,19 @@ Widget _utilitiesPanel(BuildContext context) {
 }
 
 Widget _utilityTile(IconData icon, String label, {VoidCallback? onTap}) {
-  final bool isLogout = icon == Icons.logout || label.toLowerCase() == 'logout';
+  final bool isLogout =
+      icon == Icons.logout || label.toLowerCase() == 'logout';
 
-  return GestureDetector(
-    onTap: onTap,
-    child: Container(
+  return MouseRegion(
+    cursor: onTap != null ? SystemMouseCursors.click : SystemMouseCursors.basic,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
       margin: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: isLogout ? const Color(0xFFF8D7DA) : const Color(0xFFE8EFEA),
         ),
@@ -963,13 +952,13 @@ Widget _utilityTile(IconData icon, String label, {VoidCallback? onTap}) {
             padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
               color:
-                  isLogout ? const Color(0xFFFDECEC) : const Color(0xFFEAF5EE),
+                  isLogout ? const Color(0xFFFDECEC) : const Color(0xFFEAF4EE),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
               icon,
               color:
-                  isLogout ? const Color(0xFFC93B3B) : const Color(0xFF24613B),
+                  isLogout ? const Color(0xFFC93B3B) : const Color(0xFF40916C),
               size: 19,
             ),
           ),
@@ -981,7 +970,7 @@ Widget _utilityTile(IconData icon, String label, {VoidCallback? onTap}) {
                 color:
                     isLogout
                         ? const Color(0xFFC93B3B)
-                        : const Color(0xFF163A24),
+                        : const Color(0xFF183326),
                 fontSize: 14,
                 fontWeight: isLogout ? FontWeight.w700 : FontWeight.w600,
               ),
@@ -989,10 +978,12 @@ Widget _utilityTile(IconData icon, String label, {VoidCallback? onTap}) {
           ),
           Icon(
             Icons.chevron_right_rounded,
-            color: isLogout ? const Color(0xFFC93B3B) : const Color(0xFF7B8B81),
+            color:
+                isLogout ? const Color(0xFFC93B3B) : const Color(0xFF7E9180),
           ),
         ],
       ),
+    ),
     ),
   );
 }
@@ -1004,7 +995,7 @@ Widget _sectionTitle(String title, {Widget? trailing}) {
       Text(
         title,
         style: const TextStyle(
-          color: Color(0xFF163A24),
+          color: Color(0xFF183326),
           fontSize: 17,
           fontWeight: FontWeight.w800,
         ),
@@ -1014,6 +1005,390 @@ Widget _sectionTitle(String title, {Widget? trailing}) {
   );
 }
 
+void _showPasswordOptionsSheet(BuildContext context, UserModel user) {
+  showModalBottomSheet(
+    context: context,
+    useRootNavigator: true,
+    backgroundColor: const Color(0xFFFAF9F6),
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
+    builder: (sheetCtx) => _PasswordManagementSheet(user: user),
+  );
+}
+
+class _PasswordManagementSheet extends StatefulWidget {
+  final UserModel user;
+  const _PasswordManagementSheet({required this.user});
+
+  @override
+  State<_PasswordManagementSheet> createState() => _PasswordManagementSheetState();
+}
+
+class _PasswordManagementSheetState extends State<_PasswordManagementSheet> {
+  final _currentPassCtrl = TextEditingController();
+  final _newPassCtrl = TextEditingController();
+  final _confirmPassCtrl = TextEditingController();
+  final AuthRepository _authRepo = AuthRepository();
+  bool _isSaving = false;
+
+  @override
+  void dispose() {
+    _currentPassCtrl.dispose();
+    _newPassCtrl.dispose();
+    _confirmPassCtrl.dispose();
+    _authRepo.dispose();
+    super.dispose();
+  }
+
+  Future<bool> _showConfirmChangePasswordDialog() async {
+    final result = await showDialog<bool>(
+      context: context,
+      useRootNavigator: true,
+      builder: (dialogCtx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Row(
+          children: [
+            Icon(Icons.lock_reset_rounded, color: _green, size: 22),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Konfirmasi Ubah Kata Sandi',
+                style: TextStyle(
+                  fontSize: 16.5,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF183326),
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: const Text(
+          'Apakah Anda yakin ingin mengubah kata sandi akun Anda? Pastikan Anda mengingat kata sandi baru yang akan disimpan.',
+          style: TextStyle(
+            fontSize: 13.5,
+            color: Color(0xFF4B5E53),
+            height: 1.45,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(false),
+            child: const Text(
+              'Batal',
+              style: TextStyle(
+                color: Color(0xFF64746A),
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _green,
+              foregroundColor: Colors.white,
+              shape: const StadiumBorder(),
+            ),
+            child: const Text(
+              'Ya, Ubah',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+    return result == true;
+  }
+
+  Future<void> _showPasswordResultDialog({
+    required bool isSuccess,
+    required String title,
+    required String message,
+  }) async {
+    await showDialog<void>(
+      context: context,
+      useRootNavigator: true,
+      builder: (dialogCtx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
+          children: [
+            Icon(
+              isSuccess
+                  ? Icons.check_circle_rounded
+                  : Icons.error_outline_rounded,
+              color: isSuccess ? _green : Colors.red.shade600,
+              size: 24,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 16.5,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF183326),
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          message,
+          style: const TextStyle(
+            fontSize: 13.5,
+            color: Color(0xFF4B5E53),
+            height: 1.45,
+          ),
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: isSuccess ? _green : Colors.red.shade600,
+              foregroundColor: Colors.white,
+              shape: const StadiumBorder(),
+            ),
+            child: const Text(
+              'OK',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _submitChangePassword() async {
+    if (_isSaving) return;
+    final current = _currentPassCtrl.text;
+    final next = _newPassCtrl.text;
+    final confirm = _confirmPassCtrl.text;
+
+    if (next.length < 6) {
+      await _showPasswordResultDialog(
+        isSuccess: false,
+        title: 'Validasi Kata Sandi',
+        message: 'Kata sandi baru minimal 6 karakter.',
+      );
+      return;
+    }
+    if (next != confirm) {
+      await _showPasswordResultDialog(
+        isSuccess: false,
+        title: 'Validasi Kata Sandi',
+        message: 'Konfirmasi kata sandi baru tidak cocok.',
+      );
+      return;
+    }
+
+    FocusManager.instance.primaryFocus?.unfocus();
+    final confirmed = await _showConfirmChangePasswordDialog();
+    if (!confirmed || !mounted) return;
+
+    setState(() => _isSaving = true);
+    final res = await _authRepo.changePassword(
+      currentPassword: current,
+      newPassword: next,
+    );
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+
+    await res.fold(
+      (err) async {
+        await _showPasswordResultDialog(
+          isSuccess: false,
+          title: 'Gagal Mengubah Kata Sandi',
+          message: err,
+        );
+      },
+      (msg) async {
+        final messenger = ScaffoldMessenger.of(context);
+        await _showPasswordResultDialog(
+          isSuccess: true,
+          title: 'Kata Sandi Diperbarui',
+          message: msg,
+        );
+        if (!mounted) return;
+        Navigator.pop(context);
+        messenger.showSnackBar(
+          SnackBar(
+            backgroundColor: _green,
+            content: Text(msg),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final bottomSafe = MediaQuery.paddingOf(context).bottom;
+
+    return SafeArea(
+      top: false,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.88,
+        ),
+        child: Padding(
+          padding: EdgeInsets.only(
+            top: 16,
+            left: 20,
+            right: 20,
+            bottom: bottomInset > 0 ? bottomInset + 16 : bottomSafe + 20,
+          ),
+          child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    height: 4,
+                    width: 42,
+                    margin: const EdgeInsets.only(bottom: 16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFCCCCCC),
+                      borderRadius: BorderRadius.circular(100),
+                    ),
+                  ),
+                ),
+                Row(
+                  children: [
+                    const Icon(Icons.lock_reset_rounded, color: _green, size: 22),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        'Keamanan & Kata Sandi',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF183326),
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.close, color: Colors.black45),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: const Color(0xFFDDE8E0)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Lupa Kata Sandi Saat Ini?',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF183326),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Kirim kode verifikasi 6 digit ke email akun Anda untuk mereset kata sandi tanpa perlu mengingat sandi lama.',
+                        style: TextStyle(fontSize: 12, color: Color(0xFF64746A), height: 1.4),
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.pop(context);
+                            Navigator.of(context, rootNavigator: true).push(
+                              MaterialPageRoute(
+                                builder: (_) => ForgotPasswordScreen(
+                                  initialEmail: widget.user.email,
+                                  fromProfile: true,
+                                ),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.mark_email_read_outlined, size: 18, color: _green),
+                          label: const Text(
+                            'Reset via Email (Forgot Password)',
+                            style: TextStyle(color: _green, fontWeight: FontWeight.w700),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(color: _green),
+                            shape: const StadiumBorder(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: const Color(0xFFDDE8E0)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text(
+                        'Ubah Kata Sandi Langsung',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF183326),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      PTTextField(
+                        icon: Icons.lock_outline_rounded,
+                        controller: _currentPassCtrl,
+                        hintText: 'Kata Sandi Saat Ini',
+                        isPassword: true,
+                      ),
+                      const SizedBox(height: 10),
+                      PTTextField(
+                        icon: Icons.lock_rounded,
+                        controller: _newPassCtrl,
+                        hintText: 'Kata Sandi Baru (min. 6 karakter)',
+                        isPassword: true,
+                      ),
+                      const SizedBox(height: 10),
+                      PTTextField(
+                        icon: Icons.lock_reset_rounded,
+                        controller: _confirmPassCtrl,
+                        hintText: 'Konfirmasi Kata Sandi Baru',
+                        isPassword: true,
+                      ),
+                      const SizedBox(height: 16),
+                      PTButton(
+                        label: _isSaving ? 'Menyimpan...' : 'Simpan Kata Sandi Baru',
+                        onPressed: _isSaving ? () {} : _submitChangePassword,
+                        styleBuilder: PrimaryButtonStyleBuilder(),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 void _showEditProfileSheet(BuildContext context) {
   final userBloc = Modular.get<UserBloc>();
   if (userBloc.state is! UserLoaded) return;
@@ -1021,11 +1396,9 @@ void _showEditProfileSheet(BuildContext context) {
 
   showModalBottomSheet(
     context: context,
-    backgroundColor: const Color(0xFFF2F8F5),
+    useRootNavigator: true,
+    backgroundColor: const Color(0xFFFAF9F6),
     isScrollControlled: true,
-    useSafeArea: true,
-    enableDrag: true,
-    isDismissible: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
@@ -1053,15 +1426,11 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
   @override
   void initState() {
     super.initState();
-
     final user = widget.user;
-
     nameController = TextEditingController(
       text: '${user.firstName ?? ''} ${user.lastName ?? ''}'.trim(),
     );
-
     phoneController = TextEditingController(text: user.phone ?? '');
-
     locationController = TextEditingController(text: user.location ?? '');
   }
 
@@ -1076,19 +1445,14 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
   Future<void> _pickImage() async {
     try {
       final ImagePicker picker = ImagePicker();
-
       final XFile? image = await picker.pickImage(
         source: ImageSource.gallery,
         maxWidth: 1024,
         maxHeight: 1024,
         imageQuality: 85,
       );
-
       if (image != null) {
         final bytes = await image.readAsBytes();
-
-        if (!mounted) return;
-
         setState(() {
           _selectedImage = image;
           _selectedBytes = bytes;
@@ -1096,21 +1460,17 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Gagal memilih gambar: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal memilih gambar: $e')),
+        );
       }
     }
   }
 
   Future<void> _saveProfile() async {
-    if (_isLoading) return;
-
     final userBloc = Modular.get<UserBloc>();
-
     final trimmed = nameController.text.trim();
     final names = trimmed.isNotEmpty ? trimmed.split(' ') : <String>[];
-
     final firstName = names.isNotEmpty ? names.first : '';
     final lastName = names.length > 1 ? names.sublist(1).join(' ') : '';
 
@@ -1134,7 +1494,6 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
     );
 
     final resultState = await resultFuture;
-
     if (!mounted) return;
 
     setState(() {
@@ -1142,9 +1501,10 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
     });
 
     if (resultState is UserLoaded) {
+      final messenger = ScaffoldMessenger.of(context);
+      FocusManager.instance.primaryFocus?.unfocus();
       Navigator.pop(context);
-
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         const SnackBar(content: Text('Profil berhasil diperbarui')),
       );
     } else if (resultState is UserError) {
@@ -1160,29 +1520,27 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
   @override
   Widget build(BuildContext context) {
     final user = widget.user;
-
     final hasCurrentAvatar =
         user.avatar != null && user.avatar!.trim().isNotEmpty;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final bottomSafe = MediaQuery.paddingOf(context).bottom;
 
-    final screenHeight = MediaQuery.of(context).size.height;
-    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
-
-    return AnimatedPadding(
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOut,
-      padding: EdgeInsets.only(bottom: keyboardHeight),
-      child: SizedBox(
-        height: screenHeight * 0.90,
+    return SafeArea(
+      top: false,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.88,
+        ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Consts.padding16,
-            Consts.padding16,
-            Consts.padding16,
-            12,
+          padding: EdgeInsets.only(
+            top: Consts.padding16,
+            left: Consts.padding16,
+            right: Consts.padding16,
+            bottom: bottomInset > 0 ? bottomInset + 16 : bottomSafe + 16,
           ),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              // HANDLE SHEET
               Container(
                 height: 4,
                 width: 42,
@@ -1192,8 +1550,6 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                   borderRadius: BorderRadius.circular(100),
                 ),
               ),
-
-              // HEADER
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -1215,23 +1571,21 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                     ],
                   ),
                   GestureDetector(
-                    onTap: () => Navigator.pop(context),
                     child: const Icon(Icons.close, color: Color(0xCCCCCCCC)),
+                    onTap: () => Navigator.pop(context),
                   ),
                 ],
               ),
-
               const SizedBox(height: 16),
-
-              // FORM SCROLL AREA
-              Expanded(
+              Flexible(
                 child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.only(bottom: 20),
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  physics: const AlwaysScrollableScrollPhysics(),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // FOTO PROFIL
+                      // Photo picker widget
                       Center(
                         child: Column(
                           children: [
@@ -1250,25 +1604,23 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                                     child: CircleAvatar(
                                       radius: 46,
                                       backgroundColor: Colors.grey[200],
-                                      backgroundImage:
-                                          _selectedBytes != null
-                                              ? MemoryImage(_selectedBytes!)
-                                              : hasCurrentAvatar
+                                      backgroundImage: _selectedBytes != null
+                                          ? MemoryImage(_selectedBytes!)
+                                          : (hasCurrentAvatar
                                               ? CachedNetworkImageProvider(
-                                                ApiClient.getAsset(
-                                                  user.avatar!.trim(),
-                                                ),
-                                              )
-                                              : null,
-                                      child:
-                                          _selectedBytes == null &&
-                                                  !hasCurrentAvatar
-                                              ? const Icon(
-                                                Icons.person,
-                                                size: 46,
-                                                color: Colors.grey,
-                                              )
-                                              : null,
+                                                  ApiClient.getAsset(
+                                                    user.avatar!.trim(),
+                                                  ),
+                                                )
+                                              : null) as ImageProvider?,
+                                      child: (_selectedBytes == null &&
+                                              !hasCurrentAvatar)
+                                          ? const Icon(
+                                              Icons.person,
+                                              size: 46,
+                                              color: Colors.grey,
+                                            )
+                                          : null,
                                     ),
                                   ),
                                   Positioned(
@@ -1290,9 +1642,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                                 ],
                               ),
                             ),
-
                             const SizedBox(height: 8),
-
                             TextButton.icon(
                               onPressed: _pickImage,
                               icon: const Icon(
@@ -1314,44 +1664,31 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                           ],
                         ),
                       ),
-
                       const SizedBox(height: 16),
-
-                      // NAMA
                       PTTextField(
                         hintText: tr('profile.name'),
                         icon: Icons.person,
                         controller: nameController,
                       ),
-
                       const SizedBox(height: 16),
-
-                      // TELEPON
                       PTTextField(
                         hintText: tr('profile.phone'),
                         icon: Icons.phone,
                         controller: phoneController,
                       ),
-
                       const SizedBox(height: 16),
-
-                      // LOKASI
                       PTTextField(
                         hintText: tr('profile.location'),
                         icon: Icons.location_city,
                         controller: locationController,
                       ),
-
-                      const SizedBox(height: 24),
-
-                      // SIMPAN PROFIL
+                      const SizedBox(height: 28),
                       PTButton(
                         label: _isLoading ? 'Menyimpan...' : tr('profile.save'),
                         onPressed: _isLoading ? () {} : _saveProfile,
                         styleBuilder: PrimaryButtonStyleBuilder(),
                       ),
-
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 24),
                     ],
                   ),
                 ),

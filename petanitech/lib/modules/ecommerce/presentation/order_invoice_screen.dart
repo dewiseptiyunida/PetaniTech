@@ -12,14 +12,14 @@ class OrderInvoiceScreen extends StatelessWidget {
   const OrderInvoiceScreen({super.key, required this.order});
 
   // Palette warna tema PetaniTech
-  static const Color _primaryGreen = Color(0xFF24613B);
-  static const Color _darkGreen = Color(0xFF163A24);
-  static const Color _lightGreen = Color(0xFFEAF5EE);
-  static const Color _canvasBg = Color(0xFFF2F8F5);
-  static const Color _cardBorder = Color(0xFFE2ECE6);
+  static const Color _primaryGreen = Color(0xFF40916C);
+  static const Color _darkGreen = Color(0xFF183326);
+  static const Color _lightGreen = Color(0xFFEAF4EE);
+  static const Color _canvasBg = Color(0xFFFAF9F6);
+  static const Color _cardBorder = Color(0xFFDDE8E0);
   static const Color _tableHeaderBg = Color(0xFFF1F5EE);
   static const Color _dividerColor = Color(0xFFE8EFEA);
-  static const Color _textPrimary = Color(0xFF163A24);
+  static const Color _textPrimary = Color(0xFF183326);
   static const Color _textSecondary = Color(0xFF556052);
   static const Color _textMuted = Color(0xFF8A9587);
 
@@ -55,7 +55,7 @@ class OrderInvoiceScreen extends StatelessWidget {
     return null;
   }
 
-  // ── CETAK NOTA (BOTTOM SHEET) ──────────────────────────────────
+  // â”€â”€ CETAK NOTA (BOTTOM SHEET) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   Future<void> _showPrintOptions(BuildContext context) async {
     await showModalBottomSheet<void>(
@@ -91,7 +91,7 @@ class OrderInvoiceScreen extends StatelessWidget {
                 context,
                 thermal: false,
                 title: 'Dokumen PDF (A4)',
-                subtitle: '210 × 297 mm',
+                subtitle: '210 Ã— 297 mm',
                 icon: Icons.picture_as_pdf_outlined,
               ),
               const SizedBox(height: 10),
@@ -208,7 +208,7 @@ class OrderInvoiceScreen extends StatelessWidget {
     );
   }
 
-  // ── BUILD UTAMA ────────────────────────────────────────────────
+  // â”€â”€ BUILD UTAMA â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   @override
   Widget build(BuildContext context) {
@@ -220,9 +220,9 @@ class OrderInvoiceScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
           child: Column(
             children: [
-              // ══════════════════════════════════════════════════
+              // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               //  LEMBAR NOTA PUTIH (Clean & Professional)
-              // ══════════════════════════════════════════════════
+              // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               Container(
                 width: double.infinity,
                 constraints: const BoxConstraints(maxWidth: 720),
@@ -242,7 +242,7 @@ class OrderInvoiceScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // ── 1. HEADER NOTA & BRANDING ────────────────
+                    // â”€â”€ 1. HEADER NOTA & BRANDING â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
                     Center(
                       child: Column(
                         children: [
@@ -289,7 +289,7 @@ class OrderInvoiceScreen extends StatelessWidget {
                     const Divider(height: 1, thickness: 1, color: _dividerColor),
                     const SizedBox(height: 16),
 
-                    // ── 2. INFORMASI PEMBELI & PENJUAL (2 Kolom) ─
+                    // â”€â”€ 2. INFORMASI PEMBELI & PENJUAL (2 Kolom) â”€
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -346,7 +346,7 @@ class OrderInvoiceScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
 
-                    // ── 3. DETAIL TRANSAKSI (2x2 Grid) ───────────
+                    // â”€â”€ 3. DETAIL TRANSAKSI (2x2 Grid) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                       decoration: BoxDecoration(
@@ -400,7 +400,7 @@ class OrderInvoiceScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 18),
 
-                    // ── 4. RINCIAN PESANAN (TABEL 6 KOLOM) ───────
+                    // â”€â”€ 4. RINCIAN PESANAN (TABEL 6 KOLOM) â”€â”€â”€â”€â”€â”€â”€
                     const Text(
                       'Rincian Pesanan',
                       style: TextStyle(
@@ -428,7 +428,7 @@ class OrderInvoiceScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
 
-                    // ── 5. RINGKASAN PEMBAYARAN ──────────────────
+                    // â”€â”€ 5. RINGKASAN PEMBAYARAN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
                     Align(
                       alignment: Alignment.centerRight,
                       child: ConstrainedBox(
@@ -474,7 +474,7 @@ class OrderInvoiceScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 20),
 
-                    // ── 6. FOOTER NOTA ───────────────────────────
+                    // â”€â”€ 6. FOOTER NOTA â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
                     const Divider(height: 1, color: _dividerColor),
                     const SizedBox(height: 10),
                     const Center(
@@ -507,9 +507,9 @@ class OrderInvoiceScreen extends StatelessWidget {
                 ),
               ),
 
-              // ══════════════════════════════════════════════════
+              // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               //  BAGIAN LUAR LEMBAR NOTA (TOMBOL AKSI)
-              // ══════════════════════════════════════════════════
+              // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               const SizedBox(height: 18),
 
               // Tombol Cetak Nota
@@ -526,9 +526,7 @@ class OrderInvoiceScreen extends StatelessWidget {
                     backgroundColor: Colors.white,
                     side: const BorderSide(color: _primaryGreen, width: 1.2),
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
-                    ),
+                    shape: const StadiumBorder(),
                     elevation: 0,
                   ),
                 ),
@@ -544,7 +542,7 @@ class OrderInvoiceScreen extends StatelessWidget {
                   child: const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     child: Text(
-                      '← Kembali ke Pesanan',
+                      'â† Kembali ke Pesanan',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -562,7 +560,7 @@ class OrderInvoiceScreen extends StatelessWidget {
     );
   }
 
-  // ── WIDGET PENDUKUNG ───────────────────────────────────────────
+  // â”€â”€ WIDGET PENDUKUNG â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   Widget _infoItem(String label, String value) => RichText(
         text: TextSpan(
@@ -580,7 +578,7 @@ class OrderInvoiceScreen extends StatelessWidget {
               ),
             ),
             TextSpan(
-              text: value.trim().isNotEmpty ? value.trim() : '—',
+              text: value.trim().isNotEmpty ? value.trim() : 'â€”',
               style: const TextStyle(fontWeight: FontWeight.w500),
             ),
           ],
@@ -601,7 +599,7 @@ class OrderInvoiceScreen extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            value.isNotEmpty ? value : '—',
+            value.isNotEmpty ? value : 'â€”',
             style: TextStyle(
               fontSize: 10.5,
               fontWeight: isHighlight ? FontWeight.w700 : FontWeight.w500,
@@ -651,7 +649,7 @@ class OrderInvoiceScreen extends StatelessWidget {
               _td('${entry.key + 1}', align: TextAlign.center),
               _td(item.productName, bold: true),
               _td(
-                item.variant?.trim().isNotEmpty == true ? item.variant! : '—',
+                item.variant?.trim().isNotEmpty == true ? item.variant! : 'â€”',
                 color: _textSecondary,
                 align: TextAlign.left,
               ),

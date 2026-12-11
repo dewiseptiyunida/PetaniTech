@@ -1,4 +1,6 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:petanitech_mobile/core/config.dart';
 import 'package:petanitech_mobile/data/repositories/user_repository.dart';
 import 'package:petanitech_mobile/utils/client/api_client.dart';
 import '../logic/controllers/address_controller.dart';
@@ -11,6 +13,7 @@ import 'order_confirmation_screen.dart';
 import 'payment/bank_transfer_payment_screen.dart';
 import 'payment/qris_payment_screen.dart';
 import 'widgets/address_form_sheet.dart';
+import 'widgets/order_product_helper.dart';
 
 class CheckoutScreen extends StatefulWidget {
   final Map<String, dynamic>? product;
@@ -31,11 +34,11 @@ class CheckoutScreen extends StatefulWidget {
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
-  final Color primaryGreen = const Color(0xFF24613B);
-  final Color lightGreen = const Color(0xFFEAF5EE);
-  final Color darkGreen = const Color(0xFF24613B);
-  final Color bgGrey = const Color(0xFFF2F8F5);
-  final Color borderGrey = const Color(0xFFE2ECE6);
+  final Color primaryGreen = const Color(0xFF40916C);
+  final Color lightGreen = const Color(0xFFEAF4EE);
+  final Color darkGreen = const Color(0xFF40916C);
+  final Color bgGrey = const Color(0xFFFAF9F6);
+  final Color borderGrey = const Color(0xFFDDE8E0);
 
   late final CheckoutController _controller;
   late final TextEditingController noteController;
@@ -43,6 +46,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   bool _isPlacingOrder = false;
   String? _defaultReceiver;
   String? _defaultPhone;
+  String? _resolvedShopPhoto;
 
   @override
   void initState() {
@@ -53,6 +57,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       items: widget.items,
       initialCourierName: widget.initialShipping,
     );
+    _resolvedShopPhoto = _controller.shopPhoto;
     _controller.addListener(_onControllerUpdate);
     noteController = TextEditingController();
     promoCodeController = TextEditingController();
@@ -60,6 +65,47 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     _controller.loadProvinces();
     _controller.loadPromotions();
     _loadUserDefaults();
+    _fetchSellerPhoto();
+  }
+
+  Future<void> _fetchSellerPhoto() async {
+    try {
+      final target = _controller.shopName.trim().toLowerCase();
+      final dio = Dio();
+      final response = await dio.get(
+        '$appUrl/seller/stores',
+        options: Options(
+          receiveTimeout: const Duration(seconds: 6),
+          sendTimeout: const Duration(seconds: 6),
+        ),
+      );
+      if (response.statusCode == 200 && response.data != null) {
+        final raw = response.data;
+        final List list =
+            raw is Map && raw['data'] is List
+                ? raw['data'] as List
+                : (raw is List ? raw : []);
+        for (final item in list) {
+          if (item is! Map) continue;
+          final sName =
+              (item['storeName'] ?? item['store_name'] ?? '')
+                  .toString()
+                  .trim()
+                  .toLowerCase();
+          final pName = (item['name'] ?? '').toString().trim().toLowerCase();
+          if (sName == target ||
+              pName == target ||
+              (sName.isNotEmpty && target.contains(sName)) ||
+              (target.isNotEmpty && sName.contains(target))) {
+            final av = (item['avatar'] ?? '').toString().trim();
+            if (av.isNotEmpty && mounted) {
+              setState(() => _resolvedShopPhoto = av);
+            }
+            break;
+          }
+        }
+      }
+    } catch (_) {}
   }
 
   Future<void> _loadUserDefaults() async {
@@ -120,8 +166,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   );
 
   PreferredSizeWidget _buildAppBar() => AppBar(
-    backgroundColor: const Color(0xFFF2F8F5),
-    surfaceTintColor: const Color(0xFFF2F8F5),
+    backgroundColor: const Color(0xFFFAF9F6),
+    surfaceTintColor: const Color(0xFFFAF9F6),
     elevation: 0,
     scrolledUnderElevation: 0,
     leading: Padding(
@@ -129,14 +175,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       child: Material(
         color: Colors.white,
         shape: const CircleBorder(
-          side: BorderSide(color: Color(0xFFE2ECE6)),
+          side: BorderSide(color: Color(0xFFDDE8E0)),
         ),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: () => Navigator.pop(context),
           child: const Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF163A24),
+            color: Color(0xFF183326),
             size: 18,
           ),
         ),
@@ -145,7 +191,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     title: const Text(
       'Checkout Pembelian',
       style: TextStyle(
-        color: Color(0xFF163A24),
+        color: Color(0xFF183326),
         fontSize: 18,
         fontWeight: FontWeight.w800,
       ),
@@ -218,7 +264,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color:
               (addr == null && !_controller.isLoadingAddresses)
@@ -298,9 +344,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             onPressed: () => _openAddressForm(),
                             style: OutlinedButton.styleFrom(
                               side: BorderSide(color: primaryGreen),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
+                              shape: const StadiumBorder(),
                             ),
                             icon: Icon(
                               Icons.add_location_alt_rounded,
@@ -350,7 +394,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               ),
                               child: Text(
                                 addr.isDefault
-                                    ? '${addr.label} • Utama'
+                                    ? '${addr.label} \u2022 Utama'
                                     : addr.label,
                                 style: TextStyle(
                                   color: darkGreen,
@@ -415,16 +459,37 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       children: [
         Row(
           children: [
-            Icon(Icons.storefront_rounded, color: darkGreen, size: 18),
-            const SizedBox(width: 6),
+            UserAvatarWidget(
+              avatarUrl: _resolvedShopPhoto,
+              name: _controller.shopName,
+              radius: 16,
+              backgroundColor: lightGreen,
+              foregroundColor: darkGreen,
+              fallbackIcon: Icons.storefront_rounded,
+            ),
+            const SizedBox(width: 10),
             Expanded(
-              child: Text(
-                _controller.shopName,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                ),
-                overflow: TextOverflow.ellipsis,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _controller.shopName,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF183326),
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const Text(
+                    'Penjual Terverifikasi',
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF64746A),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -857,7 +922,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '${courier.name} • ${courier.service}',
+                                    '${courier.name} \u2022 ${courier.service}',
                                     style: const TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w800,
@@ -1045,7 +1110,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${applied.code} • ${applied.name}',
+                          '${applied.code} \u2022 ${applied.name}',
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w800,
@@ -1114,9 +1179,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       backgroundColor: primaryGreen,
                       foregroundColor: Colors.white,
                       elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
+                      shape: const StadiumBorder(),
                     ),
                     child:
                         _controller.isValidatingPromo
@@ -1219,7 +1282,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
                             ),
                             Text(
-                              'Min. Rp ${_controller.formatPrice(promo.minPurchase)} • Sisa ${promo.remainingQuota}',
+                              'Min. Rp ${_controller.formatPrice(promo.minPurchase)} \u2022 Sisa ${promo.remainingQuota}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(fontSize: 9.5, color: Colors.grey.shade600),
@@ -1364,9 +1427,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 foregroundColor: Colors.white,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(horizontal: 22),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
+                shape: const StadiumBorder(),
               ),
               child:
                   _isPlacingOrder
@@ -1469,7 +1530,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                       color: selected ? darkGreen : Colors.grey,
                                     ),
                                     title: Text(
-                                      '${address.label}${address.isDefault ? ' • Utama' : ''}',
+                                      '${address.label}${address.isDefault ? ' \u2022 Utama' : ''}',
                                       style: const TextStyle(
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w800,
@@ -1486,7 +1547,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                         IconButton(
                                           onPressed: () {
                                             Navigator.pop(sheetContext);
-                                            _openAddressForm(existing: address);
+                                            WidgetsBinding.instance
+                                                .addPostFrameCallback((_) {
+                                                  if (mounted) {
+                                                    _openAddressForm(
+                                                      existing: address,
+                                                    );
+                                                  }
+                                                });
                                           },
                                           icon: Icon(
                                             Icons.edit_outlined,
@@ -1518,7 +1586,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     child: OutlinedButton.icon(
                       onPressed: () {
                         Navigator.pop(sheetContext);
-                        _openAddressForm();
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (mounted) {
+                            _openAddressForm();
+                          }
+                        });
                       },
                       icon: Icon(
                         Icons.add_location_alt_rounded,
@@ -1569,7 +1641,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           content: Text(
             existing != null
                 ? 'Alamat berhasil diperbarui.'
-                : 'Alamat baru berhasil disimpan & terhubung ke profil.',
+                : 'Alamat baru berhasil disimpan',
           ),
           backgroundColor: darkGreen,
           behavior: SnackBarBehavior.floating,
@@ -1757,9 +1829,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: primaryGreen,
                                 foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
+                                shape: const StadiumBorder(),
                               ),
                               child: const Text(
                                 'Konfirmasi Metode Pembayaran',

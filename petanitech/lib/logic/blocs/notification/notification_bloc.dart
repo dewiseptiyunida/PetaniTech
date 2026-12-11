@@ -6,16 +6,11 @@ import 'notification_state.dart';
 
 class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
   final NotificationRepository _repository;
-  String? _activeUserId;
 
   NotificationBloc({NotificationRepository? repository})
     : _repository = repository ?? NotificationRepository(),
       super(const NotificationState()) {
     on<GetNotificationEvent>(_getNotification);
-    on<ResetNotificationEvent>((event, emit) {
-      _activeUserId = event.userId;
-      emit(const NotificationState());
-    });
     on<MarkNotificationReadEvent>(_markNotificationRead);
     on<MarkAllNotificationsReadEvent>(_markAllNotificationsRead);
   }
@@ -24,10 +19,6 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
     GetNotificationEvent event,
     Emitter<NotificationState> emit,
   ) async {
-    if (_activeUserId != event.userId) {
-      _activeUserId = event.userId;
-      emit(const NotificationState(notificationType: NotificationType.loading));
-    }
     if (state.data.isEmpty) {
       emit(state.copyWith(notificationType: NotificationType.loading));
     }
@@ -78,10 +69,11 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
     MarkAllNotificationsReadEvent event,
     Emitter<NotificationState> emit,
   ) async {
-    final ids = state.data
-        .where((n) => !n.isRead)
-        .map((n) => n.id)
-        .toList(growable: false);
+    final ids =
+        state.data
+            .where((n) => !n.isRead)
+            .map((n) => n.id)
+            .toList(growable: false);
     final updatedList =
         state.data
             .map<AppNotificationModel>((n) => n.copyWith(isRead: true))

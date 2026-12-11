@@ -172,6 +172,7 @@ class CheckoutItemModel {
   final int quantity;
   final int weightGrams;
   final String shopName;
+  final String? shopPhoto;
   final String? variant;
   final String? image;
 
@@ -183,6 +184,7 @@ class CheckoutItemModel {
     this.quantity = 1,
     this.weightGrams = 1000,
     this.shopName = 'Tani Makmur Official Store',
+    this.shopPhoto,
     this.variant,
     this.image,
   });
@@ -238,6 +240,13 @@ class CheckoutItemModel {
           1,
       weightGrams: _inferWeightGrams(map),
       shopName: map['shopName']?.toString() ?? 'Tani Makmur Official Store',
+      shopPhoto:
+          (map['shopPhoto'] ??
+                  map['store_photo'] ??
+                  map['seller_avatar'] ??
+                  map['storeAvatar'] ??
+                  map['shop_photo'])
+              ?.toString(),
       variant: map['variant']?.toString(),
       image: map['image']?.toString(),
     );
@@ -252,6 +261,7 @@ class CheckoutItemModel {
       'quantity': quantity,
       'weight': weightGrams,
       'shopName': shopName,
+      if (shopPhoto != null && shopPhoto!.isNotEmpty) 'shopPhoto': shopPhoto,
       'variant': variant,
       'image': image,
     };

@@ -33,9 +33,9 @@ class StoreScreen extends StatefulWidget {
 }
 
 class _StoreScreenState extends State<StoreScreen> {
-  final Color primaryGreen = const Color(0xFF24613B);
-  final Color lightGreen = const Color(0xFFEAF5EE);
-  final Color darkGreen = const Color(0xFF24613B);
+  final Color primaryGreen = const Color(0xFF40916C);
+  final Color lightGreen = const Color(0xFFEAF4EE);
+  final Color darkGreen = const Color(0xFF40916C);
 
   String? _currentPhotoUrl;
   File? _localPhotoFile;
@@ -267,7 +267,7 @@ class _StoreScreenState extends State<StoreScreen> {
                   ListTile(
                     leading: const Icon(
                       Icons.photo_library_rounded,
-                      color: Color(0xFF24613B),
+                      color: Color(0xFF40916C),
                     ),
                     title: const Text('Pilih dari Galeri'),
                     onTap: () async {
@@ -284,7 +284,7 @@ class _StoreScreenState extends State<StoreScreen> {
                   ListTile(
                     leading: const Icon(
                       Icons.camera_alt_rounded,
-                      color: Color(0xFF24613B),
+                      color: Color(0xFF40916C),
                     ),
                     title: const Text('Ambil dari Kamera'),
                     onTap: () async {
@@ -354,7 +354,7 @@ class _StoreScreenState extends State<StoreScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Foto profil toko berhasil diperbarui!'),
-                  backgroundColor: Color(0xFF24613B),
+                  backgroundColor: Color(0xFF40916C),
                 ),
               );
             },
@@ -374,11 +374,11 @@ class _StoreScreenState extends State<StoreScreen> {
     final canEditStore = currentUser != null && _canEditStore(currentUser);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F8F5),
+      backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF2F8F5),
-        foregroundColor: const Color(0xFF163A24),
-        surfaceTintColor: const Color(0xFFF2F8F5),
+        backgroundColor: const Color(0xFFFAF9F6),
+        foregroundColor: const Color(0xFF183326),
+        surfaceTintColor: const Color(0xFFFAF9F6),
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: Padding(
@@ -386,14 +386,14 @@ class _StoreScreenState extends State<StoreScreen> {
           child: Material(
             color: Colors.white,
             shape: const CircleBorder(
-              side: BorderSide(color: Color(0xFFE2ECE6)),
+              side: BorderSide(color: Color(0xFFDDE8E0)),
             ),
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: () => Navigator.maybePop(context),
               child: const Icon(
                 Icons.arrow_back_ios_new_rounded,
-                color: Color(0xFF163A24),
+                color: Color(0xFF183326),
                 size: 18,
               ),
             ),
@@ -404,7 +404,7 @@ class _StoreScreenState extends State<StoreScreen> {
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w800,
-            color: Color(0xFF163A24),
+            color: Color(0xFF183326),
           ),
         ),
       ),
@@ -431,7 +431,7 @@ class _StoreScreenState extends State<StoreScreen> {
                             height: 76,
                             decoration: BoxDecoration(
                               color: Colors.white,
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(22),
                               boxShadow: [
                                 BoxShadow(
                                   color: Colors.black.withOpacity(0.08),
@@ -539,7 +539,7 @@ class _StoreScreenState extends State<StoreScreen> {
                                 ),
                                 SizedBox(width: 4),
                                 Text(
-                                  '4.8  •  125 ulasan',
+                                  '4.8  \u2022  125 ulasan',
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: Colors.white,
@@ -610,9 +610,7 @@ class _StoreScreenState extends State<StoreScreen> {
                         backgroundColor: Colors.white,
                         foregroundColor: darkGreen,
                         elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(13),
-                        ),
+                        shape: const StadiumBorder(),
                       ),
                     ),
                   ),

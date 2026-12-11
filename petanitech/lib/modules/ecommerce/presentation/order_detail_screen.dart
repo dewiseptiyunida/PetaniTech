@@ -14,9 +14,9 @@ import 'payment/qris_payment_screen.dart';
 import 'store_screen.dart';
 import 'widgets/order_product_helper.dart';
 
-const _green = Color(0xFF24613B);
-const _lightGreen = Color(0xFFEAF5EE);
-const _darkGreen = Color(0xFF24613B);
+const _green = Color(0xFF40916C);
+const _lightGreen = Color(0xFFEAF4EE);
+const _darkGreen = Color(0xFF40916C);
 
 class OrderDetailScreen extends StatefulWidget {
   const OrderDetailScreen({
@@ -348,9 +348,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           backgroundColor: const Color(0xFFD9534F),
                           foregroundColor: Colors.white,
                           elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
+                          shape: const StadiumBorder(),
                         ),
                         child: const Text(
                           'Konfirmasi Pembatalan',
@@ -646,9 +644,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       style: OutlinedButton.styleFrom(
                         foregroundColor: _darkGreen,
                         side: const BorderSide(color: _green),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
+                        shape: const StadiumBorder(),
                       ),
                       child: const Text(
                         'Lihat Semua Ulasan Produk',
@@ -684,11 +680,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFF2F8F5),
+        backgroundColor: const Color(0xFFFAF9F6),
         appBar: AppBar(
           titleSpacing: 0,
-          backgroundColor: const Color(0xFFF2F8F5),
-          surfaceTintColor: const Color(0xFFF2F8F5),
+          backgroundColor: const Color(0xFFFAF9F6),
+          surfaceTintColor: const Color(0xFFFAF9F6),
           elevation: 0,
           scrolledUnderElevation: 0,
           title: const Text(
@@ -698,7 +694,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             style: TextStyle(
               fontWeight: FontWeight.w800,
               fontSize: 18,
-              color: Color(0xFF163A24),
+              color: Color(0xFF183326),
             ),
           ),
           centerTitle: false,
@@ -707,14 +703,14 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             child: Material(
               color: Colors.white,
               shape: const CircleBorder(
-                side: BorderSide(color: Color(0xFFE2ECE6)),
+                side: BorderSide(color: Color(0xFFDDE8E0)),
               ),
               child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: _onBackPressed,
                 child: const Icon(
                   Icons.arrow_back_ios_new_rounded,
-                  color: Color(0xFF163A24),
+                  color: Color(0xFF183326),
                   size: 18,
                 ),
               ),
@@ -864,7 +860,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   ],
                                   const SizedBox(height: 3),
                                   Text(
-                                    '${item.quantity} × ${_rupiah(item.price)}',
+                                    '${item.quantity} Ã— ${_rupiah(item.price)}',
                                     style: const TextStyle(
                                       color: Colors.black54,
                                       fontSize: 11.5,
@@ -872,7 +868,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   ),
                                   const SizedBox(height: 3),
                                   const Text(
-                                    'Lihat halaman produk ›',
+                                    'Lihat halaman produk â€º',
                                     style: TextStyle(
                                       color: _darkGreen,
                                       fontSize: 11,
@@ -1070,9 +1066,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     backgroundColor: _green,
                     foregroundColor: Colors.white,
                     elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+                    shape: const StadiumBorder(),
                   ),
                 ),
               ),
@@ -1104,9 +1098,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: _darkGreen,
                     side: const BorderSide(color: _green, width: 1.2),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+                    shape: const StadiumBorder(),
                   ),
                 ),
               ),
@@ -1120,9 +1112,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFFD9534F),
                     side: const BorderSide(color: Color(0xFFD9534F)),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+                    shape: const StadiumBorder(),
                   ),
                 ),
               ),
@@ -1148,9 +1138,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       color: Color(0xFFD9534F),
                       width: 1.2,
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+                    shape: const StadiumBorder(),
                   ),
                 ),
               ),
@@ -1179,9 +1167,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         style: OutlinedButton.styleFrom(
                           foregroundColor: _darkGreen,
                           side: const BorderSide(color: _green, width: 1.5),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
+                          shape: const StadiumBorder(),
                         ),
                       ),
                     );
@@ -1203,9 +1189,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         backgroundColor: _green,
                         foregroundColor: Colors.white,
                         elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
+                        shape: const StadiumBorder(),
                       ),
                     ),
                   );
@@ -1446,7 +1430,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               colors:
                   order.status == OrderStatus.cancelled
                       ? const [Color(0xFFC62828), Color(0xFFEF5350)]
-                      : const [Color(0xFF24613B), Color(0xFF3E8357)],
+                      : const [Color(0xFF40916C), Color(0xFF3E8357)],
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
             ),

@@ -214,6 +214,15 @@ class CheckoutController extends ChangeNotifier {
           ? _checkoutItems.first.shopName
           : 'Tani Makmur Official Store';
 
+  String? get shopPhoto {
+    for (final item in _checkoutItems) {
+      if (item.shopPhoto != null && item.shopPhoto!.trim().isNotEmpty) {
+        return item.shopPhoto!.trim();
+      }
+    }
+    return null;
+  }
+
   // Info Pembayaran Terpilih
   String get currentPaymentTitle => switch (_selectedPaymentType) {
     'cod' => 'COD (Bayar di Tempat)',

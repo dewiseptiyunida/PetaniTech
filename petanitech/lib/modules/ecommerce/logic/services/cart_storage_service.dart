@@ -19,9 +19,8 @@ class CartStorageService {
 
   Future<List<CartItemModel>> loadCart() async {
     try {
-      final key = await ApiClient.userScopedPreferenceKey(_storageKey);
       final prefs = await SharedPreferences.getInstance();
-      final jsonString = prefs.getString(key);
+      final jsonString = prefs.getString(_storageKey);
       if (jsonString == null || jsonString.isEmpty) {
         return [];
       }
@@ -39,10 +38,9 @@ class CartStorageService {
   /// Menyimpan seluruh data keranjang ke cache lokal (SharedPreferences).
   Future<void> saveCart(List<CartItemModel> items) async {
     try {
-      final key = await ApiClient.userScopedPreferenceKey(_storageKey);
       final prefs = await SharedPreferences.getInstance();
       final jsonString = jsonEncode(items.map((i) => i.toJson()).toList());
-      await prefs.setString(key, jsonString);
+      await prefs.setString(_storageKey, jsonString);
     } catch (e) {
       debugPrint('Error saving cart to storage: $e');
     }
@@ -51,9 +49,8 @@ class CartStorageService {
   /// Menghapus seluruh data keranjang di cache lokal.
   Future<void> clearCart() async {
     try {
-      final key = await ApiClient.userScopedPreferenceKey(_storageKey);
       final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(key);
+      await prefs.remove(_storageKey);
     } catch (e) {
       debugPrint('Error clearing cart storage: $e');
     }
@@ -78,13 +75,10 @@ class CartStorageService {
                     ? rawData['data'] as List
                     : []);
 
-        final items =
-            listData
-                .whereType<Map>()
-                .map(
-                  (e) => CartItemModel.fromJson(Map<String, dynamic>.from(e)),
-                )
-                .toList();
+        final items = listData
+            .whereType<Map>()
+            .map((e) => CartItemModel.fromJson(Map<String, dynamic>.from(e)))
+            .toList();
         return CartFetchResult(success: true, items: items);
       }
     } catch (e) {
@@ -98,7 +92,9 @@ class CartStorageService {
     try {
       final response = await _apiClient.dio.put(
         '$appUrl/cart',
-        data: {'items': items.map((item) => item.toJson()).toList()},
+        data: {
+          'items': items.map((item) => item.toJson()).toList(),
+        },
         options: Options(
           receiveTimeout: const Duration(seconds: 8),
           sendTimeout: const Duration(seconds: 8),

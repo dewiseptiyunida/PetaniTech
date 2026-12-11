@@ -3,18 +3,15 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:petanitech_mobile/core/app_module.dart';
+import 'package:petanitech_mobile/presentation/components/seller_ambient_background.dart';
 import 'package:petanitech_mobile/data/models/farm_model.dart';
 import 'package:petanitech_mobile/data/repositories/farm_repository.dart';
-import 'package:petanitech_mobile/logic/blocs/navigation/navigation_bloc.dart';
-import 'package:petanitech_mobile/logic/blocs/navigation/navigation_event.dart';
-import 'package:petanitech_mobile/logic/blocs/navigation/navigation_state.dart';
 import 'package:petanitech_mobile/modules/device/device_module.dart';
 import 'package:petanitech_mobile/modules/disesase/disease_modul.dart';
-import 'package:petanitech_mobile/modules/ecommerce/presentation/order_history_screen.dart';
 import 'package:petanitech_mobile/modules/farm/farm_module.dart';
-import 'package:petanitech_mobile/modules/main/main_module.dart';
 import 'package:petanitech_mobile/modules/monitoring/monitoring_module.dart';
 import 'package:petanitech_mobile/utils/weather/weather_service.dart';
+import 'weather_forecast_page.dart';
 
 class FarmingScreen extends StatefulWidget {
   const FarmingScreen({super.key});
@@ -79,7 +76,7 @@ class _FarmingScreenState extends State<FarmingScreen> {
     } else if (unit == 'bata' || unit == 'tumbak') {
       return (size * 14.0) / 10000.0;
     }
-    // Default m2 / m²
+    // Default m2 / mÃ‚Â²
     return size / 10000.0;
   }
 
@@ -91,7 +88,7 @@ class _FarmingScreenState extends State<FarmingScreen> {
             ? _formatNumber(size.round())
             : (farm.areaSize ?? '0');
     final rawUnit = (farm.areaUnit ?? 'm2').trim();
-    final unitStr = rawUnit.toLowerCase() == 'm2' ? 'm²' : rawUnit;
+    final unitStr = rawUnit.toLowerCase() == 'm2' ? 'mÃ‚Â²' : rawUnit;
     return '$sizeStr $unitStr';
   }
 
@@ -134,20 +131,22 @@ class _FarmingScreenState extends State<FarmingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F8F5),
-      body: RefreshIndicator(
-        color: const Color(0xFF24613B),
-        onRefresh: _loadFarms,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(
-            parent: BouncingScrollPhysics(),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _deepPanel(),
-              _buttonPanel(),
-            ],
+      backgroundColor: const Color(0xFFEAF2EC),
+      body: SellerAmbientBackground(
+        child: RefreshIndicator(
+          color: const Color(0xFF40916C),
+          onRefresh: _loadFarms,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _deepPanel(),
+                _buttonPanel(),
+              ],
+            ),
           ),
         ),
       ),
@@ -183,10 +182,10 @@ class _FarmingScreenState extends State<FarmingScreen> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: const Color(0xFFE2ECE6)),
+            border: Border.all(color: const Color(0xFFDDE8E0)),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF163A24).withValues(alpha: 0.04),
+                color: const Color(0xFF183326).withValues(alpha: 0.04),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -204,13 +203,13 @@ class _FarmingScreenState extends State<FarmingScreen> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEBF79C),
+                        color: const Color(0xFFECF39E),
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: const Text(
                         'PERTANIAN',
                         style: TextStyle(
-                          color: Color(0xFF163A24),
+                          color: Color(0xFF183326),
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
                         ),
@@ -220,7 +219,7 @@ class _FarmingScreenState extends State<FarmingScreen> {
                     Text(
                       "Lahan".tr(),
                       style: const TextStyle(
-                        color: Color(0xFF163A24),
+                        color: Color(0xFF183326),
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.3,
@@ -234,13 +233,13 @@ class _FarmingScreenState extends State<FarmingScreen> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF4F8F5),
+                  color: const Color(0xFFF2FBF5),
                   shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFFE2ECE6)),
+                  border: Border.all(color: const Color(0xFFDDE8E0)),
                 ),
                 child: const Icon(
                   Icons.agriculture_rounded,
-                  color: Color(0xFF24613B),
+                  color: Color(0xFF40916C),
                   size: 21,
                 ),
               ),
@@ -310,10 +309,10 @@ class _FarmingScreenState extends State<FarmingScreen> {
                 child: _itemGridCardPanel(
                   const Icon(
                     Icons.calculate,
-                    color: Color(0xFF24613B),
+                    color: Color(0xFF40916C),
                     size: 16,
                   ),
-                  const Color(0xFF24613B),
+                  const Color(0xFF40916C),
                   "Hasil Panen (Est)",
                   harvestText,
                   countStr,
@@ -433,22 +432,8 @@ class _FarmingScreenState extends State<FarmingScreen> {
                         '/disease${DiseaseModule.predictionChatRoute}',
                       );
                     }),
-                    _menuItem("Keuangan", Icons.wallet_rounded, () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const OrderHistoryScreen(),
-                        ),
-                      );
-                    }),
-                    _menuItem("Jual Beli", Icons.handshake, () {
-                      Modular.get<NavigationBloc>().add(
-                        NavigationSelectTab(tab: NavigationTab.ecommerce),
-                      );
-                      Modular.to.navigate(
-                        AppModule.mainRoute + MainModule.ecommerceRoute,
-                      );
-                    }),
+                    _menuItem("Keuangan", Icons.wallet_rounded, () {}),
+                    _menuItem("Jual Beli", Icons.handshake, () {}),
                     _menuItem("Prediksi Cuaca", Icons.cloud, () {
                       showModalBottomSheet(
                         context: context,
@@ -510,7 +495,9 @@ class _WeatherPredictionPanel extends StatefulWidget {
 class __WeatherPredictionPanelState extends State<_WeatherPredictionPanel> {
   int _daysAhead = 7;
   bool _loading = false;
-  List<double>? _data;
+  String? _error;
+  WeatherForecastResult? _forecast;
+  List<DailyWeatherForecast> _data = [];
 
   @override
   void initState() {
@@ -519,16 +506,28 @@ class __WeatherPredictionPanelState extends State<_WeatherPredictionPanel> {
   }
 
   Future<void> _fetch() async {
-    setState(() => _loading = true);
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
-      final all = await WeatherService.getForecast();
-      setState(() {
-        _data = all.take(_daysAhead).toList();
-      });
+      final result = await WeatherService.getDetailedForecast(days: _daysAhead);
+      if (mounted) {
+        setState(() {
+          _forecast = result;
+          _data = result.daily.take(_daysAhead).toList();
+        });
+      }
     } catch (e) {
-      print('Error fetching forecast: $e');
+      if (mounted) {
+        setState(() {
+          _error = 'Gagal memuat data cuaca: $e';
+        });
+      }
     } finally {
-      setState(() => _loading = false);
+      if (mounted) {
+        setState(() => _loading = false);
+      }
     }
   }
 
@@ -539,15 +538,49 @@ class __WeatherPredictionPanelState extends State<_WeatherPredictionPanel> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Prediksi Cuaca',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Prediksi Cuaca Real-Time',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF183326)),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: () {
+                  Navigator.pop(context);
+                  Navigator.of(context, rootNavigator: true).push(
+                    MaterialPageRoute(
+                      builder: (_) => const WeatherForecastPage(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.open_in_new_rounded, size: 16, color: Color(0xFF40916C)),
+                label: const Text(
+                  'Detail',
+                  style: TextStyle(color: Color(0xFF40916C), fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
           ),
+          if (_forecast != null) ...[
+            const SizedBox(height: 2),
+            Row(
+              children: [
+                const Icon(Icons.location_on_rounded, size: 14, color: Color(0xFF40916C)),
+                const SizedBox(width: 4),
+                Text(
+                  '${_forecast!.locationName} \u2022 ${_forecast!.currentTemp.toStringAsFixed(1)}Ã‚\u00B0C \u2022 Kelembapan ${_forecast!.currentHumidity.toStringAsFixed(0)}%',
+                  style: const TextStyle(fontSize: 12, color: Color(0xFF64746A), fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
             children:
-                [1, 7, 14, 30].map((d) {
+                [1, 7, 14, 16].map((d) {
                   return ChoiceChip(
                     label: Text('$d hari'),
                     selected: _daysAhead == d,
@@ -560,9 +593,23 @@ class __WeatherPredictionPanelState extends State<_WeatherPredictionPanel> {
           ),
           const SizedBox(height: 16),
           if (_loading)
-            const Center(child: CircularProgressIndicator())
-          else if (_data == null || _data!.isEmpty)
-            const Text('Tidak ada data.')
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: CircularProgressIndicator(color: Color(0xFF40916C)),
+              ),
+            )
+          else if (_error != null)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(_error!, style: const TextStyle(color: Colors.redAccent)),
+                const SizedBox(height: 8),
+                ElevatedButton(onPressed: _fetch, child: const Text('Coba Lagi')),
+              ],
+            )
+          else if (_data.isEmpty)
+            const Text('Tidak ada data prakiraan cuaca.')
           else
             _buildList(),
         ],
@@ -571,32 +618,32 @@ class __WeatherPredictionPanelState extends State<_WeatherPredictionPanel> {
   }
 
   Widget _buildList() {
-    final today = DateTime.now();
-    final maxRain = _data!.reduce((a, b) => a > b ? a : b);
-    final totalRain = _data!.reduce((a, b) => a + b);
+    final maxRain = _data.map((d) => d.precipitationMm).reduce((a, b) => a > b ? a : b);
+    final totalRain = _data.map((d) => d.precipitationMm).reduce((a, b) => a + b);
 
     String advice;
-    if (maxRain == 0) {
-      advice = 'Cuaca cerah, cocok untuk penyemprotan pestisida dan panen.';
-    } else if (maxRain < 2) {
-      advice = 'Hujan ringan, baik untuk pemupukan.';
-    } else if (maxRain < 5) {
-      advice = 'Hujan sedang, pastikan sistem drainase bekerja baik.';
+    if (maxRain < 1.0) {
+      advice = 'Cuaca dominan cerah, cocok untuk penyemprotan pestisida dan panen.';
+    } else if (maxRain < 5.0) {
+      advice = 'Hujan ringan-sedang, baik untuk pemupukan dan pantau kelembapan.';
     } else {
-      advice = 'Hujan lebat, hindari aktivitas berat di lahan.';
+      advice = 'Potensi hujan lebat, pastikan sistem drainase lahan bekerja baik.';
     }
 
-    final tiles = List.generate(_data!.length, (i) {
-      final date = today.add(Duration(days: i + 1));
-      final mm = _data![i];
+    final tiles = List.generate(_data.length, (i) {
+      final item = _data[i];
+      final mm = item.precipitationMm;
       final icon = _getIcon(mm);
       final label = _getLabel(mm);
       final formatter = DateFormat('EEEE, dd MMM', 'id');
 
       return ListTile(
-        leading: Icon(icon, color: Colors.blue),
-        title: Text(formatter.format(date)),
-        subtitle: Text('$label (${mm.toStringAsFixed(1)} mm)'),
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(icon, color: mm >= 5.0 ? Colors.blue.shade700 : (mm >= 1.0 ? Colors.blueGrey : Colors.orange.shade700)),
+        title: Text(formatter.format(item.date)),
+        subtitle: Text(
+          '$label (${mm.toStringAsFixed(1)} mm \u2022 Peluang ${item.precipitationProbability}% \u2022 ${item.tempMin.toStringAsFixed(0)}Ã‚\u00B0-${item.tempMax.toStringAsFixed(0)}Ã‚\u00B0C)',
+        ),
       );
     });
 
@@ -605,7 +652,7 @@ class __WeatherPredictionPanelState extends State<_WeatherPredictionPanel> {
       children: [
         ...tiles,
         const SizedBox(height: 12),
-        Divider(),
+        const Divider(),
         Text(
           'Total curah hujan $_daysAhead hari: ${totalRain.toStringAsFixed(1)} mm',
           style: const TextStyle(fontWeight: FontWeight.w600),
@@ -621,16 +668,16 @@ class __WeatherPredictionPanelState extends State<_WeatherPredictionPanel> {
   }
 
   IconData _getIcon(double mm) {
-    if (mm == 0) return Icons.wb_sunny;
-    if (mm < 2) return Icons.cloud;
-    if (mm < 5) return Icons.cloud_queue;
+    if (mm < 1.0) return Icons.wb_sunny;
+    if (mm < 2.0) return Icons.cloud;
+    if (mm < 5.0) return Icons.cloud_queue;
     return Icons.thunderstorm;
   }
 
   String _getLabel(double mm) {
-    if (mm == 0) return 'Cerah';
-    if (mm < 2) return 'Hujan ringan';
-    if (mm < 5) return 'Hujan sedang';
+    if (mm < 1.0) return 'Cerah';
+    if (mm < 2.0) return 'Hujan ringan';
+    if (mm < 5.0) return 'Hujan sedang';
     return 'Hujan lebat';
   }
 }
@@ -642,7 +689,7 @@ Widget _itemGridCardPanel(
   String value,
   String farm,
 ) {
-  Color pastelBg = const Color(0xFFEAF5EE);
+  Color pastelBg = const Color(0xFFEAF4EE);
   if (color == Colors.red || color == const Color(0xFFDC2626)) {
     pastelBg = const Color(0xFFFDECEC);
   } else if (color == Colors.orange || color == const Color(0xFFD97706)) {
@@ -705,7 +752,7 @@ Widget _itemGridCardPanel(
               style: const TextStyle(
                 fontSize: 21,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF163A24),
+                color: Color(0xFF183326),
                 letterSpacing: -0.3,
               ),
             ),
@@ -732,21 +779,21 @@ Widget _menuItem(String title, IconData icon, VoidCallback onTap) {
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        color: const Color(0xFFF4F8F5),
-        border: Border.all(color: const Color(0xFFE2ECE6)),
+        borderRadius: BorderRadius.circular(22),
+        color: const Color(0xFFF2FBF5),
+        border: Border.all(color: const Color(0xFFDDE8E0)),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 28, color: const Color(0xFF24613B)),
+          Icon(icon, size: 28, color: const Color(0xFF40916C)),
           const SizedBox(height: 8),
           Text(
             title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              color: Color(0xFF163A24),
+              color: Color(0xFF183326),
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
               height: 1.2,
@@ -801,8 +848,8 @@ class _DropdownSearchState extends State<DropdownSearch> {
       width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2ECE6)),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFDDE8E0)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -822,12 +869,12 @@ class _DropdownSearchState extends State<DropdownSearch> {
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF163A24),
+            color: Color(0xFF183326),
           ),
           iconStyleData: const IconStyleData(
             icon: Icon(
               Icons.keyboard_arrow_down_rounded,
-              color: Color(0xFF24613B),
+              color: Color(0xFF40916C),
             ),
             iconSize: 22,
           ),
@@ -840,7 +887,7 @@ class _DropdownSearchState extends State<DropdownSearch> {
                         item['label'] ?? '',
                         style: const TextStyle(
                           fontSize: 14,
-                          color: Color(0xFF163A24),
+                          color: Color(0xFF183326),
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -860,8 +907,8 @@ class _DropdownSearchState extends State<DropdownSearch> {
             maxHeight: 220,
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0xFFE2ECE6)),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: const Color(0xFFDDE8E0)),
             ),
           ),
           menuItemStyleData: const MenuItemStyleData(height: 40),
@@ -890,7 +937,7 @@ class _DropdownSearchState extends State<DropdownSearch> {
                   hintStyle: const TextStyle(fontSize: 12),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFE2ECE6)),
+                    borderSide: const BorderSide(color: Color(0xFFDDE8E0)),
                   ),
                 ),
               ),

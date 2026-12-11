@@ -43,7 +43,7 @@ class _HomeCommunityState extends State<HomeCommunity> {
             child: Text(
               "Komunitas",
               style: TextStyle(
-                color: Color(0xFF163A24),
+                color: Color(0xFF183326),
                 fontWeight: FontWeight.w800,
                 fontSize: 17,
               ),
@@ -70,11 +70,9 @@ class _HomeCommunityState extends State<HomeCommunity> {
               );
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF24613B),
+              backgroundColor: const Color(0xFF40916C),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(999),
-              ),
+              shape: const StadiumBorder(),
               padding: const EdgeInsets.symmetric(vertical: 13),
               elevation: 0,
             ),
@@ -101,10 +99,10 @@ class _HomeCommunityState extends State<HomeCommunity> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE2ECE6)),
+        border: Border.all(color: const Color(0xFFDDE8E0)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF163A24).withValues(alpha: 0.04),
+            color: const Color(0xFF183326).withValues(alpha: 0.04),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -122,13 +120,13 @@ class _HomeCommunityState extends State<HomeCommunity> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEBF79C),
+                    color: const Color(0xFFECF39E),
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: const Text(
                     'RUANG TANI',
                     style: TextStyle(
-                      color: Color(0xFF163A24),
+                      color: Color(0xFF183326),
                       fontSize: 10.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -138,7 +136,7 @@ class _HomeCommunityState extends State<HomeCommunity> {
                 const Text(
                   'Komunitas',
                   style: TextStyle(
-                    color: Color(0xFF163A24),
+                    color: Color(0xFF183326),
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.3,
@@ -152,13 +150,13 @@ class _HomeCommunityState extends State<HomeCommunity> {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFFF4F8F5),
+              color: const Color(0xFFF2FBF5),
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFE2ECE6)),
+              border: Border.all(color: const Color(0xFFDDE8E0)),
             ),
             child: const Icon(
               Icons.groups_rounded,
-              color: Color(0xFF24613B),
+              color: Color(0xFF40916C),
               size: 21,
             ),
           ),
@@ -186,7 +184,7 @@ class _HomeCommunityState extends State<HomeCommunity> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(color: const Color(0xFFE8EFEA)),
         boxShadow: [
           BoxShadow(
@@ -203,12 +201,12 @@ class _HomeCommunityState extends State<HomeCommunity> {
             padding: const EdgeInsets.all(2),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0xFFEAF5EE),
+              color: const Color(0xFFEAF4EE),
               border: Border.all(color: const Color(0xFFD2E7D9)),
             ),
             child: CircleAvatar(
               radius: 23,
-              backgroundColor: const Color(0xFFEAF5EE),
+              backgroundColor: const Color(0xFFEAF4EE),
               backgroundImage: NetworkImage(
                 ApiClient.getAsset(community.image),
               ),
@@ -225,7 +223,7 @@ class _HomeCommunityState extends State<HomeCommunity> {
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
-                    color: Color(0xFF163A24),
+                    color: Color(0xFF183326),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -277,22 +275,20 @@ class _HomeCommunityState extends State<HomeCommunity> {
               );
             },
             style: OutlinedButton.styleFrom(
-              backgroundColor: const Color(0xFFEAF5EE),
-              foregroundColor: const Color(0xFF24613B),
+              backgroundColor: const Color(0xFFEAF4EE),
+              foregroundColor: const Color(0xFF40916C),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               side: const BorderSide(color: Color(0xFFD2E7D9)),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(999),
-              ),
+              shape: const StadiumBorder(),
             ),
             child: const Text(
               'Gabung',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF24613B),
+                color: Color(0xFF40916C),
               ),
             ),
           ),
@@ -303,14 +299,14 @@ class _HomeCommunityState extends State<HomeCommunity> {
 
   Widget _shimmerList() {
     return Shimmer.fromColors(
-      baseColor: const Color(0xFFE2ECE6),
-      highlightColor: const Color(0xFFF2F8F5),
+      baseColor: const Color(0xFFDDE8E0),
+      highlightColor: const Color(0xFFFAF9F6),
       child: Container(
         margin: const EdgeInsets.only(bottom: 12, left: 16.0, right: 16.0),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,

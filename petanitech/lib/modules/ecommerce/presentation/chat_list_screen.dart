@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:petanitech_mobile/core/config.dart';
 import 'package:petanitech_mobile/data/repositories/user_repository.dart';
 import 'package:petanitech_mobile/utils/client/api_client.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'chat_screen.dart';
 import 'widgets/order_product_helper.dart';
 
@@ -18,14 +20,15 @@ class ChatListScreen extends StatefulWidget {
 }
 
 class _ChatListScreenState extends State<ChatListScreen> {
-  static const Color primaryGreen = Color(0xFF24613B);
-  static const Color lightGreen = Color(0xFFEAF5EE);
+  static const Color primaryGreen = Color(0xFF40916C);
+  static const Color lightGreen = Color(0xFFEAF4EE);
 
   final TextEditingController _searchController = TextEditingController();
   final ApiClient _apiClient = ApiClient();
   String _buyerName = '';
   String? _buyerId;
   String? _buyerAvatar;
+  Timer? _refreshTimer;
 
   int _selectedTab = 0;
 
@@ -35,23 +38,38 @@ class _ChatListScreenState extends State<ChatListScreen> {
   void initState() {
     super.initState();
     _loadBuyerAndFetch();
+    _refreshTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (mounted) _fetchRooms();
+    });
   }
 
   Future<void> _loadBuyerAndFetch() async {
     try {
       final userRes = await UserRepository().getMe();
-      userRes.fold((err) {}, (user) {
-        _buyerId = user.id;
-        final fullName =
-            '${user.firstName ?? ''} ${user.lastName ?? ''}'.trim();
-        if (fullName.isNotEmpty) {
-          _buyerName = fullName;
-        }
-        if (user.avatar != null && user.avatar!.trim().isNotEmpty) {
-          _buyerAvatar = ApiClient.getAsset(user.avatar!.trim());
-        }
-      });
+      userRes.fold(
+        (err) {},
+        (user) {
+          _buyerId = user.id;
+          final fullName = '${user.firstName ?? ''} ${user.lastName ?? ''}'.trim();
+          if (fullName.isNotEmpty) {
+            _buyerName = fullName;
+          }
+          if (user.avatar != null && user.avatar!.trim().isNotEmpty) {
+            _buyerAvatar = ApiClient.getAsset(user.avatar!.trim());
+          }
+        },
+      );
     } catch (_) {}
+
+    if (_buyerName.isEmpty) {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final cachedName = prefs.getString('user_name') ?? prefs.getString('name');
+        if (cachedName != null && cachedName.isNotEmpty) {
+          _buyerName = cachedName;
+        }
+      } catch (_) {}
+    }
 
     if (_buyerName.isEmpty) {
       _buyerName = 'Pembeli';
@@ -81,28 +99,18 @@ class _ChatListScreenState extends State<ChatListScreen> {
           final List<Map<String, dynamic>> mapped = [];
           for (final item in items) {
             final m = item as Map<String, dynamic>;
-            final storeName =
-                (m['storeName'] ?? m['store_name'] ?? 'Toko Tani Makmur Fahda')
-                    .toString();
-            final lastMsg =
-                (m['lastMessage'] ?? m['last_message'] ?? '').toString();
+            final storeName = (m['storeName'] ?? m['store_name'] ?? 'Toko Tani Makmur Fahda').toString();
+            final lastMsg = (m['lastMessage'] ?? m['last_message'] ?? '').toString();
             final unreadCount = m['buyerUnread'] ?? m['buyer_unread'] ?? 0;
             final isUnread = (unreadCount is int && unreadCount > 0);
-            final rawDate =
-                m['lastMessageAt'] ??
-                m['last_message_at'] ??
-                m['updatedAt'] ??
-                m['updated_at'];
+            final rawDate = m['lastMessageAt'] ?? m['last_message_at'] ?? m['updatedAt'] ?? m['updated_at'];
             final dateStr = _formatChatDate(rawDate);
             final roomId = (m['id'] ?? '').toString();
 
             mapped.add({
               'roomId': roomId,
               'name': storeName,
-              'message':
-                  lastMsg.isNotEmpty
-                      ? lastMsg
-                      : 'Mulai percakapan dengan toko...',
+              'message': lastMsg.isNotEmpty ? lastMsg : 'Mulai percakapan dengan toko...',
               'date': dateStr,
               'initial': _getInitials(storeName),
               'color': _getColorForName(storeName),
@@ -136,8 +144,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
   String _getInitials(String name) {
     final parts = name.trim().split(RegExp(r'\s+'));
     if (parts.isEmpty || parts[0].isEmpty) return 'PT';
-    if (parts.length == 1)
-      return parts[0].substring(0, parts[0].length >= 2 ? 2 : 1).toUpperCase();
+    if (parts.length == 1) return parts[0].substring(0, parts[0].length >= 2 ? 2 : 1).toUpperCase();
     return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
   }
 
@@ -163,15 +170,11 @@ class _ChatListScreenState extends State<ChatListScreen> {
     try {
       final date = DateTime.parse(rawDate.toString()).toLocal();
       final now = DateTime.now();
-      if (date.year == now.year &&
-          date.month == now.month &&
-          date.day == now.day) {
+      if (date.year == now.year && date.month == now.month && date.day == now.day) {
         return '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
       }
       final yesterday = now.subtract(const Duration(days: 1));
-      if (date.year == yesterday.year &&
-          date.month == yesterday.month &&
-          date.day == yesterday.day) {
+      if (date.year == yesterday.year && date.month == yesterday.month && date.day == yesterday.day) {
         return 'Kemarin';
       }
       return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year.toString().substring(2)}';
@@ -196,6 +199,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
 
   @override
   void dispose() {
+    _refreshTimer?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -205,11 +209,11 @@ class _ChatListScreenState extends State<ChatListScreen> {
     final chats = _filteredChats;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F8F5),
+      backgroundColor: const Color(0xFFFAF9F6),
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF2F8F5),
-        foregroundColor: const Color(0xFF163A24),
-        surfaceTintColor: const Color(0xFFF2F8F5),
+        backgroundColor: const Color(0xFFFAF9F6),
+        foregroundColor: const Color(0xFF183326),
+        surfaceTintColor: const Color(0xFFFAF9F6),
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: Padding(
@@ -217,14 +221,14 @@ class _ChatListScreenState extends State<ChatListScreen> {
           child: Material(
             color: Colors.white,
             shape: const CircleBorder(
-              side: BorderSide(color: Color(0xFFE2ECE6)),
+              side: BorderSide(color: Color(0xFFDDE8E0)),
             ),
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: () => Navigator.maybePop(context),
               child: const Icon(
                 Icons.arrow_back_ios_new_rounded,
-                color: Color(0xFF163A24),
+                color: Color(0xFF183326),
                 size: 18,
               ),
             ),
@@ -235,7 +239,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w800,
-            color: Color(0xFF163A24),
+            color: Color(0xFF183326),
           ),
         ),
       ),
@@ -249,23 +253,23 @@ class _ChatListScreenState extends State<ChatListScreen> {
                 chats.isEmpty
                     ? _buildEmptyState()
                     : RefreshIndicator(
-                      onRefresh: _fetchRooms,
-                      color: primaryGreen,
-                      child: ListView.separated(
-                        padding: EdgeInsets.zero,
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        itemCount: chats.length,
-                        separatorBuilder:
-                            (_, __) => const Divider(
-                              height: 1,
-                              indent: 88,
-                              color: Color(0xFFEEEEEE),
-                            ),
-                        itemBuilder: (context, index) {
-                          return _buildChatItem(chats[index]);
-                        },
+                        onRefresh: _fetchRooms,
+                        color: primaryGreen,
+                        child: ListView.separated(
+                          padding: EdgeInsets.zero,
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          itemCount: chats.length,
+                          separatorBuilder:
+                              (_, __) => const Divider(
+                                height: 1,
+                                indent: 88,
+                                color: Color(0xFFEEEEEE),
+                              ),
+                          itemBuilder: (context, index) {
+                            return _buildChatItem(chats[index]);
+                          },
+                        ),
                       ),
-                    ),
           ),
         ],
       ),

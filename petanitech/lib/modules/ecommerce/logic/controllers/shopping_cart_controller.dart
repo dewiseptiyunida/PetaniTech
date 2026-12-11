@@ -78,14 +78,6 @@ class ShoppingCartController extends ChangeNotifier {
     }
   }
 
-  void resetForNewSession() {
-    _mutationVersion++;
-    _isLoaded = false;
-    _loadFuture = null;
-    _items.clear();
-    notifyListeners();
-  }
-
   Future<void> _loadCartSafely() async {
     final versionAtStart = _mutationVersion;
     try {
@@ -129,19 +121,12 @@ class ShoppingCartController extends ChangeNotifier {
   /// Menyimpan status saat ini secara berurutan ke SharedPreferences & backend PostgreSQL.
   Future<void> _persist() {
     final snapshot = _items.map((item) => item.copy()).toList();
-    final mutationVersion = _mutationVersion;
-    _persistChain = _persistChain
-        .then((_) async {
-          if (mutationVersion != _mutationVersion) return;
-          await _storageService.saveCart(snapshot);
-          if (mutationVersion != _mutationVersion) return;
-          await _storageService.syncCartToBackend(snapshot);
-        })
-        .catchError((error) {
-          debugPrint(
-            '[ShoppingCartController] Gagal menyimpan keranjang: $error',
-          );
-        });
+    _persistChain = _persistChain.then((_) async {
+      await _storageService.saveCart(snapshot);
+      await _storageService.syncCartToBackend(snapshot);
+    }).catchError((error) {
+      debugPrint('[ShoppingCartController] Gagal menyimpan keranjang: $error');
+    });
     return _persistChain;
   }
 
@@ -276,16 +261,12 @@ class ShoppingCartController extends ChangeNotifier {
     _mutationVersion++;
     _items.clear();
     notifyListeners();
-    _persistChain = _persistChain
-        .then((_) async {
-          await _storageService.clearCart();
-          await _storageService.clearCartBackend();
-        })
-        .catchError((error) {
-          debugPrint(
-            '[ShoppingCartController] Gagal mengosongkan keranjang: $error',
-          );
-        });
+    _persistChain = _persistChain.then((_) async {
+      await _storageService.clearCart();
+      await _storageService.clearCartBackend();
+    }).catchError((error) {
+      debugPrint('[ShoppingCartController] Gagal mengosongkan keranjang: $error');
+    });
     await _persistChain;
   }
 

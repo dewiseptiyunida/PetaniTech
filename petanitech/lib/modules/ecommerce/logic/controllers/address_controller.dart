@@ -17,7 +17,6 @@ class AddressController extends ChangeNotifier {
   final List<AddressModel> _addresses = [];
   bool _isLoading = false;
   bool _isLoaded = false;
-  int _sessionVersion = 0;
   String? _lastError;
 
   AddressController._();
@@ -54,32 +53,28 @@ class AddressController extends ChangeNotifier {
     );
   }
 
-  Future<void> _saveCache(int sessionVersion) async {
+  Future<void> _saveCache() async {
     try {
-      final key = await ApiClient.userScopedPreferenceKey(_storageKey);
       final prefs = await SharedPreferences.getInstance();
       final jsonStr = jsonEncode(_addresses.map((a) => a.toMap()).toList());
-      if (sessionVersion != _sessionVersion) return;
-      await prefs.setString(key, jsonStr);
+      await prefs.setString(_storageKey, jsonStr);
     } catch (e) {
       debugPrint('[AddressController] Gagal menyimpan cache alamat: $e');
     }
   }
 
-  Future<void> _loadCache(int sessionVersion) async {
+  Future<void> _loadCache() async {
     try {
-      final key = await ApiClient.userScopedPreferenceKey(_storageKey);
       final prefs = await SharedPreferences.getInstance();
-      final jsonStr = prefs.getString(key);
-      if (sessionVersion != _sessionVersion) return;
+      final jsonStr = prefs.getString(_storageKey);
       if (jsonStr != null && jsonStr.isNotEmpty) {
         final decoded = jsonDecode(jsonStr) as List<dynamic>;
         _addresses
           ..clear()
           ..addAll(
-            decoded.whereType<Map>().map(
-              (e) => AddressModel.fromMap(Map<String, dynamic>.from(e)),
-            ),
+            decoded
+                .whereType<Map>()
+                .map((e) => AddressModel.fromMap(Map<String, dynamic>.from(e))),
           );
       }
     } catch (e) {
@@ -94,13 +89,11 @@ class AddressController extends ChangeNotifier {
   }
 
   Future<void> loadAddresses() async {
-    final sessionVersion = _sessionVersion;
     _isLoading = true;
     notifyListeners();
 
     if (!_isLoaded && _addresses.isEmpty) {
-      await _loadCache(sessionVersion);
-      if (sessionVersion != _sessionVersion) return;
+      await _loadCache();
     }
 
     try {
@@ -111,43 +104,28 @@ class AddressController extends ChangeNotifier {
           sendTimeout: const Duration(seconds: 8),
         ),
       );
-      if (sessionVersion == _sessionVersion &&
-          response.statusCode == 200 &&
-          response.data != null) {
+      if (response.statusCode == 200 && response.data != null) {
         final raw = response.data;
         final List<dynamic> list =
             raw is List
                 ? raw
-                : (raw is Map && raw['data'] is List
-                    ? raw['data'] as List
-                    : []);
+                : (raw is Map && raw['data'] is List ? raw['data'] as List : []);
         _addresses
           ..clear()
           ..addAll(
-            list.whereType<Map>().map(
-              (e) => AddressModel.fromMap(Map<String, dynamic>.from(e)),
-            ),
+            list
+                .whereType<Map>()
+                .map((e) => AddressModel.fromMap(Map<String, dynamic>.from(e))),
           );
-        await _saveCache(sessionVersion);
+        await _saveCache();
       }
     } catch (e) {
       debugPrint('[AddressController] Gagal mengambil alamat dari backend: $e');
     } finally {
-      if (sessionVersion == _sessionVersion) {
-        _isLoading = false;
-        _isLoaded = true;
-        notifyListeners();
-      }
+      _isLoading = false;
+      _isLoaded = true;
+      notifyListeners();
     }
-  }
-
-  void resetForNewSession() {
-    _sessionVersion++;
-    _addresses.clear();
-    _isLoading = false;
-    _isLoaded = false;
-    _lastError = null;
-    notifyListeners();
   }
 
   Future<AddressModel?> addAddress({
@@ -188,10 +166,7 @@ class AddressController extends ChangeNotifier {
       }
       _lastError = 'Gagal menyimpan alamat (${response.statusCode}).';
     } catch (e) {
-      _lastError = _extractErrorMessage(
-        e,
-        'Gagal menyimpan alamat. Coba lagi.',
-      );
+      _lastError = _extractErrorMessage(e, 'Gagal menyimpan alamat. Coba lagi.');
       debugPrint('[AddressController] Gagal menambah alamat: $e');
     }
     return null;
@@ -235,10 +210,7 @@ class AddressController extends ChangeNotifier {
       }
       _lastError = 'Gagal memperbarui alamat (${response.statusCode}).';
     } catch (e) {
-      _lastError = _extractErrorMessage(
-        e,
-        'Gagal memperbarui alamat. Coba lagi.',
-      );
+      _lastError = _extractErrorMessage(e, 'Gagal memperbarui alamat. Coba lagi.');
       debugPrint('[AddressController] Gagal memperbarui alamat: $e');
     }
     return null;

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
@@ -133,46 +132,11 @@ class ApiClient {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('access_token', accessToken);
     await prefs.setString('refresh_token', refreshToken);
-    for (final key in _legacyUnscopedCacheKeys) {
-      await prefs.remove(key);
-    }
   }
 
-  static const List<String> _legacyUnscopedCacheKeys = [
-    'petanitech_orders_history_v1',
-    'petanitech_cart_items_v1',
-    'petanitech_user_addresses_v1',
-    'petanitech_read_notification_ids_v1',
-    'current_prediction_id',
-  ];
-
-  static Future<String?> authenticatedUserId() async {
+  static Future<String?> getAccessToken() async {
     final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('access_token');
-    if (token == null || token.isEmpty) return null;
-
-    final parts = token.split('.');
-    if (parts.length != 3) return null;
-    try {
-      final payload = jsonDecode(
-        utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
-      );
-      if (payload is Map && payload['user_id'] is String) {
-        final userId = (payload['user_id'] as String).trim();
-        return userId.isEmpty ? null : userId;
-      }
-    } on FormatException {
-      return null;
-    }
-    return null;
-  }
-
-  static Future<String> userScopedPreferenceKey(
-    String key, {
-    String? userId,
-  }) async {
-    final id = userId ?? await authenticatedUserId() ?? 'anonymous';
-    return '$key:$id';
+    return prefs.getString('access_token');
   }
 
   static Future<void> clearTokens() async {

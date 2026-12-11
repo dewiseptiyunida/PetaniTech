@@ -55,7 +55,7 @@ class RealtimeFarmChart extends StatelessWidget {
               majorGridLines: const MajorGridLines(width: 0),
               labelStyle: const TextStyle(
                 fontSize: 10,
-                color: Color(0xFF7B8B81),
+                color: Color(0xFF7E9180),
               ),
             ),
             primaryYAxis: NumericAxis(
@@ -64,13 +64,13 @@ class RealtimeFarmChart extends StatelessWidget {
               majorTickLines: const MajorTickLines(size: 0),
               labelStyle: const TextStyle(
                 fontSize: 10,
-                color: Color(0xFF7B8B81),
+                color: Color(0xFF7E9180),
               ),
             ),
             legend: Legend(
               isVisible: true,
               position: LegendPosition.bottom,
-              textStyle: const TextStyle(fontSize: 12, color: Color(0xFF163A24)),
+              textStyle: const TextStyle(fontSize: 12, color: Color(0xFF183326)),
             ),
             tooltipBehavior: TooltipBehavior(
               enable: true,
@@ -81,8 +81,8 @@ class RealtimeFarmChart extends StatelessWidget {
                 dataSource: temperatureData,
                 xValueMapper: (SensorData data, _) => data.time,
                 yValueMapper: (SensorData data, _) => data.value,
-                name: 'Suhu Udara (°C)',
-                color: const Color(0xFF24613B),
+                name: 'Suhu Udara (\u00B0C)',
+                color: const Color(0xFF40916C),
                 width: 2.5,
                 markerSettings: const MarkerSettings(isVisible: true),
                 animationDuration: 500,
@@ -102,7 +102,7 @@ class RealtimeFarmChart extends StatelessWidget {
                   dataSource: radiationData,
                   xValueMapper: (SensorData data, _) => data.time,
                   yValueMapper: (SensorData data, _) => data.value,
-                  name: 'Radiasi (/10 W/m²)',
+                  name: 'Radiasi (/10 W/mÂ²)',
                   color: const Color(0xFFB18A36),
                   width: 2.0,
                   markerSettings: const MarkerSettings(isVisible: false),
@@ -119,9 +119,9 @@ class RealtimeFarmChart extends StatelessWidget {
               title: 'Suhu Saat Ini',
               value:
                   currentTemp != null
-                      ? '${currentTemp!.toStringAsFixed(1)}°C'
+                      ? '${currentTemp!.toStringAsFixed(1)}\u00B0C'
                       : '-',
-              color: const Color(0xFF24613B),
+              color: const Color(0xFF40916C),
             ),
             _ChartStatistic(
               title: 'Kelembapan',
@@ -135,7 +135,7 @@ class RealtimeFarmChart extends StatelessWidget {
               title: 'Radiasi Cahaya',
               value:
                   currentRadiation != null
-                      ? '${currentRadiation!.toStringAsFixed(0)} W/m²'
+                      ? '${currentRadiation!.toStringAsFixed(0)} W/mÂ²'
                       : '-',
               color: const Color(0xFFB18A36),
             ),
@@ -170,7 +170,7 @@ class _ChartStatistic extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(fontSize: 12, color: Color(0xFF7B8B81)),
+          style: const TextStyle(fontSize: 12, color: Color(0xFF7E9180)),
         ),
         const SizedBox(height: 4),
         Text(

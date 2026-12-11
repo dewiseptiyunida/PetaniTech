@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class PTTextField extends StatelessWidget {
+class PTTextField extends StatefulWidget {
   final String hintText;
   final IconData icon;
   final bool isPassword;
@@ -8,6 +8,10 @@ class PTTextField extends StatelessWidget {
   final String? Function(String?)? validator; // Add validator parameter
   final bool isFormField; // Add flag for validation support
   final TextInputType? keyboardType; // Add keyboard type parameter
+  final Iterable<String>? autofillHints;
+  final bool enableSuggestions;
+  final bool autocorrect;
+  final bool readOnly;
 
   const PTTextField({
     super.key,
@@ -18,7 +22,32 @@ class PTTextField extends StatelessWidget {
     this.validator,
     this.isFormField = false, // Default to false for backward compatibility
     this.keyboardType,
+    this.autofillHints,
+    this.enableSuggestions = true,
+    this.autocorrect = true,
+    this.readOnly = false,
   });
+
+  @override
+  State<PTTextField> createState() => _PTTextFieldState();
+}
+
+class _PTTextFieldState extends State<PTTextField> {
+  late bool _obscureText;
+
+  @override
+  void initState() {
+    super.initState();
+    _obscureText = widget.isPassword;
+  }
+
+  @override
+  void didUpdateWidget(covariant PTTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isPassword != widget.isPassword) {
+      _obscureText = widget.isPassword;
+    }
+  }
 
   // Extract decoration to avoid code duplication
   InputDecoration _buildDecoration(BuildContext context) {
@@ -30,54 +59,82 @@ class PTTextField extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: const Color(0xFFEAF5EE),
+            color: const Color(0xFFEAF4EE),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(icon, color: const Color(0xFF24613B), size: 18),
+          child: Icon(widget.icon, color: const Color(0xFF40916C), size: 18),
         ),
       ),
-      hintText: hintText,
-      hintStyle: const TextStyle(color: Color(0xFF909E95), fontSize: 14),
+      suffixIcon:
+          widget.isPassword
+              ? IconButton(
+                onPressed: () {
+                  setState(() => _obscureText = !_obscureText);
+                },
+                tooltip:
+                    _obscureText
+                        ? 'Tampilkan kata sandi'
+                        : 'Sembunyikan kata sandi',
+                icon: Icon(
+                  _obscureText
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  color: const Color(0xFF64746A),
+                  size: 20,
+                ),
+              )
+              : null,
+      hintText: widget.hintText,
+      hintStyle: const TextStyle(color: Color(0xFF7E9180), fontSize: 14),
       contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
       enabledBorder: OutlineInputBorder(
-        borderSide: const BorderSide(color: Color(0xFFE2ECE6)),
-        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: Color(0xFFDDE8E0)),
+        borderRadius: BorderRadius.circular(14),
       ),
       focusedBorder: OutlineInputBorder(
         borderSide: const BorderSide(
-          color: Color(0xFF24613B),
+          color: Color(0xFF40916C),
           width: 1.5,
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
       ),
       errorBorder: OutlineInputBorder(
         // Add error styling
         borderSide: const BorderSide(color: Colors.redAccent),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
       ),
       focusedErrorBorder: OutlineInputBorder(
         // Add focused error styling
         borderSide: const BorderSide(color: Colors.redAccent, width: 1.5),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    if (isFormField) {
+    final obscure = widget.isPassword && _obscureText;
+    if (widget.isFormField) {
       return TextFormField(
-        controller: controller,
-        obscureText: isPassword,
-        keyboardType: keyboardType,
+        controller: widget.controller,
+        obscureText: obscure,
+        keyboardType: widget.keyboardType,
+        autofillHints: widget.autofillHints,
+        enableSuggestions: widget.enableSuggestions,
+        autocorrect: widget.autocorrect,
+        readOnly: widget.readOnly,
         decoration: _buildDecoration(context),
-        validator: validator,
+        validator: widget.validator,
       );
     } else {
       return TextField(
-        controller: controller,
-        obscureText: isPassword,
-        keyboardType: keyboardType,
+        controller: widget.controller,
+        obscureText: obscure,
+        keyboardType: widget.keyboardType,
+        autofillHints: widget.autofillHints,
+        enableSuggestions: widget.enableSuggestions,
+        autocorrect: widget.autocorrect,
+        readOnly: widget.readOnly,
         decoration: _buildDecoration(context),
         style: const TextStyle(fontSize: 14),
       );

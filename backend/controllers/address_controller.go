@@ -35,11 +35,7 @@ func syncUserDefaultLocation(tx *gorm.DB, userID string, fullAddress string, pho
 
 // GetAddresses handles GET /api/v1/addresses
 func GetAddresses(c *gin.Context) {
-	userID, ok := authenticatedUserID(c)
-	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required"})
-		return
-	}
+	userID := resolveCartUserID(c)
 	var addresses []models.UserAddress
 
 	if err := config.DB.Where("user_id = ?", userID).
@@ -83,11 +79,7 @@ func GetAddresses(c *gin.Context) {
 
 // CreateAddress handles POST /api/v1/addresses
 func CreateAddress(c *gin.Context) {
-	userID, ok := authenticatedUserID(c)
-	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required"})
-		return
-	}
+	userID := resolveCartUserID(c)
 	var input UserAddressInput
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"message": "Data alamat tidak lengkap: " + err.Error()})
@@ -148,11 +140,7 @@ func CreateAddress(c *gin.Context) {
 
 // UpdateAddress handles PUT /api/v1/addresses/:id
 func UpdateAddress(c *gin.Context) {
-	userID, ok := authenticatedUserID(c)
-	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required"})
-		return
-	}
+	userID := resolveCartUserID(c)
 	id := c.Param("id")
 
 	var existing models.UserAddress
@@ -211,11 +199,7 @@ func UpdateAddress(c *gin.Context) {
 
 // DeleteAddress handles DELETE /api/v1/addresses/:id
 func DeleteAddress(c *gin.Context) {
-	userID, ok := authenticatedUserID(c)
-	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required"})
-		return
-	}
+	userID := resolveCartUserID(c)
 	id := c.Param("id")
 
 	var existing models.UserAddress

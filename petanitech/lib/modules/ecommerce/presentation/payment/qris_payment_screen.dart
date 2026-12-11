@@ -1,10 +1,8 @@
 import 'dart:async';
 import 'dart:typed_data';
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:petanitech_mobile/core/config.dart';
 import 'package:printing/printing.dart';
 import '../../logic/controllers/order_controller.dart';
 import '../../logic/models/order_model.dart';
@@ -27,10 +25,10 @@ class QrisPaymentScreen extends StatefulWidget {
 }
 
 class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
-  final Color primaryGreen = const Color(0xFF24613B);
-  final Color lightGreen = const Color(0xFFEAF5EE);
-  final Color darkGreen = const Color(0xFF24613B);
-  final Color bgGrey = const Color(0xFFF2F8F5);
+  final Color primaryGreen = const Color(0xFF40916C);
+  final Color lightGreen = const Color(0xFFEAF4EE);
+  final Color darkGreen = const Color(0xFF40916C);
+  final Color bgGrey = const Color(0xFFFAF9F6);
 
   Timer? _timer;
   late DateTime _paymentExpiresAt;
@@ -39,10 +37,8 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
   bool _isLoadingQr = false;
   bool _isCheckingStatus = false;
   bool _isSavingQr = false;
-  String _qrImageUrl = '';
-
-  String get _proxyQrEndpoint =>
-      '$appUrl/payments/midtrans/qris-image/${widget.orderNumber}';
+  Uint8List? _qrImageBytes;
+  String? _qrError;
 
   @override
   void initState() {
@@ -56,7 +52,7 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
     _updateRemainingTime();
 
     if (order?.paymentQrUrl != null && order!.paymentQrUrl!.isNotEmpty) {
-      _qrImageUrl = _proxyQrEndpoint;
+      _loadQrImageBytes();
     } else {
       _fetchQrisData();
     }
@@ -77,20 +73,70 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
     });
   }
 
+  Future<void> _loadQrImageBytes() async {
+    if (!mounted) return;
+    setState(() {
+      _isLoadingQr = true;
+      _qrError = null;
+    });
+    try {
+      final bytes = await orderController.fetchMidtransQrisImageBytes(
+        widget.orderNumber,
+      );
+      if (!mounted) return;
+      if (bytes != null && bytes.isNotEmpty) {
+        setState(() {
+          _qrImageBytes = bytes;
+          _qrError = null;
+        });
+      } else {
+        setState(() {
+          _qrError =
+              orderController.lastError ??
+              'Gambar QRIS belum tersedia dari Midtrans. Silakan muat ulang.';
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _qrError =
+              'Gagal memuat gambar QRIS Midtrans. Periksa koneksi lalu coba lagi.';
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoadingQr = false);
+      }
+    }
+  }
+
   Future<void> _fetchQrisData() async {
-    setState(() => _isLoadingQr = true);
+    setState(() {
+      _isLoadingQr = true;
+      _qrError = null;
+    });
     try {
       final res = await orderController.chargeMidtrans(
         widget.orderNumber,
         paymentType: 'qris',
       );
-      if (mounted && res != null && (res['qrUrl'] != null || res['proxyQrUrl'] != null)) {
+      if (!mounted) return;
+      if (res != null && (res['qrUrl'] != null || res['proxyQrUrl'] != null)) {
+        await _loadQrImageBytes();
+      } else {
         setState(() {
-          _qrImageUrl = '$_proxyQrEndpoint?t=${DateTime.now().millisecondsSinceEpoch}';
+          _qrError =
+              orderController.lastError ??
+              'Kode QRIS belum tersedia dari Midtrans. Silakan muat ulang.';
         });
       }
     } catch (_) {
-      // Abaikan error jika fallback lokal
+      if (mounted) {
+        setState(() {
+          _qrError =
+              'Gagal terhubung ke server pembayaran Midtrans. Periksa koneksi lalu coba lagi.';
+        });
+      }
     } finally {
       if (mounted) {
         setState(() => _isLoadingQr = false);
@@ -130,15 +176,19 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
             behavior: SnackBarBehavior.floating,
           ),
         );
-        if (Navigator.canPop(context)) {
-          Navigator.pop(context, true);
-        } else {
+        if (widget.checkoutOrigin != null || !Navigator.canPop(context)) {
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
-              builder: (_) => OrderDetailScreen(orderId: widget.orderNumber),
+              builder:
+                  (_) => OrderDetailScreen(
+                    orderId: widget.orderNumber,
+                    fromSource: widget.checkoutOrigin,
+                  ),
             ),
           );
+        } else {
+          Navigator.pop(context, true);
         }
       } else if (updated.status == OrderStatus.cancelled) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -190,32 +240,28 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
 
   Future<void> _saveQrImage() async {
     if (_isSavingQr) return;
-    if (_qrImageUrl.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Kode QR belum tersedia dari Midtrans.'),
-          backgroundColor: Colors.redAccent,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      return;
-    }
 
     setState(() => _isSavingQr = true);
     try {
-      final response = await Dio().get<List<int>>(
-        _qrImageUrl,
-        options: Options(
-          responseType: ResponseType.bytes,
-          receiveTimeout: const Duration(seconds: 15),
-        ),
-      );
-      final bytes = response.data;
-      if (bytes == null || bytes.isEmpty) {
-        throw Exception('Gambar QR kosong');
+      final qrBytes =
+          _qrImageBytes ??
+          await orderController.fetchMidtransQrisImageBytes(widget.orderNumber);
+      if (qrBytes == null || qrBytes.isEmpty) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              orderController.lastError ??
+                  'Kode QR belum tersedia dari Midtrans.',
+            ),
+            backgroundColor: Colors.redAccent,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        return;
       }
 
-      final qrBytes = Uint8List.fromList(bytes);
+      _qrImageBytes = qrBytes;
       final qrImage = pw.MemoryImage(qrBytes);
       final doc = pw.Document();
       doc.addPage(
@@ -293,15 +339,15 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
       backgroundColor: bgGrey,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: const Color(0xFFF2F8F5),
-        surfaceTintColor: const Color(0xFFF2F8F5),
+        backgroundColor: const Color(0xFFFAF9F6),
+        surfaceTintColor: const Color(0xFFFAF9F6),
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
         title: const Text(
           'Pembayaran QRIS',
           style: TextStyle(
-            color: Color(0xFF163A24),
+            color: Color(0xFF183326),
             fontSize: 18,
             fontWeight: FontWeight.w800,
           ),
@@ -326,7 +372,7 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(22),
       border: Border.all(color: const Color(0xFFEDEFEB)),
       boxShadow: [
         BoxShadow(
@@ -388,7 +434,7 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
     padding: const EdgeInsets.all(20),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(22),
       border: Border.all(color: const Color(0xFFEDEFEB)),
     ),
     child: Column(
@@ -435,7 +481,7 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
         ),
         const SizedBox(height: 2),
         Text(
-          'NMID: ID1020304050607 • No: ${widget.orderNumber}',
+          'NMID: ID1020304050607 \u2022 No: ${widget.orderNumber}',
           style: TextStyle(fontSize: 10.5, color: Colors.grey.shade500),
         ),
         const SizedBox(height: 18),
@@ -445,7 +491,7 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(22),
             border: Border.all(color: Colors.grey.shade300, width: 1.5),
             boxShadow: [
               BoxShadow(
@@ -474,26 +520,50 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
                     ),
                   ],
                 )
-              : _qrImageUrl.isNotEmpty
+              : _qrImageBytes != null
                   ? ClipRRect(
                       borderRadius: BorderRadius.circular(10),
-                      child: Image.network(
-                        _qrImageUrl,
+                      child: Image.memory(
+                        _qrImageBytes!,
                         fit: BoxFit.contain,
-                        loadingBuilder: (context, child, loadingProgress) {
-                          if (loadingProgress == null) return child;
-                          return Center(
-                            child: CircularProgressIndicator(
-                              valueColor: AlwaysStoppedAnimation<Color>(darkGreen),
-                              strokeWidth: 2.5,
-                            ),
-                          );
-                        },
-                        errorBuilder: (context, error, stackTrace) =>
-                            _buildFallbackQrPattern(),
                       ),
                     )
-                  : _buildFallbackQrPattern(),
+                  : Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.qr_code_2_rounded,
+                          color: Colors.red.shade600,
+                          size: 40,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          _qrError ??
+                              'Kode QR Midtrans gagal dimuat.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.red.shade800,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        OutlinedButton.icon(
+                          onPressed: _fetchQrisData,
+                          icon: const Icon(Icons.refresh_rounded, size: 16),
+                          label: const Text('Muat Ulang QRIS'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: darkGreen,
+                            side: BorderSide(color: primaryGreen),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                        ),
+                      ],
+                    ),
         ),
         const SizedBox(height: 18),
         Text(
@@ -519,121 +589,17 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
           style: OutlinedButton.styleFrom(
             side: BorderSide(color: primaryGreen),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            shape: const StadiumBorder(),
           ),
         ),
       ],
     ),
   );
 
-  Widget _buildFallbackQrPattern() => Stack(
-    alignment: Alignment.center,
-    children: [
-      Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _qrCornerMarker(),
-              _qrDottedBlock(),
-              _qrCornerMarker(),
-            ],
-          ),
-          _qrCenterPattern(),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _qrCornerMarker(),
-              _qrDottedBlock(),
-              _qrDottedBlock(),
-            ],
-          ),
-        ],
-      ),
-      Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          shape: BoxShape.circle,
-          border: Border.all(color: primaryGreen, width: 2),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
-              blurRadius: 6,
-            ),
-          ],
-        ),
-        child: Icon(
-          Icons.energy_savings_leaf_rounded,
-          color: darkGreen,
-          size: 24,
-        ),
-      ),
-    ],
-  );
-
-  Widget _qrCornerMarker() => Container(
-    width: 44,
-    height: 44,
-    decoration: BoxDecoration(
-      border: Border.all(color: Colors.black87, width: 6),
-      borderRadius: BorderRadius.circular(8),
-    ),
-    child: Center(
-      child: Container(
-        width: 16,
-        height: 16,
-        decoration: BoxDecoration(
-          color: Colors.black87,
-          borderRadius: BorderRadius.circular(3),
-        ),
-      ),
-    ),
-  );
-
-  Widget _qrDottedBlock() => SizedBox(
-    width: 44,
-    height: 44,
-    child: Wrap(
-      spacing: 3,
-      runSpacing: 3,
-      children: List.generate(
-        16,
-        (i) => Container(
-          width: 7,
-          height: 7,
-          color: i.isEven ? Colors.black87 : Colors.transparent,
-        ),
-      ),
-    ),
-  );
-
-  Widget _qrCenterPattern() => SizedBox(
-    width: 170,
-    height: 50,
-    child: Wrap(
-      spacing: 4,
-      runSpacing: 4,
-      alignment: WrapAlignment.center,
-      children: List.generate(
-        24,
-        (i) => Container(
-          width: 8,
-          height: 8,
-          color: i % 3 != 0 ? Colors.black87 : Colors.grey.shade400,
-        ),
-      ),
-    ),
-  );
-
   Widget _buildQrisInstructions() => Container(
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(22),
       border: Border.all(color: const Color(0xFFEDEFEB)),
     ),
     child: Theme(
@@ -714,7 +680,20 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
   );
 
   void _payLater() {
-    Navigator.pop(context);
+    if (widget.checkoutOrigin != null || !Navigator.canPop(context)) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder:
+              (_) => OrderDetailScreen(
+                orderId: widget.orderNumber,
+                fromSource: widget.checkoutOrigin,
+              ),
+        ),
+      );
+    } else {
+      Navigator.pop(context);
+    }
   }
 
   Widget _buildBottomAction() => SafeArea(
@@ -764,9 +743,7 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
                 backgroundColor: primaryGreen,
                 foregroundColor: Colors.white,
                 elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
+                shape: const StadiumBorder(),
               ),
             ),
           ),
@@ -779,9 +756,7 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
               style: OutlinedButton.styleFrom(
                 side: BorderSide(color: primaryGreen.withValues(alpha: 0.5)),
                 foregroundColor: darkGreen,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
+                shape: const StadiumBorder(),
               ),
               child: const Text(
                 'Bayar Nanti',

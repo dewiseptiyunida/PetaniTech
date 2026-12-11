@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'package:petanitech_mobile/core/config.dart';
 import 'package:petanitech_mobile/data/models/notification_model.dart';
 import 'package:petanitech_mobile/data/repositories/client_repository.dart';
-import 'package:petanitech_mobile/utils/client/api_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class NotificationRepository extends ClientRepository {
@@ -11,37 +10,34 @@ class NotificationRepository extends ClientRepository {
 
   NotificationRepository({super.apiClient});
 
-  Future<Set<String>> _getLocalReadIds({String? userId}) async {
+  Future<Set<String>> _getLocalReadIds() async {
     try {
-      final key = await ApiClient.userScopedPreferenceKey(
-        _localReadKey,
-        userId: userId,
-      );
       final prefs = await SharedPreferences.getInstance();
-      return (prefs.getStringList(key) ?? const <String>[]).toSet();
+      return (prefs.getStringList(_localReadKey) ?? const <String>[]).toSet();
     } catch (_) {
       return <String>{};
     }
   }
 
-  Future<void> _saveLocalReadIds(Iterable<String> ids, {String? userId}) async {
+  Future<void> _saveLocalReadIds(Iterable<String> ids) async {
     try {
-      final key = await ApiClient.userScopedPreferenceKey(
-        _localReadKey,
-        userId: userId,
-      );
       final prefs = await SharedPreferences.getInstance();
-      final existing = (prefs.getStringList(key) ?? const <String>[]).toSet();
+      final existing =
+          (prefs.getStringList(_localReadKey) ?? const <String>[]).toSet();
       existing.addAll(ids);
-      await prefs.setStringList(key, existing.toList());
+      await prefs.setStringList(_localReadKey, existing.toList());
     } catch (_) {}
   }
 
   Future<List<AppNotificationModel>> getNotifications({String? userId}) async {
-    final localRead = await _getLocalReadIds(userId: userId);
+    final localRead = await _getLocalReadIds();
     try {
+      final queryParams = <String, dynamic>{
+        if (userId != null && userId.isNotEmpty) 'user_id': userId,
+      };
       final response = await apiClient.dio.get(
         '$appUrl/notifications',
+        queryParameters: queryParams.isNotEmpty ? queryParams : null,
         cancelToken: cancelToken,
         options: Options(
           receiveTimeout: const Duration(seconds: 8),
@@ -72,10 +68,12 @@ class NotificationRepository extends ClientRepository {
   }
 
   Future<void> markAsRead(String notificationId, {String? userId}) async {
-    await _saveLocalReadIds([notificationId], userId: userId);
+    await _saveLocalReadIds([notificationId]);
     try {
       await apiClient.dio.put(
         '$appUrl/notifications/${Uri.encodeComponent(notificationId)}/read',
+        queryParameters:
+            (userId != null && userId.isNotEmpty) ? {'user_id': userId} : null,
         cancelToken: cancelToken,
       );
     } catch (e) {
@@ -85,10 +83,12 @@ class NotificationRepository extends ClientRepository {
 
   Future<void> markAllAsRead(List<String> ids, {String? userId}) async {
     if (ids.isEmpty) return;
-    await _saveLocalReadIds(ids, userId: userId);
+    await _saveLocalReadIds(ids);
     try {
       await apiClient.dio.put(
         '$appUrl/notifications/read-all',
+        queryParameters:
+            (userId != null && userId.isNotEmpty) ? {'user_id': userId} : null,
         data: {'ids': ids},
         cancelToken: cancelToken,
       );

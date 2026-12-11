@@ -16,21 +16,21 @@ type SellerOrderItem struct {
 }
 
 type SellerOrder struct {
-	ID                string            `gorm:"primaryKey;type:varchar(64)" json:"id"`
-	OrderNumber       string            `gorm:"type:varchar(64);uniqueIndex;not null" json:"orderNumber"`
-	SellerID          string            `gorm:"type:varchar(64);index" json:"sellerId,omitempty"`
-	BuyerID           string            `gorm:"type:varchar(64);index" json:"buyerId,omitempty"`
-	StoreName         string            `gorm:"type:varchar(255)" json:"storeName,omitempty"`
-	BuyerName         string            `gorm:"type:varchar(255);not null" json:"buyerName"`
-	BuyerPhone        string            `gorm:"type:varchar(50)" json:"buyerPhone"`
-	BuyerAvatar       string            `gorm:"type:text" json:"buyerAvatar,omitempty"`
-	BuyerAddress      string            `gorm:"type:text" json:"buyerAddress"`
-	Status            string            `gorm:"type:varchar(50);default:'Diproses'" json:"status"`
+	ID             string            `gorm:"primaryKey;type:varchar(64)" json:"id"`
+	OrderNumber    string            `gorm:"type:varchar(64);uniqueIndex;not null" json:"orderNumber"`
+	SellerID       string            `gorm:"type:varchar(64);index" json:"sellerId,omitempty"`
+	StoreName      string            `gorm:"type:varchar(255)" json:"storeName,omitempty"`
+	BuyerName      string            `gorm:"type:varchar(255);not null" json:"buyerName"`
+	BuyerPhone     string            `gorm:"type:varchar(50)" json:"buyerPhone"`
+	BuyerAvatar    string            `gorm:"type:text" json:"buyerAvatar,omitempty"`
+	BuyerAddress   string            `gorm:"type:text" json:"buyerAddress"`
+	Status         string            `gorm:"type:varchar(50);default:'Diproses'" json:"status"`
 	TotalAmount       float64           `gorm:"type:numeric(12,2)" json:"totalAmount"`
 	DiscountAmount    float64           `gorm:"type:numeric(12,2);default:0" json:"discountAmount,omitempty"`
 	PromoID           string            `gorm:"type:varchar(64)" json:"promoId,omitempty"`
 	PromoCode         string            `gorm:"type:varchar(64)" json:"promoCode,omitempty"`
 	ShippingFee       float64           `gorm:"type:numeric(12,2)" json:"shippingFee"`
+	ServiceFee        float64           `gorm:"type:numeric(12,2);default:0" json:"serviceFee,omitempty"`
 	Courier           string            `gorm:"type:varchar(100)" json:"courier"`
 	ShippingService   string            `gorm:"type:varchar(100)" json:"shippingService,omitempty"`
 	DestinationCityID string            `gorm:"type:varchar(64)" json:"destinationCityId,omitempty"`

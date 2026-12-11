@@ -9,9 +9,9 @@ import 'order_detail_screen.dart';
 import 'product_reviews_screen.dart';
 import 'widgets/order_product_helper.dart';
 
-const _green = Color(0xFF24613B);
-const _lightGreen = Color(0xFFEAF5EE);
-const _darkGreen = Color(0xFF24613B);
+const _green = Color(0xFF40916C);
+const _lightGreen = Color(0xFFEAF4EE);
+const _darkGreen = Color(0xFF40916C);
 
 class OrderHistoryScreen extends StatefulWidget {
   const OrderHistoryScreen({super.key, this.initialStatus, this.controller});
@@ -213,9 +213,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                           backgroundColor: _green,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
+                          shape: const StadiumBorder(),
                         ),
                         child: const Text(
                           'Lihat Semua Ulasan Produk Ini',
@@ -254,7 +252,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F8F5),
+      backgroundColor: const Color(0xFFFAF9F6),
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -266,7 +264,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                   Material(
                     color: Colors.white,
                     shape: const CircleBorder(
-                      side: BorderSide(color: Color(0xFFE2ECE6)),
+                      side: BorderSide(color: Color(0xFFDDE8E0)),
                     ),
                     child: InkWell(
                       onTap: () => Navigator.pop(context),
@@ -276,7 +274,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                         height: 42,
                         child: Icon(
                           Icons.arrow_back_ios_new_rounded,
-                          color: Color(0xFF163A24),
+                          color: Color(0xFF183326),
                           size: 18,
                         ),
                       ),
@@ -289,7 +287,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 19,
-                        color: Color(0xFF163A24),
+                        color: Color(0xFF183326),
                       ),
                     ),
                   ),
@@ -320,7 +318,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                       fontSize: 12,
                     ),
                     side: BorderSide(
-                      color: active ? _green : const Color(0xFFE2ECE6),
+                      color: active ? _green : const Color(0xFFDDE8E0),
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(999),
@@ -487,7 +485,7 @@ class _OrderCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'No: ${order.id} • ${_date(order.createdAt)}',
+                          'No: ${order.id} \u2022 ${_date(order.createdAt)}',
                           style: TextStyle(
                             color: Colors.grey.shade600,
                             fontSize: 11,
@@ -578,7 +576,7 @@ class _OrderCard extends StatelessWidget {
                                 const SizedBox(height: 2),
                               ],
                               Text(
-                                '${first.quantity} barang × ${_rupiah(first.price)}',
+                                '${first.quantity} barang Ã— ${_rupiah(first.price)}',
                                 style: const TextStyle(
                                   color: Colors.black54,
                                   fontSize: 11.5,
@@ -596,7 +594,7 @@ class _OrderCard extends StatelessWidget {
                                 )
                               else if (order.status == OrderStatus.completed)
                                 const Text(
-                                  'Ketuk produk untuk lihat halaman produk ›',
+                                  'Ketuk produk untuk lihat halaman produk â€º',
                                   style: TextStyle(
                                     color: _darkGreen,
                                     fontSize: 10.5,
@@ -625,7 +623,7 @@ class _OrderCard extends StatelessWidget {
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF2F8F5),
+                  color: const Color(0xFFFAF9F6),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Row(
@@ -700,9 +698,7 @@ class _OrderCard extends StatelessWidget {
                         horizontal: 14,
                         vertical: 9,
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
-                      ),
+                      shape: const StadiumBorder(),
                     ),
                     child: const Text(
                       'Lihat Detail',
@@ -731,9 +727,7 @@ class _OrderCard extends StatelessWidget {
                             horizontal: 12,
                             vertical: 9,
                           ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(999),
-                          ),
+                          shape: const StadiumBorder(),
                         ),
                       )
                     else
@@ -755,9 +749,7 @@ class _OrderCard extends StatelessWidget {
                             horizontal: 12,
                             vertical: 9,
                           ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(999),
-                          ),
+                          shape: const StadiumBorder(),
                         ),
                       ),
                   ],

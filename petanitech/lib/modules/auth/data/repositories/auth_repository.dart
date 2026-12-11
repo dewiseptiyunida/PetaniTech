@@ -168,7 +168,7 @@ class AuthRepository extends BaseRepository {
   Future<Either<String, bool>> logout(String accessToken) async {
     final url = '$appUrl/auth/logout';
     try {
-      final response = await dio.post(
+      await dio.post(
         url,
         options: Options(headers: {'Content-Type': 'application/json'}),
         data: jsonEncode({'access_token': accessToken}),
@@ -221,19 +221,173 @@ class AuthRepository extends BaseRepository {
     }
   }
 
+  String _extractPasswordFlowError(Object e, String fallback) {
+    if (e is DioException) {
+      if (CancelToken.isCancel(e)) {
+        return 'Permintaan dibatalkan.';
+      }
+      if (e.response?.data is Map) {
+        final err = e.response?.data['error'] ?? e.response?.data['message'];
+        if (err != null && err.toString().trim().isNotEmpty) {
+          return err.toString();
+        }
+      }
+      if (e.response == null) {
+        return 'Tidak dapat terhubung ke server. Periksa jaringan Anda.';
+      }
+    }
+    return fallback;
+  }
+
   Future<Either<String, bool>> requestForgotPassword(String email) async {
+    final res = await requestPasswordResetCode(email);
+    return res.fold((err) => Left(err), (_) => const Right(true));
+  }
+
+  Future<Either<String, String>> requestPasswordResetCode(String email) async {
     final url = '$appUrl/auth/password/request';
 
     try {
-      final response = await dio.post(url, data: jsonEncode({'email': email}));
+      final response = await dio.post(
+        url,
+        options: Options(headers: {'Content-Type': 'application/json'}),
+        data: jsonEncode({'email': email.trim()}),
+        cancelToken: cancelToken,
+      );
 
-      if (response.statusCode == 204) {
-        return Right(true);
-      } else {
-        return Left('Terjadi kesalahan, mohon coba lagi.');
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        String msg = 'Silakan cek email Anda untuk kode OTP 6 digit.';
+        if (response.data is Map && response.data['message'] != null) {
+          msg = response.data['message'].toString();
+        }
+        return Right(msg);
       }
+      return const Left('Terjadi kesalahan, mohon coba lagi.');
     } catch (e) {
-      return Left('Terjadi kesalahan.');
+      return Left(
+        _extractPasswordFlowError(
+          e,
+          'Gagal mengirim permintaan reset kata sandi.',
+        ),
+      );
+    }
+  }
+
+  Future<Either<String, String>> verifyPasswordResetOtp({
+    required String email,
+    required String code,
+  }) async {
+    final url = '$appUrl/auth/password/verify-otp';
+
+    try {
+      final response = await dio.post(
+        url,
+        options: Options(headers: {'Content-Type': 'application/json'}),
+        data: jsonEncode({
+          'email': email.trim(),
+          'code': code.trim(),
+        }),
+        cancelToken: cancelToken,
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        String resetToken = '';
+        if (response.data is Map && response.data['reset_token'] != null) {
+          resetToken = response.data['reset_token'].toString();
+        }
+        return Right(resetToken);
+      }
+      return const Left('Kode OTP tidak valid.');
+    } catch (e) {
+      return Left(
+        _extractPasswordFlowError(
+          e,
+          'Gagal memverifikasi kode OTP. Periksa kembali kode Anda.',
+        ),
+      );
+    }
+  }
+
+  Future<Either<String, String>> resetPasswordWithCode({
+    required String email,
+    required String code,
+    String? resetToken,
+    required String newPassword,
+    String? confirmPassword,
+  }) async {
+    final url = '$appUrl/auth/password/reset';
+    try {
+      final payload = <String, dynamic>{
+        'email': email.trim(),
+        'code': code.trim(),
+        'new_password': newPassword,
+      };
+      if (resetToken != null && resetToken.trim().isNotEmpty) {
+        payload['reset_token'] = resetToken.trim();
+      }
+      if (confirmPassword != null && confirmPassword.isNotEmpty) {
+        payload['confirm_password'] = confirmPassword;
+      }
+
+      final response = await dio.post(
+        url,
+        options: Options(headers: {'Content-Type': 'application/json'}),
+        data: jsonEncode(payload),
+        cancelToken: cancelToken,
+      );
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final msg =
+            (response.data is Map && response.data['message'] != null)
+                ? response.data['message'].toString()
+                : 'Kata sandi berhasil diperbarui.';
+        return Right(msg);
+      }
+      return const Left('Gagal mereset kata sandi.');
+    } catch (e) {
+      return Left(
+        _extractPasswordFlowError(
+          e,
+          'Gagal mereset kata sandi. Periksa kode dan jaringan Anda.',
+        ),
+      );
+    }
+  }
+
+  Future<Either<String, String>> changePassword({
+    String? currentPassword,
+    required String newPassword,
+  }) async {
+    final url = '$appUrl/auth/password/change';
+    try {
+      final token = await ApiClient.getAccessToken();
+      final response = await dio.post(
+        url,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            if (token != null && token.isNotEmpty)
+              'Authorization': 'Bearer $token',
+          },
+        ),
+        data: jsonEncode({
+          if (currentPassword != null) 'current_password': currentPassword,
+          'new_password': newPassword,
+        }),
+      );
+      if (response.statusCode == 200) {
+        final msg =
+            (response.data is Map && response.data['message'] != null)
+                ? response.data['message'].toString()
+                : 'Kata sandi berhasil diubah.';
+        return Right(msg);
+      }
+      return const Left('Gagal mengubah kata sandi.');
+    } catch (e) {
+      if (e is DioException && e.response?.data is Map) {
+        final err = e.response?.data['error'] ?? e.response?.data['message'];
+        if (err != null) return Left(err.toString());
+      }
+      return const Left('Gagal mengubah kata sandi.');
     }
   }
 }

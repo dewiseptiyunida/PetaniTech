@@ -18,11 +18,13 @@ class PTNavigation extends StatefulWidget {
 
 class _PTNavigationState extends State<PTNavigation> {
   int _tabIndex = 0;
+  late final NavigationBloc _navigationBloc;
 
   @override
   void initState() {
     super.initState();
-    final currentTab = Modular.get<NavigationBloc>().state.currentTab;
+    _navigationBloc = Modular.get<NavigationBloc>();
+    final currentTab = _navigationBloc.state.currentTab;
     final index = NavigationTab.values.indexOf(currentTab);
     if (index != -1 && index < Consts.bottomNavigation.length) {
       _tabIndex = index;
@@ -32,7 +34,7 @@ class _PTNavigationState extends State<PTNavigation> {
   @override
   Widget build(BuildContext context) {
     return BlocListener<NavigationBloc, NavigationState>(
-      bloc: Modular.get<NavigationBloc>(),
+      bloc: _navigationBloc,
       listener: (context, state) {
         final index = NavigationTab.values.indexOf(state.currentTab);
         if (index != -1 &&
@@ -51,12 +53,12 @@ class _PTNavigationState extends State<PTNavigation> {
             height: 60,
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFFF6FAF7),
+              color: const Color(0xFFF4FAF6),
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: const Color(0xFFE2ECE6)),
+              border: Border.all(color: const Color(0xFFDDE8E0), width: 1.2),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF163A24).withValues(alpha: 0.12),
+                  color: const Color(0xFF183326).withValues(alpha: 0.10),
                   blurRadius: 18,
                   offset: const Offset(0, 6),
                 ),
@@ -97,11 +99,13 @@ class _PTNavigationState extends State<PTNavigation> {
                           setState(() {
                             _tabIndex = index;
                           });
-                          Modular.get<NavigationBloc>().add(
-                            NavigationSelectTab(
-                              tab: NavigationTab.values[index],
-                            ),
-                          );
+                          if (!_navigationBloc.isClosed) {
+                            _navigationBloc.add(
+                              NavigationSelectTab(
+                                tab: NavigationTab.values[index],
+                              ),
+                            );
+                          }
                           Modular.to.navigate(
                             AppModule.mainRoute + item["url"]!,
                           );
@@ -117,7 +121,7 @@ class _PTNavigationState extends State<PTNavigation> {
                           decoration: BoxDecoration(
                             color:
                                 selected
-                                    ? const Color(0xFF24613B)
+                                    ? const Color(0xFF40916C)
                                     : Colors.transparent,
                             borderRadius: BorderRadius.circular(999),
                           ),

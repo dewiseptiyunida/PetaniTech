@@ -42,7 +42,7 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
                 widget.padding ??
                 const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              border: Border.all(color: const Color(0xFFE2ECE6)),
+              border: Border.all(color: const Color(0xFFDDE8E0)),
               color: Colors.white,
               borderRadius: BorderRadius.circular(14),
             ),
@@ -56,7 +56,7 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
                       return DefaultTextStyle(
                         style: const TextStyle(
                           fontSize: 15,
-                          color: Color(0xFF163A24),
+                          color: Color(0xFF183326),
                           fontWeight: FontWeight.w500,
                         ),
                         child: matched.first.child,
@@ -66,7 +66,7 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
                       widget.hintText,
                       style: const TextStyle(
                         fontSize: 15,
-                        color: Color(0xFF7B8B81),
+                        color: Color(0xFF7E9180),
                       ),
                     );
                   },
@@ -77,7 +77,7 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
                   child: Icon(
                     CupertinoIcons.chevron_down,
                     size: 16,
-                    color: widget.iconColor ?? const Color(0xFF24613B),
+                    color: widget.iconColor ?? const Color(0xFF40916C),
                   ),
                 ),
               ],
@@ -90,10 +90,10 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFE2ECE6)),
+              border: Border.all(color: const Color(0xFFDDE8E0)),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF163A24).withOpacity(0.06),
+                  color: const Color(0xFF183326).withOpacity(0.06),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),

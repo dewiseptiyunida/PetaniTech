@@ -7,8 +7,8 @@ class PostItemShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: const Color(0xFFE2ECE6),
-      highlightColor: const Color(0xFFF2F8F5),
+      baseColor: const Color(0xFFDDE8E0),
+      highlightColor: const Color(0xFFFAF9F6),
       child: Container(
         margin: const EdgeInsets.only(
           top: 8.0,
@@ -19,8 +19,8 @@ class PostItemShimmer extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFE2ECE6)),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: const Color(0xFFDDE8E0)),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),

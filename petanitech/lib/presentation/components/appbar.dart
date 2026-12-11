@@ -16,22 +16,45 @@ import 'package:petanitech_mobile/modules/main/presentation/notification_screen.
 import 'package:petanitech_mobile/utils/client/api_client.dart';
 import 'package:shimmer/shimmer.dart';
 
-class PTAppBar extends StatelessWidget implements PreferredSizeWidget {
+class PTAppBar extends StatefulWidget implements PreferredSizeWidget {
   const PTAppBar({super.key});
 
   @override
+  State<PTAppBar> createState() => _PTAppBarState();
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+}
+
+class _PTAppBarState extends State<PTAppBar> {
+  late final UserBloc _userBloc;
+  late final NotificationBloc _notificationBloc;
+  late final NavigationBloc _navigationBloc;
+
+  @override
+  void initState() {
+    super.initState();
+    _userBloc = Modular.get<UserBloc>();
+    _notificationBloc = Modular.get<NotificationBloc>();
+    _navigationBloc = Modular.get<NavigationBloc>();
+
+    if (_userBloc.state is UserInitial && !_userBloc.isClosed) {
+      _userBloc.add(LoadUser());
+    }
+    if (_notificationBloc.state.notificationType == NotificationType.initial &&
+        !_notificationBloc.isClosed) {
+      final uid =
+          _userBloc.state is UserLoaded
+              ? (_userBloc.state as UserLoaded).user.id
+              : null;
+      _notificationBloc.add(GetNotificationEvent(userId: uid));
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final userBloc = Modular.get<UserBloc>();
-    if (userBloc.state is UserInitial) {
-      userBloc.add(LoadUser());
-    }
-    final notificationBloc = Modular.get<NotificationBloc>();
-    if (notificationBloc.state.notificationType == NotificationType.initial) {
-      final uid = userBloc.state is UserLoaded
-          ? (userBloc.state as UserLoaded).user.id
-          : null;
-      notificationBloc.add(GetNotificationEvent(userId: uid));
-    }
+    final userBloc = _userBloc;
+    final notificationBloc = _notificationBloc;
 
     return BlocProvider.value(
       value: userBloc,
@@ -39,7 +62,7 @@ class PTAppBar extends StatelessWidget implements PreferredSizeWidget {
         bloc: userBloc,
         builder: (context, state) {
           return AppBar(
-            backgroundColor: const Color(0xFFF2F8F5),
+            backgroundColor: const Color(0xFFEAF2EC),
             surfaceTintColor: Colors.transparent,
             scrolledUnderElevation: 0,
             title: const Row(
@@ -47,14 +70,14 @@ class PTAppBar extends StatelessWidget implements PreferredSizeWidget {
               children: [
                 Icon(
                   Icons.eco_rounded,
-                  color: Color(0xFF24613B),
+                  color: Color(0xFF40916C),
                   size: 24,
                 ),
                 SizedBox(width: 8),
                 Text(
                   "Petanitech",
                   style: TextStyle(
-                    color: Color(0xFF163A24),
+                    color: Color(0xFF183326),
                     fontWeight: FontWeight.w800,
                     fontSize: 20,
                     letterSpacing: -0.3,
@@ -76,7 +99,7 @@ class PTAppBar extends StatelessWidget implements PreferredSizeWidget {
                         Material(
                           color: Colors.white,
                           shape: const CircleBorder(
-                            side: BorderSide(color: Color(0xFFE2ECE6)),
+                            side: BorderSide(color: Color(0xFFDDE8E0), width: 1.2),
                           ),
                           child: InkWell(
                             onTap: () {
@@ -104,7 +127,7 @@ class PTAppBar extends StatelessWidget implements PreferredSizeWidget {
                               height: 40,
                               child: Icon(
                                 Icons.notifications_outlined,
-                                color: Color(0xFF24613B),
+                                color: Color(0xFF40916C),
                                 size: 20,
                               ),
                             ),
@@ -151,7 +174,7 @@ class PTAppBar extends StatelessWidget implements PreferredSizeWidget {
               ),
               const SizedBox(width: 8),
               BlocBuilder<NavigationBloc, NavigationState>(
-                bloc: Modular.get<NavigationBloc>(),
+                bloc: _navigationBloc,
                 builder: (context, stateNav) {
                   if (stateNav.currentTab != NavigationTab.profile) {
                     if (state is UserLoaded) {
@@ -160,11 +183,13 @@ class PTAppBar extends StatelessWidget implements PreferredSizeWidget {
                       return Center(
                         child: GestureDetector(
                           onTap: () {
-                            Modular.get<NavigationBloc>().add(
-                              const NavigationSelectTab(
-                                tab: NavigationTab.profile,
-                              ),
-                            );
+                            if (!_navigationBloc.isClosed) {
+                              _navigationBloc.add(
+                                const NavigationSelectTab(
+                                  tab: NavigationTab.profile,
+                                ),
+                              );
+                            }
                             Modular.to.navigate(
                               '${AppModule.mainRoute}${MainModule.profileRoute}',
                             );
@@ -179,7 +204,7 @@ class PTAppBar extends StatelessWidget implements PreferredSizeWidget {
                               color: Colors.white,
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: const Color(0xFFE2ECE6),
+                                color: const Color(0xFFDDE8E0),
                               ),
                             ),
                             child: CircleAvatar(
@@ -195,7 +220,7 @@ class PTAppBar extends StatelessWidget implements PreferredSizeWidget {
                               child: !hasAvatar
                                   ? const Icon(
                                       Icons.person_outline_rounded,
-                                      color: Color(0xFF24613B),
+                                      color: Color(0xFF40916C),
                                       size: 20,
                                     )
                                   : null,
@@ -212,8 +237,8 @@ class PTAppBar extends StatelessWidget implements PreferredSizeWidget {
                             right: Consts.padding16,
                           ),
                           child: Shimmer.fromColors(
-                            baseColor: const Color(0xFFE2ECE6),
-                            highlightColor: const Color(0xFFF2F8F5),
+                            baseColor: const Color(0xFFDDE8E0),
+                            highlightColor: const Color(0xFFFAF9F6),
                             child: const CircleAvatar(
                               radius: 20,
                               backgroundColor: Colors.white,
@@ -233,7 +258,4 @@ class PTAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
     );
   }
-
-  @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 }

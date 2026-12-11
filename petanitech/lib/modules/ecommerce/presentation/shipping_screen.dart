@@ -8,9 +8,9 @@ class ShippingScreen extends StatefulWidget {
 }
 
 class _ShippingScreenState extends State<ShippingScreen> {
-  final Color primaryGreen = const Color(0xFF24613B);
-  final Color lightGreen = const Color(0xFFEAF5EE);
-  final Color darkGreen = const Color(0xFF24613B);
+  final Color primaryGreen = const Color(0xFF40916C);
+  final Color lightGreen = const Color(0xFFEAF4EE);
+  final Color darkGreen = const Color(0xFF40916C);
 
   int selectedIndex = 0;
 
@@ -20,7 +20,7 @@ class _ShippingScreenState extends State<ShippingScreen> {
       'service': 'EZ',
       'description': 'Reguler',
       'price': 9000,
-      'estimate': '2–3 hari',
+      'estimate': '2Ã¢â‚¬â€œ3 hari',
       'icon': Icons.inventory_2_outlined,
     },
     {
@@ -28,7 +28,7 @@ class _ShippingScreenState extends State<ShippingScreen> {
       'service': 'REG',
       'description': 'Reguler',
       'price': 10000,
-      'estimate': '2–4 hari',
+      'estimate': '2Ã¢â‚¬â€œ4 hari',
       'icon': Icons.local_shipping_outlined,
     },
     {
@@ -36,7 +36,7 @@ class _ShippingScreenState extends State<ShippingScreen> {
       'service': 'REG',
       'description': 'Reguler',
       'price': 11000,
-      'estimate': '2–3 hari',
+      'estimate': '2Ã¢â‚¬â€œ3 hari',
       'icon': Icons.bolt_rounded,
     },
     {
@@ -44,7 +44,7 @@ class _ShippingScreenState extends State<ShippingScreen> {
       'service': 'REG',
       'description': 'Reguler',
       'price': 9500,
-      'estimate': '3–4 hari',
+      'estimate': '3Ã¢â‚¬â€œ4 hari',
       'icon': Icons.delivery_dining_rounded,
     },
   ];
@@ -52,7 +52,7 @@ class _ShippingScreenState extends State<ShippingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F8F5),
+      backgroundColor: const Color(0xFFFAF9F6),
       bottomNavigationBar: _confirmButton(),
       body: SafeArea(
         bottom: false,
@@ -65,7 +65,7 @@ class _ShippingScreenState extends State<ShippingScreen> {
                   Material(
                     color: Colors.white,
                     shape: const CircleBorder(
-                      side: BorderSide(color: Color(0xFFE2ECE6)),
+                      side: BorderSide(color: Color(0xFFDDE8E0)),
                     ),
                     child: InkWell(
                       onTap: () => Navigator.pop(context),
@@ -75,7 +75,7 @@ class _ShippingScreenState extends State<ShippingScreen> {
                         height: 42,
                         child: Icon(
                           Icons.arrow_back_ios_new_rounded,
-                          color: Color(0xFF163A24),
+                          color: Color(0xFF183326),
                           size: 18,
                         ),
                       ),
@@ -88,7 +88,7 @@ class _ShippingScreenState extends State<ShippingScreen> {
                       style: TextStyle(
                         fontSize: 19,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF163A24),
+                        color: Color(0xFF183326),
                       ),
                     ),
                   ),
@@ -192,7 +192,7 @@ class _ShippingScreenState extends State<ShippingScreen> {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: selected ? lightGreen.withValues(alpha: 0.4) : Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(22),
           border: Border.all(
             color: selected ? primaryGreen : const Color(0xFFEDEFEB),
             width: selected ? 1.4 : 1,
@@ -295,9 +295,7 @@ class _ShippingScreenState extends State<ShippingScreen> {
               backgroundColor: primaryGreen,
               foregroundColor: Colors.white,
               elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
+              shape: const StadiumBorder(),
             ),
             child: const Text(
               'Konfirmasi Pengiriman',

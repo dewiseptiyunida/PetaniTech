@@ -84,9 +84,64 @@ func resolveSellerAvatarForProduct(prod models.SellerProduct) string {
 	return strings.TrimSpace(seller.Avatar)
 }
 
+func sellerOwnsProduct(seller *models.Seller, prod models.SellerProduct) bool {
+	if seller == nil {
+		return false
+	}
+	if strings.TrimSpace(prod.StoreName) != "" && strings.EqualFold(strings.TrimSpace(prod.StoreName), strings.TrimSpace(seller.StoreName)) {
+		return true
+	}
+	if strings.TrimSpace(prod.SellerName) != "" && strings.EqualFold(strings.TrimSpace(prod.SellerName), strings.TrimSpace(seller.Name)) {
+		return true
+	}
+	return false
+}
+
+func verifiedSellerFilters() ([]string, []string) {
+	var sellers []models.Seller
+	config.DB.Where("status = ?", "Seller Terverifikasi").Find(&sellers)
+	storeNames := make([]string, 0, len(sellers))
+	sellerNames := make([]string, 0, len(sellers))
+	for _, s := range sellers {
+		if strings.TrimSpace(s.StoreName) != "" {
+			storeNames = append(storeNames, strings.ToLower(strings.TrimSpace(s.StoreName)))
+		}
+		if strings.TrimSpace(s.Name) != "" {
+			sellerNames = append(sellerNames, strings.ToLower(strings.TrimSpace(s.Name)))
+		}
+	}
+	return storeNames, sellerNames
+}
+
 func GetSellerProducts(c *gin.Context) {
 	var products []models.SellerProduct
 	query := config.DB.Model(&models.SellerProduct{})
+
+	isSellerRoute := strings.Contains(c.FullPath(), "/seller/products")
+	if isSellerRoute {
+		if seller := resolveOptionalAuthenticatedSeller(c); seller != nil {
+			query = query.Where(
+				"LOWER(store_name) = LOWER(?) OR LOWER(seller_name) = LOWER(?)",
+				seller.StoreName, seller.Name,
+			)
+		} else if !isAdminRequest(c) {
+			// Public/buyer read via /seller/products only returns verified sellers' products.
+			storeNames, sellerNames := verifiedSellerFilters()
+			if len(storeNames) == 0 && len(sellerNames) == 0 {
+				c.JSON(http.StatusOK, gin.H{"data": []SellerProductWithStore{}})
+				return
+			}
+			query = query.Where("LOWER(store_name) IN ? OR LOWER(seller_name) IN ?", storeNames, sellerNames)
+		}
+	} else if !isAdminRequest(c) {
+		// Buyer marketplace (/api/v1/products) only shows products from Admin-verified sellers.
+		storeNames, sellerNames := verifiedSellerFilters()
+		if len(storeNames) == 0 && len(sellerNames) == 0 {
+			c.JSON(http.StatusOK, gin.H{"data": []SellerProductWithStore{}})
+			return
+		}
+		query = query.Where("LOWER(store_name) IN ? OR LOWER(seller_name) IN ?", storeNames, sellerNames)
+	}
 
 	if search := c.Query("search"); search != "" {
 		q := "%" + strings.ToLower(search) + "%"
@@ -145,6 +200,13 @@ func GetSellerProductByID(c *gin.Context) {
 		return
 	}
 
+	if strings.Contains(c.FullPath(), "/seller/products") {
+		if seller := resolveOptionalAuthenticatedSeller(c); seller != nil && !sellerOwnsProduct(seller, product) {
+			c.JSON(http.StatusForbidden, gin.H{"error": "Anda tidak memiliki akses ke produk toko lain"})
+			return
+		}
+	}
+
 	av := resolveSellerAvatarForProduct(product)
 	realRating, revCount := resolveProductRealRating(product)
 	product.Rating = realRating
@@ -159,30 +221,47 @@ func GetSellerProductByID(c *gin.Context) {
 }
 
 func CreateSellerProduct(c *gin.Context) {
+	seller := resolveOptionalAuthenticatedSeller(c)
+	isAdmin := isAdminRequest(c)
+	if seller == nil && !isAdmin {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Token seller atau administrator diperlukan"})
+		return
+	}
+	if seller != nil && !isSellerVerified(seller) {
+		c.JSON(http.StatusForbidden, gin.H{
+			"error": fmt.Sprintf("Akun toko Anda berstatus '%s'. Lengkapi KTP & NPWP dan tunggu verifikasi Admin sebelum menambahkan atau menjual produk.", seller.Status),
+		})
+		return
+	}
+
 	var input CreateSellerProductInput
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-
-	sellerName := input.SellerName
-	if sellerName == "" {
-		sellerName = "Fahda Febriya"
+	if input.Price < 0 || input.OriginalPrice < 0 || input.Stock < 0 || input.MinStockAlert < 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Harga, stok, dan batas peringatan stok tidak boleh bernilai minus"})
+		return
 	}
 
-	storeName := input.StoreName
-	if storeName == "" {
-		storeName = "Toko Tani Makmur Fahda"
-	}
+	sellerName := strings.TrimSpace(input.SellerName)
+	storeName := strings.TrimSpace(input.StoreName)
+	contact := strings.TrimSpace(input.SellerContact)
+	loc := strings.TrimSpace(input.Location)
 
-	contact := input.SellerContact
-	if contact == "" {
-		contact = "0812-3456-7890"
+	if seller != nil {
+		sellerName = seller.Name
+		storeName = seller.StoreName
+		if contact == "" {
+			contact = seller.Phone
+		}
+		if loc == "" {
+			loc = seller.StoreAddress
+		}
 	}
-
-	loc := input.Location
-	if loc == "" {
-		loc = "Indramayu, Jawa Barat"
+	if sellerName == "" || storeName == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Identitas toko penjual wajib diisi"})
+		return
 	}
 
 	minStock := input.MinStockAlert
@@ -260,10 +339,30 @@ func CreateSellerProduct(c *gin.Context) {
 
 func UpdateSellerProduct(c *gin.Context) {
 	id := c.Param("id")
+	seller := resolveOptionalAuthenticatedSeller(c)
+	isAdmin := isAdminRequest(c)
+	if seller == nil && !isAdmin {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Token seller atau administrator diperlukan"})
+		return
+	}
+
 	var product models.SellerProduct
 	if err := config.DB.Where("id = ?", id).First(&product).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Product not found"})
 		return
+	}
+
+	if seller != nil {
+		if !sellerOwnsProduct(seller, product) {
+			c.JSON(http.StatusForbidden, gin.H{"error": "Anda tidak memiliki akses ke produk toko lain"})
+			return
+		}
+		if !isSellerVerified(seller) {
+			c.JSON(http.StatusForbidden, gin.H{
+				"error": fmt.Sprintf("Akun toko Anda berstatus '%s'. Tunggu verifikasi Admin sebelum mengubah produk atau stok.", seller.Status),
+			})
+			return
+		}
 	}
 
 	var input UpdateSellerProductInput
@@ -271,16 +370,25 @@ func UpdateSellerProduct(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
+	if (input.Price != nil && *input.Price < 0) ||
+		(input.OriginalPrice != nil && *input.OriginalPrice < 0) ||
+		(input.Stock != nil && *input.Stock < 0) ||
+		(input.MinStockAlert != nil && *input.MinStockAlert < 0) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Harga, stok, dan batas peringatan stok tidak boleh bernilai minus"})
+		return
+	}
 
 	updates := map[string]interface{}{}
 	if input.Name != "" {
 		updates["name"] = input.Name
 	}
-	if input.SellerName != "" {
-		updates["seller_name"] = input.SellerName
-	}
-	if input.StoreName != "" {
-		updates["store_name"] = input.StoreName
+	if seller == nil {
+		if input.SellerName != "" {
+			updates["seller_name"] = input.SellerName
+		}
+		if input.StoreName != "" {
+			updates["store_name"] = input.StoreName
+		}
 	}
 	if input.SellerContact != "" {
 		updates["seller_contact"] = input.SellerContact
@@ -351,9 +459,21 @@ func UpdateSellerProduct(c *gin.Context) {
 
 func DeleteSellerProduct(c *gin.Context) {
 	id := c.Param("id")
+	seller := resolveOptionalAuthenticatedSeller(c)
+	isAdmin := isAdminRequest(c)
+	if seller == nil && !isAdmin {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Token seller atau administrator diperlukan"})
+		return
+	}
+
 	var product models.SellerProduct
 	if err := config.DB.Where("id = ?", id).First(&product).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Product not found"})
+		return
+	}
+
+	if seller != nil && !sellerOwnsProduct(seller, product) {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Anda tidak memiliki akses menghapus produk toko lain"})
 		return
 	}
 

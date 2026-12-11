@@ -85,21 +85,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
     }
   }
 
-  String _labelForType(String type) {
-    switch (type) {
-      case 'order':
-        return 'Pesanan';
-      case 'chat':
-        return 'Pesan';
-      case 'insect':
-        return 'Smart Trap';
-      case 'disease':
-        return 'Penyakit';
-      default:
-        return 'Info';
-    }
-  }
-
   Future<void> _onTapNotification(AppNotificationModel notif) async {
     if (!notif.isRead) {
       Modular.get<NotificationBloc>().add(
@@ -196,10 +181,10 @@ class _NotificationScreenState extends State<NotificationScreen> {
           final filtered = _applyFilter(state.data);
 
           return Scaffold(
-            backgroundColor: const Color(0xFFF2F8F5),
+            backgroundColor: const Color(0xFFFAF9F6),
             appBar: AppBar(
-              backgroundColor: const Color(0xFFF2F8F5),
-              surfaceTintColor: const Color(0xFFF2F8F5),
+              backgroundColor: const Color(0xFFFAF9F6),
+              surfaceTintColor: const Color(0xFFFAF9F6),
               elevation: 0,
               scrolledUnderElevation: 0,
               leading: Padding(
@@ -207,14 +192,14 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 child: Material(
                   color: Colors.white,
                   shape: const CircleBorder(
-                    side: BorderSide(color: Color(0xFFE2ECE6)),
+                    side: BorderSide(color: Color(0xFFDDE8E0)),
                   ),
                   child: InkWell(
                     customBorder: const CircleBorder(),
                     onTap: () => Navigator.pop(context),
                     child: const Icon(
                       Icons.arrow_back_ios_new_rounded,
-                      color: Color(0xFF163A24),
+                      color: Color(0xFF183326),
                       size: 18,
                     ),
                   ),
@@ -225,7 +210,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   const Text(
                     'Notifikasi',
                     style: TextStyle(
-                      color: Color(0xFF163A24),
+                      color: Color(0xFF183326),
                       fontWeight: FontWeight.w800,
                       fontSize: 18,
                     ),
@@ -264,14 +249,14 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     icon: const Icon(
                       Icons.done_all_rounded,
                       size: 17,
-                      color: Color(0xFF24613B),
+                      color: Color(0xFF40916C),
                     ),
                     label: const Text(
                       'Baca Semua',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF24613B),
+                        color: Color(0xFF40916C),
                       ),
                     ),
                   ),
@@ -280,7 +265,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
             body: Column(
               children: [
                 Container(
-                  color: const Color(0xFFF2F8F5),
+                  color: const Color(0xFFFAF9F6),
                   height: 52,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
@@ -297,84 +282,87 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     ],
                   ),
                 ),
+                const Divider(height: 1, color: Color(0xFFE5EDE8)),
                 Expanded(
-                  child: RefreshIndicator(
-                    color: const Color(0xFF24613B),
-                    onRefresh: _refresh,
-                    child:
-                        state.notificationType == NotificationType.loading &&
-                                state.data.isEmpty
-                            ? const Center(
-                              child: CircularProgressIndicator(
-                                color: Color(0xFF24613B),
-                              ),
-                            )
-                            : filtered.isEmpty
-                            ? ListView(
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              children: [
-                                SizedBox(
-                                  height:
-                                      MediaQuery.of(context).size.height * 0.55,
-                                  child: Center(
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(28),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Container(
-                                            padding: const EdgeInsets.all(18),
-                                            decoration: const BoxDecoration(
-                                              color: Color(0xFFEAF5EE),
-                                              shape: BoxShape.circle,
+                  child: Material(
+                    color: Colors.white,
+                    child: RefreshIndicator(
+                      color: const Color(0xFF40916C),
+                      onRefresh: _refresh,
+                      child:
+                          state.notificationType == NotificationType.loading &&
+                                  state.data.isEmpty
+                              ? const Center(
+                                child: CircularProgressIndicator(
+                                  color: Color(0xFF40916C),
+                                ),
+                              )
+                              : filtered.isEmpty
+                              ? ListView(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                children: [
+                                  SizedBox(
+                                    height:
+                                        MediaQuery.of(context).size.height * 0.55,
+                                    child: Center(
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(28),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Container(
+                                              padding: const EdgeInsets.all(18),
+                                              decoration: const BoxDecoration(
+                                                color: Color(0xFFEAF4EE),
+                                                shape: BoxShape.circle,
+                                              ),
+                                              child: const Icon(
+                                                Icons.notifications_none_rounded,
+                                                size: 40,
+                                                color: Color(0xFF40916C),
+                                              ),
                                             ),
-                                            child: const Icon(
-                                              Icons.notifications_none_rounded,
-                                              size: 40,
-                                              color: Color(0xFF24613B),
+                                            const SizedBox(height: 14),
+                                            const Text(
+                                              'Belum Ada Notifikasi',
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w800,
+                                                color: Color(0xFF183326),
+                                              ),
                                             ),
-                                          ),
-                                          const SizedBox(height: 14),
-                                          const Text(
-                                            'Belum Ada Notifikasi',
-                                            style: TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w800,
-                                              color: Color(0xFF163A24),
+                                            const SizedBox(height: 6),
+                                            Text(
+                                              'Update pesanan, pesan chat penjual, dan peringatan hama akan muncul di sini.',
+                                              textAlign: TextAlign.center,
+                                              style: TextStyle(
+                                                fontSize: 12.5,
+                                                color: Colors.grey.shade600,
+                                              ),
                                             ),
-                                          ),
-                                          const SizedBox(height: 6),
-                                          Text(
-                                            'Update pesanan, pesan chat penjual, dan peringatan hama akan muncul di sini.',
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(
-                                              fontSize: 12.5,
-                                              color: Colors.grey.shade600,
-                                            ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ],
-                            )
-                            : ListView.separated(
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              padding: const EdgeInsets.fromLTRB(
-                                14,
-                                12,
-                                14,
-                                24,
+                                ],
+                              )
+                              : ListView.separated(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                padding: const EdgeInsets.only(bottom: 24),
+                                itemCount: filtered.length,
+                                separatorBuilder:
+                                    (_, __) => const Divider(
+                                      height: 1,
+                                      indent: 78,
+                                      color: Color(0xFFEEEEEE),
+                                    ),
+                                itemBuilder: (context, idx) {
+                                  final item = filtered[idx];
+                                  return _buildNotificationTile(item);
+                                },
                               ),
-                              itemCount: filtered.length,
-                              separatorBuilder:
-                                  (_, __) => const SizedBox(height: 10),
-                              itemBuilder: (context, idx) {
-                                final item = filtered[idx];
-                                return _buildNotificationCard(item);
-                              },
-                            ),
+                    ),
                   ),
                 ),
               ],
@@ -394,7 +382,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
         selected: active,
         showCheckmark: false,
         onSelected: (_) => setState(() => _selectedFilter = key),
-        selectedColor: const Color(0xFF24613B),
+        selectedColor: const Color(0xFF40916C),
         backgroundColor: Colors.white,
         labelStyle: TextStyle(
           color: active ? Colors.white : const Color(0xFF4B5E52),
@@ -402,41 +390,30 @@ class _NotificationScreenState extends State<NotificationScreen> {
           fontWeight: FontWeight.w700,
         ),
         side: BorderSide(
-          color: active ? const Color(0xFF24613B) : const Color(0xFFE2ECE6),
+          color: active ? const Color(0xFF40916C) : const Color(0xFFDDE8E0),
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
       ),
     );
   }
 
-  Widget _buildNotificationCard(AppNotificationModel notif) {
+  Widget _buildNotificationTile(AppNotificationModel notif) {
     final tint = _colorForType(notif.type);
     return Material(
-      color: notif.isRead ? Colors.white : const Color(0xFFEAF5EE),
-      borderRadius: BorderRadius.circular(20),
+      color: notif.isRead ? Colors.white : const Color(0xFFF3FAF5),
       child: InkWell(
         onTap: () => _onTapNotification(notif),
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color:
-                  notif.isRead
-                      ? const Color(0xFFE2ECE6)
-                      : const Color(0xFF24613B).withValues(alpha: 0.35),
-            ),
-          ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                width: 42,
-                height: 42,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
                   color: tint.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
+                  shape: BoxShape.circle,
                 ),
                 child: Icon(_iconForType(notif.type), color: tint, size: 22),
               ),
@@ -447,63 +424,67 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   children: [
                     Row(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: tint.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
+                        Expanded(
                           child: Text(
-                            _labelForType(notif.type),
+                            notif.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              color: tint,
+                              fontSize: 14.5,
+                              fontWeight:
+                                  notif.isRead ? FontWeight.w600 : FontWeight.w800,
+                              color: const Color(0xFF1E2D24),
                             ),
                           ),
                         ),
-                        const Spacer(),
+                        const SizedBox(width: 8),
                         Text(
                           _formatRelativeTime(notif.createdAt),
                           style: TextStyle(
-                            fontSize: 10.5,
-                            color: Colors.grey.shade600,
+                            fontSize: 11,
+                            color:
+                                notif.isRead
+                                    ? Colors.grey.shade500
+                                    : const Color(0xFF40916C),
+                            fontWeight:
+                                notif.isRead ? FontWeight.normal : FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            notif.message,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              height: 1.35,
+                              color:
+                                  notif.isRead
+                                      ? Colors.grey.shade600
+                                      : const Color(0xFF1F2E25),
+                              fontWeight:
+                                  notif.isRead ? FontWeight.normal : FontWeight.w600,
+                            ),
                           ),
                         ),
                         if (!notif.isRead) ...[
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 10),
                           Container(
-                            width: 8,
-                            height: 8,
+                            width: 9,
+                            height: 9,
                             decoration: const BoxDecoration(
-                              color: Color(0xFF24613B),
+                              color: Color(0xFF40916C),
                               shape: BoxShape.circle,
                             ),
                           ),
                         ],
                       ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      notif.title,
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight:
-                            notif.isRead ? FontWeight.w700 : FontWeight.w800,
-                        color: Colors.black87,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      notif.message,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey.shade700,
-                        height: 1.4,
-                      ),
                     ),
                   ],
                 ),

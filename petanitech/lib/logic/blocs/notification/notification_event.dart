@@ -13,14 +13,6 @@ class GetNotificationEvent extends NotificationEvent {
   List<Object?> get props => [userId];
 }
 
-class ResetNotificationEvent extends NotificationEvent {
-  final String? userId;
-  ResetNotificationEvent({this.userId});
-
-  @override
-  List<Object?> get props => [userId];
-}
-
 class MarkNotificationReadEvent extends NotificationEvent {
   final String notificationId;
   final String? userId;

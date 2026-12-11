@@ -95,7 +95,7 @@ Widget _a(BuildContext context, PostModel post) {
                         const SizedBox(width: 4),
                         Text(
                           DateFormat(
-                            'dd MMMM yyyy · hh:mm',
+                            'dd MMMM yyyy Â· hh:mm',
                           ).format(post.dateCreated ?? DateTime.now()),
                           style: Theme.of(
                             context,
@@ -228,7 +228,7 @@ Widget _a(BuildContext context, PostModel post) {
                     topLeft: Radius.circular(24),
                     topRight: Radius.circular(24),
                   ),
-                  side: const BorderSide(color: Color(0xFFE2ECE6)),
+                  side: const BorderSide(color: Color(0xFFDDE8E0)),
                 ),
                 elevation: 1,
                 shadowColor: Colors.black.withValues(alpha: 0.04),

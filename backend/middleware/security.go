@@ -19,15 +19,20 @@ func SecurityBoundary() gin.HandlerFunc {
 		c.Header("X-Content-Type-Options", "nosniff")
 		c.Header("X-Frame-Options", "DENY")
 		c.Header("Referrer-Policy", "no-referrer")
-		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 6<<20)
 		path := strings.TrimSuffix(c.Request.URL.Path, "/")
+		maxBodyBytes := int64(6 << 20)
+		if c.Request.Method == http.MethodPost && path == "/api/v1/auth/seller/register" {
+			// Allow two verification photos (KTP + NPWP) up to 5 MiB each plus form fields.
+			maxBodyBytes = 12 << 20
+		}
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxBodyBytes)
 		if path == "/health" || strings.HasPrefix(path, "/assets/") || strings.HasPrefix(path, "/api/v1/assets/") {
 			c.Next()
 			return
 		}
 		if c.Request.Method == http.MethodPost {
 			switch path {
-			case "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/google", "/api/v1/auth/admin/login", "/api/v1/auth/seller/login", "/api/v1/auth/seller/register", "/api/v1/payments/midtrans/notification", "/api/v1/shipping/cost", "/api/v1/promotions/validate":
+			case "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/google", "/api/v1/auth/password/request", "/api/v1/auth/password/verify-otp", "/api/v1/auth/password/reset", "/api/v1/auth/forgot-password", "/api/v1/auth/verify-otp", "/api/v1/auth/reset-password", "/api/v1/auth/admin/login", "/api/v1/auth/seller/login", "/api/v1/auth/seller/register", "/api/v1/payments/midtrans/notification", "/api/v1/shipping/cost", "/api/v1/promotions/validate":
 				c.Next()
 				return
 			case "/api/v1/insects/detect":
@@ -64,8 +69,24 @@ func SecurityBoundary() gin.HandlerFunc {
 			c.Next()
 			return
 		}
+		if isSellerRoute(path) {
+			SellerOrAdminOnly()(c)
+			return
+		}
 		AdminOnly()(c)
 	}
+}
+
+func isSellerRoute(path string) bool {
+	return matchesPathPrefix(path, []string{
+		"/api/v1/seller/finance",
+		"/api/v1/seller/analytics",
+		"/api/v1/seller/orders",
+		"/api/v1/seller/products",
+		"/api/v1/seller/notifications",
+		"/api/v1/seller/promotions",
+		"/api/v1/seller/chats",
+	})
 }
 
 func matchesPathPrefix(path string, prefixes []string) bool {
@@ -78,7 +99,7 @@ func matchesPathPrefix(path string, prefixes []string) bool {
 }
 
 func isAuthenticatedAppRoute(method, path string) bool {
-	if strings.HasPrefix(path, "/api/v1/users/") || path == "/api/v1/auth/seller/me" || path == "/api/v1/auth/seller/profile" {
+	if strings.HasPrefix(path, "/api/v1/users/") || path == "/api/v1/auth/seller/me" || path == "/api/v1/auth/seller/profile" || (method == http.MethodPost && path == "/api/v1/auth/password/change") {
 		return true
 	}
 	if matchesPathPrefix(path, []string{
@@ -104,30 +125,14 @@ func isAuthenticatedAppRoute(method, path string) bool {
 	if path == "/api/v1/reviews" && method == http.MethodPost {
 		return true
 	}
+	if method == http.MethodGet && (path == "/api/v1/insects/dashboard" || path == "/api/v1/insects/history") {
+		return true
+	}
 	if matchesPathPrefix(path, []string{"/api/v1/orders"}) {
 		if method == http.MethodGet || method == http.MethodPost {
 			return true
 		}
 		if method == http.MethodPut && strings.HasSuffix(path, "/cancel") {
-			return true
-		}
-	}
-	if matchesPathPrefix(path, []string{"/api/v1/seller/orders"}) {
-		if method == http.MethodGet || method == http.MethodPut || method == http.MethodPatch {
-			return true
-		}
-	}
-	if matchesPathPrefix(path, []string{"/api/v1/seller/chats"}) {
-		if method == http.MethodGet || method == http.MethodPost || method == http.MethodPut || method == http.MethodPatch {
-			return true
-		}
-	}
-	if matchesPathPrefix(path, []string{
-		"/api/v1/seller/finance",
-		"/api/v1/seller/notifications",
-		"/api/v1/seller/analytics",
-	}) {
-		if method == http.MethodGet || method == http.MethodPost || method == http.MethodPut || method == http.MethodPatch {
 			return true
 		}
 	}
