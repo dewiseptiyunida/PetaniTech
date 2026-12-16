@@ -68,6 +68,8 @@ nano .env
 
 Masukkan tiga hasil berbeda ke `DB_PASSWORD`, `JWT_SECRET`, dan `IOT_API_KEY`. Isi `ACME_EMAIL` dengan email pengelola sertifikat yang valid. `DOMAIN=petanitech.senindrai.my.id`. Jangan kirim atau commit nilai secret. Credential Midtrans/RajaOngkir boleh kosong jika fitur tersebut belum diuji; pembayaran tetap sandbox (`MIDTRANS_IS_PRODUCTION=false`).
 
+Login admin membutuhkan pasangan kunci Google reCAPTCHA v2 Checkbox yang mengizinkan `petanitech.senindrai.my.id`. Isi `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` dan `RECAPTCHA_SECRET_KEY` di `~/petanitech/.env` pada VM. `RECAPTCHA_ALLOWED_HOSTNAMES` menggunakan `DOMAIN` bila kosong. Compose memasukkan site key saat build image admin dan meneruskan secret ke container API. Jalankan build dan deploy kembali setelah mengganti site key agar bundle browser memakai nilai baru.
+
 ## 4. Validasi, build, dan jalankan
 
 ```bash

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import api from '@/lib/api';
+import api, { resolveAssetUrl } from '@/lib/api';
 
 interface User {
   id?: string;
@@ -175,10 +175,8 @@ export default function PostsPage() {
   };
 
   const getThumbnailSrc = (post: Post) => {
-    const raw = post.image_url || post.image?.id;
-    if (!raw) return 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=600&q=80';
-    if (raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('data:')) return raw;
-    return `http://localhost:8080/api/v1/assets/${raw.replace(/^\/+/, '')}`;
+    return resolveAssetUrl(post.image_url || post.image?.id)
+      || 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=600&q=80';
   };
 
   const filteredPosts = posts.filter((p) => {

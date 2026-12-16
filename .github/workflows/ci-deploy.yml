@@ -42,6 +42,7 @@ jobs:
       COMPOSE_FILE: compose.yaml:deploy/compose.nginx.yaml
       DOMAIN: petanitech.senindrai.my.id
       ACME_EMAIL: ci@example.com
+      NEXT_PUBLIC_RECAPTCHA_SITE_KEY: ci-only-public-site-key
       DB_PASSWORD: ci-only-database-password
       JWT_SECRET: ci-only-jwt-secret-not-for-deployment-123456
       IOT_API_KEY: ci-only-device-key-not-for-deployment-123456
@@ -60,7 +61,11 @@ jobs:
           docker compose build
           docker compose up -d --wait
           curl -fsS --retry 10 --retry-all-errors --retry-delay 2 http://127.0.0.1:18080/health
-          curl -fsS --retry 10 --retry-all-errors --retry-delay 2 http://127.0.0.1:13000/login -o /dev/null
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 2 http://127.0.0.1:13000/login -o /tmp/petanitech-admin-login.html
+          if grep -Fq 'Google reCAPTCHA belum dikonfigurasi' /tmp/petanitech-admin-login.html; then
+            echo 'The admin image did not receive the public reCAPTCHA site key.' >&2
+            exit 1
+          fi
           docker compose exec -T ml python -c "import urllib.request; print(urllib.request.urlopen('http://api:8080/health').read())"
           docker compose exec -T ml python -c "import json,urllib.request; data=json.dumps({'device_id':'ci-device','count':1,'durasi_halangan_ms':100,'blower_sec':10}).encode(); req=urllib.request.Request('http://api:8080/api/v1/insects/detect',data=data,headers={'Content-Type':'application/json','X-Device-Key':'ci-only-device-key-not-for-deployment-123456'}); response=urllib.request.urlopen(req); assert response.status==201; print(response.read())"
           docker compose exec -T db psql -U petanitech -d petanitech -c "SELECT device_id, ai_status_label FROM insect_detections WHERE device_id='ci-device';"
