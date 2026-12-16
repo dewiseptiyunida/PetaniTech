@@ -118,6 +118,15 @@ jobs:
           PORT: ${{ secrets.DEPLOY_PORT }}
         run: |
           SSH_PORT="${PORT:-22}"
-          tar -czf /tmp/petanitech-deploy.tar.gz compose.yaml deploy/Caddyfile deploy/update.sh backend/Dockerfile backend/.dockerignore backend/go.mod backend/go.sum backend/cmd backend/config backend/controllers backend/middleware backend/models backend/pkg backend/assets ml-service/Dockerfile ml-service/.dockerignore ml-service/main.py ml-service/requirements.txt ml-service/model_hama_padi.pkl admin-panel/Dockerfile admin-panel/.dockerignore admin-panel/package.json admin-panel/package-lock.json admin-panel/next.config.ts admin-panel/tsconfig.json admin-panel/postcss.config.mjs admin-panel/eslint.config.mjs admin-panel/src admin-panel/public
+          tar -czf /tmp/petanitech-deploy.tar.gz \
+            compose.yaml deploy/Caddyfile deploy/update.sh \
+            backend/Dockerfile backend/.dockerignore backend/go.mod backend/go.sum \
+            backend/cmd backend/config backend/controllers backend/middleware \
+            backend/models backend/pkg backend/routes backend/assets \
+            ml-service/Dockerfile ml-service/.dockerignore ml-service/main.py \
+            ml-service/requirements.txt ml-service/model_hama_padi.pkl \
+            admin-panel/Dockerfile admin-panel/.dockerignore admin-panel/package.json \
+            admin-panel/package-lock.json admin-panel/next.config.ts admin-panel/tsconfig.json \
+            admin-panel/postcss.config.mjs admin-panel/eslint.config.mjs admin-panel/src admin-panel/public
           scp -P "$SSH_PORT" /tmp/petanitech-deploy.tar.gz "$USER@$HOST:/tmp/petanitech-deploy.tar.gz"
           ssh -p "$SSH_PORT" "$USER@$HOST" 'mkdir -p ~/petanitech && tar -xzf /tmp/petanitech-deploy.tar.gz -C ~/petanitech && cd ~/petanitech && bash deploy/update.sh'
