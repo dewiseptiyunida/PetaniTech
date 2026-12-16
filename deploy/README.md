@@ -17,6 +17,38 @@ Build Next.js standalone berhasil di komputer pengembangan. Docker tidak tersedi
 - Pastikan port 80/443 belum dipakai aplikasi lain. Jika VM sudah punya reverse proxy, integrasikan host ini ke proxy tersebut; jangan menjalankan dua listener pada port sama.
 - Bila UFW aktif, sesuaikan izin 80/443 tanpa memutus akses SSH.
 
+### VM dengan Nginx yang sudah melayani domain lain
+
+Untuk Azure yang sudah melayani `hopely.senindrai.my.id` dan `vita.senindrai.my.id`, gunakan Nginx host untuk HTTPS PetaniTech. Siapkan `deploy/compose.nginx.yaml` dan `deploy/nginx-petanitech.conf` di `~/petanitech/deploy/`. Workflow mengirim kedua file tersebut bersama sumber aplikasi. Untuk pemasangan sebelum push, salin kedua file melalui SSH ke direktori itu.
+
+Setelah mengisi konfigurasi server pada langkah 3, tambahkan satu baris berikut ke `~/petanitech/.env` agar deploy otomatis dan perintah Compose manual memakai konfigurasi yang sama.
+
+```dotenv
+COMPOSE_FILE=compose.yaml:deploy/compose.nginx.yaml
+```
+
+Dari `~/petanitech`, jalankan Compose dan cek kedua layanan melalui loopback. Proxy Docker masuk profil opsional `caddy`. Nginx host mengakses API pada `127.0.0.1:18080` dan panel admin pada `127.0.0.1:13000`. Sebelum pemasangan pertama, cek ketersediaan kedua port dengan `sudo ss -ltnp '( sport = :13000 or sport = :18080 )'`.
+
+```bash
+docker compose config --quiet
+docker compose up -d --wait --wait-timeout 180
+curl -fsS http://127.0.0.1:18080/health
+curl -fsS http://127.0.0.1:13000/login -o /dev/null
+```
+
+Pasang virtual host PetaniTech sekali saja. Setelah DNS domain mengarah ke VM, aktifkan HTTPS dengan plugin Nginx dari Certbot.
+
+```bash
+site=petanitech.senindrai.my.id
+if ! sudo test -e "/etc/nginx/sites-available/$site"; then
+  sudo install -m 644 deploy/nginx-petanitech.conf "/etc/nginx/sites-available/$site"
+fi
+sudo ln -sfn "/etc/nginx/sites-available/$site" "/etc/nginx/sites-enabled/$site"
+sudo nginx -t && sudo systemctl reload nginx && sudo certbot --nginx --redirect -d "$site"
+curl -fsS https://petanitech.senindrai.my.id/health
+curl -fsS https://petanitech.senindrai.my.id/login -o /dev/null
+```
+
 ## 2. Salin proyek ke server
 
 Gunakan clone repository melalui kredensial Git milik sendiri atau transfer file. Jangan menyertakan `.env` lokal, `node_modules`, hasil build, atau upload lokal. Konfigurasi Dockerfile/Compose harus ikut tersalin; perubahan lokal belum otomatis berada di repository remote.
@@ -46,7 +78,7 @@ docker compose ps
 docker compose logs --tail=100 api ml proxy
 ```
 
-Caddy menerbitkan HTTPS otomatis setelah DNS dan port 80/443 benar. ML dan PostgreSQL hanya terhubung ke jaringan internal. Data dan sertifikat memakai named volume.
+Caddy menerbitkan HTTPS otomatis pada instalasi yang memakai Caddy. Untuk Nginx host, gunakan langkah konfigurasi Nginx dan Certbot pada bagian di atas. ML dan PostgreSQL hanya terhubung ke jaringan internal. Database dan upload disimpan di named volume.
 
 ```bash
 curl -fsS https://petanitech.senindrai.my.id/health

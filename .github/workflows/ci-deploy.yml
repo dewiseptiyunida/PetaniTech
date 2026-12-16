@@ -39,6 +39,7 @@ jobs:
   containers:
     runs-on: ubuntu-24.04
     env:
+      COMPOSE_FILE: compose.yaml:deploy/compose.nginx.yaml
       DOMAIN: petanitech.senindrai.my.id
       ACME_EMAIL: ci@example.com
       DB_PASSWORD: ci-only-database-password
@@ -54,9 +55,12 @@ jobs:
           JWT_SECRET: ci-only-jwt-secret-not-for-deployment-123456
           IOT_API_KEY: ci-only-device-key-not-for-deployment-123456
         run: |
+          docker compose -f compose.yaml config --quiet
           docker compose config --quiet
           docker compose build
-          docker compose up -d --wait db ml api admin
+          docker compose up -d --wait
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 2 http://127.0.0.1:18080/health
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 2 http://127.0.0.1:13000/login -o /dev/null
           docker compose exec -T ml python -c "import urllib.request; print(urllib.request.urlopen('http://api:8080/health').read())"
           docker compose exec -T ml python -c "import json,urllib.request; data=json.dumps({'device_id':'ci-device','count':1,'durasi_halangan_ms':100,'blower_sec':10}).encode(); req=urllib.request.Request('http://api:8080/api/v1/insects/detect',data=data,headers={'Content-Type':'application/json','X-Device-Key':'ci-only-device-key-not-for-deployment-123456'}); response=urllib.request.urlopen(req); assert response.status==201; print(response.read())"
           docker compose exec -T db psql -U petanitech -d petanitech -c "SELECT device_id, ai_status_label FROM insect_detections WHERE device_id='ci-device';"
@@ -119,7 +123,7 @@ jobs:
         run: |
           SSH_PORT="${PORT:-22}"
           tar -czf /tmp/petanitech-deploy.tar.gz \
-            compose.yaml deploy/Caddyfile deploy/update.sh \
+            compose.yaml deploy/Caddyfile deploy/compose.nginx.yaml deploy/nginx-petanitech.conf deploy/update.sh \
             backend/Dockerfile backend/.dockerignore backend/go.mod backend/go.sum \
             backend/cmd backend/config backend/controllers backend/middleware \
             backend/models backend/pkg backend/routes backend/assets \

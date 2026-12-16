@@ -11,9 +11,11 @@ Workflow `.github/workflows/ci-deploy.yml` berjalan pada push main/master, pull 
 5. Setelah pemeriksaan dan staging diterima, set repository variable `ENABLE_AZURE_DEPLOY=true`. Sebelum diaktifkan, push hanya menjalankan pemeriksaan dan membuat APK bila build berhasil.
 6. NSG/firewall harus mengizinkan SSH dari runner GitHub atau gunakan runner ber-IP tetap/jalur privat yang diatur sendiri. Jangan membuka SSH luas tanpa kebijakan akses yang sesuai.
 
+Jika port 80 dan 443 dimiliki Nginx, aktifkan konfigurasi Compose untuk Nginx pada `.env` VM dan pasang virtual host PetaniTech sekali saja. Lihat bagian [VM dengan Nginx](README.md#vm-dengan-nginx-yang-sudah-melayani-domain-lain). Script deploy memakai pilihan Compose dari `.env` server.
+
 ## Yang dikirim ke server
 
-Archive menggunakan daftar file eksplisit: source/API, model ML, source admin, manifest/lockfile, Dockerfile, Compose, Caddyfile, update script. Tidak mengirim .env, database, upload pengguna, node_modules, cache, aplikasi mobile, atau firmware. Data persisten tetap di Docker volumes. Source diperbarui lewat tar extract; file lama tidak dihapus otomatis. Build server diulang dari dependency registry, sehingga belum merupakan promosi image immutable yang persis sama dari CI.
+Archive menggunakan daftar file eksplisit yang mencakup source API dan admin, model ML, manifest dan lockfile, Dockerfile, Compose, Caddyfile, template Nginx, dan update script. Tidak mengirim .env, database, upload pengguna, node_modules, cache, aplikasi mobile, atau firmware. Data persisten tetap di Docker volumes. Source diperbarui lewat tar extract. File lama tidak dihapus otomatis. Build server diulang dari dependency registry.
 
 ## APK
 
