@@ -65,6 +65,7 @@
 **/*.db
 **/*.dump
 **/*.sql.gz
+/petanitech-backup.sql
 
 # File editor/OS lokal
 .vscode/

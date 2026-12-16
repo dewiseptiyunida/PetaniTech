@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 // - Android Emulator: http://10.0.2.2:8080/api/v1
 // - Lainnya / Desktop: http://localhost:8080/api/v1
 String get appUrl {
+  const configured = String.fromEnvironment('API_BASE_URL');
+  if (configured.isNotEmpty) return configured;
   if (kIsWeb) {
     return "http://localhost:8080/api/v1";
   } else if (defaultTargetPlatform == TargetPlatform.android) {

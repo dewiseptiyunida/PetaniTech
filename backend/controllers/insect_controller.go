@@ -8,6 +8,7 @@ import (
 	"os"
 	"strconv"
 	"time"
+	_ "time/tzdata"
 
 	"backend-petani-tech/config"
 	"backend-petani-tech/models"
@@ -20,7 +21,7 @@ type InsectDetectInput struct {
 	DeviceID         string  `json:"device_id"`
 	Count            int     `json:"count"`
 	SensorCount      int     `json:"sensor_count"`
-	DurasiHalanganMs float64 `json:"durasi_halangan_ms" binding:"required"`
+	DurasiHalanganMs float64 `json:"durasi_halangan_ms" binding:"gte=0,lte=60000"`
 	BlowerSec        int     `json:"blower_sec"`
 }
 
@@ -78,6 +79,9 @@ func ClassifyInsectWithFastAPI(durasiHalanganMs float64, jedaDetik int, jamDetek
 
 	var result FastAPIPredictResponse
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return classifyFallback(durasiHalanganMs)
+	}
+	if !result.Success || (result.AiPredictionClass != 0 && result.AiPredictionClass != 1) || result.AiStatusLabel == "" {
 		return classifyFallback(durasiHalanganMs)
 	}
 
