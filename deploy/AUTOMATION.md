@@ -11,7 +11,7 @@ Workflow `.github/workflows/ci-deploy.yml` berjalan pada push main/master, pull 
 5. Setelah pemeriksaan dan staging diterima, set repository variable `ENABLE_AZURE_DEPLOY=true`. Sebelum diaktifkan, push hanya menjalankan pemeriksaan dan membuat APK bila build berhasil.
 6. NSG/firewall harus mengizinkan SSH dari runner GitHub atau gunakan runner ber-IP tetap/jalur privat yang diatur sendiri. Jangan membuka SSH luas tanpa kebijakan akses yang sesuai.
 
-Jika port 80 dan 443 dimiliki Nginx, aktifkan konfigurasi Compose untuk Nginx pada `.env` VM dan pasang virtual host PetaniTech sekali saja. Lihat bagian [VM dengan Nginx](README.md#vm-dengan-nginx-yang-sudah-melayani-domain-lain). Script deploy memakai pilihan Compose dari `.env` server.
+Workflow Azure memilih konfigurasi Compose untuk Nginx saat menjalankan deploy. Pasang virtual host PetaniTech sekali saja dan set `COMPOSE_FILE` di `.env` VM untuk perintah Compose manual. Ikuti bagian [VM dengan Nginx](README.md#vm-dengan-nginx-yang-sudah-melayani-domain-lain).
 
 ## Yang dikirim ke server
 

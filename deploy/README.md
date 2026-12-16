@@ -21,7 +21,7 @@ Build Next.js standalone berhasil di komputer pengembangan. Docker tidak tersedi
 
 Untuk Azure yang sudah melayani `hopely.senindrai.my.id` dan `vita.senindrai.my.id`, gunakan Nginx host untuk HTTPS PetaniTech. Siapkan `deploy/compose.nginx.yaml` dan `deploy/nginx-petanitech.conf` di `~/petanitech/deploy/`. Workflow mengirim kedua file tersebut bersama sumber aplikasi. Untuk pemasangan sebelum push, salin kedua file melalui SSH ke direktori itu.
 
-Setelah mengisi konfigurasi server pada langkah 3, tambahkan satu baris berikut ke `~/petanitech/.env` agar deploy otomatis dan perintah Compose manual memakai konfigurasi yang sama.
+Workflow Azure memilih konfigurasi Compose untuk Nginx secara langsung. Setelah mengisi konfigurasi server pada langkah 3, tambahkan satu baris berikut ke `~/petanitech/.env` agar perintah Compose manual memakai konfigurasi yang sama.
 
 ```dotenv
 COMPOSE_FILE=compose.yaml:deploy/compose.nginx.yaml

@@ -133,4 +133,4 @@ jobs:
             admin-panel/package-lock.json admin-panel/next.config.ts admin-panel/tsconfig.json \
             admin-panel/postcss.config.mjs admin-panel/eslint.config.mjs admin-panel/src admin-panel/public
           scp -P "$SSH_PORT" /tmp/petanitech-deploy.tar.gz "$USER@$HOST:/tmp/petanitech-deploy.tar.gz"
-          ssh -p "$SSH_PORT" "$USER@$HOST" 'mkdir -p ~/petanitech && tar -xzf /tmp/petanitech-deploy.tar.gz -C ~/petanitech && cd ~/petanitech && bash deploy/update.sh'
+          ssh -p "$SSH_PORT" "$USER@$HOST" 'mkdir -p ~/petanitech && tar -xzf /tmp/petanitech-deploy.tar.gz -C ~/petanitech && cd ~/petanitech && COMPOSE_FILE=compose.yaml:deploy/compose.nginx.yaml bash deploy/update.sh'
