@@ -77,6 +77,7 @@ jobs:
         run: docker compose down -v
 
   apk:
+    name: APK Buyer
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -94,13 +95,57 @@ jobs:
         working-directory: petanitech
       - run: python3 tool/prepare_android.py
         working-directory: petanitech
-      - name: Build universal testing APK
-        run: flutter build apk --debug --target-platform android-arm,android-arm64,android-x64 --dart-define=API_BASE_URL=https://petanitech.senindrai.my.id/api/v1
+      - name: Build APK Buyer
+        run: |
+          flutter build apk --debug --target-platform android-arm,android-arm64,android-x64 --dart-define=API_BASE_URL=https://petanitech.senindrai.my.id/api/v1
+          cp build/app/outputs/flutter-apk/app-debug.apk "$RUNNER_TEMP/apk buyer.apk"
         working-directory: petanitech
       - uses: actions/upload-artifact@v4
         with:
-          name: petanitech-buyer-universal-debug-${{ github.sha }}
-          path: petanitech/build/app/outputs/flutter-apk/app-debug.apk
+          name: apk buyer
+          path: ${{ runner.temp }}/apk buyer.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  apk_seller:
+    name: APK Seller
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: petanitech-seller/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - run: npm ci --no-audit --no-fund
+        working-directory: petanitech-seller
+      - name: Install Android build tools
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
+      - name: Build APK Seller
+        env:
+          EXPO_PUBLIC_API_URL: https://petanitech.senindrai.my.id/api/v1
+        run: |
+          keytool -genkeypair -keystore app/debug.keystore -storetype JKS -alias androiddebugkey \
+            -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname 'CN=Android Debug,O=Android,C=US'
+          bash ./gradlew :app:assembleRelease --no-daemon
+          apk=app/build/outputs/apk/release/app-release.apk
+          unzip -tq "$apk" assets/index.android.bundle
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
+          cp "$apk" "$RUNNER_TEMP/apk seller.apk"
+        working-directory: petanitech-seller/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk seller
+          path: ${{ runner.temp }}/apk seller.apk
           if-no-files-found: error
           retention-days: 14
 
