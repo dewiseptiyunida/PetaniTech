@@ -2,6 +2,8 @@ package main
 
 import (
 	"backend-petani-tech/middleware"
+	"bytes"
+	"io"
 	"log"
 	"net/http"
 	"net/url"
@@ -22,6 +24,26 @@ func main() {
 	err := godotenv.Load()
 	if err != nil {
 		log.Println("Warning: Error loading .env file or file not found")
+	}
+	if len(os.Args) > 1 && os.Args[1] == "seed-admin" {
+		if len(os.Args) != 3 {
+			log.Fatal("Usage: api seed-admin EMAIL (reads password from standard input)")
+		}
+		password, err := io.ReadAll(io.LimitReader(os.Stdin, 75))
+		if err != nil {
+			log.Fatal("Read admin password: ", err)
+		}
+		password = bytes.TrimSuffix(bytes.TrimSuffix(password, []byte("\n")), []byte("\r"))
+		created, err := config.SeedAdmin(os.Args[2], password)
+		if err != nil {
+			log.Fatal("Seed admin: ", err)
+		}
+		if created {
+			log.Println("Admin account created.")
+		} else {
+			log.Println("Active admin account already exists.")
+		}
+		return
 	}
 
 	// Initialize Database and AutoMigrate

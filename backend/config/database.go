@@ -12,7 +12,7 @@ import (
 
 var DB *gorm.DB
 
-func ConnectDatabase() {
+func openDatabase() (*gorm.DB, error) {
 	dsn := fmt.Sprintf(
 		"host=%s user=%s password=%s dbname=%s port=%s sslmode=disable TimeZone=Asia/Jakarta",
 		os.Getenv("DB_HOST"),
@@ -21,8 +21,11 @@ func ConnectDatabase() {
 		os.Getenv("DB_NAME"),
 		os.Getenv("DB_PORT"),
 	)
+	return gorm.Open(postgres.Open(dsn), &gorm.Config{})
+}
 
-	database, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+func ConnectDatabase() {
+	database, err := openDatabase()
 	if err != nil {
 		log.Fatal("Failed to connect to database!", err)
 	}

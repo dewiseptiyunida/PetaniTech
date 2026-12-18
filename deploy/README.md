@@ -91,21 +91,18 @@ Health harus mengembalikan `{"status":"healthy"}`; halaman login harus dapat dib
 
 ## 5. Akun admin awal
 
-Daftarkan email pengelola melalui endpoint HTTPS `/api/v1/auth/register` dengan password unik minimal 12 karakter. Registrasi menghasilkan role user, bukan admin. Lalu buka SQL console:
+Setelah image API terbaru berjalan, buat akun admin dari terminal SSH di VM. Masukkan password baru dengan minimal 12 karakter dan maksimal 72 byte. Input password disembunyikan oleh terminal.
 
 ```bash
-docker compose exec db psql -U petanitech -d petanitech
+cd ~/petanitech
+read -rsp 'Password admin: ' admin_password
+printf '\n'
+printf '%s\n' "$admin_password" | docker compose -f compose.yaml -f deploy/compose.nginx.yaml \
+  exec -T api /app/api seed-admin admin@petanitech.com
+unset admin_password
 ```
 
-Jalankan dengan email yang benar-benar didaftarkan:
-
-```sql
-UPDATE users SET role = 'admin', status = 'active'
-WHERE email = 'GANTI_DENGAN_EMAIL_PENGELOLA';
-\q
-```
-
-Login melalui `https://petanitech.senindrai.my.id/login`. Simpan password di password manager, bukan repository.
+Seed membuat akun dengan role `admin` dan status `active`. Jika email sudah dipakai oleh admin aktif, seed melaporkan bahwa akun tersebut sudah ada dan mempertahankan password yang tersimpan. Login melalui `https://petanitech.senindrai.my.id/login`.
 
 ## 6. Update dan backup
 
