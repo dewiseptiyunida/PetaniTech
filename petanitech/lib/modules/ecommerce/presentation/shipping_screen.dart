@@ -8,9 +8,9 @@ class ShippingScreen extends StatefulWidget {
 }
 
 class _ShippingScreenState extends State<ShippingScreen> {
-  final Color primaryGreen = const Color(0xFF40916C);
+  final Color primaryGreen = const Color(0xFF396F49);
   final Color lightGreen = const Color(0xFFEAF4EE);
-  final Color darkGreen = const Color(0xFF40916C);
+  final Color darkGreen = const Color(0xFF396F49);
 
   int selectedIndex = 0;
 
@@ -20,7 +20,7 @@ class _ShippingScreenState extends State<ShippingScreen> {
       'service': 'EZ',
       'description': 'Reguler',
       'price': 9000,
-      'estimate': '2Ã¢â‚¬â€œ3 hari',
+      'estimate': '2–3 hari',
       'icon': Icons.inventory_2_outlined,
     },
     {
@@ -28,7 +28,7 @@ class _ShippingScreenState extends State<ShippingScreen> {
       'service': 'REG',
       'description': 'Reguler',
       'price': 10000,
-      'estimate': '2Ã¢â‚¬â€œ4 hari',
+      'estimate': '2–4 hari',
       'icon': Icons.local_shipping_outlined,
     },
     {
@@ -36,7 +36,7 @@ class _ShippingScreenState extends State<ShippingScreen> {
       'service': 'REG',
       'description': 'Reguler',
       'price': 11000,
-      'estimate': '2Ã¢â‚¬â€œ3 hari',
+      'estimate': '2–3 hari',
       'icon': Icons.bolt_rounded,
     },
     {
@@ -44,7 +44,7 @@ class _ShippingScreenState extends State<ShippingScreen> {
       'service': 'REG',
       'description': 'Reguler',
       'price': 9500,
-      'estimate': '3Ã¢â‚¬â€œ4 hari',
+      'estimate': '3–4 hari',
       'icon': Icons.delivery_dining_rounded,
     },
   ];

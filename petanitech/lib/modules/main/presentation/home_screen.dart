@@ -35,7 +35,7 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: const Color(0xFFEAF2EC),
       body: SellerAmbientBackground(
         child: RefreshIndicator.adaptive(
-          color: const Color(0xFF40916C),
+          color: const Color(0xFF396F49),
           onRefresh: onRefresh,
           child: const SingleChildScrollView(
             physics: AlwaysScrollableScrollPhysics(

@@ -60,3 +60,28 @@ func TestClassifySMTPErrorGivesActionableHints(t *testing.T) {
 		t.Fatalf("expected specific 535 hint, got generic %q", authErr)
 	}
 }
+
+func TestResolveSMTPConfigSupportsMailEnvAndSkipsPlaceholders(t *testing.T) {
+	t.Setenv("SMTP_HOST", "smtp.gmail.com")
+	t.Setenv("SMTP_PORT", "587")
+	t.Setenv("SMTP_USER", "emailpengirim@gmail.com")
+	t.Setenv("SMTP_PASS", "16_digit_app_password_google")
+	t.Setenv("SMTP_FROM", "PetaniTech <emailpengirim@gmail.com>")
+	t.Setenv("MAIL_HOST", "smtp.gmail.com")
+	t.Setenv("MAIL_PORT", "587")
+	t.Setenv("MAIL_USERNAME", "real-sender@gmail.com")
+	t.Setenv("MAIL_PASSWORD", "abcd efgh ijkl mnop")
+	t.Setenv("MAIL_FROM_ADDRESS", "real-sender@gmail.com")
+	t.Setenv("MAIL_FROM_NAME", "PetaniTech")
+
+	host, port, user, pass, fromHeader := resolveSMTPConfig()
+	if host != "smtp.gmail.com" || port != "587" {
+		t.Fatalf("unexpected host/port: %s:%s", host, port)
+	}
+	if user != "real-sender@gmail.com" || pass != "abcdefghijklmnop" {
+		t.Fatalf("expected MAIL_* fallback when SMTP_* is placeholder, got user=%q passLen=%d", user, len(pass))
+	}
+	if fromHeader != "PetaniTech <real-sender@gmail.com>" {
+		t.Fatalf("unexpected fromHeader: %q", fromHeader)
+	}
+}

@@ -697,9 +697,14 @@ export function ProfileScreen() {
               >
                 <MapPin size={17} color="#F59E0B" />
               </View>
-              <View style={styles.infoTextBox}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                  <Text style={[styles.infoLabel, { color: isDark ? '#8BA899' : '#7E9180' }]}>
+              <View style={[styles.infoTextBox, { minWidth: 0 }]}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
+                  <Text
+                    style={[
+                      styles.infoLabel,
+                      { color: isDark ? '#8BA899' : '#7E9180', flexShrink: 1 },
+                    ]}
+                  >
                     Alamat Gudang Asal Pengiriman
                   </Text>
                   <TouchableOpacity
@@ -712,6 +717,7 @@ export function ProfileScreen() {
                       paddingHorizontal: 9,
                       paddingVertical: 4,
                       borderRadius: 999,
+                      flexShrink: 0,
                       backgroundColor: isDark ? 'rgba(64, 145, 108, 0.22)' : '#EAF4EE',
                     }}
                   >
@@ -1443,6 +1449,7 @@ const styles = StyleSheet.create({
   },
   profileDetails: {
     flex: 1,
+    minWidth: 0,
     gap: 4,
   },
   storeName: {
@@ -1498,10 +1505,12 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 8,
     borderWidth: 1,
+    maxWidth: '100%',
   },
   cityText: {
     fontSize: 10.5,
     fontFamily: typography.fontFamily.semibold,
+    flexShrink: 1,
   },
   editProfileBtn: {
     marginTop: 2,

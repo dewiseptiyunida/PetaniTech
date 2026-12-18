@@ -208,7 +208,7 @@ type SellerRegisterInput struct {
 	StoreName     string `json:"storeName" binding:"required"`
 	StoreAddress  string `json:"storeAddress"`
 	OriginCityID  string `json:"originCityId"`
-	Password      string `json:"password" binding:"required,min=12,max=72"`
+	Password      string `json:"password" binding:"required,min=8,max=72"`
 	KtpNumber     string `json:"ktpNumber"`
 	KtpImage      string `json:"ktpImage"`
 	NpwpNumber    string `json:"npwpNumber"`
@@ -261,13 +261,17 @@ func SellerRegister(c *gin.Context) {
 			c.JSON(http.StatusBadRequest, gin.H{"message": "Format email toko tidak valid"})
 			return
 		}
-		if len(input.Password) < 12 || len(input.Password) > 72 {
-			c.JSON(http.StatusBadRequest, gin.H{"message": "Kata sandi harus terdiri dari 12 hingga 72 karakter"})
+		if pwdErr := utils.ValidatePasswordStrength(input.Password); pwdErr != "" {
+			c.JSON(http.StatusBadRequest, gin.H{"message": pwdErr})
 			return
 		}
 	} else {
 		if err := c.ShouldBindJSON(&input); err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"message": "Input tidak lengkap: " + err.Error()})
+			return
+		}
+		if pwdErr := utils.ValidatePasswordStrength(input.Password); pwdErr != "" {
+			c.JSON(http.StatusBadRequest, gin.H{"message": pwdErr})
 			return
 		}
 	}

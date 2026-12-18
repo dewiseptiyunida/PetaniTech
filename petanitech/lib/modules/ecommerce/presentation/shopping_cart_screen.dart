@@ -29,9 +29,9 @@ class ShoppingCartScreen extends StatefulWidget {
 
 class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
   // Warna tema
-  final Color primaryGreen = const Color(0xFF40916C);
+  final Color primaryGreen = const Color(0xFF396F49);
   final Color lightGreen = const Color(0xFFEAF4EE);
-  final Color darkGreen = const Color(0xFF40916C);
+  final Color darkGreen = const Color(0xFF396F49);
 
   final ShoppingCartController _controller = ShoppingCartController.instance;
 
@@ -205,7 +205,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
                     height: 42,
                     child: Icon(
                       Icons.chat_bubble_outline_rounded,
-                      color: Color(0xFF40916C),
+                      color: Color(0xFF396F49),
                       size: 20,
                     ),
                   ),
@@ -271,7 +271,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
           Checkbox(
             value: _controller.isAllSelected,
             onChanged: _toggleSelectAll,
-            activeColor: const Color(0xFF40916C),
+            activeColor: const Color(0xFF396F49),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(6),
             ),
@@ -354,7 +354,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
               value: item.isSelected,
               onChanged:
                   (value) => _controller.toggleItemSelection(index, value),
-              activeColor: const Color(0xFF40916C),
+              activeColor: const Color(0xFF396F49),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(6),
               ),
@@ -619,7 +619,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
                 child: const Icon(
                   Icons.shopping_cart_outlined,
                   size: 40,
-                  color: Color(0xFF40916C),
+                  color: Color(0xFF396F49),
                 ),
               ),
               const SizedBox(height: 18),
@@ -651,7 +651,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF40916C),
+                  backgroundColor: const Color(0xFF396F49),
                   foregroundColor: Colors.white,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(

@@ -7,9 +7,9 @@ class OrderConfirmationScreen extends StatelessWidget {
 
   const OrderConfirmationScreen({super.key, required this.order});
 
-  final Color primaryGreen = const Color(0xFF40916C);
+  final Color primaryGreen = const Color(0xFF396F49);
   final Color lightGreen = const Color(0xFFEAF4EE);
-  final Color darkGreen = const Color(0xFF40916C);
+  final Color darkGreen = const Color(0xFF396F49);
 
   String _formatPrice(int price) {
     return price.toString().replaceAllMapped(
@@ -74,7 +74,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                       color:
                           isAwaiting
                               ? const Color(0xFFB7791F)
-                              : const Color(0xFF40916C),
+                              : const Color(0xFF396F49),
                       size: 44,
                     ),
                   ),
@@ -96,7 +96,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF40916C),
+                      color: Color(0xFF396F49),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -128,7 +128,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          'Status: ${order.status.label} Ã¢â‚¬Â¢ ${order.paymentStatus}',
+                          'Status: ${order.status.label} • ${order.paymentStatus}',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w800,

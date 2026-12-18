@@ -84,8 +84,8 @@ class _SliderWeatherState extends State<SliderWeather> {
     return BlocBuilder<WeatherBloc, WeatherState>(
       bloc: Modular.get<WeatherBloc>(),
       builder: (context, state) {
-        if (state.status == WeatherStatus.success) {
-          return _a(context, state.weather!, state.geocoding!);
+        if (state.status == WeatherStatus.success && state.weather != null) {
+          return _a(context, state.weather!, state.geocoding);
         } else if (state.status == WeatherStatus.failure) {
           return Container(
             margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0),
@@ -137,21 +137,27 @@ Widget _a(
   WeatherModel weatherData,
   NominatimModel? geocodingData,
 ) {
-  final index = DateTime.now().hour.clamp(0, weatherData.weatherCode.length - 1);
+  final hasCode = weatherData.weatherCode.isNotEmpty;
+  final index = hasCode
+      ? DateTime.now().hour.clamp(0, weatherData.weatherCode.length - 1)
+      : 0;
   final timeOfDay = index > 18 ? 'night' : 'day';
-  final iconUrl = weatherData.getWeatherIcon(
-    weatherData.weatherCode[index],
-    timeOfDay,
-  );
-  final description = weatherData.getWeatherDescription(
-    weatherData.weatherCode[index],
-    timeOfDay,
-  );
+  final weatherCode = hasCode ? weatherData.weatherCode[index] : 0;
+  final iconUrl = weatherData.getWeatherIcon(weatherCode, timeOfDay);
+  final description = weatherData.getWeatherDescription(weatherCode, timeOfDay);
   final rainVal = index < weatherData.rain.length ? weatherData.rain[index] : 0.0;
+  final tempVal =
+      index < weatherData.temperature2m.length
+          ? weatherData.temperature2m[index].toString()
+          : '--';
+  final humidityVal =
+      index < weatherData.relativeHumidity2m.length
+          ? weatherData.relativeHumidity2m[index].toString()
+          : '--';
   final tipText =
       rainVal >= 2.0
-          ? 'Ada perkiraan hujan hari ini â€” tunda penyemprotan & cek saluran air lahan Â· '
-          : 'Cuaca mendukung untuk pemupukan dan perawatan tanaman, ketuk untuk prakiraan 16 hari Â· ';
+          ? 'Ada perkiraan hujan hari ini — tunda penyemprotan & cek saluran air lahan · '
+          : 'Cuaca mendukung untuk pemupukan dan perawatan tanaman, ketuk untuk prakiraan 16 hari · ';
   final locParts = [
     geocodingData?.address.village ?? '',
     geocodingData?.address.county ?? '',
@@ -188,7 +194,7 @@ Widget _a(
             children: [
               const Icon(
                 Icons.location_on_rounded,
-                color: Color(0xFF40916C),
+                color: Color(0xFF396F49),
                 size: 16,
               ),
               const SizedBox(width: 5.0),
@@ -221,12 +227,12 @@ Widget _a(
                         children: [
                           const Icon(
                             Icons.thermostat_rounded,
-                            color: Color(0xFF40916C),
+                            color: Color(0xFF396F49),
                             size: 24,
                           ),
                           const SizedBox(width: 6.0),
                           Text(
-                            '${weatherData.temperature2m[index]} Â°C',
+                            '$tempVal °C',
                             style: const TextStyle(
                               fontSize: 28.0,
                               fontWeight: FontWeight.w800,
@@ -241,12 +247,12 @@ Widget _a(
                           const SizedBox(width: 4.0),
                           const Icon(
                             Icons.water_drop_rounded,
-                            color: Color(0xFF40916C),
+                            color: Color(0xFF396F49),
                             size: 13,
                           ),
                           const SizedBox(width: 6.0),
                           Text(
-                            'Kelembapan ${weatherData.relativeHumidity2m[index]}%',
+                            'Kelembapan $humidityVal%',
                             style: const TextStyle(
                               fontSize: 12.0,
                               fontWeight: FontWeight.w500,
@@ -276,7 +282,7 @@ Widget _a(
                                 (_, __, ___) => const Icon(
                                   Icons.wb_sunny_rounded,
                                   size: 48,
-                                  color: Color(0xFF40916C),
+                                  color: Color(0xFF396F49),
                                 ),
                           ),
                         ),
@@ -319,7 +325,7 @@ Widget _a(
                 children: [
                   const Icon(
                     Icons.eco_rounded,
-                    color: Color(0xFF40916C),
+                    color: Color(0xFF396F49),
                     size: 15,
                   ),
                   const SizedBox(width: 6),

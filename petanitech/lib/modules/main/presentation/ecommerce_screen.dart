@@ -23,9 +23,9 @@ class EcommerceScreen extends StatefulWidget {
 }
 
 class _EcommerceScreenState extends State<EcommerceScreen> {
-  final Color primaryGreen = const Color(0xFF40916C);
+  final Color primaryGreen = const Color(0xFF396F49);
   final Color lightGreen = const Color(0xFFEAF4EE);
-  final Color darkGreen = const Color(0xFF40916C);
+  final Color darkGreen = const Color(0xFF396F49);
 
   String selectedCategory = 'Semua';
 
@@ -251,7 +251,7 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
       backgroundColor: const Color(0xFFEAF2EC),
       body: SellerAmbientBackground(
         child: RefreshIndicator(
-          color: const Color(0xFF40916C),
+          color: const Color(0xFF396F49),
           onRefresh: () async {
             await Future.wait([
               _fetchProducts(category: selectedCategory),
@@ -387,7 +387,7 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF2D6A4F).withValues(alpha: 0.20),
+                        color: const Color(0xFF396F49).withValues(alpha: 0.20),
                         blurRadius: 16,
                         offset: const Offset(0, 6),
                       ),
@@ -495,7 +495,7 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
                             border: Border.all(
                               color:
                                   isSelected
-                                      ? const Color(0xFF40916C)
+                                      ? const Color(0xFF396F49)
                                       : const Color(0xFFDDE8E0),
                               width: isSelected ? 1.5 : 1,
                             ),
@@ -508,7 +508,7 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
                                 size: 16,
                                 color:
                                     isSelected
-                                        ? const Color(0xFF40916C)
+                                        ? const Color(0xFF396F49)
                                         : const Color(0xFF64746A),
                               ),
                               const SizedBox(width: 6),
@@ -534,7 +534,7 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
                                     vertical: 2,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF40916C),
+                                    color: const Color(0xFF396F49),
                                     borderRadius: BorderRadius.circular(999),
                                   ),
                                   child: Text(
@@ -636,7 +636,7 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
                                           vertical: 3,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFF40916C),
+                                          color: const Color(0xFF396F49),
                                           borderRadius: BorderRadius.circular(999),
                                         ),
                                         child: Text(
@@ -654,7 +654,7 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
                                           promo.discountBadgeText,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(
-                                            color: Color(0xFF40916C),
+                                            color: Color(0xFF396F49),
                                             fontSize: 11.5,
                                             fontWeight: FontWeight.w800,
                                           ),
@@ -747,7 +747,7 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
                               tooltip: 'Cari dengan foto',
                               icon: const Icon(
                                 Icons.camera_alt_outlined,
-                                color: Color(0xFF40916C),
+                                color: Color(0xFF396F49),
                                 size: 20,
                               ),
                               splashRadius: 20,
@@ -795,7 +795,7 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
                     child: Column(
                       children: [
                         const CircularProgressIndicator(
-                          color: Color(0xFF40916C),
+                          color: Color(0xFF396F49),
                         ),
                         const SizedBox(height: 12),
                         Text(
@@ -843,7 +843,7 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
                           child: const Icon(
                             Icons.inventory_2_outlined,
                             size: 28,
-                            color: Color(0xFF40916C),
+                            color: Color(0xFF396F49),
                           ),
                         ),
                         const SizedBox(height: 14),
@@ -910,7 +910,7 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
             child: SizedBox(
               width: 40,
               height: 40,
-              child: Icon(icon, color: const Color(0xFF40916C), size: 20),
+              child: Icon(icon, color: const Color(0xFF396F49), size: 20),
             ),
           ),
         ),
@@ -978,7 +978,7 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
             borderRadius: BorderRadius.circular(22),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF2D6A4F).withValues(alpha: 0.07),
+                color: const Color(0xFF396F49).withValues(alpha: 0.07),
                 blurRadius: 14,
                 offset: const Offset(0, 4),
               ),
@@ -1009,7 +1009,7 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
                                 child: Icon(
                                   product['icon'] ?? Icons.eco_rounded,
                                   size: 40,
-                                  color: const Color(0xFF40916C),
+                                  color: const Color(0xFF396F49),
                                 ),
                               );
                             },
@@ -1018,7 +1018,7 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
                             child: Icon(
                               product['icon'] ?? Icons.eco_rounded,
                               size: 40,
-                              color: const Color(0xFF40916C),
+                              color: const Color(0xFF396F49),
                             ),
                           ),
                       if (pCategory.isNotEmpty)
@@ -1047,7 +1047,7 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                color: Color(0xFF40916C),
+                                color: Color(0xFF396F49),
                                 fontSize: 9,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -1117,7 +1117,7 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
                       children: [
                         const Icon(
                           Icons.location_on_outlined,
-                          color: Color(0xFF40916C),
+                          color: Color(0xFF396F49),
                           size: 12,
                         ),
                         const SizedBox(width: 3),

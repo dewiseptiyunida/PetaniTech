@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:petanitech_mobile/core/app_module.dart';
+import 'package:petanitech_mobile/core/assets.dart';
 import 'package:petanitech_mobile/core/consts.dart';
 import 'package:petanitech_mobile/logic/blocs/navigation/navigation_bloc.dart';
 import 'package:petanitech_mobile/logic/blocs/navigation/navigation_event.dart';
@@ -65,16 +66,20 @@ class _PTAppBarState extends State<PTAppBar> {
             backgroundColor: const Color(0xFFEAF2EC),
             surfaceTintColor: Colors.transparent,
             scrolledUnderElevation: 0,
-            title: const Row(
+            title: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.eco_rounded,
-                  color: Color(0xFF40916C),
-                  size: 24,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.asset(
+                    PTAsset.logo,
+                    width: 28,
+                    height: 28,
+                    fit: BoxFit.contain,
+                  ),
                 ),
-                SizedBox(width: 8),
-                Text(
+                const SizedBox(width: 8),
+                const Text(
                   "Petanitech",
                   style: TextStyle(
                     color: Color(0xFF183326),
@@ -127,7 +132,7 @@ class _PTAppBarState extends State<PTAppBar> {
                               height: 40,
                               child: Icon(
                                 Icons.notifications_outlined,
-                                color: Color(0xFF40916C),
+                                color: Color(0xFF396F49),
                                 size: 20,
                               ),
                             ),
@@ -220,7 +225,7 @@ class _PTAppBarState extends State<PTAppBar> {
                               child: !hasAvatar
                                   ? const Icon(
                                       Icons.person_outline_rounded,
-                                      color: Color(0xFF40916C),
+                                      color: Color(0xFF396F49),
                                       size: 20,
                                     )
                                   : null,

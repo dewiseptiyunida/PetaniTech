@@ -184,7 +184,7 @@ class _FarmCreateScreenState extends State<FarmCreateScreen> {
                 items: const [
                   DropdownMenuItem(
                     value: 'm2',
-                    child: Text('Meter Persegi (mÂ²)'),
+                    child: Text('Meter Persegi (m²)'),
                   ),
                   DropdownMenuItem(value: 'ha', child: Text('Hektar (ha)')),
                   DropdownMenuItem(value: 'bata', child: Text('Bata / Tumbak')),

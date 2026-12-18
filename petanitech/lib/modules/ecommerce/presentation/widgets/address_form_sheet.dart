@@ -41,8 +41,8 @@ class _AddressFormSheet extends StatefulWidget {
 }
 
 class _AddressFormSheetState extends State<_AddressFormSheet> {
-  static const Color _primaryGreen = Color(0xFF40916C);
-  static const Color _darkGreen = Color(0xFF40916C);
+  static const Color _primaryGreen = Color(0xFF396F49);
+  static const Color _darkGreen = Color(0xFF396F49);
   static const Color _lightGreen = Color(0xFFEAF4EE);
   static const List<String> _labelPresets = [
     'Rumah',

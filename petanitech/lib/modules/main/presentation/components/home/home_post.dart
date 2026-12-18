@@ -47,7 +47,7 @@ class HomePostState extends State<HomePost> {
                     ),
                     TextButton.icon(
                       style: TextButton.styleFrom(
-                        foregroundColor: const Color(0xFF40916C),
+                        foregroundColor: const Color(0xFF396F49),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 6,
                           vertical: 4,
@@ -71,7 +71,7 @@ class HomePostState extends State<HomePost> {
                       icon: const Icon(
                         Icons.chevron_right_rounded,
                         size: 18,
-                        color: Color(0xFF40916C),
+                        color: Color(0xFF396F49),
                       ),
                     ),
                   ],
@@ -151,7 +151,7 @@ Widget _itemList(BuildContext context, int index, int total, PostModel post) {
                     child: Icon(
                       Icons.article_outlined,
                       size: 36,
-                      color: Color(0xFF40916C),
+                      color: Color(0xFF396F49),
                     ),
                   ),
             ),
@@ -166,7 +166,7 @@ Widget _itemList(BuildContext context, int index, int total, PostModel post) {
             child: const Text(
               'Artikel',
               style: TextStyle(
-                color: Color(0xFF40916C),
+                color: Color(0xFF396F49),
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
               ),

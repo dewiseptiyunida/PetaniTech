@@ -55,7 +55,7 @@ class _PostScreenState extends State<PostScreen> {
                 child: const SizedBox(
                   width: 40,
                   height: 40,
-                  child: Icon(Icons.search, color: Color(0xFF40916C)),
+                  child: Icon(Icons.search, color: Color(0xFF396F49)),
                 ),
               ),
             ),
@@ -132,7 +132,7 @@ class _PostScreenState extends State<PostScreen> {
                               Modular.get<PostBloc>().add(RefreshPosts());
                             },
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF40916C),
+                              backgroundColor: const Color(0xFF396F49),
                               foregroundColor: Colors.white,
                               shape: const StadiumBorder(),
                             ),
@@ -161,7 +161,7 @@ class _PostScreenState extends State<PostScreen> {
                       title: item.title ?? '',
                       image: item.image?.id ?? '',
                       date: DateFormat(
-                        'dd MMMM yyyy Â· hh:mm',
+                        'dd MMMM yyyy · hh:mm',
                         context.locale.toString(),
                       ).format(item.dateCreated ?? DateTime.now()),
                       author:

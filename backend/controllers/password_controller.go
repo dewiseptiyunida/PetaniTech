@@ -17,6 +17,7 @@ import (
 
 	"backend-petani-tech/config"
 	"backend-petani-tech/models"
+	"backend-petani-tech/pkg/utils"
 	"github.com/gin-gonic/gin"
 	"golang.org/x/crypto/bcrypt"
 )
@@ -132,18 +133,56 @@ func sendImplicitTLSMail(addr, host string, auth smtp.Auth, from string, to []st
 	return client.Quit()
 }
 
-func sendResetOTPEmail(toEmail, code string) (bool, error) {
-	host := strings.TrimSpace(os.Getenv("SMTP_HOST"))
-	port := strings.TrimSpace(os.Getenv("SMTP_PORT"))
-	user := strings.TrimSpace(os.Getenv("SMTP_USER"))
-	pass := normalizeSMTPPass(host, os.Getenv("SMTP_PASS"))
-	fromHeader := strings.TrimSpace(os.Getenv("SMTP_FROM"))
-	if fromHeader == "" {
-		fromHeader = fmt.Sprintf("PetaniTech <%s>", user)
+func firstNonEmptyEnv(keys ...string) string {
+	for _, k := range keys {
+		if v := strings.TrimSpace(os.Getenv(k)); v != "" {
+			return v
+		}
 	}
+	return ""
+}
+
+func resolveSMTPConfig() (host, port, user, pass, fromHeader string) {
+	host = firstNonEmptyEnv("SMTP_HOST", "MAIL_HOST")
+	port = firstNonEmptyEnv("SMTP_PORT", "MAIL_PORT")
 	if port == "" {
 		port = "587"
 	}
+
+	smtpUser := strings.TrimSpace(os.Getenv("SMTP_USER"))
+	smtpPass := normalizeSMTPPass(host, os.Getenv("SMTP_PASS"))
+	mailUser := strings.TrimSpace(os.Getenv("MAIL_USERNAME"))
+	mailPass := normalizeSMTPPass(host, os.Getenv("MAIL_PASSWORD"))
+
+	if smtpUser != "" && smtpPass != "" && !isPlaceholderSMTP(smtpUser, smtpPass) {
+		user = smtpUser
+		pass = smtpPass
+	} else if mailUser != "" && mailPass != "" && !isPlaceholderSMTP(mailUser, mailPass) {
+		user = mailUser
+		pass = mailPass
+	} else {
+		user = firstNonEmptyEnv("SMTP_USER", "MAIL_USERNAME")
+		pass = normalizeSMTPPass(host, firstNonEmptyEnv("SMTP_PASS", "MAIL_PASSWORD"))
+	}
+
+	fromHeader = strings.TrimSpace(os.Getenv("SMTP_FROM"))
+	if fromHeader == "" || strings.Contains(strings.ToLower(fromHeader), "emailpengirim@") || strings.Contains(strings.ToLower(fromHeader), "your-email@") {
+		mailFromAddr := strings.TrimSpace(os.Getenv("MAIL_FROM_ADDRESS"))
+		mailFromName := strings.TrimSpace(os.Getenv("MAIL_FROM_NAME"))
+		if mailFromName == "" {
+			mailFromName = "PetaniTech"
+		}
+		if mailFromAddr != "" {
+			fromHeader = fmt.Sprintf("%s <%s>", mailFromName, mailFromAddr)
+		} else if fromHeader == "" && user != "" {
+			fromHeader = fmt.Sprintf("%s <%s>", mailFromName, user)
+		}
+	}
+	return host, port, user, pass, fromHeader
+}
+
+func sendResetOTPEmail(toEmail, code string) (bool, error) {
+	host, port, user, pass, fromHeader := resolveSMTPConfig()
 
 	if host == "" || user == "" || pass == "" || isPlaceholderSMTP(user, pass) {
 		return false, nil
@@ -257,10 +296,14 @@ func ResetPassword(c *gin.Context) {
 	var input struct {
 		Email       string `json:"email" binding:"required,email"`
 		Code        string `json:"code" binding:"required"`
-		NewPassword string `json:"new_password" binding:"required,min=6,max=72"`
+		NewPassword string `json:"new_password" binding:"required,min=8,max=72"`
 	}
 	if err := c.ShouldBindJSON(&input); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Email, kode verifikasi, dan kata sandi baru (minimal 6 karakter) wajib diisi"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Email, kode verifikasi, dan kata sandi baru (min. 8 karakter, angka & simbol) wajib diisi"})
+		return
+	}
+	if pwdErr := utils.ValidatePasswordStrength(input.NewPassword); pwdErr != "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": pwdErr})
 		return
 	}
 
@@ -314,10 +357,14 @@ func ChangePassword(c *gin.Context) {
 
 	var input struct {
 		CurrentPassword string `json:"current_password"`
-		NewPassword     string `json:"new_password" binding:"required,min=6,max=72"`
+		NewPassword     string `json:"new_password" binding:"required,min=8,max=72"`
 	}
 	if err := c.ShouldBindJSON(&input); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Kata sandi baru minimal 6 karakter"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Kata sandi baru minimal 8 karakter, mengandung angka dan simbol"})
+		return
+	}
+	if pwdErr := utils.ValidatePasswordStrength(input.NewPassword); pwdErr != "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": pwdErr})
 		return
 	}
 

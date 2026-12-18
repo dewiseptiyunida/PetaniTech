@@ -58,7 +58,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             child: const Padding(
               padding: EdgeInsets.all(20),
-              child: CircularProgressIndicator(color: Color(0xFF40916C)),
+              child: CircularProgressIndicator(color: Color(0xFF396F49)),
             ),
           ),
         );
@@ -312,7 +312,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               },
                               icon: const Icon(
                                 Icons.person_add,
-                                color: Colors.white,
+                                color: Color(0xFF2E5B3C),
                               ),
                               styleBuilder: SecondaryButtonStyleBuilder(),
                             ),

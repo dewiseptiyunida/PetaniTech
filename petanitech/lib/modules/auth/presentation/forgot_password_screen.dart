@@ -4,6 +4,7 @@ import 'package:petanitech_mobile/core/app_module.dart';
 import 'package:petanitech_mobile/core/app_theme.dart';
 import 'package:petanitech_mobile/core/assets.dart';
 import 'package:petanitech_mobile/core/consts.dart';
+import 'package:petanitech_mobile/core/password_validator.dart';
 import 'package:petanitech_mobile/modules/auth/auth_module.dart';
 import 'package:petanitech_mobile/modules/auth/data/repositories/auth_repository.dart';
 import 'package:petanitech_mobile/presentation/components/button.dart';
@@ -58,7 +59,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          backgroundColor: isError ? Colors.red.shade600 : const Color(0xFF40916C),
+          backgroundColor: isError ? Colors.red.shade600 : const Color(0xFF396F49),
           behavior: SnackBarBehavior.floating,
           content: Text(message),
         ),
@@ -99,8 +100,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       _showSnack('Masukkan kode verifikasi 6 digit.', isError: true);
       return;
     }
-    if (newPass.length < 6) {
-      _showSnack('Kata sandi baru minimal 6 karakter.', isError: true);
+    final pwdError = validateStrongPassword(newPass);
+    if (pwdError != null) {
+      _showSnack(pwdError, isError: true);
       return;
     }
     if (newPass != confirmPass) {
@@ -240,8 +242,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         PTTextField(
                           icon: Icons.lock_outline_rounded,
                           controller: _newPasswordController,
-                          hintText: 'Kata Sandi Baru (min. 6 karakter)',
+                          hintText: 'Kata Sandi Baru (min. 8 karakter, angka & simbol)',
                           isPassword: true,
+                        ),
+                        PasswordStrengthWarning(
+                          controller: _newPasswordController,
                         ),
                         const SizedBox(height: 12),
                         PTTextField(
@@ -256,7 +261,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 12),
                           child: CircularProgressIndicator(
-                            color: Color(0xFF40916C),
+                            color: Color(0xFF396F49),
                           ),
                         )
                       else if (!_codeSent)
@@ -292,12 +297,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               child: const Text(
                                 'Kirim Ulang Kode',
                                 style: TextStyle(
-                                  color: Color(0xFF40916C),
+                                  color: Color(0xFF396F49),
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
-                            const Text('â€¢', style: TextStyle(color: Colors.grey)),
+                            const Text('•', style: TextStyle(color: Colors.grey)),
                             TextButton(
                               onPressed: () {
                                 setState(() {

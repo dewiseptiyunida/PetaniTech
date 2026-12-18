@@ -34,6 +34,7 @@ import { useToastStore } from '@/store/useToastStore';
 import { SelectedImageFile } from '@/services/authService';
 import { DocumentUploadField } from '@/components/forms/DocumentUploadField';
 import { Input } from '@/components/forms/Input';
+import { validatePasswordStrength } from '@/utils/validation';
 import { assets } from '@/assets';
 import { colors } from '@/theme/colors';
 import { typography } from '@/theme/typography';
@@ -106,8 +107,9 @@ export function LoginScreen() {
       showAlert('Data Belum Lengkap', 'Mohon lengkapi seluruh informasi pendaftaran seller termasuk alamat gudang dan kata sandi.');
       return;
     }
-    if (regPassword.length < 12) {
-      showAlert('Kata Sandi Terlalu Pendek', 'Kata sandi toko minimal 12 karakter untuk keamanan akun.');
+    const pwdError = validatePasswordStrength(regPassword);
+    if (pwdError) {
+      showAlert('Kata Sandi Belum Memenuhi Syarat', pwdError);
       return;
     }
     if (!regKtpNumber.trim() || !regKtpFile) {
@@ -547,7 +549,9 @@ export function LoginScreen() {
 
                   <Input
                     label="Kata Sandi Baru"
-                    placeholder="Minimal 12 karakter"
+                    placeholder="Min. 8 karakter, ada angka & simbol"
+                    hint="Minimal 8 karakter dengan kombinasi angka dan simbol (mis. @, #, !)"
+                    error={regPassword.length > 0 ? (validatePasswordStrength(regPassword) ?? undefined) : undefined}
                     value={regPassword}
                     onChangeText={setRegPassword}
                     leftIcon={<Lock size={18} color={colors.primary.DEFAULT} />}

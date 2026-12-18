@@ -33,9 +33,9 @@ class StoreScreen extends StatefulWidget {
 }
 
 class _StoreScreenState extends State<StoreScreen> {
-  final Color primaryGreen = const Color(0xFF40916C);
+  final Color primaryGreen = const Color(0xFF396F49);
   final Color lightGreen = const Color(0xFFEAF4EE);
-  final Color darkGreen = const Color(0xFF40916C);
+  final Color darkGreen = const Color(0xFF396F49);
 
   String? _currentPhotoUrl;
   File? _localPhotoFile;
@@ -267,7 +267,7 @@ class _StoreScreenState extends State<StoreScreen> {
                   ListTile(
                     leading: const Icon(
                       Icons.photo_library_rounded,
-                      color: Color(0xFF40916C),
+                      color: Color(0xFF396F49),
                     ),
                     title: const Text('Pilih dari Galeri'),
                     onTap: () async {
@@ -284,7 +284,7 @@ class _StoreScreenState extends State<StoreScreen> {
                   ListTile(
                     leading: const Icon(
                       Icons.camera_alt_rounded,
-                      color: Color(0xFF40916C),
+                      color: Color(0xFF396F49),
                     ),
                     title: const Text('Ambil dari Kamera'),
                     onTap: () async {
@@ -354,7 +354,7 @@ class _StoreScreenState extends State<StoreScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Foto profil toko berhasil diperbarui!'),
-                  backgroundColor: Color(0xFF40916C),
+                  backgroundColor: Color(0xFF396F49),
                 ),
               );
             },
@@ -539,7 +539,7 @@ class _StoreScreenState extends State<StoreScreen> {
                                 ),
                                 SizedBox(width: 4),
                                 Text(
-                                  '4.8  Ã¢â‚¬Â¢  125 ulasan',
+                                  '4.8  •  125 ulasan',
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: Colors.white,

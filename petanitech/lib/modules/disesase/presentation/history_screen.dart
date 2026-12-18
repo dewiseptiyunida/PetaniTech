@@ -67,7 +67,7 @@ class _HistoryScreenState extends State<HistoryScreen>
   late final Animation<Offset> _slideAnimation;
 
   // Theming
-  final Color primaryColor = const Color(0xFF40916C);
+  final Color primaryColor = const Color(0xFF396F49);
 
   // Logging flag
   static const bool _enableLog = false;
@@ -445,7 +445,7 @@ class _HistoryScreenState extends State<HistoryScreen>
                 child: const SizedBox(
                   width: 40,
                   height: 40,
-                  child: Icon(Icons.filter_list, color: Color(0xFF40916C)),
+                  child: Icon(Icons.filter_list, color: Color(0xFF396F49)),
                 ),
               ),
             ),
@@ -720,13 +720,13 @@ class _DiseaseRow extends StatelessWidget {
           decoration: BoxDecoration(
             color:
                 isHealthy
-                    ? const Color(0xFF40916C).withValues(alpha: 0.1)
+                    ? const Color(0xFF396F49).withValues(alpha: 0.1)
                     : Colors.red.withOpacity(0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(
             isHealthy ? Icons.eco : Icons.warning,
-            color: isHealthy ? const Color(0xFF40916C) : Colors.red,
+            color: isHealthy ? const Color(0xFF396F49) : Colors.red,
             size: 20,
           ),
         ),
@@ -747,7 +747,7 @@ class _DiseaseRow extends StatelessWidget {
                 item.diseaseCategory,
                 style: TextStyle(
                   fontSize: 12,
-                  color: isHealthy ? const Color(0xFF40916C) : Colors.red,
+                  color: isHealthy ? const Color(0xFF396F49) : Colors.red,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -826,14 +826,14 @@ class _DeleteInfo extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('â€¢ Data diagnosa akan dihapus permanen', style: warningStyle),
+          Text('• Data diagnosa akan dihapus permanen', style: warningStyle),
           Text(
-            'â€¢ Gambar yang terkait akan dihapus dari server',
+            '• Gambar yang terkait akan dihapus dari server',
             style: warningStyle,
           ),
-          Text('â€¢ Riwayat chat akan ikut terhapus', style: warningStyle),
+          Text('• Riwayat chat akan ikut terhapus', style: warningStyle),
           Text(
-            'â€¢ Aksi ini tidak dapat dibatalkan',
+            '• Aksi ini tidak dapat dibatalkan',
             style: warningStyle.copyWith(fontWeight: FontWeight.bold),
           ),
         ],

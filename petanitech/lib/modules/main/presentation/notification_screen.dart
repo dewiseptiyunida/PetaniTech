@@ -73,7 +73,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
   Color _colorForType(String type) {
     switch (type) {
       case 'order':
-        return const Color(0xFF2D6A4F);
+        return const Color(0xFF396F49);
       case 'chat':
         return const Color(0xFF0284C7);
       case 'insect':
@@ -249,14 +249,14 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     icon: const Icon(
                       Icons.done_all_rounded,
                       size: 17,
-                      color: Color(0xFF40916C),
+                      color: Color(0xFF396F49),
                     ),
                     label: const Text(
                       'Baca Semua',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF40916C),
+                        color: Color(0xFF396F49),
                       ),
                     ),
                   ),
@@ -287,14 +287,14 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   child: Material(
                     color: Colors.white,
                     child: RefreshIndicator(
-                      color: const Color(0xFF40916C),
+                      color: const Color(0xFF396F49),
                       onRefresh: _refresh,
                       child:
                           state.notificationType == NotificationType.loading &&
                                   state.data.isEmpty
                               ? const Center(
                                 child: CircularProgressIndicator(
-                                  color: Color(0xFF40916C),
+                                  color: Color(0xFF396F49),
                                 ),
                               )
                               : filtered.isEmpty
@@ -319,7 +319,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                               child: const Icon(
                                                 Icons.notifications_none_rounded,
                                                 size: 40,
-                                                color: Color(0xFF40916C),
+                                                color: Color(0xFF396F49),
                                               ),
                                             ),
                                             const SizedBox(height: 14),
@@ -382,7 +382,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
         selected: active,
         showCheckmark: false,
         onSelected: (_) => setState(() => _selectedFilter = key),
-        selectedColor: const Color(0xFF40916C),
+        selectedColor: const Color(0xFF396F49),
         backgroundColor: Colors.white,
         labelStyle: TextStyle(
           color: active ? Colors.white : const Color(0xFF4B5E52),
@@ -390,7 +390,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
           fontWeight: FontWeight.w700,
         ),
         side: BorderSide(
-          color: active ? const Color(0xFF40916C) : const Color(0xFFDDE8E0),
+          color: active ? const Color(0xFF396F49) : const Color(0xFFDDE8E0),
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
       ),
@@ -445,7 +445,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                             color:
                                 notif.isRead
                                     ? Colors.grey.shade500
-                                    : const Color(0xFF40916C),
+                                    : const Color(0xFF396F49),
                             fontWeight:
                                 notif.isRead ? FontWeight.normal : FontWeight.w700,
                           ),
@@ -479,7 +479,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                             width: 9,
                             height: 9,
                             decoration: const BoxDecoration(
-                              color: Color(0xFF40916C),
+                              color: Color(0xFF396F49),
                               shape: BoxShape.circle,
                             ),
                           ),

@@ -119,7 +119,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
     if (today.precipitationMm >= 1.0 || today.precipitationProbability >= 40) {
       return 'Cuaca cenderung berawan hingga gerimis ringan. Cukup baik untuk pemupukan susulan, namun tetap pantau kelembapan daun dan hama.';
     }
-    return 'Cuaca cerah (${today.tempMin.toStringAsFixed(0)}Ã‚Â°Ã¢â‚¬â€œ${today.tempMax.toStringAsFixed(0)}Ã‚Â°C). Sangat baik untuk penyemprotan tanaman, penyiangan, dan panen.';
+    return 'Cuaca cerah (${today.tempMin.toStringAsFixed(0)}°–${today.tempMax.toStringAsFixed(0)}°C). Sangat baik untuk penyemprotan tanaman, penyiangan, dan panen.';
   }
 
   Widget _metricChip(IconData icon, String label) {
@@ -133,7 +133,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 15, color: const Color(0xFF40916C)),
+          Icon(icon, size: 15, color: const Color(0xFF396F49)),
           const SizedBox(width: 5),
           Text(
             label,
@@ -170,7 +170,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
           ),
         ),
         backgroundColor: const Color(0xFFFAF9F6),
-        foregroundColor: const Color(0xFF40916C),
+        foregroundColor: const Color(0xFF396F49),
         elevation: 0,
         scrolledUnderElevation: 0,
         actions: [
@@ -189,7 +189,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      CircularProgressIndicator(color: Color(0xFF40916C)),
+                      CircularProgressIndicator(color: Color(0xFF396F49)),
                       SizedBox(height: 12),
                       Text(
                         'Memuat prakiraan cuaca real-time...',
@@ -220,7 +220,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
                         ElevatedButton.icon(
                           onPressed: _load,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF40916C),
+                            backgroundColor: const Color(0xFF396F49),
                             foregroundColor: Colors.white,
                           ),
                           icon: const Icon(Icons.refresh_rounded, size: 18),
@@ -231,7 +231,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
                   ),
                 )
                 : RefreshIndicator(
-                  color: const Color(0xFF40916C),
+                  color: const Color(0xFF396F49),
                   onRefresh: _load,
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(
@@ -277,7 +277,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
                                     child: const Text(
                                       'CUACA LAHAN SAAT INI',
                                       style: TextStyle(
-                                        color: Color(0xFF40916C),
+                                        color: Color(0xFF396F49),
                                         fontSize: 10.5,
                                         fontWeight: FontWeight.w700,
                                       ),
@@ -290,7 +290,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
                                         const Icon(
                                           Icons.location_on_rounded,
                                           size: 14,
-                                          color: Color(0xFF40916C),
+                                          color: Color(0xFF396F49),
                                         ),
                                         const SizedBox(width: 4),
                                         Flexible(
@@ -349,7 +349,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
                                           child: Text(
                                             todayRule['label'],
                                             style: const TextStyle(
-                                              color: Color(0xFF40916C),
+                                              color: Color(0xFF396F49),
                                               fontWeight: FontWeight.w700,
                                               fontSize: 11,
                                             ),
@@ -362,7 +362,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
                                     crossAxisAlignment: CrossAxisAlignment.end,
                                     children: [
                                       Text(
-                                        '${_forecast!.currentTemp.toStringAsFixed(1)}Ã‚Â°C',
+                                        '${_forecast!.currentTemp.toStringAsFixed(1)}°C',
                                         style: const TextStyle(
                                           fontSize: 28,
                                           fontWeight: FontWeight.w800,
@@ -371,7 +371,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
                                       ),
                                       if (todayForecast != null)
                                         Text(
-                                          '${todayForecast.tempMin.toStringAsFixed(0)}Ã‚Â° / ${todayForecast.tempMax.toStringAsFixed(0)}Ã‚Â°C',
+                                          '${todayForecast.tempMin.toStringAsFixed(0)}° / ${todayForecast.tempMax.toStringAsFixed(0)}°C',
                                           style: const TextStyle(
                                             fontSize: 11.5,
                                             color: Color(0xFF64746A),
@@ -412,7 +412,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
                                         ),
                                       ),
                                       Text(
-                                        'Perkiraan Hujan Ã¢â‚¬Â¢ Peluang ${todayForecast?.precipitationProbability ?? 0}%',
+                                        'Perkiraan Hujan • Peluang ${todayForecast?.precipitationProbability ?? 0}%',
                                         style: const TextStyle(
                                           color: Color(0xFF64746A),
                                           fontSize: 12,
@@ -451,7 +451,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
                                     const Icon(
                                       Icons.eco_rounded,
                                       size: 18,
-                                      color: Color(0xFF40916C),
+                                      color: Color(0xFF396F49),
                                     ),
                                     const SizedBox(width: 8),
                                     Expanded(
@@ -512,7 +512,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
                               _actionRow(
                                 icon: Icons.cloud_rounded,
                                 bgColor: const Color(0xFFEAF4EE),
-                                iconColor: const Color(0xFF40916C),
+                                iconColor: const Color(0xFF396F49),
                                 title: 'Berawan / Gerimis Ringan',
                                 desc: 'Baik untuk memupuk tanaman, tetap pantau hama dan kelembapan daun',
                               ),
@@ -563,7 +563,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
                                 borderRadius: BorderRadius.circular(22),
                                 border: Border.all(
                                   color: i == 0
-                                      ? const Color(0xFF40916C)
+                                      ? const Color(0xFF396F49)
                                       : const Color(0xFFE8EFEA),
                                   width: i == 0 ? 1.5 : 1,
                                 ),
@@ -635,7 +635,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
                                     ),
                                   ),
                                   Text(
-                                    '${item.tempMin.toStringAsFixed(0)}Ã‚Â°-${item.tempMax.toStringAsFixed(0)}Ã‚Â°',
+                                    '${item.tempMin.toStringAsFixed(0)}°-${item.tempMax.toStringAsFixed(0)}°',
                                     style: const TextStyle(
                                       fontSize: 10,
                                       color: Color(0xFF7E9180),

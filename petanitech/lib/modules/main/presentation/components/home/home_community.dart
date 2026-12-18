@@ -70,7 +70,7 @@ class _HomeCommunityState extends State<HomeCommunity> {
               );
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF40916C),
+              backgroundColor: const Color(0xFF396F49),
               foregroundColor: Colors.white,
               shape: const StadiumBorder(),
               padding: const EdgeInsets.symmetric(vertical: 13),
@@ -156,7 +156,7 @@ class _HomeCommunityState extends State<HomeCommunity> {
             ),
             child: const Icon(
               Icons.groups_rounded,
-              color: Color(0xFF40916C),
+              color: Color(0xFF396F49),
               size: 21,
             ),
           ),
@@ -276,7 +276,7 @@ class _HomeCommunityState extends State<HomeCommunity> {
             },
             style: OutlinedButton.styleFrom(
               backgroundColor: const Color(0xFFEAF4EE),
-              foregroundColor: const Color(0xFF40916C),
+              foregroundColor: const Color(0xFF396F49),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -288,7 +288,7 @@ class _HomeCommunityState extends State<HomeCommunity> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF40916C),
+                color: Color(0xFF396F49),
               ),
             ),
           ),

@@ -219,13 +219,39 @@ export function InventoryScreen() {
       <FadeInUp delay={0}>
         <View
           style={[
-            styles.header,
+            styles.bubbleHeroHeader,
             {
-              backgroundColor: isDark ? 'rgba(22, 58, 38, 0.85)' : '#FFFFFF',
-              borderBottomColor: isDark ? 'rgba(209, 245, 232, 0.14)' : '#DDE8E0',
+              backgroundColor: isDark ? 'rgba(20, 52, 35, 0.95)' : '#FFFFFF',
+              borderBottomColor: isDark ? 'rgba(209, 245, 232, 0.16)' : '#DCEAE1',
             },
           ]}
         >
+          <LinearGradient
+            colors={
+              isDark
+                ? ['rgba(25, 68, 45, 0.96)', 'rgba(16, 44, 29, 0.98)']
+                : ['#FFFFFF', '#F2F8F4']
+            }
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+
+          <View
+            style={[
+              styles.headerDecorBubble,
+              {
+                backgroundColor: isDark
+                  ? 'rgba(209, 245, 232, 0.05)'
+                  : 'rgba(64, 145, 108, 0.04)',
+                borderColor: isDark
+                  ? 'rgba(209, 245, 232, 0.10)'
+                  : 'rgba(64, 145, 108, 0.07)',
+              },
+            ]}
+            pointerEvents="none"
+          />
+
           {/* Top Hairline Sheen Line */}
           <View
             style={[
@@ -237,49 +263,46 @@ export function InventoryScreen() {
               },
             ]}
           />
+
           <View style={styles.headerContentRow}>
-            <PressableScale
-              onPress={handleGoBack}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              style={[
-                styles.headerIconBadge,
-                {
-                  backgroundColor: isDark ? 'rgba(209, 245, 232, 0.12)' : '#F2FBF5',
-                  borderColor: isDark ? 'rgba(209, 245, 232, 0.22)' : '#D0E6D8',
-                },
-              ]}
-              accessibilityLabel="Kembali"
-            >
-              <ArrowLeft size={19} color={isDark ? '#D1F5E8' : '#183326'} />
-            </PressableScale>
-            <View style={styles.titleCol}>
-              <View style={styles.eyebrowRow}>
-                <Text
-                  style={[
-                    styles.eyebrow,
-                    { color: isDark ? themeColors.mint : themeColors.primary },
-                  ]}
-                >
-                  PERSEDIAAN & GUDANG
-                </Text>
-              </View>
-              <Text style={[styles.screenTitle, { color: isDark ? '#FFFFFF' : '#183326' }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 }}>
+              <PressableScale
+                onPress={handleGoBack}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                style={[
+                  styles.headerBubbleBtn,
+                  {
+                    backgroundColor: isDark ? 'rgba(209, 245, 232, 0.12)' : '#FFFFFF',
+                    borderColor: isDark ? 'rgba(209, 245, 232, 0.22)' : '#D8E5DC',
+                  },
+                ]}
+                accessibilityLabel="Kembali"
+              >
+                <ArrowLeft size={18} color={isDark ? themeColors.mint : themeColors.primary} />
+              </PressableScale>
+              <Text
+                style={[
+                  styles.bubbleHeaderTitle,
+                  { color: isDark ? '#FFFFFF' : '#183326' },
+                ]}
+                numberOfLines={1}
+              >
                 Persediaan & Stok
               </Text>
-              <Text style={[styles.screenSubtitle, { color: isDark ? '#D1F5E8' : '#64746A' }]}>
-                Pantau ketersediaan barang dan atur peringatan stok menipis.
-              </Text>
             </View>
-            <View
-              style={[
-                styles.headerIconBadge,
-                {
-                  backgroundColor: isDark ? 'rgba(64, 145, 108, 0.20)' : '#EAF5EE',
-                  borderColor: isDark ? 'rgba(209, 245, 232, 0.24)' : '#D0E6D8',
-                },
-              ]}
-            >
-              <Boxes size={20} color={isDark ? '#D1F5E8' : '#2D6A4F'} />
+
+            <View style={styles.headerBubbleActions}>
+              <View
+                style={[
+                  styles.headerBubbleBtn,
+                  {
+                    backgroundColor: isDark ? 'rgba(64, 145, 108, 0.20)' : '#FFFFFF',
+                    borderColor: isDark ? 'rgba(209, 245, 232, 0.22)' : '#D8E5DC',
+                  },
+                ]}
+              >
+                <Boxes size={18} color={isDark ? themeColors.mint : themeColors.primary} />
+              </View>
             </View>
           </View>
         </View>
@@ -1021,13 +1044,55 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderWidth: 1,
   },
-  header: {
+  bubbleHeroHeader: {
     paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 14,
-    borderBottomWidth: 1,
+    paddingTop: 10,
+    paddingBottom: 16,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    borderBottomWidth: 1.2,
     position: 'relative',
     overflow: 'hidden',
+    shadowColor: '#183326',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.06,
+    shadowRadius: 14,
+    elevation: 4,
+  },
+  headerDecorBubble: {
+    position: 'absolute',
+    top: -20,
+    right: 80,
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+    borderWidth: 1,
+  },
+  bubbleHeaderTitle: {
+    fontSize: 24,
+    fontFamily: typography.fontFamily.extrabold,
+    letterSpacing: -0.5,
+    flex: 1,
+    minWidth: 0,
+  },
+  headerBubbleActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flexShrink: 0,
+  },
+  headerBubbleBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#183326',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 1,
   },
   sheenLine: {
     position: 'absolute',

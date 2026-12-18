@@ -101,13 +101,13 @@ Widget _listCommodities(List<CommodityModel> commodities) {
                       errorBuilder:
                           (_, __, ___) => const Icon(
                             Icons.eco_rounded,
-                            color: Color(0xFF40916C),
+                            color: Color(0xFF396F49),
                             size: 28,
                           ),
                     )
                     : const Icon(
                       Icons.eco_rounded,
-                      color: Color(0xFF40916C),
+                      color: Color(0xFF396F49),
                       size: 28,
                     ),
               ),

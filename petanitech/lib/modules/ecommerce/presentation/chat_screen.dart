@@ -45,9 +45,9 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
-  static const Color primaryGreen = Color(0xFF40916C);
+  static const Color primaryGreen = Color(0xFF396F49);
   static const Color lightGreen = Color(0xFFEAF4EE);
-  static const Color darkGreen = Color(0xFF40916C);
+  static const Color darkGreen = Color(0xFF396F49);
   static const Color backgroundColor = Color(0xFFFAF9F6);
 
   static const List<String> _quickQuestions = [
@@ -575,7 +575,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           ),
                           SizedBox(width: 5),
                           Text(
-                            'Aktif Ã¢â‚¬Â¢ Chat Penjual',
+                            'Aktif • Chat Penjual',
                             style: TextStyle(
                               fontSize: 11.5,
                               color: Colors.white70,
@@ -734,7 +734,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Halo! Ã°Å¸â€˜â€¹\nTanyakan info produk, stok, harga, atau pengiriman langsung kepada ${widget.storeName}.',
+              'Halo!\nTanyakan info produk, stok, harga, atau pengiriman langsung kepada ${widget.storeName}.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13.5,
@@ -933,7 +933,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Pesanan #$orderNo${orderStatus != null ? ' Ã¢â‚¬Â¢ $orderStatus' : ''}',
+                                    'Pesanan #$orderNo${orderStatus != null ? ' • $orderStatus' : ''}',
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w800,

@@ -20,7 +20,7 @@ class ChatListScreen extends StatefulWidget {
 }
 
 class _ChatListScreenState extends State<ChatListScreen> {
-  static const Color primaryGreen = Color(0xFF40916C);
+  static const Color primaryGreen = Color(0xFF396F49);
   static const Color lightGreen = Color(0xFFEAF4EE);
 
   final TextEditingController _searchController = TextEditingController();
@@ -413,7 +413,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                       width: 13,
                       height: 13,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF43A047),
+                        color: const Color(0xFF396F49),
                         shape: BoxShape.circle,
                         border: Border.all(color: Colors.white, width: 2),
                       ),

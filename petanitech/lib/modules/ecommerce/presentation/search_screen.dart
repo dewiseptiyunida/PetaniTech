@@ -17,9 +17,9 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
-  final Color primaryGreen = const Color(0xFF40916C);
+  final Color primaryGreen = const Color(0xFF396F49);
   final Color lightGreen = const Color(0xFFEAF4EE);
-  final Color darkGreen = const Color(0xFF40916C);
+  final Color darkGreen = const Color(0xFF396F49);
 
   late TextEditingController searchController;
   final ImagePicker imagePicker = ImagePicker();
@@ -436,7 +436,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   child: Text(
                     '${filteredProducts.length} produk',
                     style: const TextStyle(
-                      color: Color(0xFF40916C),
+                      color: Color(0xFF396F49),
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -496,7 +496,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 child: const Icon(
                   Icons.search_off_rounded,
                   size: 40,
-                  color: Color(0xFF40916C),
+                  color: Color(0xFF396F49),
                 ),
               ),
               const SizedBox(height: 18),
@@ -581,14 +581,14 @@ class _SearchScreenState extends State<SearchScreen> {
                                   return Icon(
                                     product['icon'] ?? Icons.eco_rounded,
                                     size: 36,
-                                    color: const Color(0xFF40916C),
+                                    color: const Color(0xFF396F49),
                                   );
                                 },
                               )
                               : Icon(
                                 product['icon'] ?? Icons.eco_rounded,
                                 size: 36,
-                                color: const Color(0xFF40916C),
+                                color: const Color(0xFF396F49),
                               ),
                     ),
                     if ((product['category']?.toString() ?? '').isNotEmpty)
@@ -650,7 +650,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: Color(0xFF40916C),
+                      color: Color(0xFF396F49),
                       fontSize: 13.5,
                       fontWeight: FontWeight.w800,
                     ),
@@ -677,7 +677,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
-                          'Ã¢â‚¬Â¢ $dynamicSold terjual',
+                          '• $dynamicSold terjual',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(

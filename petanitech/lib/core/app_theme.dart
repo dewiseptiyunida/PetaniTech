@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  // Primary Colors (Senada dengan PetaniTech Seller)
-  static const Color primaryColor = Color(0xFF40916C); // Grass Green
-  static const Color primaryHoverColor = Color(0xFF367B5C);
-  static const Color accentColor = Color(0xFF40916C);
-  static const Color forestColor = Color(0xFF31572C); // Forest Green
+  // Primary Colors (Konsisten dengan E-commerce Card: #4A8A5C -> #396F49 -> #2E5B3C)
+  static const Color primaryColor = Color(0xFF396F49);
+  static const Color primaryHoverColor = Color(0xFF2E5B3C);
+  static const Color accentColor = Color(0xFF396F49);
+  static const Color forestColor = Color(0xFF2E5B3C);
   static const Color primaryDarkColor = Color(0xFF183326); // Primary Dark Text
   static const Color mossColor = Color(0xFF90A955); // Moss Green
   static const Color leafColor = Color(0xFFECF39E); // Leaf Accent
-  static const Color sageColor = Color(0xFF629D70); // Sage Green
-  static const Color gradientStart = Color(0xFF5E9B6C); // Seller Button Start
-  static const Color gradientEnd = Color(0xFF457F53); // Seller Button End
+  static const Color sageColor = Color(0xFF4A8A5C);
+  static const Color gradientStart = Color(0xFF4A8A5C);
+  static const Color gradientEnd = Color(0xFF2E5B3C);
 
   // Extended Surface & Border Palette
   static const Color softMint = Color(0xFFD1F5E8);
@@ -53,9 +53,9 @@ class AppTheme {
   );
 
   static const LinearGradient buttonGradient = LinearGradient(
-    colors: [gradientStart, gradientEnd],
-    begin: Alignment.centerLeft,
-    end: Alignment.centerRight,
+    colors: [Color(0xFF4A8A5C), Color(0xFF396F49), Color(0xFF2E5B3C)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
   );
 
   static const LinearGradient cardGradient = LinearGradient(

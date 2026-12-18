@@ -10,7 +10,7 @@ class PrimaryButtonStyleBuilder implements ButtonStyleBuilder {
     return ElevatedButton.styleFrom(
       elevation: 0,
       minimumSize: Size(double.infinity, height ?? 50.0),
-      backgroundColor: const Color(0xFF40916C),
+      backgroundColor: const Color(0xFF396F49),
       foregroundColor: Colors.white,
       padding: const EdgeInsets.symmetric(vertical: 14.0, horizontal: 22.0),
       shape: const StadiumBorder(),
@@ -25,7 +25,7 @@ class SecondaryButtonStyleBuilder implements ButtonStyleBuilder {
       elevation: 0,
       minimumSize: Size(double.infinity, height ?? 48.0),
       backgroundColor: const Color(0xFFF2FBF5),
-      foregroundColor: const Color(0xFF31572C),
+      foregroundColor: const Color(0xFF2E5B3C),
       side: const BorderSide(
         color: Color(0xFFDDE8E0),
         width: 1.5,
@@ -42,9 +42,9 @@ class OutlinedButtonStyleBuilder implements ButtonStyleBuilder {
     return OutlinedButton.styleFrom(
       minimumSize: Size(double.infinity, height ?? 48.0),
       backgroundColor: Colors.white,
-      foregroundColor: const Color(0xFF31572C),
+      foregroundColor: const Color(0xFF2E5B3C),
       side: const BorderSide(
-        color: Color(0xFF40916C),
+        color: Color(0xFF396F49),
         width: 1.5,
       ),
       padding: const EdgeInsets.symmetric(vertical: 13.0, horizontal: 20.0),
@@ -79,7 +79,7 @@ class PTButton extends StatelessWidget {
       return OutlinedButton(
         onPressed: onPressed,
         style: style,
-        child: _buildChild(const Color(0xFF31572C), FontWeight.w700, 15.0),
+        child: _buildChild(const Color(0xFF2E5B3C), FontWeight.w700, 15.0),
       );
     }
 
@@ -87,24 +87,24 @@ class PTButton extends StatelessWidget {
       return ElevatedButton(
         onPressed: onPressed,
         style: style,
-        child: _buildChild(const Color(0xFF31572C), FontWeight.w700, 15.0),
+        child: _buildChild(const Color(0xFF2E5B3C), FontWeight.w700, 15.0),
       );
     }
 
-    // Primary gradient pill button matching PetaniTech Seller
+    // Primary gradient pill button matching E-commerce hero card
     final resolvedHeight = height ?? 50.0;
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF5E9B6C), Color(0xFF457F53)],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
+          colors: [Color(0xFF4A8A5C), Color(0xFF396F49), Color(0xFF2E5B3C)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(999),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF2D6A4F).withValues(alpha: 0.16),
-            blurRadius: 10,
+            color: const Color(0xFF2E5B3C).withValues(alpha: 0.20),
+            blurRadius: 12,
             offset: const Offset(0, 4),
           ),
         ],

@@ -6,6 +6,7 @@ import 'package:form_validator/form_validator.dart';
 import 'package:petanitech_mobile/core/app_module.dart';
 import 'package:petanitech_mobile/core/assets.dart';
 import 'package:petanitech_mobile/core/consts.dart';
+import 'package:petanitech_mobile/core/password_validator.dart';
 import 'package:petanitech_mobile/modules/auth/auth_module.dart';
 import 'package:petanitech_mobile/modules/auth/logic/blocs/auth_bloc.dart';
 import 'package:petanitech_mobile/modules/auth/logic/blocs/auth_event.dart';
@@ -35,14 +36,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
           .required()
           .email(tr('form_validation.email.invalid'))
           .build();
-  final passwordValidator =
-      ValidationBuilder()
-          .required()
-          .minLength(
-            6,
-            'form_validation.password.length.min'.tr(namedArgs: {"val": "6"}),
-          )
-          .build();
+  late final String? Function(String?) passwordValidator = validateStrongPassword;
+  String? rePasswordValidator(String? value) {
+    final err = validateStrongPassword(value);
+    if (err != null) return err;
+    if (value != _passwordController.text) {
+      return 'Konfirmasi kata sandi tidak cocok.';
+    }
+    return null;
+  }
 
   void _showLoader(BuildContext context) {
     showDialog(
@@ -66,7 +68,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
             child: const Padding(
               padding: EdgeInsets.all(20),
-              child: CircularProgressIndicator(color: Color(0xFF40916C)),
+              child: CircularProgressIndicator(color: Color(0xFF396F49)),
             ),
           ),
         );
@@ -130,7 +132,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               );
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  backgroundColor: const Color(0xFF40916C),
+                  backgroundColor: const Color(0xFF396F49),
                   content: Text(tr('form_validation.register.success')),
                 ),
               );
@@ -239,6 +241,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               isPassword: true,
                               validator: passwordValidator,
                             ),
+                            PasswordStrengthWarning(
+                              controller: _passwordController,
+                            ),
                             const SizedBox(height: Consts.padding),
                             PTTextField(
                               isFormField: true,
@@ -246,7 +251,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               controller: _rePasswordController,
                               hintText: tr('auth.re_password'),
                               isPassword: true,
-                              validator: passwordValidator,
+                              validator: rePasswordValidator,
                             ),
                             const SizedBox(height: Consts.padding),
                             _compactButton(
@@ -317,7 +322,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 },
                                 icon: const Icon(
                                   Icons.login,
-                                  color: Colors.white,
+                                  color: Color(0xFF2E5B3C),
                                 ),
                                 styleBuilder: SecondaryButtonStyleBuilder(),
                               ),

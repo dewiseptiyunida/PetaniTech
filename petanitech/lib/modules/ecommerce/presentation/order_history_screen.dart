@@ -9,9 +9,9 @@ import 'order_detail_screen.dart';
 import 'product_reviews_screen.dart';
 import 'widgets/order_product_helper.dart';
 
-const _green = Color(0xFF40916C);
+const _green = Color(0xFF396F49);
 const _lightGreen = Color(0xFFEAF4EE);
-const _darkGreen = Color(0xFF40916C);
+const _darkGreen = Color(0xFF396F49);
 
 class OrderHistoryScreen extends StatefulWidget {
   const OrderHistoryScreen({super.key, this.initialStatus, this.controller});
@@ -485,7 +485,7 @@ class _OrderCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'No: ${order.id} â€¢ ${_date(order.createdAt)}',
+                          'No: ${order.id} • ${_date(order.createdAt)}',
                           style: TextStyle(
                             color: Colors.grey.shade600,
                             fontSize: 11,
@@ -576,7 +576,7 @@ class _OrderCard extends StatelessWidget {
                                 const SizedBox(height: 2),
                               ],
                               Text(
-                                '${first.quantity} barang Ã— ${_rupiah(first.price)}',
+                                '${first.quantity} barang × ${_rupiah(first.price)}',
                                 style: const TextStyle(
                                   color: Colors.black54,
                                   fontSize: 11.5,
@@ -594,7 +594,7 @@ class _OrderCard extends StatelessWidget {
                                 )
                               else if (order.status == OrderStatus.completed)
                                 const Text(
-                                  'Ketuk produk untuk lihat halaman produk â€º',
+                                  'Ketuk produk untuk lihat halaman produk ›',
                                   style: TextStyle(
                                     color: _darkGreen,
                                     fontSize: 10.5,

@@ -67,7 +67,7 @@ class InsectDetectionModel {
   }
 
   Color get statusColor {
-    if (isDead) return const Color(0xFF2E7D32); // Hijau Tua
+    if (isDead) return const Color(0xFF396F49); // Hijau Tua
     if (isEscaped) return const Color(0xFFE65100); // Oranye
     return const Color(0xFF757575); // Abu-abu
   }

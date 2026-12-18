@@ -50,7 +50,7 @@ class DeviceSelectionScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Ã¢â€â‚¬Ã¢â€â‚¬ Header Banner Ringkasan Ekosistem IoT Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+            // ── Header Banner Ringkasan Ekosistem IoT ────────────────────────
             _buildSummaryBanner(),
             const SizedBox(height: 20),
 
@@ -72,7 +72,7 @@ class DeviceSelectionScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            // Ã¢â€â‚¬Ã¢â€â‚¬ Opsi 1: Deteksi & Pengendali Hama Serangga (Terhubung / Aktif) Ã¢â€â‚¬
+            // ── Opsi 1: Deteksi & Pengendali Hama Serangga (Terhubung / Aktif) ─
             _buildDeviceCard(
               context: context,
               title: 'Deteksi & Pengendali Hama Serangga',
@@ -81,11 +81,11 @@ class DeviceSelectionScreen extends StatelessWidget {
               description:
                   'Sistem otomatis berumpan feromon dengan sensor LDR, penyedot blower 10 detik, dan validasi Decision Tree.',
               icon: Icons.pest_control_rounded,
-              iconColor: const Color(0xFF40916C),
+              iconColor: const Color(0xFF396F49),
               iconBgColor: const Color(0xFFEAF4EE),
               isConnected: true,
               statusLabel: 'Terhubung / Aktif',
-              hardwareDetail: 'ESP32 (esp32_trap_01) Ã¢â‚¬Â¢ Sensor LDR Pin 27',
+              hardwareDetail: 'ESP32 (esp32_trap_01) • Sensor LDR Pin 27',
               features: const [
                 'Sensor LDR',
                 'Blower 10s',
@@ -100,7 +100,7 @@ class DeviceSelectionScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            // Ã¢â€â‚¬Ã¢â€â‚¬ Opsi 2: Monitoring Suhu & Kelembapan (Belum Terhubung / Coming Soon)
+            // ── Opsi 2: Monitoring Suhu & Kelembapan (Belum Terhubung / Coming Soon)
             _buildDeviceCard(
               context: context,
               title: 'Monitoring Suhu & Kelembapan',
@@ -113,7 +113,7 @@ class DeviceSelectionScreen extends StatelessWidget {
               iconBgColor: const Color(0xFFFFF3E0),
               isConnected: false,
               statusLabel: 'Belum Terhubung / Coming Soon',
-              hardwareDetail: 'Sensor DHT22 / Soil Moisture Ã¢â‚¬Â¢ Belum Terpasang',
+              hardwareDetail: 'Sensor DHT22 / Soil Moisture • Belum Terpasang',
               features: const [
                 'Suhu Udara',
                 'Kelembapan Udara',
@@ -131,7 +131,7 @@ class DeviceSelectionScreen extends StatelessWidget {
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ WIDGET: Banner Ringkasan Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── WIDGET: Banner Ringkasan ───────────────────────────────────────────────
   Widget _buildSummaryBanner() {
     return Container(
       width: double.infinity,
@@ -183,7 +183,7 @@ class DeviceSelectionScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  '1 Perangkat Aktif  Ã¢â‚¬Â¢  1 Dalam Tahap Integrasi',
+                  '1 Perangkat Aktif  •  1 Dalam Tahap Integrasi',
                   style: TextStyle(
                     color: Colors.white70,
                     fontSize: 12,
@@ -198,7 +198,7 @@ class DeviceSelectionScreen extends StatelessWidget {
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ WIDGET: Card Opsi Perangkat IoT Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── WIDGET: Card Opsi Perangkat IoT ────────────────────────────────────────
   Widget _buildDeviceCard({
     required BuildContext context,
     required String title,
@@ -215,7 +215,7 @@ class DeviceSelectionScreen extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     final statusColor = isConnected
-        ? const Color(0xFF2E7D32)
+        ? const Color(0xFF396F49)
         : const Color(0xFFE65100);
     final statusBgColor = isConnected
         ? const Color(0xFFE8F5E9)
@@ -425,7 +425,7 @@ class DeviceSelectionScreen extends StatelessWidget {
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ MODAL: Detail Coming Soon untuk Perangkat Suhu & Kelembapan Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── MODAL: Detail Coming Soon untuk Perangkat Suhu & Kelembapan ───────────
   void _showComingSoonModal(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -521,9 +521,9 @@ class DeviceSelectionScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 6),
                     Text(
-                      'Ã¢â‚¬Â¢ Pemantauan suhu & kelembapan udara per menit\n'
-                      'Ã¢â‚¬Â¢ Sensor kelembapan tanah (Soil Moisture) otomatis\n'
-                      'Ã¢â‚¬Â¢ Peringatan kekeringan dan rekomendasi jadwal irigasi',
+                      '• Pemantauan suhu & kelembapan udara per menit\n'
+                      '• Sensor kelembapan tanah (Soil Moisture) otomatis\n'
+                      '• Peringatan kekeringan dan rekomendasi jadwal irigasi',
                       style: TextStyle(
                         fontSize: 11.5,
                         color: Colors.black54,

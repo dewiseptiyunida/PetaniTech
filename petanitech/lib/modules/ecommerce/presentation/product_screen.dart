@@ -96,7 +96,7 @@ class _ShippingInfoSheetState extends State<_ShippingInfoSheet> {
                     children: [
                       const Icon(
                         Icons.location_on_outlined,
-                        color: Color(0xFF40916C),
+                        color: Color(0xFF396F49),
                       ),
                       const SizedBox(width: 10),
                       const Text(
@@ -139,7 +139,7 @@ class _ShippingInfoSheetState extends State<_ShippingInfoSheet> {
                                 : '${_rupiah(estimate.minimumCost)} - ${_rupiah(estimate.maximumCost)}';
                         Navigator.pop(
                           context,
-                          '${estimate.serviceName} Ã¢â‚¬Â¢ $costLabel',
+                          '${estimate.serviceName} • $costLabel',
                         );
                       },
                       child: Padding(
@@ -209,9 +209,9 @@ class ProductScreen extends StatefulWidget {
 }
 
 class _ProductScreenState extends State<ProductScreen> {
-  final Color primaryGreen = const Color(0xFF40916C);
+  final Color primaryGreen = const Color(0xFF396F49);
   final Color lightGreen = const Color(0xFFEAF4EE);
-  final Color darkGreen = const Color(0xFF40916C);
+  final Color darkGreen = const Color(0xFF396F49);
 
   String selectedShipping = 'Pilih pengiriman';
   int _currentImageIndex = 0;
@@ -814,7 +814,7 @@ class _ProductScreenState extends State<ProductScreen> {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          '${promo.name} Ã¢â‚¬Â¢ Ketuk untuk salin',
+                          '${promo.name} • Ketuk untuk salin',
                           style: TextStyle(
                             fontSize: 10,
                             color: Colors.grey.shade700,
@@ -1141,7 +1141,7 @@ class _ProductScreenState extends State<ProductScreen> {
                 );
               },
               child: Text(
-                'Lihat Semua Ulasan  Ã¢â‚¬Âº',
+                'Lihat Semua Ulasan  ›',
                 style: TextStyle(
                   color: darkGreen,
                   fontWeight: FontWeight.w800,

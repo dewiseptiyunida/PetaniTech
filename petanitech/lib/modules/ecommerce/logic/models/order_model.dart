@@ -15,7 +15,7 @@ extension OrderStatusInfo on OrderStatus {
     OrderStatus.awaitingPayment => const Color(0xFFE69B26),
     OrderStatus.processing => const Color(0xFF3978C5),
     OrderStatus.shipped => const Color(0xFF7B61B5),
-    OrderStatus.completed => const Color(0xFF40916C),
+    OrderStatus.completed => const Color(0xFF396F49),
     OrderStatus.cancelled => const Color(0xFFD9534F),
   };
 

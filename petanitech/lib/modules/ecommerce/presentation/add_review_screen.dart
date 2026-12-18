@@ -19,9 +19,9 @@ class AddReviewScreen extends StatefulWidget {
 }
 
 class _AddReviewScreenState extends State<AddReviewScreen> {
-  final Color primaryGreen = const Color(0xFF40916C);
+  final Color primaryGreen = const Color(0xFF396F49);
   final Color lightGreen = const Color(0xFFEAF4EE);
-  final Color darkGreen = const Color(0xFF40916C);
+  final Color darkGreen = const Color(0xFF396F49);
 
   int _productRating = 0;
   int _courierRating = 0;
@@ -182,7 +182,7 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
     if (_productRating < 1) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Silakan pilih rating bintang produk (1Ã¢â‚¬â€œ5) terlebih dahulu.'),
+          content: Text('Silakan pilih rating bintang produk (1–5) terlebih dahulu.'),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -260,7 +260,7 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
   }
 
   String _ratingLabel(int rating) => switch (rating) {
-        0 => 'Ketuk bintang untuk memberi nilai (1Ã¢â‚¬â€œ5)',
+        0 => 'Ketuk bintang untuk memberi nilai (1–5)',
         1 => 'Sangat Buruk',
         2 => 'Buruk',
         3 => 'Cukup',

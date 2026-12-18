@@ -121,7 +121,7 @@ class _PTNavigationState extends State<PTNavigation> {
                           decoration: BoxDecoration(
                             color:
                                 selected
-                                    ? const Color(0xFF40916C)
+                                    ? const Color(0xFF396F49)
                                     : Colors.transparent,
                             borderRadius: BorderRadius.circular(999),
                           ),

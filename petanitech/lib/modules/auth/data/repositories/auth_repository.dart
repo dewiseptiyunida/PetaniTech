@@ -143,6 +143,12 @@ class AuthRepository extends BaseRepository {
           e.code == 'popup_closed_by_user') {
         return const Left('Login Google dibatalkan.');
       }
+      if ((e.message ?? '').contains('ApiException: 10') ||
+          e.code == 'sign_in_failed') {
+        return const Left(
+          'Google Sign-In Android belum terkonfigurasi untuk perangkat ini (kode 10: SHA-1 aplikasi belum terdaftar di Google Cloud Console).',
+        );
+      }
       return Left('Google Sign-In gagal: ${e.message ?? e.code}');
     } on DioException catch (e) {
       if (CancelToken.isCancel(e)) {

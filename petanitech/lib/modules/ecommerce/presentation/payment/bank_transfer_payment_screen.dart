@@ -31,9 +31,9 @@ class BankTransferPaymentScreen extends StatefulWidget {
 
 class _BankTransferPaymentScreenState
     extends State<BankTransferPaymentScreen> {
-  final Color primaryGreen = const Color(0xFF40916C);
+  final Color primaryGreen = const Color(0xFF396F49);
   final Color lightGreen = const Color(0xFFEAF4EE);
-  final Color darkGreen = const Color(0xFF40916C);
+  final Color darkGreen = const Color(0xFF396F49);
   final Color bgGrey = const Color(0xFFFAF9F6);
 
   Timer? _timer;

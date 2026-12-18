@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:petanitech_mobile/core/app_module.dart';
 import 'package:petanitech_mobile/core/consts.dart';
 import 'package:petanitech_mobile/core/app_theme.dart';
+import 'package:petanitech_mobile/core/password_validator.dart';
 import 'package:petanitech_mobile/presentation/components/seller_ambient_background.dart';
 import 'package:petanitech_mobile/data/models/user_model.dart';
 import 'package:petanitech_mobile/logic/blocs/user/user_bloc.dart';
@@ -24,9 +25,9 @@ import 'package:petanitech_mobile/presentation/components/button.dart';
 import 'package:petanitech_mobile/presentation/components/textfield.dart';
 import 'package:petanitech_mobile/utils/client/api_client.dart';
 
-const _green = Color(0xFF40916C);
+const _green = Color(0xFF396F49);
 const _lightGreen = Color(0xFFEAF4EE);
-const _darkGreen = Color(0xFF40916C);
+const _darkGreen = Color(0xFF396F49);
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -154,7 +155,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               return const Center(
                 child: Padding(
                   padding: EdgeInsets.all(40.0),
-                  child: CircularProgressIndicator(color: Color(0xFF40916C)),
+                  child: CircularProgressIndicator(color: Color(0xFF396F49)),
                 ),
               );
             }
@@ -217,7 +218,7 @@ Widget _profileHeader(BuildContext context, UserModel user) {
                             ? const Icon(
                               Icons.person_rounded,
                               size: 34,
-                              color: Color(0xFF40916C),
+                              color: Color(0xFF396F49),
                             )
                             : null,
                   ),
@@ -235,7 +236,7 @@ Widget _profileHeader(BuildContext context, UserModel user) {
                     child: const Icon(
                       Icons.edit_rounded,
                       size: 13,
-                      color: Color(0xFF40916C),
+                      color: Color(0xFF396F49),
                     ),
                   ),
                 ),
@@ -283,7 +284,7 @@ Widget _profileHeader(BuildContext context, UserModel user) {
   );
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ My Orders Section Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// ─── My Orders Section ────────────────────────────────────────────────────────
 
 Widget _myOrdersSection(BuildContext context, OrderController ctrl) {
   final awaitingCount = ctrl.countByStatus(OrderStatus.awaitingPayment);
@@ -330,7 +331,7 @@ Widget _myOrdersSection(BuildContext context, OrderController ctrl) {
                   ),
                   child: const Icon(
                     Icons.receipt_long_rounded,
-                    color: Color(0xFF40916C),
+                    color: Color(0xFF396F49),
                     size: 20,
                   ),
                 ),
@@ -351,7 +352,7 @@ Widget _myOrdersSection(BuildContext context, OrderController ctrl) {
                       Text(
                         'Lihat Riwayat',
                         style: TextStyle(
-                          color: Color(0xFF40916C),
+                          color: Color(0xFF396F49),
                           fontWeight: FontWeight.w700,
                           fontSize: 12.5,
                         ),
@@ -359,7 +360,7 @@ Widget _myOrdersSection(BuildContext context, OrderController ctrl) {
                       SizedBox(width: 2),
                       Icon(
                         Icons.chevron_right,
-                        color: Color(0xFF40916C),
+                        color: Color(0xFF396F49),
                         size: 16,
                       ),
                     ],
@@ -396,9 +397,9 @@ Widget _myOrdersSection(BuildContext context, OrderController ctrl) {
                   icon: Icons.local_shipping_outlined,
                   label: 'Dikirim',
                   badge: shippedCount,
-                  badgeColor: const Color(0xFF40916C),
+                  badgeColor: const Color(0xFF396F49),
                   bgColor: const Color(0xFFEAF4EE),
-                  iconColor: const Color(0xFF40916C),
+                  iconColor: const Color(0xFF396F49),
                   onTap: () => goToHistory(OrderStatus.shipped),
                 ),
                 _orderShortcut(
@@ -528,14 +529,14 @@ Widget _personalInformation(BuildContext context, UserModel user) {
                 children: [
                   const Icon(
                     Icons.edit_rounded,
-                    color: Color(0xFF40916C),
+                    color: Color(0xFF396F49),
                     size: 13,
                   ),
                   const SizedBox(width: 4),
                   Text(
                     tr('profile.edit'),
                     style: const TextStyle(
-                      color: Color(0xFF40916C),
+                      color: Color(0xFF396F49),
                       fontWeight: FontWeight.w700,
                       fontSize: 12,
                     ),
@@ -572,7 +573,7 @@ Widget _infoTile(IconData icon, String label, String value) {
             color: const Color(0xFFEAF4EE),
             borderRadius: BorderRadius.circular(13),
           ),
-          child: Icon(icon, color: const Color(0xFF40916C), size: 19),
+          child: Icon(icon, color: const Color(0xFF396F49), size: 19),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -635,16 +636,20 @@ Widget _savedAddressesSection(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'Alamat Pengiriman',
-              style: TextStyle(
-                color: Color(0xFF183326),
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
+            const Expanded(
+              child: Text(
+                'Alamat Pengiriman',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: Color(0xFF183326),
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
+            const SizedBox(width: 8),
             TextButton.icon(
               onPressed: () {
                 showAddressFormSheet(
@@ -659,7 +664,7 @@ Widget _savedAddressesSection(
               },
               style: TextButton.styleFrom(
                 backgroundColor: const Color(0xFFEAF4EE),
-                foregroundColor: const Color(0xFF40916C),
+                foregroundColor: const Color(0xFF396F49),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
                   vertical: 6,
@@ -673,12 +678,12 @@ Widget _savedAddressesSection(
               icon: const Icon(
                 Icons.add_location_alt_outlined,
                 size: 15,
-                color: Color(0xFF40916C),
+                color: Color(0xFF396F49),
               ),
               label: const Text(
                 'Tambah Alamat',
                 style: TextStyle(
-                  color: Color(0xFF40916C),
+                  color: Color(0xFF396F49),
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
@@ -691,7 +696,7 @@ Widget _savedAddressesSection(
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
             child: Center(
-              child: CircularProgressIndicator(color: Color(0xFF40916C)),
+              child: CircularProgressIndicator(color: Color(0xFF396F49)),
             ),
           )
         else if (addresses.isEmpty)
@@ -750,46 +755,52 @@ Widget _savedAddressesSection(
                 children: [
                   Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          addr.label,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: _darkGreen,
-                          ),
+                      Expanded(
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                addr.label,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: _darkGreen,
+                                ),
+                              ),
+                            ),
+                            if (addr.isDefault)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _green,
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: const Text(
+                                  'Utama',
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
-                      if (addr.isDefault) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _green,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: const Text(
-                            'Utama',
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ],
-                      const Spacer(),
                       if (!addr.isDefault)
                         TextButton(
                           onPressed: () => addressCtrl.setDefaultAddress(addr),
@@ -956,7 +967,7 @@ Widget _utilityTile(IconData icon, String label, {VoidCallback? onTap}) {
             child: Icon(
               icon,
               color:
-                  isLogout ? const Color(0xFFC93B3B) : const Color(0xFF40916C),
+                  isLogout ? const Color(0xFFC93B3B) : const Color(0xFF396F49),
               size: 19,
             ),
           ),
@@ -1044,11 +1055,12 @@ class _PasswordManagementSheetState extends State<_PasswordManagementSheet> {
     final next = _newPassCtrl.text;
     final confirm = _confirmPassCtrl.text;
 
-    if (next.length < 6) {
+    final pwdError = validateStrongPassword(next);
+    if (pwdError != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           backgroundColor: Colors.red,
-          content: Text('Kata sandi baru minimal 6 karakter.'),
+          content: Text(pwdError),
         ),
       );
       return;
@@ -1082,7 +1094,7 @@ class _PasswordManagementSheetState extends State<_PasswordManagementSheet> {
         Navigator.pop(context);
         messenger.showSnackBar(
           SnackBar(
-            backgroundColor: const Color(0xFF40916C),
+            backgroundColor: const Color(0xFF396F49),
             content: Text(msg),
           ),
         );
@@ -1218,9 +1230,10 @@ class _PasswordManagementSheetState extends State<_PasswordManagementSheet> {
                   PTTextField(
                     icon: Icons.lock_rounded,
                     controller: _newPassCtrl,
-                    hintText: 'Kata Sandi Baru (min. 6 karakter)',
+                    hintText: 'Kata Sandi Baru (min. 8 karakter, angka & simbol)',
                     isPassword: true,
                   ),
+                  PasswordStrengthWarning(controller: _newPassCtrl),
                   const SizedBox(height: 10),
                   PTTextField(
                     icon: Icons.lock_reset_rounded,

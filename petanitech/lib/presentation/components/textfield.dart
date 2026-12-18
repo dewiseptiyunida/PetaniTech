@@ -41,7 +41,7 @@ class PTTextField extends StatelessWidget {
             color: const Color(0xFFEAF4EE),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(icon, color: const Color(0xFF40916C), size: 18),
+          child: Icon(icon, color: const Color(0xFF396F49), size: 18),
         ),
       ),
       hintText: hintText,
@@ -53,7 +53,7 @@ class PTTextField extends StatelessWidget {
       ),
       focusedBorder: OutlineInputBorder(
         borderSide: const BorderSide(
-          color: Color(0xFF40916C),
+          color: Color(0xFF396F49),
           width: 1.5,
         ),
         borderRadius: BorderRadius.circular(14),

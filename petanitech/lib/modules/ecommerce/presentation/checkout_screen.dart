@@ -34,9 +34,9 @@ class CheckoutScreen extends StatefulWidget {
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
-  final Color primaryGreen = const Color(0xFF40916C);
+  final Color primaryGreen = const Color(0xFF396F49);
   final Color lightGreen = const Color(0xFFEAF4EE);
-  final Color darkGreen = const Color(0xFF40916C);
+  final Color darkGreen = const Color(0xFF396F49);
   final Color bgGrey = const Color(0xFFFAF9F6);
   final Color borderGrey = const Color(0xFFDDE8E0);
 
@@ -394,7 +394,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               ),
                               child: Text(
                                 addr.isDefault
-                                    ? '${addr.label} Ã¢â‚¬Â¢ Utama'
+                                    ? '${addr.label} • Utama'
                                     : addr.label,
                                 style: TextStyle(
                                   color: darkGreen,
@@ -922,7 +922,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '${courier.name} Ã¢â‚¬Â¢ ${courier.service}',
+                                    '${courier.name} • ${courier.service}',
                                     style: const TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w800,
@@ -1110,7 +1110,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${applied.code} Ã¢â‚¬Â¢ ${applied.name}',
+                          '${applied.code} • ${applied.name}',
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w800,
@@ -1282,7 +1282,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
                             ),
                             Text(
-                              'Min. Rp ${_controller.formatPrice(promo.minPurchase)} Ã¢â‚¬Â¢ Sisa ${promo.remainingQuota}',
+                              'Min. Rp ${_controller.formatPrice(promo.minPurchase)} • Sisa ${promo.remainingQuota}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(fontSize: 9.5, color: Colors.grey.shade600),
@@ -1530,7 +1530,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                       color: selected ? darkGreen : Colors.grey,
                                     ),
                                     title: Text(
-                                      '${address.label}${address.isDefault ? ' Ã¢â‚¬Â¢ Utama' : ''}',
+                                      '${address.label}${address.isDefault ? ' • Utama' : ''}',
                                       style: const TextStyle(
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w800,

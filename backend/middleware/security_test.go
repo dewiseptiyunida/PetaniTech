@@ -98,6 +98,7 @@ func TestAuthenticatedUserAllowedScopedRoutes(t *testing.T) {
 	router.PUT("/api/v1/cart", func(c *gin.Context) { c.Status(200) })
 	router.GET("/api/v1/insects/dashboard", func(c *gin.Context) { c.Status(200) })
 	router.GET("/api/v1/insects/history", func(c *gin.Context) { c.Status(200) })
+	router.POST("/api/v1/auth/password/change", func(c *gin.Context) { c.Status(200) })
 
 	for _, tc := range []struct {
 		method string
@@ -110,6 +111,7 @@ func TestAuthenticatedUserAllowedScopedRoutes(t *testing.T) {
 		{http.MethodPut, "/api/v1/cart", 200},
 		{http.MethodGet, "/api/v1/insects/dashboard", 200},
 		{http.MethodGet, "/api/v1/insects/history", 200},
+		{http.MethodPost, "/api/v1/auth/password/change", 200},
 	} {
 		req := httptest.NewRequest(tc.method, tc.path, nil)
 		req.Header.Set("Authorization", "Bearer "+tok)

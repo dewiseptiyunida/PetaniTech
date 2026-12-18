@@ -20,7 +20,7 @@ type RegisterInput struct {
 	FirstName string `json:"first_name" binding:"required"`
 	LastName  string `json:"last_name"`
 	Email     string `json:"email" binding:"required,email"`
-	Password  string `json:"password" binding:"required,min=12,max=72"`
+	Password  string `json:"password" binding:"required,min=8,max=72"`
 	Phone     string `json:"phone"`
 }
 
@@ -33,6 +33,10 @@ func Register(c *gin.Context) {
 	var input RegisterInput
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	if pwdErr := utils.ValidatePasswordStrength(input.Password); pwdErr != "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": pwdErr})
 		return
 	}
 
@@ -97,6 +101,10 @@ func Login(c *gin.Context) {
 	var input LoginInput
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	if pwdErr := utils.ValidatePasswordStrength(input.Password); pwdErr != "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": pwdErr})
 		return
 	}
 
@@ -289,6 +297,10 @@ func AdminLogin(c *gin.Context) {
 	}
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	if pwdErr := utils.ValidatePasswordStrength(input.Password); pwdErr != "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": pwdErr})
 		return
 	}
 

@@ -25,9 +25,9 @@ class QrisPaymentScreen extends StatefulWidget {
 }
 
 class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
-  final Color primaryGreen = const Color(0xFF40916C);
+  final Color primaryGreen = const Color(0xFF396F49);
   final Color lightGreen = const Color(0xFFEAF4EE);
-  final Color darkGreen = const Color(0xFF40916C);
+  final Color darkGreen = const Color(0xFF396F49);
   final Color bgGrey = const Color(0xFFFAF9F6);
 
   Timer? _timer;
@@ -481,7 +481,7 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
         ),
         const SizedBox(height: 2),
         Text(
-          'NMID: ID1020304050607 Ã¢â‚¬Â¢ No: ${widget.orderNumber}',
+          'NMID: ID1020304050607 • No: ${widget.orderNumber}',
           style: TextStyle(fontSize: 10.5, color: Colors.grey.shade500),
         ),
         const SizedBox(height: 18),

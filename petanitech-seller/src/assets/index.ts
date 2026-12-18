@@ -1,6 +1,6 @@
 export const assets = {
   hero: require('./hero.png'),
-  logo: require('./petani_tech_logo.png'),
+  logo: require('./logo_seller.png'),
   products: {
     bionava: require('./Bionava.jpg'),
     cangkul: require('./Cangkul.jpg'),

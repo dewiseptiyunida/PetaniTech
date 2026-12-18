@@ -5,10 +5,18 @@
     "scheme": "petanitech",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./public/logo_seller.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "android": {
-      "package": "com.anonymous.petanitechseller"
+      "package": "com.anonymous.petanitechseller",
+      "adaptiveIcon": {
+        "foregroundImage": "./public/logo_seller.png",
+        "backgroundColor": "#FAF9F6"
+      }
+    },
+    "web": {
+      "favicon": "./public/logo_seller.png"
     },
     "plugins": [
       "expo-font",

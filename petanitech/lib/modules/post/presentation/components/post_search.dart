@@ -54,7 +54,7 @@ class PostSearchDelegate extends SearchDelegate {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
             ),
-            leading: const Icon(Icons.search_rounded, color: Color(0xFF40916C)),
+            leading: const Icon(Icons.search_rounded, color: Color(0xFF396F49)),
             title: Text(
               'Suggestion ${index + 1} for "$query"',
               style: const TextStyle(

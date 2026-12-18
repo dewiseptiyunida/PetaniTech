@@ -56,7 +56,7 @@ class _FarmScreenState extends State<FarmScreen> {
                 child: const SizedBox(
                   width: 40,
                   height: 40,
-                  child: Icon(Icons.add, color: Color(0xFF40916C)),
+                  child: Icon(Icons.add, color: Color(0xFF396F49)),
                 ),
               ),
             ),
@@ -77,7 +77,7 @@ class _FarmScreenState extends State<FarmScreen> {
             TextField(
               decoration: InputDecoration(
                 hintText: 'Cari',
-                prefixIcon: const Icon(Icons.search, color: Color(0xFF40916C)),
+                prefixIcon: const Icon(Icons.search, color: Color(0xFF396F49)),
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -90,7 +90,7 @@ class _FarmScreenState extends State<FarmScreen> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
-                  borderSide: const BorderSide(color: Color(0xFF40916C)),
+                  borderSide: const BorderSide(color: Color(0xFF396F49)),
                 ),
                 contentPadding: const EdgeInsets.symmetric(vertical: 8.0),
               ),
@@ -133,9 +133,9 @@ class _FarmScreenState extends State<FarmScreen> {
                                   (item.areaUnit != null &&
                                           item.areaUnit!.isNotEmpty)
                                       ? (item.areaUnit == 'm2'
-                                          ? 'mÂ²'
+                                          ? 'm²'
                                           : item.areaUnit!)
-                                      : 'mÂ²',
+                                      : 'm²',
                               polygon:
                                   (item.location?.coordinates != null &&
                                           item

@@ -77,7 +77,7 @@ class _CustomDropdownState<T> extends State<CustomDropdown<T>> {
                   child: Icon(
                     CupertinoIcons.chevron_down,
                     size: 16,
-                    color: widget.iconColor ?? const Color(0xFF40916C),
+                    color: widget.iconColor ?? const Color(0xFF396F49),
                   ),
                 ),
               ],

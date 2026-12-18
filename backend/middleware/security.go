@@ -99,7 +99,7 @@ func matchesPathPrefix(path string, prefixes []string) bool {
 }
 
 func isAuthenticatedAppRoute(method, path string) bool {
-	if strings.HasPrefix(path, "/api/v1/users/") || path == "/api/v1/auth/seller/me" || path == "/api/v1/auth/seller/profile" {
+	if strings.HasPrefix(path, "/api/v1/users/") || path == "/api/v1/auth/seller/me" || path == "/api/v1/auth/seller/profile" || path == "/api/v1/auth/password/change" {
 		return true
 	}
 	if matchesPathPrefix(path, []string{

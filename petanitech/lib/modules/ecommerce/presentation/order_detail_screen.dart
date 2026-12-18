@@ -14,9 +14,9 @@ import 'payment/qris_payment_screen.dart';
 import 'store_screen.dart';
 import 'widgets/order_product_helper.dart';
 
-const _green = Color(0xFF40916C);
+const _green = Color(0xFF396F49);
 const _lightGreen = Color(0xFFEAF4EE);
-const _darkGreen = Color(0xFF40916C);
+const _darkGreen = Color(0xFF396F49);
 
 class OrderDetailScreen extends StatefulWidget {
   const OrderDetailScreen({
@@ -860,7 +860,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   ],
                                   const SizedBox(height: 3),
                                   Text(
-                                    '${item.quantity} Ã— ${_rupiah(item.price)}',
+                                    '${item.quantity} × ${_rupiah(item.price)}',
                                     style: const TextStyle(
                                       color: Colors.black54,
                                       fontSize: 11.5,
@@ -868,7 +868,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   ),
                                   const SizedBox(height: 3),
                                   const Text(
-                                    'Lihat halaman produk â€º',
+                                    'Lihat halaman produk ›',
                                     style: TextStyle(
                                       color: _darkGreen,
                                       fontSize: 11,
@@ -1430,7 +1430,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               colors:
                   order.status == OrderStatus.cancelled
                       ? const [Color(0xFFC62828), Color(0xFFEF5350)]
-                      : const [Color(0xFF40916C), Color(0xFF3E8357)],
+                      : const [Color(0xFF396F49), Color(0xFF3E8357)],
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
             ),

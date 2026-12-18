@@ -252,7 +252,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                 child: const SizedBox(
                   width: 40,
                   height: 40,
-                  child: Icon(Icons.refresh, color: Color(0xFF40916C)),
+                  child: Icon(Icons.refresh, color: Color(0xFF396F49)),
                 ),
               ),
             ),
@@ -285,7 +285,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                     value: _selectedFarm,
                     icon: const Icon(
                       Icons.keyboard_arrow_down_rounded,
-                      color: Color(0xFF40916C),
+                      color: Color(0xFF396F49),
                     ),
                     items:
                         _farms
@@ -368,7 +368,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                     icon: Icons.thermostat,
                     title: 'Suhu Udara (Open-Meteo)',
                     value: _weather != null ? _valAt(_weather!.temperature2m, 1) : '-',
-                    unit: 'Ã‚Â°C',
+                    unit: '°C',
                   ),
                   _buildSensorCard(
                     icon: Icons.water_drop,
@@ -380,7 +380,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                     icon: Icons.wb_sunny_outlined,
                     title: 'Radiasi Cahaya',
                     value: _weather != null ? _valAt(_weather!.shortwaveRadiation, 0) : '-',
-                    unit: 'W/mÃ‚Â²',
+                    unit: 'W/m²',
                   ),
                   _buildSensorCard(
                     icon: Icons.air,
@@ -430,7 +430,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                         color: const Color(0xFFEAF4EE),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(Icons.grass, color: Color(0xFF40916C)),
+                      child: const Icon(Icons.grass, color: Color(0xFF396F49)),
                     ),
                     const SizedBox(width: 12),
                     const Expanded(
@@ -492,7 +492,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 20, color: const Color(0xFF40916C)),
+            Icon(icon, size: 20, color: const Color(0xFF396F49)),
             Text(
               title,
               maxLines: 1,

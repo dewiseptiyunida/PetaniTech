@@ -61,3 +61,18 @@ export const rejectNegativeInput = (
   setValue(raw);
   return false;
 };
+
+export const validatePasswordStrength = (password: string): string | null => {
+  if (!password || password.length < 8) {
+    return 'Kata sandi minimal 8 karakter, serta wajib mengandung angka dan simbol (mis. @, #, !).';
+  }
+  const hasDigit = /\d/.test(password);
+  const hasSymbol = /[^A-Za-z0-9\s]/.test(password);
+  const missing: string[] = [];
+  if (!hasDigit) missing.push('angka');
+  if (!hasSymbol) missing.push('simbol (mis. @, #, !)');
+  if (missing.length > 0) {
+    return `Kata sandi wajib mengandung ${missing.join(' dan ')}.`;
+  }
+  return null;
+};

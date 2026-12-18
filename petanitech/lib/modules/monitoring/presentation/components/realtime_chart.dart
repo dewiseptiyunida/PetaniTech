@@ -81,8 +81,8 @@ class RealtimeFarmChart extends StatelessWidget {
                 dataSource: temperatureData,
                 xValueMapper: (SensorData data, _) => data.time,
                 yValueMapper: (SensorData data, _) => data.value,
-                name: 'Suhu Udara (Â°C)',
-                color: const Color(0xFF40916C),
+                name: 'Suhu Udara (°C)',
+                color: const Color(0xFF396F49),
                 width: 2.5,
                 markerSettings: const MarkerSettings(isVisible: true),
                 animationDuration: 500,
@@ -102,7 +102,7 @@ class RealtimeFarmChart extends StatelessWidget {
                   dataSource: radiationData,
                   xValueMapper: (SensorData data, _) => data.time,
                   yValueMapper: (SensorData data, _) => data.value,
-                  name: 'Radiasi (/10 W/mÂ²)',
+                  name: 'Radiasi (/10 W/m²)',
                   color: const Color(0xFFB18A36),
                   width: 2.0,
                   markerSettings: const MarkerSettings(isVisible: false),
@@ -119,9 +119,9 @@ class RealtimeFarmChart extends StatelessWidget {
               title: 'Suhu Saat Ini',
               value:
                   currentTemp != null
-                      ? '${currentTemp!.toStringAsFixed(1)}Â°C'
+                      ? '${currentTemp!.toStringAsFixed(1)}°C'
                       : '-',
-              color: const Color(0xFF40916C),
+              color: const Color(0xFF396F49),
             ),
             _ChartStatistic(
               title: 'Kelembapan',
@@ -135,7 +135,7 @@ class RealtimeFarmChart extends StatelessWidget {
               title: 'Radiasi Cahaya',
               value:
                   currentRadiation != null
-                      ? '${currentRadiation!.toStringAsFixed(0)} W/mÂ²'
+                      ? '${currentRadiation!.toStringAsFixed(0)} W/m²'
                       : '-',
               color: const Color(0xFFB18A36),
             ),

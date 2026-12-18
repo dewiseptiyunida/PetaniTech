@@ -63,9 +63,9 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
   Future<String?>? _historyImageUrlFuture;
 
   // Theme colors
-  final Color primaryColor = const Color(0xFF40916C);
-  final Color accentColor = const Color(0xFF40916C);
-  final Color userBubbleColor = const Color(0xFF40916C);
+  final Color primaryColor = const Color(0xFF396F49);
+  final Color accentColor = const Color(0xFF396F49);
+  final Color userBubbleColor = const Color(0xFF396F49);
   final Color botBubbleColor = const Color(0xFFEAF4EE);
   final Color backgroundColor = const Color(0xFFFAF9F6);
 
@@ -323,7 +323,7 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
       Widget textWidget;
       final trimmed = line.trim();
 
-      if (RegExp(r'^[Ã°Å¸Â¦Â Ã°Å¸ÂÂ Ã°Å¸â€™Â¡Ã°Å¸â€˜ÂÃ¯Â¸ÂÃ¢Å¡Â Ã¯Â¸ÂÃ°Å¸â€Â§Ã°Å¸â€™Å Ã°Å¸â€ºÂ¡Ã¯Â¸ÂÃ°Å¸Å’Â¾Ã°Å¸Å¡Â¨].*:$').hasMatch(trimmed)) {
+      if (RegExp(r'^[Ã°Å¸Â¦Â Ã°Å¸ÂÂ Ã°Å¸â€™Â¡Ã°Å¸â€˜ÂÃ¯Â¸ÂÃ¢Å¡Â Ã¯Â¸ÂÃ°Å¸â€Â§Ã°Å¸â€™Å Ã°Å¸›Â¡Ã¯Â¸ÂÃ°Å¸Å’Â¾Ã°Å¸Å¡Â¨].*:$').hasMatch(trimmed)) {
         textWidget = Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
@@ -371,7 +371,7 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
             ],
           ),
         );
-      } else if (RegExp(r'^[Ã°Å¸â€œâ€°Ã¢ÂÂ±Ã¯Â¸ÂÃ°Å¸ÂÂªÃ°Å¸â€œâ€“Ã°Å¸â€¢ÂÃ°Å¸â€™Â°]').hasMatch(trimmed)) {
+      } else if (RegExp(r'^[Ã°Å¸â€œâ€°Ã¢ÂÂ±Ã¯Â¸ÂÃ°Å¸ÂÂªÃ°Å¸â€œ–Ã°Å¸•ÂÃ°Å¸â€™°]').hasMatch(trimmed)) {
         textWidget = Container(
           padding: const EdgeInsets.only(left: 16, right: 8, top: 2, bottom: 2),
           child: Text(
@@ -1252,7 +1252,7 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
                             '${result.topPredictions?.length ?? 0}',
                             style: const TextStyle(
                               fontSize: 10,
-                              color: Color(0xFF40916C),
+                              color: Color(0xFF396F49),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -1424,7 +1424,7 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
   }
 
   Color _getConfidenceColor(double confidence) {
-    if (confidence >= 80) return const Color(0xFF40916C);
+    if (confidence >= 80) return const Color(0xFF396F49);
     if (confidence >= 60) return Colors.orange;
     return Colors.red;
   }
@@ -1914,7 +1914,7 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
                   child: const SizedBox(
                     width: 40,
                     height: 40,
-                    child: Icon(Icons.refresh, color: Color(0xFF40916C)),
+                    child: Icon(Icons.refresh, color: Color(0xFF396F49)),
                   ),
                 ),
               ),
@@ -1933,7 +1933,7 @@ class _PredictionChatScreenState extends State<PredictionChatScreen>
                   child: const SizedBox(
                     width: 40,
                     height: 40,
-                    child: Icon(Icons.history, color: Color(0xFF40916C)),
+                    child: Icon(Icons.history, color: Color(0xFF396F49)),
                   ),
                 ),
               ),

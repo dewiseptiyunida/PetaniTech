@@ -233,6 +233,8 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
           children: [
             const Text(
               'Smart Trap Penggerek Padi',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: Color(0xFF183326),
                 fontSize: 17,
@@ -246,19 +248,23 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
                   height: 8,
                   decoration: BoxDecoration(
                     color: _isConnected
-                        ? (_isBlowerActive ? Colors.amberAccent : const Color(0xFF40916C))
+                        ? (_isBlowerActive ? Colors.amberAccent : const Color(0xFF396F49))
                         : Colors.redAccent,
                     shape: BoxShape.circle,
                   ),
                 ),
                 const SizedBox(width: 5),
-                Text(
-                  !_isConnected
-                      ? 'Terputus dari server'
-                      : (_isBlowerActive
-                          ? 'Blower Aktif Menyedot (${_blowerSecondsRemaining}s)'
-                          : 'Sistem Siaga Otomatis (Standby)'),
-                  style: const TextStyle(color: Color(0xFF64746A), fontSize: 11),
+                Expanded(
+                  child: Text(
+                    !_isConnected
+                        ? 'Terputus dari server'
+                        : (_isBlowerActive
+                            ? 'Blower Aktif Menyedot (${_blowerSecondsRemaining}s)'
+                            : 'Sistem Siaga Otomatis (Standby)'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Color(0xFF64746A), fontSize: 11),
+                  ),
                 ),
               ],
             ),
@@ -274,7 +280,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
               ),
               child: IconButton(
                 tooltip: 'Konfigurasi IP Server',
-                icon: const Icon(Icons.settings_ethernet_rounded, color: Color(0xFF40916C), size: 20),
+                icon: const Icon(Icons.settings_ethernet_rounded, color: Color(0xFF396F49), size: 20),
                 onPressed: _showHostConfigDialog,
               ),
             ),
@@ -288,7 +294,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
               ),
               child: IconButton(
                 tooltip: 'Segarkan Data',
-                icon: const Icon(Icons.refresh_rounded, color: Color(0xFF40916C), size: 20),
+                icon: const Icon(Icons.refresh_rounded, color: Color(0xFF396F49), size: 20),
                 onPressed: () => _pollData(isInitial: true),
               ),
             ),
@@ -327,7 +333,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ 1. INDIKATOR STATUS BLOWER AKTIF (10 DETIK) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── 1. INDIKATOR STATUS BLOWER AKTIF (10 DETIK) ───────────────────────────
   Widget _buildBlowerStatusCard() {
     final bool isActive = _isBlowerActive;
     final int sec = _blowerSecondsRemaining;
@@ -459,7 +465,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ 2. DUA CARD PERBANDINGAN UTAMA (REKAPITULASI RESET OTOMATIS 1 HARI) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── 2. DUA CARD PERBANDINGAN UTAMA (REKAPITULASI RESET OTOMATIS 1 HARI) ────
   Widget _buildComparisonSection() {
     // Nilai rekapitulasi harian (ter-reset otomatis setiap satu hari / 24 jam)
     final int todayLdr = _dashboardData?.todaySensorDetected ?? 0;
@@ -480,7 +486,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
             Expanded(
               child: _buildMetricCard(
                 title: 'Terdeteksi Sensor LDR',
-                subtitle: 'Hari Ini Ã¢â‚¬Â¢ Pin 27 Corong',
+                subtitle: 'Hari Ini • Pin 27 Corong',
                 count: todayLdr,
                 icon: Icons.sensors_rounded,
                 iconColor: const Color(0xFF1976D2),
@@ -497,7 +503,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
                 subtitle: 'Validasi AI Decision Tree',
                 count: todayAi,
                 icon: Icons.psychology_rounded,
-                iconColor: const Color(0xFF2E7D32),
+                iconColor: const Color(0xFF396F49),
                 bgTint: const Color(0xFFE8F5E9),
                 badgeText: 'Class 1 (Valid)',
                 footerText: 'Siklus 30 Hari: ${_dashboardData?.cycleAiDead ?? allAi}',
@@ -520,7 +526,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Rekap Hari Ini: Efektivitas $todayRate%  Ã¢â‚¬Â¢  Kabur: $todayEscaped  Ã¢â‚¬Â¢  Objek Lain: $todayAnomaly',
+                  'Rekap Hari Ini: Efektivitas $todayRate%  •  Kabur: $todayEscaped  •  Objek Lain: $todayAnomaly',
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
@@ -623,13 +629,13 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ 3. TINGKAT KERAWANAN SAWAH & REKOMENDASI AI Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── 3. TINGKAT KERAWANAN SAWAH & REKOMENDASI AI ───────────────────────────
   Widget _buildDangerLevelCard() {
     final dangerLevel = _dashboardData?.dangerLevel ?? 'AMAN';
     final dangerBadge = _dashboardData?.dangerBadge ?? 'Populasi Terkendali';
     final recommendation = _dashboardData?.recommendation ??
         'Kondisi sawah aman dari serangan hama penggerek. Pertahankan pemantauan rutin.';
-    final color = _dashboardData?.dangerColorParsed ?? const Color(0xFF2E7D32);
+    final color = _dashboardData?.dangerColorParsed ?? const Color(0xFF396F49);
 
     IconData dangerIcon;
     if (dangerLevel == 'BAHAYA') {
@@ -744,7 +750,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ 4. ARSIP RIWAYAT DETEKSI SIKLUS 30 HARI Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── 4. ARSIP RIWAYAT DETEKSI SIKLUS 30 HARI ────────────────────────────────
   Widget _buildArchiveHistorySection() {
     final allList = _dashboardData?.allDetections ?? [];
 
@@ -819,25 +825,31 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
 
         // 4.2 Header Riwayat Deteksi
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Arsip Riwayat Deteksi',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black87,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Arsip Riwayat Deteksi',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
                   ),
-                ),
-                Text(
-                  'Menampilkan data: $_selectedDayFilter (${displayList.length} log aktif)',
-                  style: const TextStyle(fontSize: 12, color: Colors.black45),
-                ),
-              ],
+                  Text(
+                    'Menampilkan data: $_selectedDayFilter (${displayList.length} log aktif)',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12, color: Colors.black45),
+                  ),
+                ],
+              ),
             ),
+            const SizedBox(width: 10),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
@@ -899,7 +911,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
               _buildStatusChip(
                 'Mati Tersedot',
                 countStatusDead,
-                const Color(0xFF2E7D32),
+                const Color(0xFF396F49),
                 icon: Icons.check_circle_rounded,
               ),
               const SizedBox(width: 8),
@@ -936,7 +948,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
                 Icon(Icons.event_busy_rounded, size: 42, color: Colors.grey.shade400),
                 const SizedBox(height: 10),
                 Text(
-                  'Tidak ada data deteksi pada pilihan filter:\n"$_selectedDayFilter" Ã¢â‚¬Â¢ "$_selectedStatusFilter"',
+                  'Tidak ada data deteksi pada pilihan filter:\n"$_selectedDayFilter" • "$_selectedStatusFilter"',
                   style: const TextStyle(color: Colors.black54, fontSize: 13, height: 1.4),
                   textAlign: TextAlign.center,
                 ),
@@ -957,7 +969,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
             separatorBuilder: (_, __) => const SizedBox(height: 8),
             itemBuilder: (ctx, index) {
               final item = displayList[index];
-              final timeFormat = DateFormat('HH:mm:ss  Ã¢â‚¬Â¢  dd MMM yyyy');
+              final timeFormat = DateFormat('HH:mm:ss  •  dd MMM yyyy');
               final daysAgo = item.daysAgo;
 
               String dayBadgeLabel;
@@ -1067,7 +1079,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Durasi Halangan: ${item.durasiHalanganMs} ms  Ã¢â‚¬Â¢  Blower: ${item.blowerSec}s',
+                            'Durasi Halangan: ${item.durasiHalanganMs} ms  •  Blower: ${item.blowerSec}s',
                             style: const TextStyle(
                               fontSize: 12,
                               color: Colors.black87,
@@ -1093,7 +1105,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ Banner Info Siklus 30 Hari Aktif Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── Banner Info Siklus 30 Hari Aktif ─────────────────────────────────────
   Widget _buildCycleInfoBanner() {
     final cycleDays = _dashboardData?.cycleDays ?? 30;
     final cycleTotal = _dashboardData?.cycleSensorDetected ?? 0;
@@ -1154,7 +1166,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
           ),
           const SizedBox(height: 6),
           Text(
-            'Periode: ${dateFormat.format(startDate.toLocal())} Ã¢â‚¬â€œ ${dateFormat.format(now.toLocal())}',
+            'Periode: ${dateFormat.format(startDate.toLocal())} – ${dateFormat.format(now.toLocal())}',
             style: const TextStyle(fontSize: 11, color: Colors.black54),
           ),
           const SizedBox(height: 6),
@@ -1162,7 +1174,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Total Sensor: $cycleTotal Ã¢â‚¬Â¢ Valid AI: $cycleDead ekor',
+                'Total Sensor: $cycleTotal • Valid AI: $cycleDead ekor',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
@@ -1193,7 +1205,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ Chip Pemilih Hari Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── Chip Pemilih Hari ────────────────────────────────────────────────────
   Widget _buildDayChip(String label, int count) {
     final bool isSelected = _selectedDayFilter == label;
     return ChoiceChip(
@@ -1218,7 +1230,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ Chip Pemilih Tanggal Kustom (DatePicker) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── Chip Pemilih Tanggal Kustom (DatePicker) ─────────────────────────────
   Widget _buildCustomDateChip(int count) {
     final bool isSelected = _selectedDayFilter == 'Pilih Tanggal';
     final String label = _selectedCustomDate != null
@@ -1247,7 +1259,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ DatePicker untuk Memilih Tanggal dalam Rentang Siklus 30 Hari Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── DatePicker untuk Memilih Tanggal dalam Rentang Siklus 30 Hari ─────────
   Future<void> _pickCustomDate(BuildContext context) async {
     final now = DateTime.now();
     final earliest = now.subtract(const Duration(days: 29));
@@ -1285,7 +1297,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
     }
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ Chip Pemilih Status Validasi AI Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── Chip Pemilih Status Validasi AI ──────────────────────────────────────
   Widget _buildStatusChip(String label, int count, Color? chipColor, {IconData? icon}) {
     final bool isSelected = _selectedStatusFilter == label;
     final Color activeColor = chipColor ?? AppTheme.accentColor;

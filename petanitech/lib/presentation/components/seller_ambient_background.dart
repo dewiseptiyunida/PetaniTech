@@ -44,7 +44,7 @@ class SellerAmbientBackground extends StatelessWidget {
                   gradient: RadialGradient(
                     colors: [
                       (isDark
-                              ? const Color(0xFF40916C)
+                              ? const Color(0xFF396F49)
                               : const Color(0xFFD1F5E8))
                           .withValues(alpha: isDark ? 0.22 : 0.72),
                       Colors.transparent,
@@ -88,7 +88,7 @@ class SellerAmbientBackground extends StatelessWidget {
                   gradient: RadialGradient(
                     colors: [
                       (isDark
-                              ? const Color(0xFF40916C)
+                              ? const Color(0xFF396F49)
                               : const Color(0xFFD1F5E8))
                           .withValues(alpha: isDark ? 0.16 : 0.48),
                       Colors.transparent,
