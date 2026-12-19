@@ -19,6 +19,7 @@
  */
 
 #include <WiFi.h>
+#include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
 
@@ -27,8 +28,7 @@ const char* ssid     = "NAMA_WIFI_ANDA";
 const char* password = "PASSWORD_WIFI_ANDA";
 
 // --- ENDPOINT BACKEND GOLANG ---
-// Sesuaikan IP backend dengan IP komputer/server lokal (misal: 192.168.18.9:8080)
-const char* serverUrl = "http://192.168.18.9:8080/api/v1/insects/detect";
+const char* serverUrl = "https://petanitech.senindrai.my.id/api/v1/insects/detect";
 const char* deviceId  = "esp32_trap_01";
 // Provision a unique random key matching IOT_API_KEY; use TLS endpoint in deployment.
 const char* deviceApiKey = "";
@@ -169,8 +169,10 @@ void sendDetectionToBackend(unsigned long durasiHalanganMs) {
     return;
   }
 
+  WiFiClientSecure client;
+  client.setInsecure();
   HTTPClient http;
-  http.begin(serverUrl);
+  http.begin(client, serverUrl);
   http.addHeader("Content-Type", "application/json");
   http.addHeader("X-Device-Key", deviceApiKey);
 

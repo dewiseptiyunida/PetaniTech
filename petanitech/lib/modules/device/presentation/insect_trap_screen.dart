@@ -21,7 +21,6 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
   bool _isLoading = true;
   bool _isConnected = true;
   InsectDashboardModel? _dashboardData;
-  String _activeBaseUrl = '';
   int? _lastProcessedDetectionId;
 
   // Filter tampilan arsip riwayat log
@@ -42,7 +41,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
       duration: const Duration(milliseconds: 650),
     );
 
-    _initConnection();
+    _pollData(isInitial: true);
 
     // 1. Polling otomatis setiap 3 detik ke backend
     _pollingTimer = Timer.periodic(const Duration(seconds: 3), (_) {
@@ -56,14 +55,6 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
     _blowerCountdownTimer?.cancel();
     _fanAnimController.dispose();
     super.dispose();
-  }
-
-  Future<void> _initConnection() async {
-    final url = await _insectService.getBaseUrl();
-    if (mounted) {
-      setState(() => _activeBaseUrl = url);
-    }
-    await _pollData(isInitial: true);
   }
 
   Future<void> _pollData({bool isInitial = false}) async {
@@ -142,64 +133,6 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
     }
   }
 
-  // Dialog Konfigurasi IP / Host Backend ESP32 (Opsional jika IP WiFi berganti)
-  void _showHostConfigDialog() {
-    final controller = TextEditingController(text: _activeBaseUrl);
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
-          'Konfigurasi IP Backend ESP32',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Endpoint server tempat ESP32 dan Flutter terhubung:',
-              style: TextStyle(fontSize: 13, color: Colors.black54),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: controller,
-              decoration: const InputDecoration(
-                hintText: 'http://192.168.18.9:8080/api/v1',
-                border: OutlineInputBorder(),
-                isDense: true,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Default: http://192.168.18.9:8080/api/v1',
-              style: TextStyle(fontSize: 11, color: Colors.grey),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () async {
-              await _insectService.setCustomBaseUrl('');
-              if (ctx.mounted) Navigator.pop(ctx);
-              _initConnection();
-            },
-            child: const Text('Reset Default'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.accentColor),
-            onPressed: () async {
-              await _insectService.setCustomBaseUrl(controller.text.trim());
-              if (ctx.mounted) Navigator.pop(ctx);
-              _initConnection();
-            },
-            child: const Text('Simpan', style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -271,20 +204,6 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
           ],
         ),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: Material(
-              color: Colors.white,
-              shape: const CircleBorder(
-                side: BorderSide(color: Color(0xFFDDE8E0)),
-              ),
-              child: IconButton(
-                tooltip: 'Konfigurasi IP Server',
-                icon: const Icon(Icons.settings_ethernet_rounded, color: Color(0xFF396F49), size: 20),
-                onPressed: _showHostConfigDialog,
-              ),
-            ),
-          ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: Material(

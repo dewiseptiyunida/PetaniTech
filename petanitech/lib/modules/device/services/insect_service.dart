@@ -3,37 +3,16 @@ import 'package:flutter/foundation.dart';
 import 'package:petanitech_mobile/core/config.dart';
 import 'package:petanitech_mobile/modules/device/models/insect_detection_model.dart';
 import 'package:petanitech_mobile/utils/client/api_client.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 /// Service komunikasi HTTP untuk perangkat IoT Smart Trap Penggerek Padi
 class InsectService {
   final ApiClient _apiClient = ApiClient();
   static String get defaultEndpoint => appUrl;
-  static const String _prefKeyCustomHost = 'custom_esp32_api_url';
 
   InsectService();
 
-  /// Mendapatkan Base URL aktif (default: http://192.168.18.9:8080/api/v1)
-  Future<String> getBaseUrl() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final custom = prefs.getString(_prefKeyCustomHost);
-      if (custom != null && custom.trim().isNotEmpty) {
-        return custom.trim();
-      }
-    } catch (_) {}
-    return defaultEndpoint;
-  }
-
-  /// Menyimpan override URL backend jika IP server berubah
-  Future<void> setCustomBaseUrl(String url) async {
-    final prefs = await SharedPreferences.getInstance();
-    if (url.trim().isEmpty) {
-      await prefs.remove(_prefKeyCustomHost);
-    } else {
-      await prefs.setString(_prefKeyCustomHost, url.trim());
-    }
-  }
+  /// Mendapatkan Base URL aktif langsung dari konfigurasi server (appUrl)
+  Future<String> getBaseUrl() async => defaultEndpoint;
 
   /// Mengambil data dashboard agregasi IoT dari backend Golang
   /// Polling dilakukan otomatis setiap 3 detik oleh tampilan
