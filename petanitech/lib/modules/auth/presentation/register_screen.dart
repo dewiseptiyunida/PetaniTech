@@ -127,14 +127,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
             if (state is AuthSuccess) {
               Modular.to.navigate(AppModule.mainRoute + MainModule.homeRoute);
             } else if (state is RegisterSuccess) {
-              Modular.to.pushReplacementNamed(
-                AppModule.authRoute + AuthModule.loginRoute,
-              );
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  backgroundColor: const Color(0xFF396F49),
-                  content: Text(tr('form_validation.register.success')),
+                const SnackBar(
+                  backgroundColor: Color(0xFF396F49),
+                  content: Text('Akun berhasil dibuat, silahkan login'),
                 ),
+              );
+              Modular.to.navigate(
+                AppModule.authRoute + AuthModule.loginRoute,
               );
             } else if (state is AuthFailure) {
               ScaffoldMessenger.of(context).showSnackBar(

@@ -106,6 +106,9 @@ export function AnalyticsScreen() {
   }, [currentChartData, metricView]);
 
   const totalProductsSold = useMemo(() => {
+    const summaryCount = (data?.summary as { totalProductsSold?: number } | undefined)
+      ?.totalProductsSold;
+    if (typeof summaryCount === 'number' && summaryCount > 0) return summaryCount;
     if (!data?.topProducts) return 0;
     return data.topProducts.reduce((sum, p) => sum + p.soldCount, 0);
   }, [data]);
@@ -846,17 +849,29 @@ export function AnalyticsScreen() {
                 <Text
                   style={[styles.topProductsTitle, { color: isDark ? '#FFFFFF' : '#183326' }]}
                 >
-                  Produk Terlaris Bulan Ini
+                  Produk Terjual &amp; Terlaris
                 </Text>
                 <Text
                   style={[styles.topProductsSubtitle, { color: isDark ? '#8BA899' : '#64746A' }]}
                 >
-                  Berdasarkan volume penjualan dan pendapatan aktual
+                  Rincian produk yang terjual beserta jumlah dan omzet aktual
                 </Text>
               </View>
             </View>
 
-            {data.topProducts.map((prod, idx) => (
+            {data.topProducts.length === 0 ? (
+              <Text
+                style={{
+                  fontSize: 13,
+                  color: isDark ? '#8BA899' : '#64746A',
+                  textAlign: 'center',
+                  paddingVertical: 16,
+                }}
+              >
+                Belum ada produk terjual pada periode ini.
+              </Text>
+            ) : (
+              data.topProducts.map((prod, idx) => (
               <View
                 key={idx}
                 style={[
@@ -941,7 +956,8 @@ export function AnalyticsScreen() {
                   </Badge>
                 </View>
               </View>
-            ))}
+            ))
+            )}
           </Card>
         </FadeInUp>
       </ScrollView>

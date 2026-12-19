@@ -78,6 +78,8 @@ class _StoreScreenState extends State<StoreScreen> {
             raw is Map && raw['data'] is List
                 ? raw['data'] as List
                 : (raw is List ? raw : []);
+        String? exactAvatar;
+        String? fuzzyAvatar;
         for (final item in list) {
           if (item is! Map) continue;
           final sName =
@@ -86,16 +88,22 @@ class _StoreScreenState extends State<StoreScreen> {
                   .trim()
                   .toLowerCase();
           final pName = (item['name'] ?? '').toString().trim().toLowerCase();
-          if (sName == target ||
-              pName == target ||
-              sName.contains(target) ||
-              target.contains(sName)) {
-            final av = (item['avatar'] ?? '').toString().trim();
-            if (av.isNotEmpty && mounted) {
-              setState(() => _currentPhotoUrl = av);
-            }
+          final av = (item['avatar'] ?? '').toString().trim();
+          if ((sName.isNotEmpty && sName == target) ||
+              (pName.isNotEmpty && pName == target)) {
+            exactAvatar = av;
             break;
           }
+          if (fuzzyAvatar == null &&
+              target.isNotEmpty &&
+              sName.isNotEmpty &&
+              (sName.contains(target) || target.contains(sName))) {
+            fuzzyAvatar = av;
+          }
+        }
+        final chosenAvatar = exactAvatar ?? fuzzyAvatar;
+        if (chosenAvatar != null && mounted) {
+          setState(() => _currentPhotoUrl = chosenAvatar.isNotEmpty ? chosenAvatar : null);
         }
       }
     } catch (_) {}

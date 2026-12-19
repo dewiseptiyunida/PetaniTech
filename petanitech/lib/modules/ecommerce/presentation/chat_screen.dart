@@ -574,11 +574,15 @@ class _ChatScreenState extends State<ChatScreen> {
                             color: Color(0xFFB9F6CA),
                           ),
                           SizedBox(width: 5),
-                          Text(
-                            'Aktif • Chat Penjual',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              color: Colors.white70,
+                          Flexible(
+                            child: Text(
+                              'Aktif | Chat Penjual',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: Colors.white70,
+                              ),
                             ),
                           ),
                         ],
@@ -587,12 +591,15 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                 ),
               ),
+              const SizedBox(width: 6),
               TextButton(
                 onPressed: _openStore,
                 style: TextButton.styleFrom(
                   foregroundColor: Colors.white,
                   backgroundColor: Colors.white.withValues(alpha: 0.16),
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(999),
                   ),

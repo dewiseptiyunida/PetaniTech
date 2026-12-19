@@ -920,55 +920,56 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               title: 'Rincian Pembayaran',
               children: [
                 _row('Metode Pembayaran', order.paymentMethod),
-                Row(
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        'Nota Pesanan / Faktur',
-                        style: TextStyle(color: Colors.black54, fontSize: 12),
+                if (order.status == OrderStatus.completed)
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Nota Pesanan / Faktur',
+                          style: TextStyle(color: Colors.black54, fontSize: 12),
+                        ),
                       ),
-                    ),
-                    Material(
-                      color: _lightGreen.withOpacity(0.65),
-                      borderRadius: BorderRadius.circular(10),
-                      child: InkWell(
-                        onTap: () => _openInvoice(order),
+                      Material(
+                        color: _lightGreen.withOpacity(0.65),
                         borderRadius: BorderRadius.circular(10),
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 7,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.receipt_long_rounded,
-                                color: _darkGreen,
-                                size: 15,
-                              ),
-                              SizedBox(width: 5),
-                              Text(
-                                'Lihat Nota',
-                                style: TextStyle(
+                        child: InkWell(
+                          onTap: () => _openInvoice(order),
+                          borderRadius: BorderRadius.circular(10),
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 7,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.receipt_long_rounded,
                                   color: _darkGreen,
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
+                                  size: 15,
                                 ),
-                              ),
-                              SizedBox(width: 3),
-                              Icon(
-                                Icons.chevron_right_rounded,
-                                color: _darkGreen,
-                                size: 16,
-                              ),
-                            ],
+                                SizedBox(width: 5),
+                                Text(
+                                  'Lihat Nota',
+                                  style: TextStyle(
+                                    color: _darkGreen,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                SizedBox(width: 3),
+                                Icon(
+                                  Icons.chevron_right_rounded,
+                                  color: _darkGreen,
+                                  size: 16,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
               ],
             ),
             const SizedBox(height: 12),

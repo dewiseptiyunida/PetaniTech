@@ -2,7 +2,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import api, { resolveAssetUrl } from '@/lib/api';
 
-// â”€â”€ Types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Types ───────────────────────────────────────────────────────────────────
 
 interface Seller {
   id: string;
@@ -167,9 +167,10 @@ function isOrderPaid(paymentStatus?: string): boolean {
 
 export default function SellerPage() {
   const [activeTab, setActiveTab] = useState<'stores' | 'products' | 'orders' | 'promotions' | 'reviews'>('stores');
+  const [selectedSellerAccountId, setSelectedSellerAccountId] = useState<string>('all');
   const [stats, setStats] = useState<SellerStats>({ totalSellers: 0, totalProducts: 0, totalOrders: 0, totalRevenue: 0 });
 
-  // â”€â”€ Stores State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Stores State ──────────────────────────────────────────────────────────
   const [sellers, setSellers] = useState<Seller[]>([]);
   const [isLoadingSellers, setIsLoadingSellers] = useState(true);
   const [searchSeller, setSearchSeller] = useState('');
@@ -179,7 +180,7 @@ export default function SellerPage() {
   const [isUpdatingSellerStatus, setIsUpdatingSellerStatus] = useState(false);
   const [zoomedDocUrl, setZoomedDocUrl] = useState<string | null>(null);
 
-  // â”€â”€ Products State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Products State ────────────────────────────────────────────────────────
   const [products, setProducts] = useState<SellerProduct[]>([]);
   const [isLoadingProducts, setIsLoadingProducts] = useState(true);
   const [searchProduct, setSearchProduct] = useState('');
@@ -213,7 +214,7 @@ export default function SellerPage() {
   };
   const [productForm, setProductForm] = useState(defaultProductForm);
 
-  // â”€â”€ Orders State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Orders State ──────────────────────────────────────────────────────────
   const [orders, setOrders] = useState<SellerOrder[]>([]);
   const [isLoadingOrders, setIsLoadingOrders] = useState(true);
   const [searchOrder, setSearchOrder] = useState('');
@@ -226,7 +227,7 @@ export default function SellerPage() {
   const [isUpdatingOrder, setIsUpdatingOrder] = useState(false);
   const [syncingOrderId, setSyncingOrderId] = useState<string | null>(null);
 
-  // â”€â”€ Promotions State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Promotions State ──────────────────────────────────────────────────────
   const [promotions, setPromotions] = useState<Promotion[]>([]);
   const [isLoadingPromotions, setIsLoadingPromotions] = useState(true);
   const [searchPromo, setSearchPromo] = useState('');
@@ -253,7 +254,7 @@ export default function SellerPage() {
   };
   const [promoForm, setPromoForm] = useState(defaultPromoForm);
 
-  // â”€â”€ Reviews State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Reviews State ─────────────────────────────────────────────────────────
   const [reviews, setReviews] = useState<ProductReview[]>([]);
   const [isLoadingReviews, setIsLoadingReviews] = useState(true);
   const [searchReview, setSearchReview] = useState('');
@@ -299,7 +300,7 @@ export default function SellerPage() {
     }
   };
 
-  // â”€â”€ Fetch Functions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Fetch Functions ───────────────────────────────────────────────────────
 
   const fetchStats = async () => {
     try {
@@ -385,7 +386,7 @@ export default function SellerPage() {
     fetchReviews();
   }, []);
 
-  // â”€â”€ Seller Actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Seller Actions ────────────────────────────────────────────────────────
 
   const handleOpenInspectSeller = (seller: Seller) => {
     setInspectingSeller(seller);
@@ -423,7 +424,7 @@ export default function SellerPage() {
     await handleApplySellerStatus(sellerId, nextStatus);
   };
 
-  // â”€â”€ Product Actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Product Actions ───────────────────────────────────────────────────────
 
   const handleOpenAddProduct = () => {
     const primarySeller = sellers[0];
@@ -556,7 +557,7 @@ export default function SellerPage() {
     }
   };
 
-  // â”€â”€ Order Actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Order Actions ─────────────────────────────────────────────────────────
 
   const handleOpenUpdateOrder = (order: SellerOrder) => {
     setSelectedOrder(order);
@@ -599,7 +600,7 @@ export default function SellerPage() {
     }
   };
 
-  // â”€â”€ Promotion Actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Promotion Actions ─────────────────────────────────────────────────────
 
   const handleOpenAddPromo = () => {
     const today = new Date().toISOString().slice(0, 10);
@@ -718,7 +719,7 @@ export default function SellerPage() {
     }
   };
 
-  // â”€â”€ Filters â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Filters ───────────────────────────────────────────────────────────────
 
   const filteredSellers = useMemo(() => {
     const q = searchSeller.toLowerCase();
@@ -735,9 +736,95 @@ export default function SellerPage() {
     });
   }, [sellers, searchSeller, statusSellerFilter]);
 
+  const selectedSellerAccount = useMemo(() => {
+    if (selectedSellerAccountId === 'all') return null;
+    return sellers.find((s) => s.id === selectedSellerAccountId || s.userId === selectedSellerAccountId || s.storeId === selectedSellerAccountId) || null;
+  }, [sellers, selectedSellerAccountId]);
+
+  const sellerMatchIds = useMemo(() => {
+    if (!selectedSellerAccount) return new Set<string>();
+    return new Set(
+      [selectedSellerAccount.id, selectedSellerAccount.userId, selectedSellerAccount.storeId]
+        .filter((v): v is string => Boolean(v && v.trim()))
+        .map((v) => v.trim().toLowerCase())
+    );
+  }, [selectedSellerAccount]);
+
+  const matchesSelectedSeller = useMemo(() => {
+    return (item: { sellerId?: string; storeName?: string; sellerName?: string }) => {
+      if (!selectedSellerAccount) return true;
+      const itemId = (item.sellerId || '').trim().toLowerCase();
+      if (itemId && sellerMatchIds.has(itemId)) return true;
+      const targetStore = (selectedSellerAccount.storeName || '').trim().toLowerCase();
+      const targetName = (selectedSellerAccount.name || '').trim().toLowerCase();
+      const itemStore = (item.storeName || '').trim().toLowerCase();
+      const itemSeller = (item.sellerName || '').trim().toLowerCase();
+      if (targetStore && itemStore && itemStore === targetStore) return true;
+      if (targetName && itemSeller && itemSeller === targetName) return true;
+      return false;
+    };
+  }, [selectedSellerAccount, sellerMatchIds]);
+
+  const sellerScopedProducts = useMemo(
+    () =>
+      products.filter((p) =>
+        matchesSelectedSeller({ storeName: p.store_name, sellerName: p.seller_name })
+      ),
+    [products, matchesSelectedSeller]
+  );
+
+  const sellerScopedOrders = useMemo(
+    () =>
+      orders.filter((o) =>
+        matchesSelectedSeller({ sellerId: o.sellerId, storeName: o.storeName })
+      ),
+    [orders, matchesSelectedSeller]
+  );
+
+  const sellerScopedPromotions = useMemo(
+    () =>
+      promotions.filter((p) =>
+        matchesSelectedSeller({ sellerId: p.sellerId, storeName: p.storeName })
+      ),
+    [promotions, matchesSelectedSeller]
+  );
+
+  const sellerScopedReviews = useMemo(
+    () =>
+      reviews.filter((r) =>
+        matchesSelectedSeller({
+          sellerId: r.sellerId,
+          storeName: r.storeName,
+          sellerName: r.sellerName,
+        })
+      ),
+    [reviews, matchesSelectedSeller]
+  );
+
+  const displayedStats = useMemo(() => {
+    if (!selectedSellerAccount) {
+      return {
+        totalSellers: stats.totalSellers || sellers.length,
+        totalProducts: stats.totalProducts || products.length,
+        totalOrders: stats.totalOrders || orders.length,
+        totalRevenue: stats.totalRevenue || 0,
+      };
+    }
+    const revenue = sellerScopedOrders.reduce(
+      (sum, o) => (isOrderPaid(o.paymentStatus) ? sum + (Number(o.totalAmount) || 0) : sum),
+      0
+    );
+    return {
+      totalSellers: 1,
+      totalProducts: sellerScopedProducts.length,
+      totalOrders: sellerScopedOrders.length,
+      totalRevenue: revenue,
+    };
+  }, [selectedSellerAccount, stats, sellers.length, products.length, orders.length, sellerScopedOrders, sellerScopedProducts.length]);
+
   const filteredProducts = useMemo(() => {
     const q = searchProduct.toLowerCase();
-    return products.filter((p) => {
+    return sellerScopedProducts.filter((p) => {
       const matchSearch =
         (p.name || '').toLowerCase().includes(q) ||
         (p.seller_name || '').toLowerCase().includes(q) ||
@@ -751,11 +838,11 @@ export default function SellerPage() {
       else if (statusProductFilter === 'review') matchStatus = p.status === 'Sedang Diperiksa';
       return matchSearch && matchCategory && matchStatus;
     });
-  }, [products, searchProduct, categoryFilter, statusProductFilter]);
+  }, [sellerScopedProducts, searchProduct, categoryFilter, statusProductFilter]);
 
   const filteredOrders = useMemo(() => {
     const q = searchOrder.toLowerCase();
-    return orders.filter((o) => {
+    return sellerScopedOrders.filter((o) => {
       const matchSearch =
         (o.orderNumber || '').toLowerCase().includes(q) ||
         (o.buyerName || '').toLowerCase().includes(q) ||
@@ -767,10 +854,10 @@ export default function SellerPage() {
         (o.status || '').toLowerCase() === statusOrderFilter.toLowerCase();
       return matchSearch && matchStatus;
     });
-  }, [orders, searchOrder, statusOrderFilter]);
+  }, [sellerScopedOrders, searchOrder, statusOrderFilter]);
 
   const filteredPromotions = useMemo(() => {
-    return promotions.filter((p) => {
+    return sellerScopedPromotions.filter((p) => {
       const q = searchPromo.toLowerCase();
       const matchSearch =
         (p.code || '').toLowerCase().includes(q) ||
@@ -780,7 +867,7 @@ export default function SellerPage() {
       const matchStatus = statusPromoFilter === 'all' || (p.status || '').toLowerCase() === statusPromoFilter.toLowerCase();
       return matchSearch && matchStatus;
     });
-  }, [promotions, searchPromo, statusPromoFilter]);
+  }, [sellerScopedPromotions, searchPromo, statusPromoFilter]);
 
   const sellerReviewGroups = useMemo(() => {
     const map = new Map<
@@ -835,7 +922,7 @@ export default function SellerPage() {
   }, [sellers, reviews]);
 
   const filteredReviews = useMemo(() => {
-    return reviews.filter((r) => {
+    return sellerScopedReviews.filter((r) => {
       const q = searchReview.toLowerCase();
       const matchSearch =
         (r.productName || '').toLowerCase().includes(q) ||
@@ -848,19 +935,56 @@ export default function SellerPage() {
       const matchSeller = sellerReviewFilter === 'all' || revSellerKey === sellerReviewFilter;
       return matchSearch && matchRating && matchSeller;
     });
-  }, [reviews, searchReview, ratingFilter, sellerReviewFilter]);
+  }, [sellerScopedReviews, searchReview, ratingFilter, sellerReviewFilter]);
 
   return (
     <div className="space-y-6">
       {/* Header & Stats */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[#183326] tracking-tight">Manajemen Seller Center</h1>
           <p className="text-xs text-[#64746A] mt-1">
             Pantau dan kelola toko mitra tani, katalog produk agrikultur, serta pergerakan pesanan secara real-time.
           </p>
         </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={selectedSellerAccountId}
+            onChange={(e) => setSelectedSellerAccountId(e.target.value)}
+            aria-label="Filter data berdasarkan akun seller"
+            className="px-4 py-2.5 rounded-2xl border border-[#DDE8E0] bg-white text-xs sm:text-sm font-medium text-[#183326] shadow-[0_2px_10px_rgba(31,53,39,0.03)] focus:outline-none focus:ring-2 focus:ring-[#40916C]/30"
+          >
+            <option value="all">Semua Akun Seller ({sellers.length})</option>
+            {sellers.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.storeName || s.name} - {s.name} ({s.email})
+              </option>
+            ))}
+          </select>
+          {selectedSellerAccount && (
+            <button
+              onClick={() => setSelectedSellerAccountId('all')}
+              className="px-3.5 py-2.5 rounded-2xl text-xs font-semibold bg-[#F2FBF5] text-[#31572C] border border-[#DDE8E0] hover:bg-[#EAF4EE] transition-colors"
+            >
+              Reset Filter
+            </button>
+          )}
+        </div>
       </div>
+
+      {selectedSellerAccount && (
+        <div className="bg-[#EAF4EE] border border-[#CFE2D5] rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div className="text-xs text-[#183326]">
+            Menampilkan data khusus akun seller{' '}
+            <span className="font-bold">{selectedSellerAccount.storeName || selectedSellerAccount.name}</span>{' '}
+            ({selectedSellerAccount.name} | {selectedSellerAccount.email})
+          </div>
+          <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white text-[#31572C] w-fit">
+            {selectedSellerAccount.status}
+          </span>
+        </div>
+      )}
 
       {/* Unified KPI Summary Strip (replaces 4 detached cards) */}
       <div className="bg-white rounded-3xl border border-[#DDE8E0] shadow-[0_2px_14px_rgba(31,53,39,0.03)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#DDE8E0]">
@@ -872,7 +996,7 @@ export default function SellerPage() {
           </div>
           <div>
             <p className="text-[11px] font-semibold text-[#64746A] uppercase tracking-wider">Mitra Toko Seller</p>
-            <p className="text-2xl font-bold text-[#183326] mt-0.5">{stats.totalSellers || sellers.length}</p>
+            <p className="text-2xl font-bold text-[#183326] mt-0.5">{displayedStats.totalSellers}</p>
           </div>
         </div>
 
@@ -884,7 +1008,7 @@ export default function SellerPage() {
           </div>
           <div>
             <p className="text-[11px] font-semibold text-[#64746A] uppercase tracking-wider">Produk Agrikultur</p>
-            <p className="text-2xl font-bold text-[#183326] mt-0.5">{stats.totalProducts || products.length}</p>
+            <p className="text-2xl font-bold text-[#183326] mt-0.5">{displayedStats.totalProducts}</p>
           </div>
         </div>
 
@@ -896,7 +1020,7 @@ export default function SellerPage() {
           </div>
           <div>
             <p className="text-[11px] font-semibold text-[#64746A] uppercase tracking-wider">Total Pesanan</p>
-            <p className="text-2xl font-bold text-[#183326] mt-0.5">{stats.totalOrders || orders.length}</p>
+            <p className="text-2xl font-bold text-[#183326] mt-0.5">{displayedStats.totalOrders}</p>
           </div>
         </div>
 
@@ -909,7 +1033,7 @@ export default function SellerPage() {
           <div>
             <p className="text-[11px] font-semibold text-[#64746A] uppercase tracking-wider">Perputaran Omzet</p>
             <p className="text-xl font-bold text-[#183326] mt-0.5">
-              Rp {(stats.totalRevenue || 0).toLocaleString('id-ID')}
+              Rp {(displayedStats.totalRevenue || 0).toLocaleString('id-ID')}
             </p>
           </div>
         </div>
@@ -946,7 +1070,7 @@ export default function SellerPage() {
             </svg>
             <span>Katalog Produk</span>
             <span className="text-xs px-2 py-0.5 rounded-full bg-[#EAF4EE] text-[#31572C]">
-              {products.length}
+              {sellerScopedProducts.length}
             </span>
           </button>
 
@@ -962,7 +1086,7 @@ export default function SellerPage() {
             </svg>
             <span>Pesanan</span>
             <span className="text-xs px-2 py-0.5 rounded-full bg-[#FBF3E4] text-[#8D6529]">
-              {orders.length}
+              {sellerScopedOrders.length}
             </span>
           </button>
 
@@ -978,7 +1102,7 @@ export default function SellerPage() {
             </svg>
             <span>Promosi & Voucher</span>
             <span className="text-xs px-2 py-0.5 rounded-full bg-[#EAF4EE] text-[#31572C]">
-              {promotions.length}
+              {sellerScopedPromotions.length}
             </span>
           </button>
 
@@ -994,12 +1118,12 @@ export default function SellerPage() {
             </svg>
             <span>Ulasan Pembeli</span>
             <span className="text-xs px-2 py-0.5 rounded-full bg-[#FBF3E4] text-[#8D6529]">
-              {reviews.length}
+              {sellerScopedReviews.length}
             </span>
           </button>
         </div>
 
-        {/* â”€â”€ TAB 1: STORES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── TAB 1: STORES ─────────────────────────────────────────────────── */}
         {activeTab === 'stores' && (
           <div className="p-6 space-y-4">
             <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
@@ -1075,7 +1199,7 @@ export default function SellerPage() {
                               <p className="text-xs text-[#64746A] mt-0.5">{s.name}</p>
                               <p className="text-[11px] text-[#40916C] mt-1 whitespace-nowrap">
                                 {typeof s.totalProducts === 'number' ? `${s.totalProducts} produk` : '0 produk'}
-                                {' â€¢ '}
+                                {' • '}
                                 {typeof s.totalOrders === 'number' ? `${s.totalOrders} pesanan` : '0 pesanan'}
                               </p>
                             </div>
@@ -1134,6 +1258,15 @@ export default function SellerPage() {
                         </td>
                         <td className="px-4 py-4 text-right whitespace-nowrap space-x-1.5">
                           <button
+                            onClick={() => {
+                              setSelectedSellerAccountId(s.id);
+                              setActiveTab('products');
+                            }}
+                            className="px-3 py-1.5 text-xs font-semibold text-[#183326] bg-[#EAF4EE] hover:bg-[#DDE8E0] rounded-lg transition-colors"
+                          >
+                            Lihat Data
+                          </button>
+                          <button
                             onClick={() => handleOpenInspectSeller(s)}
                             className="px-3 py-1.5 text-xs font-semibold text-white bg-[#40916C] hover:bg-[#367B5C] rounded-lg transition-colors"
                           >
@@ -1156,7 +1289,7 @@ export default function SellerPage() {
           </div>
         )}
 
-        {/* â”€â”€ TAB 2: PRODUCTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── TAB 2: PRODUCTS ───────────────────────────────────────────────── */}
         {activeTab === 'products' && (
           <div className="p-6 space-y-4">
             <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
@@ -1241,7 +1374,7 @@ export default function SellerPage() {
                                 {p.sku && <span className="font-mono">SKU: {p.sku}</span>}
                                 <span>Terjual: {p.sold_count || 0}</span>
                                 <span>
-                                  â€¢ â˜… {Number(p.rating || 0).toFixed(1)} ({p.review_count || 0})
+                                  • ★ {Number(p.rating || 0).toFixed(1)} ({p.review_count || 0})
                                 </span>
                               </div>
                             </div>
@@ -1313,7 +1446,7 @@ export default function SellerPage() {
           </div>
         )}
 
-        {/* â”€â”€ TAB 3: ORDERS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── TAB 3: ORDERS ─────────────────────────────────────────────────── */}
         {activeTab === 'orders' && (
           <div className="p-6 space-y-4">
             <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
@@ -1503,7 +1636,7 @@ export default function SellerPage() {
           </div>
         )}
 
-        {/* â”€â”€ TAB 4: PROMOTIONS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── TAB 4: PROMOTIONS ─────────────────────────────────────────────── */}
         {activeTab === 'promotions' && (
           <div className="p-6 space-y-4">
             <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
@@ -1575,7 +1708,7 @@ export default function SellerPage() {
                           </p>
                           <p className="text-[#7E9180]">
                             Min. Rp {(promo.minPurchase || 0).toLocaleString('id-ID')}
-                            {promo.maxDiscount > 0 ? ` â€¢ Maks Rp ${promo.maxDiscount.toLocaleString('id-ID')}` : ''}
+                            {promo.maxDiscount > 0 ? ` • Maks Rp ${promo.maxDiscount.toLocaleString('id-ID')}` : ''}
                           </p>
                         </td>
                         <td className="px-4 py-4 text-xs font-semibold text-[#183326]">
@@ -1620,7 +1753,7 @@ export default function SellerPage() {
           </div>
         )}
 
-        {/* â”€â”€ TAB 5: REVIEWS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── TAB 5: REVIEWS ────────────────────────────────────────────────── */}
         {activeTab === 'reviews' && (
           <div className="p-6 space-y-5">
             {/* Ringkasan & Selector Akun Seller */}
@@ -1696,7 +1829,7 @@ export default function SellerPage() {
                             isSelected ? 'text-white/80' : 'text-[#64746A]'
                           }`}
                         >
-                          {sg.sellerName} â€¢ â˜… {sg.avgRating > 0 ? sg.avgRating : '-'}
+                          {sg.sellerName} • ★ {sg.avgRating > 0 ? sg.avgRating : '-'}
                         </div>
                       </div>
                       <span
@@ -1788,11 +1921,11 @@ export default function SellerPage() {
                           <div className="flex flex-wrap items-center gap-2">
                             <p className="font-semibold text-sm text-[#183326]">{rev.userName || 'Pembeli'}</p>
                             <span className="text-xs px-2 py-0.5 rounded-full bg-[#FBF3E4] text-[#8D6529] font-semibold">
-                              â˜… {rev.rating}/5
+                              ★ {rev.rating}/5
                             </span>
                             {rev.courierRating ? (
                               <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#F2FBF5] text-[#64746A]">
-                                Kurir â˜… {rev.courierRating}/5
+                                Kurir ★ {rev.courierRating}/5
                               </span>
                             ) : null}
                             {(rev.storeName || rev.sellerName) && (
@@ -1815,7 +1948,7 @@ export default function SellerPage() {
                           </div>
                           <p className="text-xs font-medium text-[#40916C]">
                             {rev.productName}
-                            {rev.variant ? ` â€¢ Varian: ${rev.variant}` : ''}
+                            {rev.variant ? ` • Varian: ${rev.variant}` : ''}
                           </p>
                           <p className="text-sm text-[#31572C] leading-relaxed">
                             {rev.comment || 'Tidak ada komentar tertulis.'}
@@ -1864,7 +1997,7 @@ export default function SellerPage() {
         )}
       </div>
 
-      {/* â”€â”€ MODAL: ADD / EDIT PRODUCT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── MODAL: ADD / EDIT PRODUCT ─────────────────────────────────────── */}
       {isProductModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#183326]/35 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white rounded-3xl max-w-2xl w-full overflow-hidden border border-[#DDE8E0] shadow-xl my-8">
@@ -1876,7 +2009,7 @@ export default function SellerPage() {
                 onClick={() => setIsProductModalOpen(false)}
                 className="w-8 h-8 rounded-full bg-white hover:bg-[#EAF4EE] text-[#64746A] border border-[#DDE8E0] flex items-center justify-center text-sm font-bold transition-colors"
               >
-                âœ•
+                ✕
               </button>
             </div>
 
@@ -2145,7 +2278,7 @@ export default function SellerPage() {
         </div>
       )}
 
-      {/* â”€â”€ MODAL: UPDATE ORDER STATUS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── MODAL: UPDATE ORDER STATUS ────────────────────────────────────── */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50 bg-[#183326]/35 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full overflow-hidden border border-[#DDE8E0] shadow-xl">
@@ -2205,7 +2338,7 @@ export default function SellerPage() {
         </div>
       )}
 
-      {/* â”€â”€ MODAL: ADD / EDIT PROMOTION â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── MODAL: ADD / EDIT PROMOTION ───────────────────────────────────── */}
       {isPromoModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#183326]/35 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white rounded-3xl max-w-xl w-full overflow-hidden border border-[#DDE8E0] shadow-xl my-8">
@@ -2217,7 +2350,7 @@ export default function SellerPage() {
                 onClick={() => setIsPromoModalOpen(false)}
                 className="w-8 h-8 rounded-full bg-white hover:bg-[#EAF4EE] text-[#64746A] border border-[#DDE8E0] flex items-center justify-center text-sm font-bold transition-colors"
               >
-                âœ•
+                ✕
               </button>
             </div>
 
@@ -2466,7 +2599,7 @@ export default function SellerPage() {
           </div>
         </div>
       )}
-      {/* â”€â”€ MODAL: INSPECT KTP & NPWP + VERIFY SELLER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── MODAL: INSPECT KTP & NPWP + VERIFY SELLER ─────────────────────── */}
       {inspectingSeller && (
         <div className="fixed inset-0 z-50 bg-[#183326]/40 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white rounded-3xl max-w-3xl w-full overflow-hidden border border-[#DDE8E0] shadow-xl my-8">
@@ -2476,7 +2609,7 @@ export default function SellerPage() {
                   Pemeriksaan Dokumen KTP & NPWP Seller
                 </h3>
                 <p className="text-xs text-[#64746A] mt-0.5">
-                  {inspectingSeller.storeName} â€¢ Pemilik: {inspectingSeller.name} ({inspectingSeller.storeId})
+                  {inspectingSeller.storeName} • Pemilik: {inspectingSeller.name} ({inspectingSeller.storeId})
                 </p>
               </div>
               <button
@@ -2484,7 +2617,7 @@ export default function SellerPage() {
                 disabled={isUpdatingSellerStatus}
                 className="w-8 h-8 rounded-full bg-white hover:bg-[#EAF4EE] text-[#64746A] border border-[#DDE8E0] flex items-center justify-center text-sm font-bold transition-colors"
               >
-                âœ•
+                ✕
               </button>
             </div>
 
@@ -2562,7 +2695,7 @@ export default function SellerPage() {
                           rel="noreferrer"
                           className="font-semibold text-[#40916C] hover:underline"
                         >
-                          Buka Tab Baru â†—
+                          Buka Tab Baru ↗
                         </a>
                       </div>
                     </div>
@@ -2615,7 +2748,7 @@ export default function SellerPage() {
                           rel="noreferrer"
                           className="font-semibold text-[#40916C] hover:underline"
                         >
-                          Buka Tab Baru â†—
+                          Buka Tab Baru ↗
                         </a>
                       </div>
                     </div>
@@ -2693,7 +2826,7 @@ export default function SellerPage() {
                     }
                     className="px-5 py-2 rounded-xl font-semibold text-white bg-[#40916C] hover:bg-[#367B5C] text-xs disabled:opacity-50"
                   >
-                    {isUpdatingSellerStatus ? 'Memproses...' : 'âœ“ Verifikasi Akun Seller'}
+                    {isUpdatingSellerStatus ? 'Memproses...' : '✓ Verifikasi Akun Seller'}
                   </button>
                 </div>
               </div>
@@ -2702,7 +2835,7 @@ export default function SellerPage() {
         </div>
       )}
 
-      {/* â”€â”€ MODAL: ZOOM DOCUMENT IMAGE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── MODAL: ZOOM DOCUMENT IMAGE ────────────────────────────────────── */}
       {zoomedDocUrl && (
         <div
           onClick={() => setZoomedDocUrl(null)}
@@ -2717,7 +2850,7 @@ export default function SellerPage() {
               onClick={() => setZoomedDocUrl(null)}
               className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/70 text-white text-sm font-bold flex items-center justify-center hover:bg-black"
             >
-              âœ•
+              ✕
             </button>
             <img
               src={zoomedDocUrl}

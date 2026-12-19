@@ -8,6 +8,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/mail"
+	"sort"
 	"strings"
 	"time"
 
@@ -401,6 +402,9 @@ func UpdateSellerProfile(c *gin.Context) {
 		return
 	}
 
+	oldName := seller.Name
+	oldStoreName := seller.StoreName
+
 	if input.Name != nil {
 		seller.Name = *input.Name
 	}
@@ -474,6 +478,21 @@ func UpdateSellerProfile(c *gin.Context) {
 	if err := config.DB.Save(seller).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal memperbarui profil toko"})
 		return
+	}
+
+	if seller.Name != oldName || seller.StoreName != oldStoreName {
+		config.DB.Model(&models.SellerProduct{}).
+			Where("LOWER(store_name) = LOWER(?) OR LOWER(seller_name) = LOWER(?)", oldStoreName, oldName).
+			Updates(map[string]interface{}{
+				"store_name":  seller.StoreName,
+				"seller_name": seller.Name,
+			})
+		config.DB.Model(&models.SellerOrder{}).
+			Where("seller_id = ?", seller.ID).
+			Update("store_name", seller.StoreName)
+		config.DB.Model(&models.Promotion{}).
+			Where("seller_id = ?", seller.ID).
+			Update("store_name", seller.StoreName)
 	}
 
 	c.JSON(http.StatusOK, seller.ToUserProfile())
@@ -1273,12 +1292,6 @@ func GetSellerAnalytics(c *gin.Context) {
 		return
 	}
 
-	// 1. Produk terlaris aktual dari database
-	var products []models.SellerProduct
-	prodQ := config.DB.Model(&models.SellerProduct{}).
-		Where("LOWER(store_name) = LOWER(?) OR LOWER(seller_name) = LOWER(?)", seller.StoreName, seller.Name)
-	prodQ.Order("sold_count DESC").Limit(5).Find(&products)
-
 	type TopProductMetric struct {
 		ID        string  `json:"id"`
 		Name      string  `json:"name"`
@@ -1288,25 +1301,75 @@ func GetSellerAnalytics(c *gin.Context) {
 		Growth    float64 `json:"growth"`
 	}
 
-	topMetrics := make([]TopProductMetric, 0, len(products))
-	for _, p := range products {
-		topMetrics = append(topMetrics, TopProductMetric{
-			ID:        p.ID,
-			Name:      p.Name,
-			Category:  p.Category,
-			SoldCount: p.SoldCount,
-			Revenue:   float64(p.SoldCount) * p.Price,
-			Growth:    0,
-		})
-	}
-
-	// 2. Pesanan aktual (non-cancelled) dari database
+	// 1. Pesanan aktual (non-cancelled) dari database beserta item produknya
 	var orders []models.SellerOrder
-	ordQ := config.DB.Model(&models.SellerOrder{}).Where("status != ?", "Dibatalkan")
+	ordQ := config.DB.Model(&models.SellerOrder{}).Preload("Items").Where("status != ?", "Dibatalkan")
 	if seller != nil {
 		ordQ = ordQ.Where("seller_id = ? OR LOWER(store_name) = LOWER(?)", seller.ID, seller.StoreName)
 	}
 	ordQ.Find(&orders)
+
+	// 2. Agregasi produk terjual langsung dari item pesanan agar akurat walau nama toko berubah
+	soldMap := make(map[string]*TopProductMetric)
+	totalProductsSold := 0
+	for _, o := range orders {
+		for _, itm := range o.Items {
+			key := strings.TrimSpace(itm.ProductID)
+			if key == "" {
+				key = "name:" + strings.ToLower(strings.TrimSpace(itm.ProductName))
+			}
+			entry, exists := soldMap[key]
+			if !exists {
+				cat := strings.TrimSpace(itm.Category)
+				if cat == "" {
+					cat = "Produk"
+				}
+				entry = &TopProductMetric{
+					ID:       itm.ProductID,
+					Name:     itm.ProductName,
+					Category: cat,
+				}
+				soldMap[key] = entry
+			}
+			entry.SoldCount += itm.Quantity
+			sub := itm.Subtotal
+			if sub <= 0 {
+				sub = float64(itm.Quantity) * itm.UnitPrice
+			}
+			entry.Revenue += sub
+			totalProductsSold += itm.Quantity
+		}
+	}
+
+	topMetrics := make([]TopProductMetric, 0, len(soldMap))
+	for _, entry := range soldMap {
+		topMetrics = append(topMetrics, *entry)
+	}
+	sort.Slice(topMetrics, func(i, j int) bool {
+		if topMetrics[i].SoldCount != topMetrics[j].SoldCount {
+			return topMetrics[i].SoldCount > topMetrics[j].SoldCount
+		}
+		return topMetrics[i].Revenue > topMetrics[j].Revenue
+	})
+
+	// Fallback ke katalog produk jika belum ada item pesanan tercatat
+	if len(topMetrics) == 0 {
+		var products []models.SellerProduct
+		prodQ := config.DB.Model(&models.SellerProduct{}).
+			Where("LOWER(store_name) = LOWER(?) OR LOWER(seller_name) = LOWER(?)", seller.StoreName, seller.Name)
+		prodQ.Where("sold_count > 0").Order("sold_count DESC").Find(&products)
+		for _, p := range products {
+			topMetrics = append(topMetrics, TopProductMetric{
+				ID:        p.ID,
+				Name:      p.Name,
+				Category:  p.Category,
+				SoldCount: p.SoldCount,
+				Revenue:   float64(p.SoldCount) * p.Price,
+				Growth:    0,
+			})
+			totalProductsSold += p.SoldCount
+		}
+	}
 
 	var totalRevenue float64
 	for _, o := range orders {
@@ -1394,6 +1457,7 @@ func GetSellerAnalytics(c *gin.Context) {
 			"totalOrders":       totalOrders,
 			"totalRevenue":      totalRevenue,
 			"averageOrderValue": avgOrderValue,
+			"totalProductsSold": totalProductsSold,
 		},
 		"dailyData":   dailyData,
 		"weeklyData":  weeklyData,

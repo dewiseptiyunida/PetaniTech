@@ -550,7 +550,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
                                 crossAxisCount: 4,
                                 crossAxisSpacing: 8,
                                 mainAxisSpacing: 8,
-                                childAspectRatio: 0.50,
+                                childAspectRatio: 0.44,
                               ),
                           itemBuilder: (ctx, i) {
                             final item = daily[i];
@@ -579,7 +579,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
                               ),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 6,
-                                vertical: 9,
+                                vertical: 7,
                               ),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,

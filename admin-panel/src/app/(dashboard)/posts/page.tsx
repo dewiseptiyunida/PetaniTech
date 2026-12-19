@@ -34,19 +34,19 @@ interface Post {
 // Preset gambar bertema pertanian untuk kemudahan admin
 const IMAGE_PRESETS = [
   {
-    label: 'ðŸŒ¾ Padi & Sawah',
+    label: '🌾 Padi & Sawah',
     url: 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=800&q=80',
   },
   {
-    label: 'ðŸ¥¬ Sayuran Segar',
+    label: '🥬 Sayuran Segar',
     url: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80',
   },
   {
-    label: 'ðŸŒ½ Kebun Jagung',
+    label: '🌽 Kebun Jagung',
     url: 'https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=800&q=80',
   },
   {
-    label: 'ðŸšœ Modern Farming',
+    label: '🚜 Modern Farming',
     url: 'https://images.unsplash.com/photo-1586771107445-d3ca888129ff?auto=format&fit=crop&w=800&q=80',
   },
 ];
@@ -513,7 +513,7 @@ export default function PostsPage() {
           </div>
         </div>
       ) : viewMode === 'cards' ? (
-        /* â”€â”€ TAMPILAN KARTU POST / ARTIKEL â”€â”€ */
+        /* ── TAMPILAN KARTU POST / ARTIKEL ── */
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredPosts.map((post) => {
             const isPublished = post.status === 'published' || post.status === 'aktif';
@@ -615,7 +615,7 @@ export default function PostsPage() {
           })}
         </div>
       ) : (
-        /* â”€â”€ TAMPILAN TABEL POST / ARTIKEL â”€â”€ */
+        /* ── TAMPILAN TABEL POST / ARTIKEL ── */
         <div className="bg-white rounded-3xl shadow-[0_2px_14px_rgba(31,53,39,0.03)] border border-[#DDE8E0] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">

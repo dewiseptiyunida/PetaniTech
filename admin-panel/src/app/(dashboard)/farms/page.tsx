@@ -16,22 +16,22 @@ interface Farm {
 // Preset visual polygon & koordinat untuk plot lahan dengan background polos
 const FARM_POLYGONS = [
   {
-    coords: '-6.4629Â°, 108.2861Â°',
+    coords: '-6.4629°, 108.2861°',
     label: 'Indramayu',
     polygon: 'M 18,25 L 82,18 L 88,72 L 25,82 Z',
   },
   {
-    coords: '-6.5542Â°, 107.7583Â°',
+    coords: '-6.5542°, 107.7583°',
     label: 'Subang',
     polygon: 'M 22,20 L 78,22 L 75,78 L 19,70 Z',
   },
   {
-    coords: '-6.8834Â°, 108.2127Â°',
+    coords: '-6.8834°, 108.2127°',
     label: 'Majalengka',
     polygon: 'M 30,15 L 85,30 L 70,85 L 20,65 Z',
   },
   {
-    coords: '-6.7320Â°, 108.5523Â°',
+    coords: '-6.7320°, 108.5523°',
     label: 'Cirebon',
     polygon: 'M 15,30 L 80,18 L 85,80 L 30,75 Z',
   },
@@ -334,7 +334,7 @@ export default function FarmsPage() {
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDE8E0] bg-[#FAF9F6] text-sm text-[#183326] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#40916C]/20 focus:border-[#40916C] transition-all"
                     >
                       <option value="Hektar">Hektar</option>
-                      <option value="m2">mÂ² (Meter Persegi)</option>
+                      <option value="m2">m² (Meter Persegi)</option>
                     </select>
                   </div>
                 </div>
@@ -421,14 +421,14 @@ export default function FarmsPage() {
           <p className="text-xs text-[#7E9180] mt-1">Klik tombol &quot;Tambah Lahan&quot; di atas untuk menambahkan data baru.</p>
         </div>
       ) : viewMode === 'cards' ? (
-        /* â”€â”€ TAMPILAN KARTU LAHAN DENGAN BACKGROUND POLOS (SESUAI PERMINTAAN) â”€â”€ */
+        /* ── TAMPILAN KARTU LAHAN DENGAN BACKGROUND POLOS (SESUAI PERMINTAAN) ── */
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {filteredFarms.map((farm, index) => {
             const preset = FARM_POLYGONS[index % FARM_POLYGONS.length];
             const ownership = (farm.ownership_type || '').toLowerCase();
             const isPribadi = ownership === 'pribadi';
             const isSewa = ownership === 'sewa';
-            const unit = farm.area_unit === 'm2' ? 'mÂ²' : farm.area_unit || 'Hektar';
+            const unit = farm.area_unit === 'm2' ? 'm²' : farm.area_unit || 'Hektar';
 
             return (
               <div
@@ -535,7 +535,7 @@ export default function FarmsPage() {
           })}
         </div>
       ) : (
-        /* â”€â”€ TAMPILAN TABEL LENGKAP DENGAN THUMBNAIL POLOS â”€â”€ */
+        /* ── TAMPILAN TABEL LENGKAP DENGAN THUMBNAIL POLOS ── */
         <div className="bg-white rounded-3xl shadow-[0_2px_14px_rgba(31,53,39,0.03)] border border-[#DDE8E0] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
@@ -555,7 +555,7 @@ export default function FarmsPage() {
                   const ownership = (farm.ownership_type || '').toLowerCase();
                   const isPribadi = ownership === 'pribadi';
                   const isSewa = ownership === 'sewa';
-                  const unit = farm.area_unit === 'm2' ? 'mÂ²' : farm.area_unit || 'Hektar';
+                  const unit = farm.area_unit === 'm2' ? 'm²' : farm.area_unit || 'Hektar';
 
                   return (
                     <tr key={farm.id} className="hover:bg-[#F2FBF5] transition-colors">

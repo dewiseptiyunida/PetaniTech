@@ -124,7 +124,7 @@ export default function DashboardPage() {
             )}
             <p className="text-[#64746A] text-xs mt-2.5 flex items-center gap-1 font-medium">
               <span>Akun terdaftar di Mobile App</span>
-              <span className="text-[#40916C] group-hover:translate-x-1 transition-transform">â†’</span>
+              <span className="text-[#40916C] group-hover:translate-x-1 transition-transform">→</span>
             </p>
           </Link>
 
@@ -150,7 +150,7 @@ export default function DashboardPage() {
             )}
             <p className="text-[#64746A] text-xs mt-2.5 flex items-center gap-1 font-medium">
               <span>Produk mitra seller aktif</span>
-              <span className="text-[#40916C] group-hover:translate-x-1 transition-transform">â†’</span>
+              <span className="text-[#40916C] group-hover:translate-x-1 transition-transform">→</span>
             </p>
           </Link>
 
@@ -176,7 +176,7 @@ export default function DashboardPage() {
             )}
             <p className="text-[#64746A] text-xs mt-2.5 flex items-center gap-1 font-medium">
               <span>Lahan aktif dipantau</span>
-              <span className="text-[#40916C] group-hover:translate-x-1 transition-transform">â†’</span>
+              <span className="text-[#40916C] group-hover:translate-x-1 transition-transform">→</span>
             </p>
           </Link>
 
@@ -202,7 +202,7 @@ export default function DashboardPage() {
             )}
             <p className="text-[#64746A] text-xs mt-2.5 flex items-center gap-1 font-medium">
               <span>Artikel & tips budidaya</span>
-              <span className="text-[#8F764A] group-hover:translate-x-1 transition-transform">â†’</span>
+              <span className="text-[#8F764A] group-hover:translate-x-1 transition-transform">→</span>
             </p>
           </Link>
         </div>

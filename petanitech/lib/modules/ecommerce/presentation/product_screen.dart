@@ -1508,6 +1508,7 @@ class _ProductScreenState extends State<ProductScreen> {
 
     final String productName =
         widget.product['name']?.toString() ?? 'Nama Produk';
+    final int? availableStock = (widget.product['stock'] as num?)?.toInt();
 
     final IconData productIcon =
         widget.product['icon'] as IconData? ?? Icons.shopping_bag_outlined;
@@ -1613,11 +1614,19 @@ class _ProductScreenState extends State<ProductScreen> {
                               const SizedBox(height: 3),
                               Text(
                                 localVariant != null
-                                    ? 'Varian: $localVariant'
-                                    : 'Stok: Tersedia',
+                                    ? (availableStock != null
+                                        ? 'Varian: $localVariant | Stok: $availableStock'
+                                        : 'Varian: $localVariant')
+                                    : (availableStock != null
+                                        ? 'Stok tersisa: $availableStock'
+                                        : 'Stok: Tersedia'),
                                 style: TextStyle(
                                   fontSize: 11,
-                                  color: Colors.grey.shade600,
+                                  color:
+                                      (availableStock != null &&
+                                              availableStock <= 0)
+                                          ? Colors.redAccent
+                                          : Colors.grey.shade600,
                                 ),
                               ),
                             ],
@@ -1809,6 +1818,16 @@ class _ProductScreenState extends State<ProductScreen> {
                               // Tambah jumlah
                               InkWell(
                                 onTap: () {
+                                  if (availableStock != null &&
+                                      quantity >= availableStock) {
+                                    _showNotification(
+                                      availableStock <= 0
+                                          ? 'Stok produk sedang habis.'
+                                          : 'Stok produk hanya tersisa $availableStock.',
+                                      isError: true,
+                                    );
+                                    return;
+                                  }
                                   setModalState(() {
                                     quantity++;
                                   });
@@ -1884,6 +1903,17 @@ class _ProductScreenState extends State<ProductScreen> {
                                   );
                                 }
                                 : () {
+                                  if (availableStock != null &&
+                                      (availableStock <= 0 ||
+                                          quantity > availableStock)) {
+                                    _showNotification(
+                                      availableStock <= 0
+                                          ? 'Stok produk sedang habis.'
+                                          : 'Jumlah pembelian ($quantity) melebihi sisa stok ($availableStock).',
+                                      isError: true,
+                                    );
+                                    return;
+                                  }
                                   Navigator.pop(bottomSheetContext);
 
                                   final productData = Map<String, dynamic>.from(

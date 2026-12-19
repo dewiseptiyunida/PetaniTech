@@ -73,8 +73,8 @@ func resolveSellerInfo(storeID string, storeName string, currentStoreAvatar stri
 		if strings.TrimSpace(seller.StoreName) != "" {
 			resolvedName = strings.TrimSpace(seller.StoreName)
 		}
-		if strings.TrimSpace(seller.Avatar) != "" {
-			av := strings.TrimSpace(seller.Avatar)
+		av := strings.TrimSpace(seller.Avatar)
+		if av != "" {
 			if !strings.HasPrefix(av, "http://") && !strings.HasPrefix(av, "https://") {
 				clean := strings.TrimPrefix(av, "/")
 				clean = strings.TrimPrefix(clean, "api/v1/")
@@ -83,6 +83,8 @@ func resolveSellerInfo(storeID string, storeName string, currentStoreAvatar stri
 				av = "/assets/" + clean
 			}
 			resolvedAvatar = av
+		} else {
+			resolvedAvatar = ""
 		}
 	}
 
@@ -108,7 +110,7 @@ func syncRoomParticipants(room *models.ChatRoom) {
 		room.BuyerName = newName
 		updates["buyer_name"] = newName
 	}
-	if newStoreAvatar != "" && newStoreAvatar != room.StoreAvatar {
+	if newStoreAvatar != room.StoreAvatar {
 		room.StoreAvatar = newStoreAvatar
 		updates["store_avatar"] = newStoreAvatar
 	}

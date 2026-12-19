@@ -817,8 +817,8 @@ export function OrdersScreen() {
                     </Text>
                   </View>
 
-                  <View style={styles.buyerDetailRow}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <View style={[styles.buyerDetailRow, { flexWrap: 'wrap', gap: 8 }]}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 140 }}>
                       {resolveAvatarUrl(selectedOrderReceipt.buyerAvatar) ? (
                         <Image
                           source={{ uri: resolveAvatarUrl(selectedOrderReceipt.buyerAvatar) }}

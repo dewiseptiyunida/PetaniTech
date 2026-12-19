@@ -228,7 +228,7 @@ export default function UsersPage() {
           <p className="text-xs text-[#7E9180] mt-1">Coba gunakan kata kunci pencarian yang lain.</p>
         </div>
       ) : viewMode === 'cards' ? (
-        /* â”€â”€ TAMPILAN KARTU PENGGUNA â”€â”€ */
+        /* ── TAMPILAN KARTU PENGGUNA ── */
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredUsers.map((user) => {
             const initials = getInitials(user);
@@ -381,7 +381,7 @@ export default function UsersPage() {
           })}
         </div>
       ) : (
-        /* â”€â”€ TAMPILAN TABEL PENGGUNA â”€â”€ */
+        /* ── TAMPILAN TABEL PENGGUNA ── */
         <div className="bg-white rounded-3xl shadow-[0_2px_14px_rgba(31,53,39,0.03)] border border-[#DDE8E0] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
@@ -534,7 +534,7 @@ export default function UsersPage() {
         </div>
       )}
 
-      {/* â”€â”€ MODAL DETAIL PROFIL PENGGUNA â”€â”€ */}
+      {/* ── MODAL DETAIL PROFIL PENGGUNA ── */}
       {selectedUser && (
         <div className="fixed inset-0 bg-[#183326]/35 backdrop-blur-xs flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-xl border border-[#DDE8E0] animate-in fade-in zoom-in-95 duration-200">
@@ -544,7 +544,7 @@ export default function UsersPage() {
                 onClick={() => setSelectedUser(null)}
                 className="absolute top-3.5 right-3.5 w-7 h-7 rounded-full bg-white hover:bg-[#EAF4EE] text-[#64746A] flex items-center justify-center text-sm border border-[#DDE8E0]"
               >
-                âœ•
+                ✕
               </button>
 
               <div className="w-20 h-20 rounded-full bg-white p-1 mx-auto mb-3 shadow-2xs ring-1 ring-[#DDE8E0] flex items-center justify-center overflow-hidden">
@@ -571,7 +571,7 @@ export default function UsersPage() {
               <p className="text-xs text-[#64746A] mt-0.5">{selectedUser.email}</p>
 
               <div className="mt-3 inline-flex items-center px-3 py-1 rounded-full bg-white text-xs font-semibold text-[#31572C] border border-[#DDE8E0]">
-                {selectedUser.role || 'user'} Â· {selectedUser.status || 'active'}
+                {selectedUser.role || 'user'} · {selectedUser.status || 'active'}
               </div>
             </div>
 

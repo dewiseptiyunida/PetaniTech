@@ -631,9 +631,13 @@ class _BankTransferPaymentScreenState
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Text(
-                    'Menghubungkan Midtrans Virtual Account...',
-                    style: TextStyle(fontSize: 12, color: Colors.black54),
+                  const Expanded(
+                    child: Text(
+                      'Menghubungkan Midtrans Virtual Account...',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12, color: Colors.black54),
+                    ),
                   ),
                 ],
               ),
