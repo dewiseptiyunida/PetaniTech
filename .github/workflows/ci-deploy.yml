@@ -111,7 +111,8 @@ jobs:
         run: |
           flutter build apk --debug --target-platform android-arm,android-arm64,android-x64 --dart-define=API_BASE_URL=https://petanitech.senindrai.my.id/api/v1
           echo "=== APK Buyer Certificate ==="
-          keytool -printcert -jarfile build/app/outputs/flutter-apk/app-debug.apk | grep -E "SHA1:|SHA256:" || true
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | head -n 1)
+          "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-debug.apk || true
           cp build/app/outputs/flutter-apk/app-debug.apk "$RUNNER_TEMP/apk buyer.apk"
         working-directory: petanitech
       - uses: actions/upload-artifact@v4

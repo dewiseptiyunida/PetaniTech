@@ -144,8 +144,8 @@ class AuthRepository extends BaseRepository {
         return const Left('Login Google dibatalkan.');
       }
       if ((e.message ?? '').contains('ApiException: 10')) {
-        return const Left(
-          'Google Sign-In Android belum terkonfigurasi untuk perangkat ini (kode 10: SHA-1 atau Client ID belum cocok di Google Cloud Console).',
+        return Left(
+          'Google Sign-In gagal (kode 10: ${e.message ?? e.code}). Pastikan SHA-1 APK dan Client ID cocok di Google Cloud Console.',
         );
       }
       return Left('Google Sign-In gagal (${e.code}): ${e.message ?? e.code}');
