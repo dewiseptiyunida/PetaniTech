@@ -101,11 +101,17 @@ jobs:
         run: |
           if [ -n "$ANDROID_DEBUG_KEYSTORE_B64" ]; then
             mkdir -p "$HOME/.android"
-            echo "$ANDROID_DEBUG_KEYSTORE_B64" | base64 -d > "$HOME/.android/debug.keystore"
+            printf '%s' "$ANDROID_DEBUG_KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > "$HOME/.android/debug.keystore"
+            echo "Restored fixed debug.keystore:"
+            keytool -list -v -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey -storepass android -keypass android | grep -E "SHA1:|SHA256:" || true
+          else
+            echo "WARNING: ANDROID_DEBUG_KEYSTORE_B64 secret is not set; Gradle will generate a random debug.keystore."
           fi
       - name: Build APK Buyer
         run: |
           flutter build apk --debug --target-platform android-arm,android-arm64,android-x64 --dart-define=API_BASE_URL=https://petanitech.senindrai.my.id/api/v1
+          echo "=== APK Buyer Certificate ==="
+          keytool -printcert -jarfile build/app/outputs/flutter-apk/app-debug.apk | grep -E "SHA1:|SHA256:" || true
           cp build/app/outputs/flutter-apk/app-debug.apk "$RUNNER_TEMP/apk buyer.apk"
         working-directory: petanitech
       - uses: actions/upload-artifact@v4
