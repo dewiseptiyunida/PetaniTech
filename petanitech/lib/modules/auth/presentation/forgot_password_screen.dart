@@ -279,7 +279,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       else ...[
                         _compactButton(
                           PTButton(
-                            label: 'Simpan Kata Sandi Baru',
+                            label: 'Simpan Sandi Baru',
                             onPressed: _submitReset,
                             styleBuilder: PrimaryButtonStyleBuilder(),
                             icon: const Icon(
@@ -289,20 +289,28 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           ),
                         ),
                         const SizedBox(height: 10),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 4,
                           children: [
                             TextButton(
                               onPressed: _requestCode,
+                              style: TextButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
                               child: const Text(
                                 'Kirim Ulang Kode',
                                 style: TextStyle(
                                   color: Color(0xFF396F49),
                                   fontWeight: FontWeight.w600,
+                                  fontSize: 13,
                                 ),
                               ),
                             ),
-                            const Text('•', style: TextStyle(color: Colors.grey)),
+                            const Text('|', style: TextStyle(color: Colors.grey)),
                             TextButton(
                               onPressed: () {
                                 setState(() {
@@ -311,11 +319,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                   _codeController.clear();
                                 });
                               },
+                              style: TextButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
                               child: const Text(
                                 'Ganti Email',
                                 style: TextStyle(
                                   color: Colors.black54,
                                   fontWeight: FontWeight.w600,
+                                  fontSize: 13,
                                 ),
                               ),
                             ),

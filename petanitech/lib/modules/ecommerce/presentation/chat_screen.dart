@@ -9,6 +9,7 @@ import 'package:petanitech_mobile/utils/client/api_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'store_screen.dart';
 import 'widgets/order_product_helper.dart';
+import 'widgets/store_avatar_helper.dart';
 
 class ChatScreen extends StatefulWidget {
   final String storeName;
@@ -119,6 +120,15 @@ class _ChatScreenState extends State<ChatScreen> {
     if (_buyerName.isEmpty) {
       _buyerName = 'Pembeli';
     }
+
+    // Sync live store avatar from /seller/stores so it matches the seller account profile
+    try {
+      final avatarMap = await fetchSellerAvatarMap();
+      final liveAvatar = matchSellerAvatar(avatarMap, widget.storeName);
+      if (liveAvatar != null && mounted) {
+        setState(() => _storePhoto = liveAvatar.isNotEmpty ? liveAvatar : null);
+      }
+    } catch (_) {}
 
     try {
       if (_roomId != null && _roomId!.isNotEmpty) {

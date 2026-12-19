@@ -7,8 +7,43 @@ import (
 
 	"backend-petani-tech/config"
 	"backend-petani-tech/models"
+	"backend-petani-tech/pkg/utils"
 	"github.com/gin-gonic/gin"
 )
+
+func resolveOptionalFarmUser(c *gin.Context) (string, bool) {
+	if uid, exists := c.Get("user_id"); exists {
+		if s, ok := uid.(string); ok && strings.TrimSpace(s) != "" {
+			var u models.User
+			if err := config.DB.Select("id", "role").Where("id = ?", s).First(&u).Error; err == nil {
+				return u.ID, strings.EqualFold(strings.TrimSpace(u.Role), "admin")
+			}
+			return s, false
+		}
+	}
+	authHeader := strings.TrimSpace(c.GetHeader("Authorization"))
+	if !strings.HasPrefix(authHeader, "Bearer ") {
+		return "", false
+	}
+	tokenStr := strings.TrimSpace(strings.TrimPrefix(authHeader, "Bearer "))
+	if tokenStr == "" {
+		return "", false
+	}
+	claims, err := utils.ValidateToken(tokenStr)
+	if err != nil {
+		return "", false
+	}
+	uid, _ := claims["user_id"].(string)
+	uid = strings.TrimSpace(uid)
+	if uid == "" {
+		return "", false
+	}
+	var u models.User
+	if err := config.DB.Select("id", "role").Where("id = ?", uid).First(&u).Error; err == nil {
+		return u.ID, strings.EqualFold(strings.TrimSpace(u.Role), "admin")
+	}
+	return uid, false
+}
 
 type CreateFarmInput struct {
 	Name          string `json:"name" binding:"required"`
@@ -31,10 +66,8 @@ type UpdateFarmInput struct {
 }
 
 func CreateFarm(c *gin.Context) {
-	var userIDStr string
-	if userID, exists := c.Get("user_id"); exists {
-		userIDStr = userID.(string)
-	} else {
+	userIDStr, isAdmin := resolveOptionalFarmUser(c)
+	if userIDStr == "" && isAdmin {
 		var defaultUser models.User
 		if err := config.DB.First(&defaultUser).Error; err == nil {
 			userIDStr = defaultUser.ID
@@ -90,8 +123,17 @@ func CreateFarm(c *gin.Context) {
 }
 
 func GetFarms(c *gin.Context) {
+	userIDStr, isAdmin := resolveOptionalFarmUser(c)
+	if !isAdmin && userIDStr == "" {
+		c.JSON(http.StatusOK, gin.H{"data": []models.Farm{}})
+		return
+	}
+
 	var farms []models.Farm
 	query := config.DB.Model(&models.Farm{})
+	if !isAdmin && userIDStr != "" {
+		query = query.Where("user_id = ?", userIDStr)
+	}
 
 	if status := c.Query("filter[status][_eq]"); status != "" {
 		if strings.EqualFold(status, "published") {
@@ -137,6 +179,11 @@ func GetFarmByID(c *gin.Context) {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Farm not found"})
 		return
 	}
+	userIDStr, isAdmin := resolveOptionalFarmUser(c)
+	if !isAdmin && (userIDStr == "" || farm.UserID != userIDStr) {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Anda tidak memiliki akses ke lahan ini"})
+		return
+	}
 
 	c.JSON(http.StatusOK, gin.H{
 		"data": farm,
@@ -148,6 +195,11 @@ func UpdateFarm(c *gin.Context) {
 	var farm models.Farm
 	if err := config.DB.Where("id = ?", id).First(&farm).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Farm not found"})
+		return
+	}
+	userIDStr, isAdmin := resolveOptionalFarmUser(c)
+	if !isAdmin && (userIDStr == "" || farm.UserID != userIDStr) {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Anda tidak memiliki akses untuk mengubah lahan ini"})
 		return
 	}
 
@@ -179,6 +231,11 @@ func DeleteFarm(c *gin.Context) {
 	var farm models.Farm
 	if err := config.DB.Where("id = ?", id).First(&farm).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Farm not found"})
+		return
+	}
+	userIDStr, isAdmin := resolveOptionalFarmUser(c)
+	if !isAdmin && (userIDStr == "" || farm.UserID != userIDStr) {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Anda tidak memiliki akses untuk menghapus lahan ini"})
 		return
 	}
 

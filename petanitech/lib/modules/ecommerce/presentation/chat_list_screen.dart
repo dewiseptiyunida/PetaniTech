@@ -6,6 +6,7 @@ import 'package:petanitech_mobile/utils/client/api_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'chat_screen.dart';
 import 'widgets/order_product_helper.dart';
+import 'widgets/store_avatar_helper.dart';
 
 class ChatListScreen extends StatefulWidget {
   const ChatListScreen({super.key});
@@ -96,6 +97,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
         }
 
         if (items.isNotEmpty) {
+          final avatarMap = await fetchSellerAvatarMap();
           final List<Map<String, dynamic>> mapped = [];
           for (final item in items) {
             final m = item as Map<String, dynamic>;
@@ -106,6 +108,12 @@ class _ChatListScreenState extends State<ChatListScreen> {
             final rawDate = m['lastMessageAt'] ?? m['last_message_at'] ?? m['updatedAt'] ?? m['updated_at'];
             final dateStr = _formatChatDate(rawDate);
             final roomId = (m['id'] ?? '').toString();
+            final liveAvatar = matchSellerAvatar(avatarMap, storeName);
+            final fallbackPhoto =
+                m['storeAvatar'] ??
+                m['store_avatar'] ??
+                m['storePhoto'] ??
+                m['store_photo'];
 
             mapped.add({
               'roomId': roomId,
@@ -117,10 +125,9 @@ class _ChatListScreenState extends State<ChatListScreen> {
               'unread': isUnread,
               'active': true,
               'storePhoto':
-                  m['storeAvatar'] ??
-                  m['store_avatar'] ??
-                  m['storePhoto'] ??
-                  m['store_photo'],
+                  liveAvatar != null
+                      ? (liveAvatar.isNotEmpty ? liveAvatar : null)
+                      : fallbackPhoto,
               'storeLocation': m['storeLocation'] ?? m['store_location'],
             });
           }

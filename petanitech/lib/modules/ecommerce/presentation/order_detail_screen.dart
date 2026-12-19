@@ -13,6 +13,7 @@ import 'payment/bank_transfer_payment_screen.dart';
 import 'payment/qris_payment_screen.dart';
 import 'store_screen.dart';
 import 'widgets/order_product_helper.dart';
+import 'widgets/store_avatar_helper.dart';
 
 const _green = Color(0xFF396F49);
 const _lightGreen = Color(0xFFEAF4EE);
@@ -39,6 +40,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   bool _openingPayment = false;
   bool _isCheckingPayment = false;
   Timer? _countdownTimer;
+  String? _resolvedStoreAvatar;
 
   @override
   void initState() {
@@ -47,6 +49,19 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     _controller.addListener(_onStateChanged);
     _controller.cancelExpiredOrders();
     _startCountdownTimer();
+    _loadSellerAvatar();
+  }
+
+  Future<void> _loadSellerAvatar() async {
+    final order = _controller.findById(widget.orderId);
+    if (order == null || order.shopName.trim().isEmpty) return;
+    final avatarMap = await fetchSellerAvatarMap();
+    final matched = matchSellerAvatar(avatarMap, order.shopName);
+    if (matched != null && mounted) {
+      setState(() {
+        _resolvedStoreAvatar = matched.isNotEmpty ? matched : null;
+      });
+    }
   }
 
   @override
@@ -752,6 +767,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         builder:
                             (_) => StoreScreen(
                               storeName: order.shopName,
+                              storePhoto: _resolvedStoreAvatar,
                               initialProducts:
                                   order.items
                                       .map(
@@ -771,10 +787,30 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   },
                   child: Row(
                     children: [
-                      const Icon(
-                        Icons.storefront_outlined,
-                        color: _darkGreen,
-                        size: 20,
+                      ClipOval(
+                        child: Container(
+                          width: 26,
+                          height: 26,
+                          color: _lightGreen,
+                          child:
+                              (_resolvedStoreAvatar != null &&
+                                      _resolvedStoreAvatar!.isNotEmpty)
+                                  ? Image.network(
+                                    ApiClient.getAsset(_resolvedStoreAvatar!),
+                                    fit: BoxFit.cover,
+                                    errorBuilder:
+                                        (_, __, ___) => const Icon(
+                                          Icons.storefront_outlined,
+                                          color: _darkGreen,
+                                          size: 16,
+                                        ),
+                                  )
+                                  : const Icon(
+                                    Icons.storefront_outlined,
+                                    color: _darkGreen,
+                                    size: 16,
+                                  ),
+                        ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
