@@ -570,7 +570,7 @@ class __WeatherPredictionPanelState extends State<_WeatherPredictionPanel> {
                 const Icon(Icons.location_on_rounded, size: 14, color: Color(0xFF396F49)),
                 const SizedBox(width: 4),
                 Text(
-                  '${_forecast!.locationName} • ${_forecast!.currentTemp.toStringAsFixed(1)}°C • Kelembapan ${_forecast!.currentHumidity.toStringAsFixed(0)}%',
+                  '${_forecast!.locationName} | ${_forecast!.currentTemp.toStringAsFixed(1)}°C | Kelembapan ${_forecast!.currentHumidity.toStringAsFixed(0)}%',
                   style: const TextStyle(fontSize: 12, color: Color(0xFF64746A), fontWeight: FontWeight.w600),
                 ),
               ],
@@ -642,7 +642,7 @@ class __WeatherPredictionPanelState extends State<_WeatherPredictionPanel> {
         leading: Icon(icon, color: mm >= 5.0 ? Colors.blue.shade700 : (mm >= 1.0 ? Colors.blueGrey : Colors.orange.shade700)),
         title: Text(formatter.format(item.date)),
         subtitle: Text(
-          '$label (${mm.toStringAsFixed(1)} mm • Peluang ${item.precipitationProbability}% • ${item.tempMin.toStringAsFixed(0)}°-${item.tempMax.toStringAsFixed(0)}°C)',
+          '$label (${mm.toStringAsFixed(1)} mm | Peluang ${item.precipitationProbability}% | ${item.tempMin.toStringAsFixed(0)}°-${item.tempMax.toStringAsFixed(0)}°C)',
         ),
       );
     });

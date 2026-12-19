@@ -675,7 +675,7 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Sisa kuota ${promo.remainingQuota} • Ketuk untuk salin',
+                                    'Sisa kuota ${promo.remainingQuota} | Ketuk untuk salin',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(

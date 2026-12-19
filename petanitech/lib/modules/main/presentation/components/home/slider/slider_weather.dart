@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:marquee/marquee.dart';
 import 'package:petanitech_mobile/core/consts.dart';
 import 'package:petanitech_mobile/modules/main/presentation/weather_forecast_page.dart';
 import 'package:petanitech_mobile/utils/weather/weather.dart';
@@ -156,8 +155,8 @@ Widget _a(
           : '--';
   final tipText =
       rainVal >= 2.0
-          ? 'Ada perkiraan hujan hari ini — tunda penyemprotan & cek saluran air lahan · '
-          : 'Cuaca mendukung untuk pemupukan dan perawatan tanaman, ketuk untuk prakiraan 16 hari · ';
+          ? 'Ada perkiraan hujan hari ini - tunda penyemprotan & cek saluran air lahan'
+          : 'Cuaca mendukung untuk pemupukan dan perawatan tanaman, ketuk untuk prakiraan 16 hari';
   final locParts = [
     geocodingData?.address.village ?? '',
     geocodingData?.address.county ?? '',
@@ -332,18 +331,15 @@ Widget _a(
                   Expanded(
                     child: SizedBox(
                       width: double.infinity,
-                      height: 20,
-                      child: Marquee(
-                        text: tipText,
+                      child: Text(
+                        tipText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w500,
                           color: Color(0xFF183326),
                         ),
-                        velocity: 30.0,
-                        blankSpace: 0,
-                        numberOfRounds: 1,
-                        scrollAxis: Axis.horizontal,
                       ),
                     ),
                   ),

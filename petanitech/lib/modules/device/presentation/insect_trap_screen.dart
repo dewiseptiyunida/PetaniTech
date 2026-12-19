@@ -486,7 +486,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
             Expanded(
               child: _buildMetricCard(
                 title: 'Terdeteksi Sensor LDR',
-                subtitle: 'Hari Ini • Pin 27 Corong',
+                subtitle: 'Hari Ini | Pin 27 Corong',
                 count: todayLdr,
                 icon: Icons.sensors_rounded,
                 iconColor: const Color(0xFF1976D2),
@@ -526,7 +526,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Rekap Hari Ini: Efektivitas $todayRate%  •  Kabur: $todayEscaped  •  Objek Lain: $todayAnomaly',
+                  'Rekap Hari Ini: Efektivitas $todayRate%  |  Kabur: $todayEscaped  |  Objek Lain: $todayAnomaly',
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
@@ -948,7 +948,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
                 Icon(Icons.event_busy_rounded, size: 42, color: Colors.grey.shade400),
                 const SizedBox(height: 10),
                 Text(
-                  'Tidak ada data deteksi pada pilihan filter:\n"$_selectedDayFilter" • "$_selectedStatusFilter"',
+                  'Tidak ada data deteksi pada pilihan filter:\n"$_selectedDayFilter" | "$_selectedStatusFilter"',
                   style: const TextStyle(color: Colors.black54, fontSize: 13, height: 1.4),
                   textAlign: TextAlign.center,
                 ),
@@ -969,7 +969,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
             separatorBuilder: (_, __) => const SizedBox(height: 8),
             itemBuilder: (ctx, index) {
               final item = displayList[index];
-              final timeFormat = DateFormat('HH:mm:ss  •  dd MMM yyyy');
+              final timeFormat = DateFormat('HH:mm:ss  |  dd MMM yyyy');
               final daysAgo = item.daysAgo;
 
               String dayBadgeLabel;
@@ -1079,7 +1079,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Durasi Halangan: ${item.durasiHalanganMs} ms  •  Blower: ${item.blowerSec}s',
+                            'Durasi Halangan: ${item.durasiHalanganMs} ms  |  Blower: ${item.blowerSec}s',
                             style: const TextStyle(
                               fontSize: 12,
                               color: Colors.black87,
@@ -1174,7 +1174,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Total Sensor: $cycleTotal • Valid AI: $cycleDead ekor',
+                'Total Sensor: $cycleTotal | Valid AI: $cycleDead ekor',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,

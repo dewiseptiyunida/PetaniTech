@@ -644,48 +644,53 @@ Widget _savedAddressesSection(
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: Color(0xFF183326),
-                  fontSize: 17,
+                  fontSize: 15.5,
                   fontWeight: FontWeight.w800,
                 ),
               ),
             ),
             const SizedBox(width: 8),
-            TextButton.icon(
-              onPressed: () {
-                showAddressFormSheet(
-                  context,
-                  defaultReceiver:
-                      defaultReceiver.isNotEmpty ? defaultReceiver : null,
-                  defaultPhone:
-                      (defaultPhone != null && defaultPhone.isNotEmpty)
-                          ? defaultPhone
-                          : null,
-                );
-              },
-              style: TextButton.styleFrom(
-                backgroundColor: const Color(0xFFEAF4EE),
-                foregroundColor: const Color(0xFF396F49),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
+            Flexible(
+              flex: 0,
+              child: TextButton.icon(
+                onPressed: () {
+                  showAddressFormSheet(
+                    context,
+                    defaultReceiver:
+                        defaultReceiver.isNotEmpty ? defaultReceiver : null,
+                    defaultPhone:
+                        (defaultPhone != null && defaultPhone.isNotEmpty)
+                            ? defaultPhone
+                            : null,
+                  );
+                },
+                style: TextButton.styleFrom(
+                  backgroundColor: const Color(0xFFEAF4EE),
+                  foregroundColor: const Color(0xFF396F49),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(999),
+                  ),
                 ),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
-              icon: const Icon(
-                Icons.add_location_alt_outlined,
-                size: 15,
-                color: Color(0xFF396F49),
-              ),
-              label: const Text(
-                'Tambah Alamat',
-                style: TextStyle(
+                icon: const Icon(
+                  Icons.add_location_alt_outlined,
+                  size: 15,
                   color: Color(0xFF396F49),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+                ),
+                label: const Text(
+                  'Tambah Alamat',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Color(0xFF396F49),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),
@@ -1017,6 +1022,7 @@ Widget _sectionTitle(String title, {Widget? trailing}) {
 void _showPasswordOptionsSheet(BuildContext context, UserModel user) {
   showModalBottomSheet(
     context: context,
+    useRootNavigator: true,
     backgroundColor: const Color(0xFFFAF9F6),
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
@@ -1104,14 +1110,20 @@ class _PasswordManagementSheetState extends State<_PasswordManagementSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        top: 16,
-        left: 20,
-        right: 20,
-        bottom: MediaQuery.viewInsetsOf(context).bottom + 24,
-      ),
-      child: SingleChildScrollView(
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.88;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxHeight),
+      child: Padding(
+        padding: EdgeInsets.only(
+          top: 16,
+          left: 20,
+          right: 20,
+          bottom:
+              MediaQuery.viewInsetsOf(context).bottom +
+              MediaQuery.paddingOf(context).bottom +
+              24,
+        ),
+        child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1253,6 +1265,7 @@ class _PasswordManagementSheetState extends State<_PasswordManagementSheet> {
           ],
         ),
       ),
+      ),
     );
   }
 }
@@ -1264,6 +1277,7 @@ void _showEditProfileSheet(BuildContext context) {
 
   showModalBottomSheet(
     context: context,
+    useRootNavigator: true,
     backgroundColor: const Color(0xFFFAF9F6),
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
@@ -1390,14 +1404,21 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
     final hasCurrentAvatar =
         user.avatar != null && user.avatar!.trim().isNotEmpty;
 
-    return Padding(
-      padding: EdgeInsets.only(
-        top: Consts.padding16,
-        left: Consts.padding16,
-        right: Consts.padding16,
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.88,
       ),
-      child: Column(
+      child: Padding(
+        padding: EdgeInsets.only(
+          top: Consts.padding16,
+          left: Consts.padding16,
+          right: Consts.padding16,
+          bottom:
+              MediaQuery.viewInsetsOf(context).bottom +
+              MediaQuery.paddingOf(context).bottom +
+              16,
+        ),
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
@@ -1550,6 +1571,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

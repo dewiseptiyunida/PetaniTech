@@ -412,7 +412,7 @@ class _WeatherForecastPageState extends State<WeatherForecastPage> {
                                         ),
                                       ),
                                       Text(
-                                        'Perkiraan Hujan • Peluang ${todayForecast?.precipitationProbability ?? 0}%',
+                                        'Perkiraan Hujan | Peluang ${todayForecast?.precipitationProbability ?? 0}%',
                                         style: const TextStyle(
                                           color: Color(0xFF64746A),
                                           fontSize: 12,

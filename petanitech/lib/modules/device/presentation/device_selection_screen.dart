@@ -85,7 +85,7 @@ class DeviceSelectionScreen extends StatelessWidget {
               iconBgColor: const Color(0xFFEAF4EE),
               isConnected: true,
               statusLabel: 'Terhubung / Aktif',
-              hardwareDetail: 'ESP32 (esp32_trap_01) • Sensor LDR Pin 27',
+              hardwareDetail: 'ESP32 (esp32_trap_01) | Sensor LDR Pin 27',
               features: const [
                 'Sensor LDR',
                 'Blower 10s',
@@ -113,7 +113,7 @@ class DeviceSelectionScreen extends StatelessWidget {
               iconBgColor: const Color(0xFFFFF3E0),
               isConnected: false,
               statusLabel: 'Belum Terhubung / Coming Soon',
-              hardwareDetail: 'Sensor DHT22 / Soil Moisture • Belum Terpasang',
+              hardwareDetail: 'Sensor DHT22 / Soil Moisture | Belum Terpasang',
               features: const [
                 'Suhu Udara',
                 'Kelembapan Udara',
@@ -183,7 +183,7 @@ class DeviceSelectionScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  '1 Perangkat Aktif  •  1 Dalam Tahap Integrasi',
+                  '1 Perangkat Aktif  |  1 Dalam Tahap Integrasi',
                   style: TextStyle(
                     color: Colors.white70,
                     fontSize: 12,
@@ -521,9 +521,9 @@ class DeviceSelectionScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 6),
                     Text(
-                      '• Pemantauan suhu & kelembapan udara per menit\n'
-                      '• Sensor kelembapan tanah (Soil Moisture) otomatis\n'
-                      '• Peringatan kekeringan dan rekomendasi jadwal irigasi',
+                      '- Pemantauan suhu & kelembapan udara per menit\n'
+                      '- Sensor kelembapan tanah (Soil Moisture) otomatis\n'
+                      '- Peringatan kekeringan dan rekomendasi jadwal irigasi',
                       style: TextStyle(
                         fontSize: 11.5,
                         color: Colors.black54,
