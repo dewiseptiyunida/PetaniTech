@@ -12,6 +12,7 @@ class CartItemModel {
   final String? image;
 
   int quantity;
+  final int? stock;
   bool isSelected;
 
   CartItemModel({
@@ -25,6 +26,7 @@ class CartItemModel {
     this.variant,
     this.image,
     this.quantity = 1,
+    this.stock,
     this.isSelected = false,
   });
 
@@ -87,6 +89,7 @@ class CartItemModel {
       variant: product['variant']?.toString(),
       image: product['image']?.toString(),
       quantity: (product['quantity'] as num?)?.toInt() ?? 1,
+      stock: (product['stock'] as num?)?.toInt(),
       isSelected: product['isSelected'] == true,
     );
   }
@@ -104,6 +107,7 @@ class CartItemModel {
       'variant': variant,
       'image': image,
       'quantity': quantity,
+      if (stock != null) 'stock': stock,
       'isSelected': isSelected,
     };
   }
@@ -120,6 +124,7 @@ class CartItemModel {
       'variant': variant,
       'image': image,
       'quantity': quantity,
+      if (stock != null) 'stock': stock,
       'isSelected': isSelected,
     };
   }
@@ -145,6 +150,7 @@ class CartItemModel {
       variant: (rawVariant != null && rawVariant.isNotEmpty) ? rawVariant : null,
       image: (rawImage != null && rawImage.isNotEmpty) ? rawImage : null,
       quantity: ((json['quantity'] as num?)?.toInt() ?? 1).clamp(1, 99999),
+      stock: (json['stock'] as num?)?.toInt(),
       isSelected: json['isSelected'] == true,
     );
   }
@@ -161,6 +167,7 @@ class CartItemModel {
       variant: variant,
       image: image,
       quantity: quantity,
+      stock: stock,
       isSelected: isSelected,
     );
   }

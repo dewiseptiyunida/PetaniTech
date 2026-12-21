@@ -114,9 +114,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
   String _rupiah(int value) =>
       'Rp ${value.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (m) => '${m[1]}.')}';
-  String _formatDateTime(DateTime date) =>
-      '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year} '
-      '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')} WIB';
+  String _formatDateTime(DateTime date) {
+    final wib = date.toUtc().add(const Duration(hours: 7));
+    return '${wib.day.toString().padLeft(2, '0')}/${wib.month.toString().padLeft(2, '0')}/${wib.year} '
+        '${wib.hour.toString().padLeft(2, '0')}:${wib.minute.toString().padLeft(2, '0')} WIB';
+  }
 
   void _onBackPressed() {
     final order = _controller.findById(widget.orderId);

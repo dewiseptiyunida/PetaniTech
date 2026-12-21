@@ -19,6 +19,7 @@ type SellerOrder struct {
 	ID             string            `gorm:"primaryKey;type:varchar(64)" json:"id"`
 	OrderNumber    string            `gorm:"type:varchar(64);uniqueIndex;not null" json:"orderNumber"`
 	SellerID       string            `gorm:"type:varchar(64);index" json:"sellerId,omitempty"`
+	BuyerID        string            `gorm:"type:varchar(64);index" json:"buyerId,omitempty"`
 	StoreName      string            `gorm:"type:varchar(255)" json:"storeName,omitempty"`
 	BuyerName      string            `gorm:"type:varchar(255);not null" json:"buyerName"`
 	BuyerPhone     string            `gorm:"type:varchar(50)" json:"buyerPhone"`

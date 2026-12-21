@@ -54,6 +54,24 @@ func resolveOptionalAuthenticatedSeller(c *gin.Context) *models.Seller {
 	return seller
 }
 
+func resolveBuyerUserIDFromContext(c *gin.Context) string {
+	authHeader := strings.TrimSpace(c.GetHeader("Authorization"))
+	parts := strings.SplitN(authHeader, " ", 2)
+	if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
+		return ""
+	}
+	tok := strings.TrimSpace(parts[1])
+	if tok == "" || tok == "null" || tok == "undefined" {
+		return ""
+	}
+	if claims, err := utils.ValidateToken(tok); err == nil {
+		if uid, ok := claims["user_id"].(string); ok {
+			return strings.TrimSpace(uid)
+		}
+	}
+	return ""
+}
+
 func isAdminRequest(c *gin.Context) bool {
 	authHeader := strings.TrimSpace(c.GetHeader("Authorization"))
 	parts := strings.SplitN(authHeader, " ", 2)
@@ -527,6 +545,13 @@ func GetSellerOrders(c *gin.Context) {
 			c.JSON(http.StatusUnauthorized, gin.H{"message": "Token seller diperlukan atau tidak valid"})
 			return
 		}
+	} else if !isAdminRequest(c) {
+		buyerUID := resolveBuyerUserIDFromContext(c)
+		if buyerUID == "" {
+			c.JSON(http.StatusOK, []models.SellerOrder{})
+			return
+		}
+		query = query.Where("buyer_id = ?", buyerUID)
 	}
 
 	if search := c.Query("search"); search != "" {
@@ -853,7 +878,9 @@ func CreateOrder(c *gin.Context) {
 		}
 	}
 
-	now := time.Now()
+	wibLoc := time.FixedZone("WIB", 7*3600)
+	now := time.Now().In(wibLoc)
+	buyerUID := resolveBuyerUserIDFromContext(c)
 	promoID := strings.TrimSpace(input.PromoID)
 	if promoID == "" {
 		promoID = strings.TrimSpace(input.PromoIDSnk)
@@ -867,6 +894,7 @@ func CreateOrder(c *gin.Context) {
 		ID:                orderID,
 		OrderNumber:       orderNumber,
 		SellerID:          sellerID,
+		BuyerID:           buyerUID,
 		StoreName:         storeName,
 		BuyerName:         buyerName,
 		BuyerPhone:        input.BuyerPhone,

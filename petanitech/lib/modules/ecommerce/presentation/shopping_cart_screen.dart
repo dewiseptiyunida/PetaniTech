@@ -12,8 +12,8 @@ class ShoppingCartScreen extends StatefulWidget {
   static ShoppingCartController get controller =>
       ShoppingCartController.instance;
 
-  static void addToCart(Map<String, dynamic> product) {
-    controller.addToCart(product);
+  static Future<bool> addToCart(Map<String, dynamic> product) {
+    return controller.addToCart(product);
   }
 
   static int get itemCount => controller.itemCount;
@@ -60,8 +60,14 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
     _controller.toggleSelectAll(value);
   }
 
-  void _updateQuantity(int index, int newQuantity) {
-    _controller.updateQuantity(index, newQuantity);
+  Future<void> _updateQuantity(int index, int newQuantity) async {
+    final ok = await _controller.updateQuantity(index, newQuantity);
+    if (!ok && mounted) {
+      final stok = _controller.items[index].stock;
+      if (stok != null && stok > 0) {
+        _showMessage('Jumlah melebihi sisa stok produk (tersisa $stok).');
+      }
+    }
   }
 
   void _deleteItem(int index) {

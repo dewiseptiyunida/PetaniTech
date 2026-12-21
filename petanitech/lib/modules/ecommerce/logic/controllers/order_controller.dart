@@ -74,7 +74,7 @@ class OrderController extends ChangeNotifier {
   /// Sinkronisasi langsung data pesanan dari backend Go
   Future<void> refreshOrders() async {
     final backendOrders = await _storageService.fetchOrdersFromBackend();
-    if (backendOrders.isNotEmpty) {
+    if (backendOrders != null) {
       final localById = <String, OrderModel>{
         for (final order in _orders) order.id: order,
       };

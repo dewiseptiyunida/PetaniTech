@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class PTTextField extends StatelessWidget {
+class PTTextField extends StatefulWidget {
   final String hintText;
   final IconData icon;
   final bool isPassword;
@@ -28,6 +28,27 @@ class PTTextField extends StatelessWidget {
     this.readOnly = false,
   });
 
+  @override
+  State<PTTextField> createState() => _PTTextFieldState();
+}
+
+class _PTTextFieldState extends State<PTTextField> {
+  late bool _obscureText;
+
+  @override
+  void initState() {
+    super.initState();
+    _obscureText = widget.isPassword;
+  }
+
+  @override
+  void didUpdateWidget(covariant PTTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isPassword != widget.isPassword) {
+      _obscureText = widget.isPassword;
+    }
+  }
+
   // Extract decoration to avoid code duplication
   InputDecoration _buildDecoration(BuildContext context) {
     return InputDecoration(
@@ -41,10 +62,22 @@ class PTTextField extends StatelessWidget {
             color: const Color(0xFFEAF4EE),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(icon, color: const Color(0xFF396F49), size: 18),
+          child: Icon(widget.icon, color: const Color(0xFF396F49), size: 18),
         ),
       ),
-      hintText: hintText,
+      suffixIcon: widget.isPassword
+          ? IconButton(
+              icon: Icon(
+                _obscureText
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+                color: const Color(0xFF7E9180),
+                size: 20,
+              ),
+              onPressed: () => setState(() => _obscureText = !_obscureText),
+            )
+          : null,
+      hintText: widget.hintText,
       hintStyle: const TextStyle(color: Color(0xFF7E9180), fontSize: 14),
       contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
       enabledBorder: OutlineInputBorder(
@@ -73,27 +106,27 @@ class PTTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (isFormField) {
+    if (widget.isFormField) {
       return TextFormField(
-        controller: controller,
-        obscureText: isPassword,
-        keyboardType: keyboardType,
-        autofillHints: autofillHints,
-        enableSuggestions: enableSuggestions,
-        autocorrect: autocorrect,
-        readOnly: readOnly,
+        controller: widget.controller,
+        obscureText: _obscureText,
+        keyboardType: widget.keyboardType,
+        autofillHints: widget.autofillHints,
+        enableSuggestions: widget.enableSuggestions,
+        autocorrect: widget.autocorrect,
+        readOnly: widget.readOnly,
         decoration: _buildDecoration(context),
-        validator: validator,
+        validator: widget.validator,
       );
     } else {
       return TextField(
-        controller: controller,
-        obscureText: isPassword,
-        keyboardType: keyboardType,
-        autofillHints: autofillHints,
-        enableSuggestions: enableSuggestions,
-        autocorrect: autocorrect,
-        readOnly: readOnly,
+        controller: widget.controller,
+        obscureText: _obscureText,
+        keyboardType: widget.keyboardType,
+        autofillHints: widget.autofillHints,
+        enableSuggestions: widget.enableSuggestions,
+        autocorrect: widget.autocorrect,
+        readOnly: widget.readOnly,
         decoration: _buildDecoration(context),
         style: const TextStyle(fontSize: 14),
       );

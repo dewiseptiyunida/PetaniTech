@@ -1902,7 +1902,7 @@ class _ProductScreenState extends State<ProductScreen> {
                                     isError: true,
                                   );
                                 }
-                                : () {
+                                : () async {
                                   if (availableStock != null &&
                                       (availableStock <= 0 ||
                                           quantity > availableStock)) {
@@ -1946,14 +1946,28 @@ class _ProductScreenState extends State<ProductScreen> {
                                     );
                                   } else {
                                     productData['quantity'] = quantity;
-                                    ShoppingCartScreen.addToCart(productData);
+                                    final added =
+                                        await ShoppingCartScreen.addToCart(
+                                          productData,
+                                        );
+                                    if (!mounted) return;
                                     final vLabel =
                                         localVariant != null
                                             ? ' ($localVariant)'
                                             : '';
-                                    _showNotification(
-                                      '$quantity pcs $productName$vLabel berhasil dimasukkan ke keranjang',
-                                    );
+                                    if (added) {
+                                      _showNotification(
+                                        '$quantity pcs $productName$vLabel berhasil dimasukkan ke keranjang',
+                                      );
+                                    } else {
+                                      final stokTersisa =
+                                          (productData['stock'] as num?)
+                                              ?.toInt() ??
+                                          1;
+                                      _showNotification(
+                                        'Stok $productName tersisa $stokTersisa, jumlah di keranjang disesuaikan dengan stok.',
+                                      );
+                                    }
                                   }
                                 },
                         style: ElevatedButton.styleFrom(

@@ -130,26 +130,45 @@ class ShoppingCartController extends ChangeNotifier {
     return _persistChain;
   }
 
-  // Menambahkan produk ke keranjang.
-  Future<void> addToCart(Map<String, dynamic> product) async {
+  // Menambahkan produk ke keranjang (mengembalikan false jika melebihi sisa stok).
+  Future<bool> addToCart(Map<String, dynamic> product) async {
     await loadFromStorage();
     _mutationVersion++;
 
     final name = product['name']?.toString() ?? 'Nama Produk';
     final variant = product['variant']?.toString();
     final qty = (product['quantity'] as num?)?.toInt() ?? 1;
+    final maxStock = (product['stock'] as num?)?.toInt();
     final index = _items.indexWhere(
       (item) => item.name == name && item.variant == variant,
     );
 
     if (index != -1) {
-      _items[index].quantity += qty;
+      final effectiveStock = (maxStock != null && maxStock > 0)
+          ? maxStock
+          : _items[index].stock;
+      final nextQty = _items[index].quantity + qty;
+      if (effectiveStock != null && effectiveStock > 0 && nextQty > effectiveStock) {
+        _items[index].quantity = effectiveStock;
+        notifyListeners();
+        await _persist();
+        return false;
+      }
+      _items[index].quantity = nextQty;
     } else {
+      if (maxStock != null && maxStock > 0 && qty > maxStock) {
+        final capped = Map<String, dynamic>.from(product)..['quantity'] = maxStock;
+        _items.add(CartItemModel.fromProduct(capped));
+        notifyListeners();
+        await _persist();
+        return false;
+      }
       _items.add(CartItemModel.fromProduct(product));
     }
 
     notifyListeners();
     await _persist();
+    return true;
   }
 
   // Memilih atau membatalkan pilihan satu produk.
@@ -174,14 +193,19 @@ class ShoppingCartController extends ChangeNotifier {
     await _persist();
   }
 
-  // Mengubah jumlah produk.
-  Future<void> updateQuantity(int index, int newQuantity) async {
+  // Mengubah jumlah produk (mengembalikan false jika melebihi sisa stok).
+  Future<bool> updateQuantity(int index, int newQuantity) async {
     await loadFromStorage();
-    if (!_isValidIndex(index) || newQuantity < 1) return;
+    if (!_isValidIndex(index) || newQuantity < 1) return false;
+    final itemStock = _items[index].stock;
+    if (itemStock != null && itemStock > 0 && newQuantity > itemStock) {
+      return false;
+    }
     _mutationVersion++;
     _items[index].quantity = newQuantity;
     notifyListeners();
     await _persist();
+    return true;
   }
 
   // Menghapus satu produk.

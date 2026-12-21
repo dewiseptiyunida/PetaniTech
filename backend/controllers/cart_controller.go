@@ -54,6 +54,7 @@ type CartItemInput struct {
 	Variant       string `json:"variant"`
 	Image         string `json:"image"`
 	Quantity      int    `json:"quantity"`
+	Stock         int    `json:"stock"`
 	IsSelected    bool   `json:"isSelected"`
 }
 
@@ -95,6 +96,16 @@ func SyncCart(c *gin.Context) {
 		if qty < 1 {
 			qty = 1
 		}
+		stock := item.Stock
+		if item.ProductID != "" {
+			var prod models.SellerProduct
+			if err := config.DB.Select("stock").Where("id = ?", item.ProductID).First(&prod).Error; err == nil {
+				stock = prod.Stock
+				if prod.Stock > 0 && qty > prod.Stock {
+					qty = prod.Stock
+				}
+			}
+		}
 		shopName := item.ShopName
 		if shopName == "" {
 			shopName = "Tani Makmur Official Store"
@@ -116,6 +127,7 @@ func SyncCart(c *gin.Context) {
 			Variant:       item.Variant,
 			Image:         item.Image,
 			Quantity:      qty,
+			Stock:         stock,
 			IsSelected:    item.IsSelected,
 			SortOrder:     i,
 		})

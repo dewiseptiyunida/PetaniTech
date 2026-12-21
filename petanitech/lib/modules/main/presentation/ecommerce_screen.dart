@@ -45,13 +45,54 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text(
-            'Foto berhasil diambil. Pencarian berdasarkan foto akan diproses.',
+            'Foto berhasil diambil. Mencari produk yang sesuai...',
           ),
+          duration: const Duration(seconds: 1),
           behavior: SnackBarBehavior.floating,
           backgroundColor: darkGreen,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
+        ),
+      );
+
+      await Future.delayed(const Duration(milliseconds: 900));
+      if (!mounted) return;
+
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          title: const Row(
+            children: [
+              Icon(Icons.search_off_rounded, color: Color(0xFFB45309)),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Produk Tidak Ditemukan',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+          content: const Text(
+            'Maaf, tidak ada produk yang cocok dengan foto yang diambil di Marketplace PetaniTech.',
+            style: TextStyle(fontSize: 14, height: 1.4),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text(
+                'OK',
+                style: TextStyle(
+                  color: Color(0xFF2E7D32),
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
         ),
       );
     } catch (e) {

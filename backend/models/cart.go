@@ -14,6 +14,7 @@ type CartItem struct {
 	Variant       string    `gorm:"type:varchar(255)" json:"variant,omitempty"`
 	Image         string    `gorm:"type:text" json:"image,omitempty"`
 	Quantity      int       `gorm:"default:1" json:"quantity"`
+	Stock         int       `gorm:"default:0" json:"stock,omitempty"`
 	IsSelected    bool      `gorm:"default:false" json:"isSelected"`
 	SortOrder     int       `gorm:"default:0" json:"sortOrder"`
 	CreatedAt     time.Time `gorm:"autoCreateTime" json:"createdAt"`

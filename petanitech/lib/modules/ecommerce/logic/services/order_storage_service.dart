@@ -48,8 +48,8 @@ class OrderStorageService {
   }
 
   /// Mengambil data pesanan langsung dari backend Go (GET /api/v1/orders).
-  /// Sekaligus memperbarui cache lokal untuk performa dan offline fallback.
-  Future<List<OrderModel>> fetchOrdersFromBackend() async {
+  /// Mengembalikan null jika request gagal, atau list (termasuk kosong) jika 200 OK.
+  Future<List<OrderModel>?> fetchOrdersFromBackend() async {
     try {
       final response = await _apiClient.dio.get(
         '$appUrl/orders',
@@ -86,7 +86,7 @@ class OrderStorageService {
         '[OrderStorageService] Error fetching orders from backend: $e',
       );
     }
-    return [];
+    return null;
   }
 
   /// Membuat pesanan baru ke backend Go (POST /api/v1/orders).
