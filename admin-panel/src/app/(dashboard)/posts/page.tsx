@@ -32,26 +32,6 @@ interface Post {
   user_updated?: User;
 }
 
-// Preset gambar bertema pertanian untuk kemudahan admin
-const IMAGE_PRESETS = [
-  {
-    label: '🌾 Padi & Sawah',
-    url: 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=800&q=80',
-  },
-  {
-    label: '🥬 Sayuran Segar',
-    url: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80',
-  },
-  {
-    label: '🌽 Kebun Jagung',
-    url: 'https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=800&q=80',
-  },
-  {
-    label: '🚜 Modern Farming',
-    url: 'https://images.unsplash.com/photo-1586771107445-d3ca888129ff?auto=format&fit=crop&w=800&q=80',
-  },
-];
-
 export default function PostsPage() {
   const { showAlert, showConfirm } = useDialog();
   const [posts, setPosts] = useState<Post[]>([]);
@@ -207,8 +187,7 @@ export default function PostsPage() {
   };
 
   const getThumbnailSrc = (post: Post) => {
-    return resolveAssetUrl(post.image_url || post.image?.id)
-      || 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=600&q=80';
+    return resolveAssetUrl(post.image_url || post.image?.id) || '';
   };
 
   const filteredPosts = posts.filter((p) => {
@@ -379,20 +358,20 @@ export default function PostsPage() {
                 />
               </div>
 
-              {/* URL Gambar Artikel + Upload Lokal, Preset & Live Preview */}
+              {/* Gambar Banner Artikel (Upload dari Perangkat - Icon Only) */}
               <div>
                 <label className="block text-xs font-semibold text-[#31572C] mb-1.5 uppercase tracking-wide">
                   Gambar Banner Artikel
                 </label>
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <input
-                    type="text"
-                    value={formData.image_url}
-                    onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
-                    className="flex-1 px-4 py-2.5 rounded-xl border border-[#DDE8E0] bg-[#FAF9F6] focus:bg-white focus:ring-2 focus:ring-[#40916C]/20 focus:border-[#40916C] outline-none text-[#183326] text-sm placeholder-[#A3B4A5] transition"
-                    placeholder="https://images.unsplash.com/... atau unggah dari perangkat"
-                  />
-                  <label className={`px-4 py-2.5 rounded-xl border border-[#40916C] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition shrink-0 ${isUploadingImage ? 'bg-[#EAF4EE] text-[#64746A] cursor-wait' : 'bg-[#F2FBF5] hover:bg-[#EAF4EE] text-[#2D6A4F]'}`}>
+                <div className="flex items-center gap-3">
+                  <label
+                    title="Unggah gambar dari perangkat"
+                    className={`w-14 h-14 rounded-2xl border-2 border-dashed border-[#40916C] flex items-center justify-center cursor-pointer transition shrink-0 ${
+                      isUploadingImage
+                        ? 'bg-[#EAF4EE] text-[#64746A] cursor-wait'
+                        : 'bg-[#F2FBF5] hover:bg-[#EAF4EE] text-[#2D6A4F]'
+                    }`}
+                  >
                     <input
                       type="file"
                       accept="image/*"
@@ -400,43 +379,35 @@ export default function PostsPage() {
                       onChange={handleUploadPostImage}
                       disabled={isUploadingImage}
                     />
-                    <span>{isUploadingImage ? 'Mengunggah...' : 'Unggah dari Perangkat'}</span>
+                    {isUploadingImage ? (
+                      <div className="w-5 h-5 border-2 border-[#40916C] border-t-transparent rounded-full animate-spin" />
+                    ) : (
+                      <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+                      </svg>
+                    )}
                   </label>
-                </div>
 
-                {/* Preset Cepat */}
-                <div className="mt-2.5 flex flex-wrap gap-2 items-center">
-                  <span className="text-[11px] text-[#64746A] font-semibold">Preset Cepat:</span>
-                  {IMAGE_PRESETS.map((preset) => (
-                    <button
-                      type="button"
-                      key={preset.label}
-                      onClick={() => setFormData({ ...formData, image_url: preset.url })}
-                      className="px-2.5 py-1 text-[11px] font-medium bg-[#F2FBF5] hover:bg-[#EAF4EE] text-[#31572C] rounded-lg border border-[#DDE8E0] transition"
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Live Preview Gambar */}
-                {formData.image_url && (
-                  <div className="mt-3 p-3 bg-[#F2FBF5] rounded-xl border border-[#DDE8E0] flex items-center gap-3">
-                    <img
-                      src={resolveAssetUrl(formData.image_url) || formData.image_url}
-                      alt="Preview"
-                      className="w-20 h-14 object-cover rounded-lg border border-[#DDE8E0]"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src =
-                          'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=150&q=80';
-                      }}
-                    />
-                    <div className="text-xs text-[#64746A]">
-                      <span className="font-semibold text-[#31572C] block">Preview Banner Aktif</span>
-                      Gambar ini akan tampil sebagai banner artikel di Mobile App PetaniTech.
+                  {formData.image_url && (
+                    <div className="relative w-24 h-14 rounded-xl overflow-hidden border border-[#DDE8E0] bg-[#F2FBF5]">
+                      <img
+                        src={resolveAssetUrl(formData.image_url) || formData.image_url}
+                        alt="Preview"
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        title="Hapus gambar"
+                        onClick={() => setFormData({ ...formData, image_url: '' })}
+                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition"
+                      >
+                        <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+                        </svg>
+                      </button>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
 
               {/* Baris Status & Urutan */}
@@ -569,16 +540,18 @@ export default function PostsPage() {
               >
                 <div>
                   {/* Thumbnail Banner Image */}
-                  <div className="relative h-44 w-full overflow-hidden bg-[#F2FBF5] border-b border-[#DDE8E0]">
-                    <img
-                      src={getThumbnailSrc(post)}
-                      alt={post.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src =
-                          'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=600&q=80';
-                      }}
-                    />
+                  <div className="relative h-44 w-full overflow-hidden bg-[#F2FBF5] border-b border-[#DDE8E0] flex items-center justify-center">
+                    {getThumbnailSrc(post) ? (
+                      <img
+                        src={getThumbnailSrc(post)}
+                        alt={post.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    ) : (
+                      <svg className="w-10 h-10 text-[#94B89F]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                      </svg>
+                    )}
 
                     {/* Floating Status Badge */}
                     <div className="absolute top-3.5 left-3.5">
@@ -682,15 +655,19 @@ export default function PostsPage() {
                     <tr key={post.id} className="hover:bg-[#F2FBF5] transition-colors">
                       {/* Thumbnail */}
                       <td className="p-4 text-center">
-                        <img
-                          src={getThumbnailSrc(post)}
-                          alt={post.title}
-                          className="w-12 h-12 rounded-xl object-cover border border-[#DDE8E0] mx-auto"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src =
-                              'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=150&q=80';
-                          }}
-                        />
+                        {getThumbnailSrc(post) ? (
+                          <img
+                            src={getThumbnailSrc(post)}
+                            alt={post.title}
+                            className="w-12 h-12 rounded-xl object-cover border border-[#DDE8E0] mx-auto"
+                          />
+                        ) : (
+                          <div className="w-12 h-12 rounded-xl border border-[#DDE8E0] bg-[#F2FBF5] flex items-center justify-center mx-auto text-[#94B89F]">
+                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Z" />
+                            </svg>
+                          </div>
+                        )}
                       </td>
 
                       {/* Judul & Cuplikan Konten */}
