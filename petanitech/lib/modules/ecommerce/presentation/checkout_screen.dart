@@ -1208,39 +1208,66 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ],
             if (promos.isNotEmpty) ...[
               const SizedBox(height: 10),
-              Text(
-                'Promo Tersedia (${promos.length}):',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.grey.shade700,
-                ),
+              Builder(
+                builder: (_) {
+                  final eligibleCount = _controller.eligiblePromotions.length;
+                  final storeLabel = _controller.checkoutStoreName;
+                  return Text(
+                    eligibleCount > 0
+                        ? 'Voucher Tersedia ($eligibleCount) • ${storeLabel.isNotEmpty ? storeLabel : 'Checkout ini'}:'
+                        : 'Voucher Toko Lain / Belum Memenuhi Syarat (${promos.length}):',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color:
+                          eligibleCount > 0
+                              ? Colors.grey.shade700
+                              : Colors.orange.shade800,
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 6),
               SizedBox(
-                height: 92,
+                height: 110,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: promos.length,
                   separatorBuilder: (_, __) => const SizedBox(width: 8),
                   itemBuilder: (_, idx) {
                     final promo = promos[idx];
+                    final reason = promo.ineligibleReason(
+                      currentStoreName: _controller.checkoutStoreName,
+                      subtotal: _controller.subtotalProducts,
+                      categories: _controller.checkoutCategories,
+                    );
+                    final isEligible = reason == null;
                     return InkWell(
                       onTap: () async {
-                        promoCodeController.text = promo.code;
+                        if (isEligible) {
+                          promoCodeController.text = promo.code;
+                        }
                         await _controller.applyPromotion(promo);
                       },
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
-                        width: 210,
+                        width: 225,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
                           vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: lightGreen.withValues(alpha: 0.35),
+                          color:
+                              isEligible
+                                  ? lightGreen.withValues(alpha: 0.35)
+                                  : Colors.grey.shade100,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: primaryGreen.withValues(alpha: 0.45)),
+                          border: Border.all(
+                            color:
+                                isEligible
+                                    ? primaryGreen.withValues(alpha: 0.45)
+                                    : Colors.grey.shade300,
+                          ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1251,7 +1278,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: darkGreen,
+                                    color: isEligible ? darkGreen : Colors.grey.shade600,
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
@@ -1269,12 +1296,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                     promo.discountBadgeText,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      color: darkGreen,
+                                      color: isEligible ? darkGreen : Colors.grey.shade700,
                                       fontSize: 11,
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
                                 ),
+                                if (!isEligible)
+                                  Icon(
+                                    Icons.lock_outline_rounded,
+                                    size: 14,
+                                    color: Colors.grey.shade600,
+                                  ),
                               ],
                             ),
                             const SizedBox(height: 4),
@@ -1282,13 +1315,30 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               promo.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: isEligible ? Colors.black87 : Colors.grey.shade700,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              isEligible
+                                  ? '${promo.storeScopeLabel} • Sisa ${promo.remainingQuota}'
+                                  : reason,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 9.5,
+                                fontWeight: isEligible ? FontWeight.w500 : FontWeight.w700,
+                                color: isEligible ? Colors.grey.shade700 : Colors.orange.shade800,
+                              ),
                             ),
                             Text(
                               'Min. Rp ${_controller.formatPrice(promo.minPurchase)} • Sisa ${promo.remainingQuota}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 9.5, color: Colors.grey.shade600),
+                              style: TextStyle(fontSize: 9, color: Colors.grey.shade600),
                             ),
                           ],
                         ),

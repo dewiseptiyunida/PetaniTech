@@ -196,6 +196,50 @@ class CheckoutController extends ChangeNotifier {
 
   List<PromotionModel> get availablePromotions =>
       List.unmodifiable(_availablePromotions);
+
+  String get checkoutStoreName {
+    final stores =
+        _checkoutItems
+            .map((e) => e.shopName.trim())
+            .where((s) => s.isNotEmpty)
+            .toSet();
+    if (stores.length == 1) return stores.first;
+    return stores.isNotEmpty ? stores.first : '';
+  }
+
+  List<String> get checkoutCategories =>
+      _checkoutItems
+          .map((e) => e.category)
+          .where((c) => c.trim().isNotEmpty)
+          .toSet()
+          .toList();
+
+  List<PromotionModel> get eligiblePromotions =>
+      _availablePromotions
+          .where(
+            (p) =>
+                p.ineligibleReason(
+                  currentStoreName: checkoutStoreName,
+                  subtotal: subtotalProducts,
+                  categories: checkoutCategories,
+                ) ==
+                null,
+          )
+          .toList();
+
+  List<PromotionModel> get ineligiblePromotions =>
+      _availablePromotions
+          .where(
+            (p) =>
+                p.ineligibleReason(
+                  currentStoreName: checkoutStoreName,
+                  subtotal: subtotalProducts,
+                  categories: checkoutCategories,
+                ) !=
+                null,
+          )
+          .toList();
+
   PromotionModel? get appliedPromo => _appliedPromo;
   int get discountAmount => _discountAmount;
   bool get isLoadingPromotions => _isLoadingPromotions;
@@ -389,6 +433,24 @@ class CheckoutController extends ChangeNotifier {
     notifyListeners();
     try {
       final list = await _promotionService.fetchActivePromotions();
+      list.sort((a, b) {
+        final aOk =
+            a.ineligibleReason(
+              currentStoreName: checkoutStoreName,
+              subtotal: subtotalProducts,
+              categories: checkoutCategories,
+            ) ==
+            null;
+        final bOk =
+            b.ineligibleReason(
+              currentStoreName: checkoutStoreName,
+              subtotal: subtotalProducts,
+              categories: checkoutCategories,
+            ) ==
+            null;
+        if (aOk == bOk) return 0;
+        return aOk ? -1 : 1;
+      });
       _availablePromotions = list;
     } finally {
       _isLoadingPromotions = false;
@@ -407,6 +469,19 @@ class CheckoutController extends ChangeNotifier {
   }
 
   Future<bool> applyPromotion(PromotionModel promo) async {
+    final reason = promo.ineligibleReason(
+      currentStoreName: checkoutStoreName,
+      subtotal: subtotalProducts,
+      categories: checkoutCategories,
+    );
+    if (reason != null) {
+      _promoError =
+          promo.matchesStore(checkoutStoreName)
+              ? 'Voucher ${promo.code} belum memenuhi syarat: $reason.'
+              : 'Voucher ${promo.code} tidak berlaku di toko $checkoutStoreName ($reason).';
+      notifyListeners();
+      return false;
+    }
     return _validateAndApply(promotionId: promo.id, code: promo.code);
   }
 
@@ -415,17 +490,12 @@ class CheckoutController extends ChangeNotifier {
     _promoError = null;
     notifyListeners();
     try {
-      final cats =
-          _checkoutItems
-              .map((e) => e.category)
-              .where((c) => c.trim().isNotEmpty)
-              .toSet()
-              .toList();
       final res = await _promotionService.validatePromotion(
         promotionId: promotionId,
         code: code,
         subtotal: subtotalProducts,
-        categories: cats,
+        storeName: checkoutStoreName.isNotEmpty ? checkoutStoreName : null,
+        categories: checkoutCategories,
       );
       if (res.valid && res.promotion != null) {
         _appliedPromo = res.promotion;

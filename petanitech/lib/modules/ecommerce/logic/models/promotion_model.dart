@@ -41,6 +41,39 @@ class PromotionModel {
   bool get isActive =>
       status.toLowerCase() == 'aktif' && usedCount < totalQuota;
 
+  bool get isGlobalStore => storeName.trim().isEmpty;
+
+  String get storeScopeLabel =>
+      isGlobalStore ? 'Semua Toko' : 'Khusus ${storeName.trim()}';
+
+  bool matchesStore(String currentStoreName) {
+    final target = storeName.trim().toLowerCase();
+    if (target.isEmpty) return true;
+    final current = currentStoreName.trim().toLowerCase();
+    if (current.isEmpty) return false;
+    return target == current;
+  }
+
+  String? ineligibleReason({
+    required String currentStoreName,
+    required int subtotal,
+    required List<String> categories,
+  }) {
+    if (!isActive) {
+      return 'Kuota habis atau promo nonaktif';
+    }
+    if (!matchesStore(currentStoreName)) {
+      return 'Khusus toko ${storeName.trim()}';
+    }
+    if (subtotal < minPurchase) {
+      return 'Min. belanja Rp ${_formatRupiah(minPurchase)}';
+    }
+    if (!matchesCategories(categories)) {
+      return 'Khusus kategori $targetCategory';
+    }
+    return null;
+  }
+
   String get discountBadgeText {
     if (discountType == 'fixed') {
       return 'Potongan Rp ${_formatRupiah(discountValue)}';

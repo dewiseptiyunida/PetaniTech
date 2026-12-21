@@ -453,7 +453,7 @@ func ValidatePromotion(c *gin.Context) {
 	if strings.TrimSpace(input.StoreName) != "" && strings.TrimSpace(promo.StoreName) != "" &&
 		!strings.EqualFold(strings.TrimSpace(input.StoreName), strings.TrimSpace(promo.StoreName)) {
 		c.JSON(http.StatusBadRequest, gin.H{
-			"message": fmt.Sprintf("Promo ini khusus untuk toko %s", promo.StoreName),
+			"message": fmt.Sprintf("Voucher %s tidak berlaku di toko %s. Khusus untuk toko %s.", promo.Code, strings.TrimSpace(input.StoreName), promo.StoreName),
 		})
 		return
 	}

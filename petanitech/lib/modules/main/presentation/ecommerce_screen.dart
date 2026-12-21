@@ -623,7 +623,7 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
                       ),
                     ),
                     SizedBox(
-                      height: 102,
+                      height: 118,
                       child: ListView.separated(
                         padding: const EdgeInsets.symmetric(horizontal: 18),
                         scrollDirection: Axis.horizontal,
@@ -638,7 +638,9 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    'Kode voucher "${promo.code}" disalin! Gunakan di halaman Checkout.',
+                                    promo.isGlobalStore
+                                        ? 'Kode "${promo.code}" disalin! Berlaku di semua toko saat Checkout.'
+                                        : 'Kode "${promo.code}" disalin! Berlaku khusus di toko ${promo.storeName}.',
                                   ),
                                   behavior: SnackBarBehavior.floating,
                                   backgroundColor: darkGreen,
@@ -647,7 +649,7 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
                             },
                             borderRadius: BorderRadius.circular(14),
                             child: Container(
-                              width: 235,
+                              width: 245,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 12,
                                 vertical: 10,
@@ -718,12 +720,35 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
                                     ),
                                   ),
                                   const SizedBox(height: 2),
+                                  Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.storefront_rounded,
+                                        size: 12,
+                                        color: Color(0xFF396F49),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Expanded(
+                                        child: Text(
+                                          promo.storeScopeLabel,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w700,
+                                            color: Color(0xFF396F49),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 1),
                                   Text(
-                                    'Sisa kuota ${promo.remainingQuota} | Ketuk untuk salin',
+                                    'Sisa kuota ${promo.remainingQuota} • Ketuk untuk salin',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      fontSize: 10,
+                                      fontSize: 9.5,
                                       color: Color(0xFF6B7D72),
                                     ),
                                   ),
