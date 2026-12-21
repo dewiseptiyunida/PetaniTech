@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -38,6 +39,7 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
   bool _isCheckingStatus = false;
   bool _isSavingQr = false;
   Uint8List? _qrImageBytes;
+  String? _qrUrl;
   String? _qrError;
 
   @override
@@ -122,6 +124,10 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
       );
       if (!mounted) return;
       if (res != null && (res['qrUrl'] != null || res['proxyQrUrl'] != null)) {
+        final rawQrUrl = res['qrUrl']?.toString().trim();
+        if (rawQrUrl != null && rawQrUrl.isNotEmpty) {
+          setState(() => _qrUrl = rawQrUrl);
+        }
         await _loadQrImageBytes();
       } else {
         setState(() {
@@ -592,6 +598,73 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
             shape: const StadiumBorder(),
           ),
         ),
+        if (_qrUrl != null && _qrUrl!.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: lightGreen.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: primaryGreen.withValues(alpha: 0.35)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'URL QRIS Midtrans',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: darkGreen,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Expanded(
+                      child: SelectableText(
+                        _qrUrl!,
+                        maxLines: 2,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    TextButton.icon(
+                      onPressed: () {
+                        Clipboard.setData(ClipboardData(text: _qrUrl!));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: const Text('URL QRIS Midtrans disalin!'),
+                            behavior: SnackBarBehavior.floating,
+                            backgroundColor: darkGreen,
+                          ),
+                        );
+                      },
+                      icon: Icon(Icons.copy_rounded, size: 15, color: darkGreen),
+                      label: Text(
+                        'Salin',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                          color: darkGreen,
+                        ),
+                      ),
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ],
     ),
   );
