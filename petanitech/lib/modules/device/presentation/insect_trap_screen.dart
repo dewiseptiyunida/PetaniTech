@@ -205,6 +205,20 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
         ),
         actions: [
           Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: Material(
+              color: Colors.white,
+              shape: const CircleBorder(
+                side: BorderSide(color: Color(0xFFDDE8E0)),
+              ),
+              child: IconButton(
+                tooltip: 'Kelola Alat IoT',
+                icon: const Icon(Icons.qr_code_2_rounded, color: Color(0xFF396F49), size: 20),
+                onPressed: _showDevicePairingDialog,
+              ),
+            ),
+          ),
+          Padding(
             padding: const EdgeInsets.only(right: 12),
             child: Material(
               color: Colors.white,
@@ -230,6 +244,9 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    _buildDevicePairingBanner(),
+                    const SizedBox(height: 12),
+
                     // 1. Indikator Status Blower 10 Detik
                     _buildBlowerStatusCard(),
                     const SizedBox(height: 16),
@@ -1251,6 +1268,297 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
             _selectedStatusFilter = label;
           });
         }
+      },
+    );
+  }
+
+  Widget _buildDevicePairingBanner() {
+    final data = _dashboardData;
+    final hasDevice = data?.hasDevice ?? true;
+    final devices = data?.devices ?? const <String>[];
+
+    if (!hasDevice) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF8E1),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFFFCC80)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.link_off_rounded, color: Color(0xFFE65100), size: 24),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Belum Ada Alat Terhubung',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF183326),
+                    ),
+                  ),
+                  SizedBox(height: 2),
+                  Text(
+                    'Hubungkan ID alat (contoh: esp32_trap_01) ke akun ini untuk melihat data perangkap Anda.',
+                    style: TextStyle(fontSize: 11.5, color: Color(0xFF5D4037)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            ElevatedButton(
+              onPressed: _showDevicePairingDialog,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF396F49),
+                foregroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: const Text(
+                'Hubungkan',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final label =
+        devices.isNotEmpty
+            ? devices.join(', ')
+            : (data?.deviceId.isNotEmpty == true ? data!.deviceId : 'esp32_trap_01');
+    return InkWell(
+      onTap: _showDevicePairingDialog,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFDDE8E0)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.sensors_rounded, color: Color(0xFF396F49), size: 18),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Alat Terhubung: $label',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF183326),
+                ),
+              ),
+            ),
+            const Text(
+              'Kelola',
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF396F49),
+              ),
+            ),
+            const SizedBox(width: 2),
+            const Icon(Icons.chevron_right_rounded, color: Color(0xFF396F49), size: 18),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showDevicePairingDialog() async {
+    final idController = TextEditingController(text: 'esp32_trap_01');
+    final nameController = TextEditingController();
+    List<Map<String, dynamic>> myDevices = await _insectService.getMyDevices();
+    if (!mounted) return;
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) {
+        bool isSubmitting = false;
+        String? errorText;
+        return StatefulBuilder(
+          builder: (ctx, setDialogState) {
+            return AlertDialog(
+              title: const Text(
+                'Kelola Alat Smart Trap',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+              ),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (myDevices.isNotEmpty) ...[
+                      const Text(
+                        'Alat Terhubung di Akun Ini:',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 6),
+                      ...myDevices.map((d) {
+                        final devId = d['device_id']?.toString() ?? '';
+                        final devName = d['device_name']?.toString() ?? 'Smart Trap Padi';
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 6),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF3F8F4),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: const Color(0xFFDDE8E0)),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      devName,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    Text(
+                                      'ID: $devId',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: Color(0xFF64746A),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: 'Lepas Alat',
+                                icon: const Icon(
+                                  Icons.link_off_rounded,
+                                  size: 18,
+                                  color: Colors.redAccent,
+                                ),
+                                onPressed: isSubmitting
+                                    ? null
+                                    : () async {
+                                        setDialogState(() {
+                                          isSubmitting = true;
+                                          errorText = null;
+                                        });
+                                        final err = await _insectService.unclaimDevice(devId);
+                                        if (err != null) {
+                                          setDialogState(() {
+                                            isSubmitting = false;
+                                            errorText = err;
+                                          });
+                                          return;
+                                        }
+                                        myDevices = await _insectService.getMyDevices();
+                                        setDialogState(() => isSubmitting = false);
+                                        _pollData(isInitial: true);
+                                      },
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+                      const Divider(height: 18),
+                    ],
+                    const Text(
+                      'Hubungkan Alat Baru',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: idController,
+                      decoration: const InputDecoration(
+                        labelText: 'ID Alat (device_id)',
+                        hintText: 'Contoh: esp32_trap_01',
+                        border: OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: nameController,
+                      decoration: const InputDecoration(
+                        labelText: 'Nama Lokasi / Lahan (Opsional)',
+                        hintText: 'Contoh: Sawah Blok A',
+                        border: OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                    ),
+                    if (errorText != null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        errorText!,
+                        style: const TextStyle(fontSize: 11.5, color: Colors.redAccent),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isSubmitting ? null : () => Navigator.pop(ctx),
+                  child: const Text('Tutup'),
+                ),
+                ElevatedButton(
+                  onPressed: isSubmitting
+                      ? null
+                      : () async {
+                          final devId = idController.text.trim();
+                          if (devId.isEmpty) {
+                            setDialogState(() => errorText = 'ID alat wajib diisi.');
+                            return;
+                          }
+                          setDialogState(() {
+                            isSubmitting = true;
+                            errorText = null;
+                          });
+                          final err = await _insectService.claimDevice(
+                            devId,
+                            deviceName: nameController.text.trim(),
+                          );
+                          if (err != null) {
+                            setDialogState(() {
+                              isSubmitting = false;
+                              errorText = err;
+                            });
+                            return;
+                          }
+                          if (ctx.mounted) Navigator.pop(ctx);
+                          _pollData(isInitial: true);
+                        },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF396F49),
+                    foregroundColor: Colors.white,
+                  ),
+                  child: isSubmitting
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('Hubungkan'),
+                ),
+              ],
+            );
+          },
+        );
       },
     );
   }

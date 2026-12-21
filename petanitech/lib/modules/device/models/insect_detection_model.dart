@@ -82,6 +82,8 @@ class InsectDetectionModel {
 /// Model agregasi dashboard deteksi serangga & status blower
 class InsectDashboardModel {
   final String deviceId;
+  final bool hasDevice;
+  final List<String> devices;
 
   // 1. Rekapitulasi HARI INI (Otomatis ter-reset setiap 1 hari / 24 jam)
   final int todaySensorDetected;
@@ -125,6 +127,8 @@ class InsectDashboardModel {
 
   InsectDashboardModel({
     required this.deviceId,
+    this.hasDevice = true,
+    this.devices = const [],
     required this.todaySensorDetected,
     required this.todayAiDead,
     required this.todayEscaped,
@@ -237,8 +241,16 @@ class InsectDashboardModel {
     final double allRate = (json['effectiveness_rate'] as num?)?.toDouble() ??
         (allSensor > 0 ? ((allDead / allSensor) * 1000).round() / 10 : 0.0);
 
+    final rawDevices = json['devices'];
+    final deviceList =
+        rawDevices is List
+            ? rawDevices.map((e) => e.toString()).where((e) => e.isNotEmpty).toList()
+            : <String>[];
+
     return InsectDashboardModel(
       deviceId: json['device_id']?.toString() ?? 'esp32_trap_01',
+      hasDevice: json['has_device'] != false,
+      devices: deviceList,
       todaySensorDetected: todaySensor,
       todayAiDead: todayDead,
       todayEscaped: todayEsc,

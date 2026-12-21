@@ -125,9 +125,6 @@ func isAuthenticatedAppRoute(method, path string) bool {
 	if path == "/api/v1/reviews" && method == http.MethodPost {
 		return true
 	}
-	if method == http.MethodGet && (path == "/api/v1/insects/dashboard" || path == "/api/v1/insects/history") {
-		return true
-	}
 	if matchesPathPrefix(path, []string{"/api/v1/orders"}) {
 		if method == http.MethodGet || method == http.MethodPost {
 			return true

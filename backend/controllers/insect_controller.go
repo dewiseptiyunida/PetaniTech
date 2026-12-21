@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 	_ "time/tzdata"
 
@@ -14,6 +15,7 @@ import (
 	"backend-petani-tech/models"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 // InsectDetectInput menampung payload JSON yang dikirimkan oleh ESP32
@@ -213,10 +215,21 @@ func DetectInsect(c *gin.Context) {
 	})
 }
 
+func scopeInsectQuery(q *gorm.DB, deviceID string, allowedIDs []string, isAdmin bool) *gorm.DB {
+	if deviceID != "" {
+		return q.Where("device_id = ?", deviceID)
+	}
+	if !isAdmin {
+		return q.Where("device_id IN ?", allowedIDs)
+	}
+	return q
+}
+
 // GetInsectDashboard menangani HTTP GET /api/v1/insects/dashboard
 // Mengembalikan ringkasan rekapitulasi harian (reset 24 jam), siklus 30 hari berjalan, status Blower 10s, dan log riwayat
 func GetInsectDashboard(c *gin.Context) {
-	deviceID := c.Query("device_id")
+	deviceID := strings.TrimSpace(c.Query("device_id"))
+	allowedIDs, isAdmin := resolveUserDeviceIDs(c)
 
 	// Menentukan awal hari ini (00:00:00 WIB / local) untuk rekapitulasi harian yang otomatis ter-reset tiap 1 hari
 	loc, err := time.LoadLocation("Asia/Jakarta")
@@ -228,6 +241,62 @@ func GetInsectDashboard(c *gin.Context) {
 
 	// ── SIKLUS AKTIF 30 HARI ──────────────────────────────────────────────────
 	cycleStartDate := startOfDay.AddDate(0, 0, -29) // 30 hari berjalan (termasuk hari ini)
+
+	if !isAdmin {
+		authorized := false
+		if deviceID != "" {
+			for _, id := range allowedIDs {
+				if id == deviceID {
+					authorized = true
+					break
+				}
+			}
+		} else if len(allowedIDs) > 0 {
+			authorized = true
+		}
+
+		if !authorized {
+			danger := AssessFarmDanger(0)
+			c.JSON(http.StatusOK, gin.H{
+				"success": true,
+				"data": gin.H{
+					"device_id":             deviceID,
+					"has_device":            false,
+					"devices":               allowedIDs,
+					"today_sensor_detected": 0,
+					"today_ai_dead":         0,
+					"today_escaped":         0,
+					"today_anomaly":         0,
+					"today_effectiveness":   0.0,
+					"start_of_day":          startOfDay,
+					"cycle_days":            30,
+					"cycle_start_date":      cycleStartDate,
+					"cycle_sensor_detected": 0,
+					"cycle_ai_dead":         0,
+					"cycle_escaped":         0,
+					"cycle_anomaly":         0,
+					"cycle_effectiveness":   0.0,
+					"total_sensor_detected": 0,
+					"total_ai_dead":         0,
+					"total_escaped":         0,
+					"total_anomaly":         0,
+					"effectiveness_rate":    0.0,
+					"is_blower_active":      false,
+					"blower_remaining_sec":  0,
+					"blower_standard_sec":   10,
+					"danger_level":          danger.Level,
+					"danger_color":          danger.Color,
+					"danger_badge":          danger.Badge,
+					"recommendation":        "Hubungkan ID alat (misal: esp32_trap_01) ke akun Anda untuk mulai memantau deteksi hama.",
+					"latest_detection":      nil,
+					"all_detections":        []models.InsectDetection{},
+					"recent_detections":     []models.InsectDetection{},
+					"server_time":           now,
+				},
+			})
+			return
+		}
+	}
 
 	// Filter tanggal spesifik jika dipanggil oleh client (opsional: YYYY-MM-DD)
 	filterDateStr := c.Query("date")
@@ -243,32 +312,16 @@ func GetInsectDashboard(c *gin.Context) {
 
 	// ── 1. REKAPITULASI HARI INI (Otomatis Reset Setiap Hari Pukul 00:00) ──────
 	var todaySensorDetected int64
-	todayQuery := config.DB.Model(&models.InsectDetection{}).Where("detected_at >= ?", startOfDay)
-	if deviceID != "" {
-		todayQuery = todayQuery.Where("device_id = ?", deviceID)
-	}
-	todayQuery.Count(&todaySensorDetected)
+	scopeInsectQuery(config.DB.Model(&models.InsectDetection{}).Where("detected_at >= ?", startOfDay), deviceID, allowedIDs, isAdmin).Count(&todaySensorDetected)
 
 	var todayAiDead int64
-	todayDeadQuery := config.DB.Model(&models.InsectDetection{}).Where("detected_at >= ? AND ai_prediction_class = 1", startOfDay)
-	if deviceID != "" {
-		todayDeadQuery = todayDeadQuery.Where("device_id = ?", deviceID)
-	}
-	todayDeadQuery.Count(&todayAiDead)
+	scopeInsectQuery(config.DB.Model(&models.InsectDetection{}).Where("detected_at >= ? AND ai_prediction_class = 1", startOfDay), deviceID, allowedIDs, isAdmin).Count(&todayAiDead)
 
 	var todayEscaped int64
-	todayEscapeQuery := config.DB.Model(&models.InsectDetection{}).Where("detected_at >= ? AND ai_status_label = ?", startOfDay, "Hama Kabur")
-	if deviceID != "" {
-		todayEscapeQuery = todayEscapeQuery.Where("device_id = ?", deviceID)
-	}
-	todayEscapeQuery.Count(&todayEscaped)
+	scopeInsectQuery(config.DB.Model(&models.InsectDetection{}).Where("detected_at >= ? AND ai_status_label = ?", startOfDay, "Hama Kabur"), deviceID, allowedIDs, isAdmin).Count(&todayEscaped)
 
 	var todayAnomaly int64
-	todayAnomalyQuery := config.DB.Model(&models.InsectDetection{}).Where("detected_at >= ? AND ai_status_label = ?", startOfDay, "Gangguan Objek")
-	if deviceID != "" {
-		todayAnomalyQuery = todayAnomalyQuery.Where("device_id = ?", deviceID)
-	}
-	todayAnomalyQuery.Count(&todayAnomaly)
+	scopeInsectQuery(config.DB.Model(&models.InsectDetection{}).Where("detected_at >= ? AND ai_status_label = ?", startOfDay, "Gangguan Objek"), deviceID, allowedIDs, isAdmin).Count(&todayAnomaly)
 
 	var todayEffectivenessRate float64 = 0.0
 	if todaySensorDetected > 0 {
@@ -277,32 +330,16 @@ func GetInsectDashboard(c *gin.Context) {
 
 	// ── 2. REKAPITULASI SIKLUS AKTIF 30 HARI ──────────────────────────────────
 	var cycleSensorDetected int64
-	cycleQuery := config.DB.Model(&models.InsectDetection{}).Where("detected_at >= ?", cycleStartDate)
-	if deviceID != "" {
-		cycleQuery = cycleQuery.Where("device_id = ?", deviceID)
-	}
-	cycleQuery.Count(&cycleSensorDetected)
+	scopeInsectQuery(config.DB.Model(&models.InsectDetection{}).Where("detected_at >= ?", cycleStartDate), deviceID, allowedIDs, isAdmin).Count(&cycleSensorDetected)
 
 	var cycleAiDead int64
-	cycleDeadQuery := config.DB.Model(&models.InsectDetection{}).Where("detected_at >= ? AND ai_prediction_class = 1", cycleStartDate)
-	if deviceID != "" {
-		cycleDeadQuery = cycleDeadQuery.Where("device_id = ?", deviceID)
-	}
-	cycleDeadQuery.Count(&cycleAiDead)
+	scopeInsectQuery(config.DB.Model(&models.InsectDetection{}).Where("detected_at >= ? AND ai_prediction_class = 1", cycleStartDate), deviceID, allowedIDs, isAdmin).Count(&cycleAiDead)
 
 	var cycleEscaped int64
-	cycleEscapeQuery := config.DB.Model(&models.InsectDetection{}).Where("detected_at >= ? AND ai_status_label = ?", cycleStartDate, "Hama Kabur")
-	if deviceID != "" {
-		cycleEscapeQuery = cycleEscapeQuery.Where("device_id = ?", deviceID)
-	}
-	cycleEscapeQuery.Count(&cycleEscaped)
+	scopeInsectQuery(config.DB.Model(&models.InsectDetection{}).Where("detected_at >= ? AND ai_status_label = ?", cycleStartDate, "Hama Kabur"), deviceID, allowedIDs, isAdmin).Count(&cycleEscaped)
 
 	var cycleAnomaly int64
-	cycleAnomalyQuery := config.DB.Model(&models.InsectDetection{}).Where("detected_at >= ? AND ai_status_label = ?", cycleStartDate, "Gangguan Objek")
-	if deviceID != "" {
-		cycleAnomalyQuery = cycleAnomalyQuery.Where("device_id = ?", deviceID)
-	}
-	cycleAnomalyQuery.Count(&cycleAnomaly)
+	scopeInsectQuery(config.DB.Model(&models.InsectDetection{}).Where("detected_at >= ? AND ai_status_label = ?", cycleStartDate, "Gangguan Objek"), deviceID, allowedIDs, isAdmin).Count(&cycleAnomaly)
 
 	var cycleEffectivenessRate float64 = 0.0
 	if cycleSensorDetected > 0 {
@@ -311,32 +348,16 @@ func GetInsectDashboard(c *gin.Context) {
 
 	// ── 3. REKAPITULASI KESELURUHAN (ALL-TIME HISTORICAL) ─────────────────────
 	var totalSensorDetected int64
-	allQuery := config.DB.Model(&models.InsectDetection{})
-	if deviceID != "" {
-		allQuery = allQuery.Where("device_id = ?", deviceID)
-	}
-	allQuery.Count(&totalSensorDetected)
+	scopeInsectQuery(config.DB.Model(&models.InsectDetection{}), deviceID, allowedIDs, isAdmin).Count(&totalSensorDetected)
 
 	var totalAiDead int64
-	allDeadQuery := config.DB.Model(&models.InsectDetection{}).Where("ai_prediction_class = 1")
-	if deviceID != "" {
-		allDeadQuery = allDeadQuery.Where("device_id = ?", deviceID)
-	}
-	allDeadQuery.Count(&totalAiDead)
+	scopeInsectQuery(config.DB.Model(&models.InsectDetection{}).Where("ai_prediction_class = 1"), deviceID, allowedIDs, isAdmin).Count(&totalAiDead)
 
 	var totalEscaped int64
-	allEscapeQuery := config.DB.Model(&models.InsectDetection{}).Where("ai_status_label = ?", "Hama Kabur")
-	if deviceID != "" {
-		allEscapeQuery = allEscapeQuery.Where("device_id = ?", deviceID)
-	}
-	allEscapeQuery.Count(&totalEscaped)
+	scopeInsectQuery(config.DB.Model(&models.InsectDetection{}).Where("ai_status_label = ?", "Hama Kabur"), deviceID, allowedIDs, isAdmin).Count(&totalEscaped)
 
 	var totalAnomaly int64
-	allAnomalyQuery := config.DB.Model(&models.InsectDetection{}).Where("ai_status_label = ?", "Gangguan Objek")
-	if deviceID != "" {
-		allAnomalyQuery = allAnomalyQuery.Where("device_id = ?", deviceID)
-	}
-	allAnomalyQuery.Count(&totalAnomaly)
+	scopeInsectQuery(config.DB.Model(&models.InsectDetection{}).Where("ai_status_label = ?", "Gangguan Objek"), deviceID, allowedIDs, isAdmin).Count(&totalAnomaly)
 
 	var allEffectivenessRate float64 = 0.0
 	if totalSensorDetected > 0 {
@@ -345,10 +366,7 @@ func GetInsectDashboard(c *gin.Context) {
 
 	// ── 4. DETEKSI TERAKHIR & STATUS BLOWER AKTIF 10 DETIK ───────────────────
 	var latestDetection models.InsectDetection
-	latestQuery := config.DB.Model(&models.InsectDetection{})
-	if deviceID != "" {
-		latestQuery = latestQuery.Where("device_id = ?", deviceID)
-	}
+	latestQuery := scopeInsectQuery(config.DB.Model(&models.InsectDetection{}), deviceID, allowedIDs, isAdmin)
 	hasLatest := latestQuery.Order("detected_at DESC").First(&latestDetection).Error == nil
 
 	isBlowerActive := false
@@ -370,19 +388,23 @@ func GetInsectDashboard(c *gin.Context) {
 
 	// ── 6. LOG DETEKSI DALAM SIKLUS 30 HARI AKTIF ────────────────────────────
 	var cycleDetections []models.InsectDetection
-	historyQuery := config.DB.Model(&models.InsectDetection{}).Where("detected_at >= ?", cycleStartDate)
-	if deviceID != "" {
-		historyQuery = historyQuery.Where("device_id = ?", deviceID)
-	}
+	historyQuery := scopeInsectQuery(config.DB.Model(&models.InsectDetection{}).Where("detected_at >= ?", cycleStartDate), deviceID, allowedIDs, isAdmin)
 	if hasDateFilter {
 		historyQuery = historyQuery.Where("detected_at >= ? AND detected_at < ?", filterDateStart, filterDateEnd)
 	}
 	historyQuery.Order("detected_at DESC").Find(&cycleDetections)
 
+	displayDeviceID := deviceID
+	if displayDeviceID == "" && len(allowedIDs) > 0 {
+		displayDeviceID = allowedIDs[0]
+	}
+
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,
 		"data": gin.H{
-			"device_id": deviceID,
+			"device_id":  displayDeviceID,
+			"has_device": isAdmin || len(allowedIDs) > 0,
+			"devices":    allowedIDs,
 			// Rekapitulasi Card (Hari Ini - Reset Tiap 24 Jam)
 			"today_sensor_detected": todaySensorDetected,
 			"today_ai_dead":         todayAiDead,
@@ -424,7 +446,27 @@ func GetInsectDashboard(c *gin.Context) {
 
 // GetInsectHistory menangani HTTP GET /api/v1/insects/history (riwayat dengan pagination)
 func GetInsectHistory(c *gin.Context) {
-	deviceID := c.Query("device_id")
+	deviceID := strings.TrimSpace(c.Query("device_id"))
+	allowedIDs, isAdmin := resolveUserDeviceIDs(c)
+	if !isAdmin {
+		if deviceID != "" {
+			found := false
+			for _, id := range allowedIDs {
+				if id == deviceID {
+					found = true
+					break
+				}
+			}
+			if !found {
+				c.JSON(http.StatusOK, gin.H{"success": true, "data": []models.InsectDetection{}, "total": 0, "page": 1, "limit": 20})
+				return
+			}
+		} else if len(allowedIDs) == 0 {
+			c.JSON(http.StatusOK, gin.H{"success": true, "data": []models.InsectDetection{}, "total": 0, "page": 1, "limit": 20})
+			return
+		}
+	}
+
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "20"))
 	if page < 1 {
@@ -435,10 +477,7 @@ func GetInsectHistory(c *gin.Context) {
 	}
 	offset := (page - 1) * limit
 
-	query := config.DB.Model(&models.InsectDetection{})
-	if deviceID != "" {
-		query = query.Where("device_id = ?", deviceID)
-	}
+	query := scopeInsectQuery(config.DB.Model(&models.InsectDetection{}), deviceID, allowedIDs, isAdmin)
 
 	var total int64
 	query.Count(&total)

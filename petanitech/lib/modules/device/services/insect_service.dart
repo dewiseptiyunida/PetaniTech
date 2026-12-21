@@ -45,4 +45,66 @@ class InsectService {
     }
     return null;
   }
+
+  Future<List<Map<String, dynamic>>> getMyDevices() async {
+    try {
+      final baseUrl = await getBaseUrl();
+      final response = await _apiClient.dio.get('$baseUrl/devices/my');
+      if (response.statusCode == 200 && response.data is Map) {
+        final raw = response.data['data'];
+        if (raw is List) {
+          return raw
+              .whereType<Map>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
+        }
+      }
+    } catch (e) {
+      debugPrint('[InsectService] getMyDevices error: $e');
+    }
+    return [];
+  }
+
+  Future<String?> claimDevice(String deviceId, {String? deviceName}) async {
+    try {
+      final baseUrl = await getBaseUrl();
+      final response = await _apiClient.dio.post(
+        '$baseUrl/devices/claim',
+        data: {
+          'device_id': deviceId.trim(),
+          if (deviceName != null && deviceName.trim().isNotEmpty)
+            'device_name': deviceName.trim(),
+        },
+      );
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return null;
+      }
+    } on DioException catch (e) {
+      final msg =
+          (e.response?.data is Map)
+              ? e.response?.data['error']?.toString()
+              : null;
+      return msg ?? 'Gagal menghubungkan alat.';
+    } catch (_) {}
+    return 'Gagal menghubungkan alat.';
+  }
+
+  Future<String?> unclaimDevice(String deviceId) async {
+    try {
+      final baseUrl = await getBaseUrl();
+      final response = await _apiClient.dio.delete(
+        '$baseUrl/devices/${Uri.encodeComponent(deviceId.trim())}',
+      );
+      if (response.statusCode == 200) {
+        return null;
+      }
+    } on DioException catch (e) {
+      final msg =
+          (e.response?.data is Map)
+              ? e.response?.data['error']?.toString()
+              : null;
+      return msg ?? 'Gagal melepas alat.';
+    } catch (_) {}
+    return 'Gagal melepas alat.';
+  }
 }

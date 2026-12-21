@@ -42,6 +42,7 @@ func ConnectDatabase() {
 		&models.SellerOrderItem{},
 		&models.SellerTransaction{},
 		&models.InsectDetection{},
+		&models.IoTDevice{},
 		&models.ChatRoom{},
 		&models.ChatMessage{},
 		&models.CartItem{},

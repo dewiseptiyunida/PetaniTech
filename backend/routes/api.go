@@ -180,9 +180,17 @@ func RegisterRoutes(router *gin.Engine) {
 		insects := v1.Group("/insects")
 		{
 			insects.POST("/detect", controllers.DetectInsect)
-			insects.GET("/dashboard", controllers.GetInsectDashboard)
-			insects.GET("/history", controllers.GetInsectHistory)
+			insects.GET("/dashboard", middleware.AuthMiddleware(), controllers.GetInsectDashboard)
+			insects.GET("/history", middleware.AuthMiddleware(), controllers.GetInsectHistory)
 			insects.DELETE("/reset", middleware.AuthMiddleware(), middleware.AdminOnly(), controllers.ResetInsectData)
+		}
+
+		// IoT Device Pairing Routes (Per-Account Device Claiming)
+		devices := v1.Group("/devices", middleware.AuthMiddleware())
+		{
+			devices.GET("/my", controllers.GetMyIoTDevices)
+			devices.POST("/claim", controllers.ClaimIoTDevice)
+			devices.DELETE("/:deviceId", controllers.UnclaimIoTDevice)
 		}
 
 		// Seller Center Finance Routes
