@@ -88,10 +88,12 @@ func sellerOwnsProduct(seller *models.Seller, prod models.SellerProduct) bool {
 	if seller == nil {
 		return false
 	}
-	if strings.TrimSpace(prod.StoreName) != "" && strings.EqualFold(strings.TrimSpace(prod.StoreName), strings.TrimSpace(seller.StoreName)) {
-		return true
+	if strings.TrimSpace(prod.SellerID) != "" {
+		return strings.TrimSpace(prod.SellerID) == strings.TrimSpace(seller.ID)
 	}
-	if strings.TrimSpace(prod.SellerName) != "" && strings.EqualFold(strings.TrimSpace(prod.SellerName), strings.TrimSpace(seller.Name)) {
+	sStore := strings.TrimSpace(seller.StoreName)
+	pStore := strings.TrimSpace(prod.StoreName)
+	if sStore != "" && pStore != "" && strings.EqualFold(pStore, sStore) {
 		return true
 	}
 	return false
@@ -120,10 +122,15 @@ func GetSellerProducts(c *gin.Context) {
 	isSellerRoute := strings.Contains(c.FullPath(), "/seller/products")
 	if isSellerRoute {
 		if seller := resolveOptionalAuthenticatedSeller(c); seller != nil {
-			query = query.Where(
-				"LOWER(store_name) = LOWER(?) OR LOWER(seller_name) = LOWER(?)",
-				seller.StoreName, seller.Name,
-			)
+			sStore := strings.TrimSpace(seller.StoreName)
+			if sStore != "" {
+				query = query.Where(
+					"seller_id = ? OR ((seller_id = '' OR seller_id IS NULL) AND TRIM(store_name) != '' AND LOWER(TRIM(store_name)) = LOWER(?))",
+					seller.ID, sStore,
+				)
+			} else {
+				query = query.Where("seller_id = ?", seller.ID)
+			}
 		} else if !isAdminRequest(c) {
 			// Public/buyer read via /seller/products only returns verified sellers' products.
 			storeNames, sellerNames := verifiedSellerFilters()
@@ -303,8 +310,19 @@ func CreateSellerProduct(c *gin.Context) {
 
 	img := strings.TrimSpace(input.Image)
 
+	sellerID := ""
+	if seller != nil {
+		sellerID = seller.ID
+	} else if storeName != "" {
+		var matchedSeller models.Seller
+		if err := config.DB.Where("LOWER(TRIM(store_name)) = LOWER(?)", storeName).First(&matchedSeller).Error; err == nil {
+			sellerID = matchedSeller.ID
+		}
+	}
+
 	product := models.SellerProduct{
 		ID:            id,
+		SellerID:      sellerID,
 		SellerName:    sellerName,
 		StoreName:     storeName,
 		SellerContact: contact,

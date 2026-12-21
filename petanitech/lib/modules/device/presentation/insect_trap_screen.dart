@@ -165,7 +165,7 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Smart Trap Penggerek Padi',
+              'Smart Trap Padi',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

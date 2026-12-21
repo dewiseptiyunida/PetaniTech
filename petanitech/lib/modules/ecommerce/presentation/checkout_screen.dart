@@ -1218,7 +1218,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
               const SizedBox(height: 6),
               SizedBox(
-                height: 74,
+                height: 92,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: promos.length,
@@ -1233,7 +1233,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
                         width: 210,
-                        padding: const EdgeInsets.all(10),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           color: lightGreen.withValues(alpha: 0.35),
                           borderRadius: BorderRadius.circular(12),

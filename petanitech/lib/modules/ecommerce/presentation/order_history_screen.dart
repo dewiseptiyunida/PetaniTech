@@ -101,7 +101,10 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                       children: [
                         UserAvatarWidget(
                           avatarUrl: review.userAvatar,
-                          name: review.userName,
+                          name: (review.userAvatar != null &&
+                                  review.userAvatar!.trim().isNotEmpty)
+                              ? review.userName
+                              : '',
                           radius: 18,
                           backgroundColor: _lightGreen,
                           foregroundColor: _darkGreen,

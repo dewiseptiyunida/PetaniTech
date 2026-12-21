@@ -75,8 +75,8 @@ class DeviceSelectionScreen extends StatelessWidget {
             // ── Opsi 1: Deteksi & Pengendali Hama Serangga (Terhubung / Aktif) ─
             _buildDeviceCard(
               context: context,
-              title: 'Deteksi & Pengendali Hama Serangga',
-              deviceName: 'Smart Trap Penggerek Padi',
+              title: 'Deteksi Hama',
+              deviceName: 'Smart Trap Padi',
               category: 'Pengendalian Hama Hayati & AI',
               description:
                   'Sistem otomatis berumpan feromon dengan sensor LDR, penyedot blower 10 detik, dan validasi Decision Tree.',
@@ -103,8 +103,8 @@ class DeviceSelectionScreen extends StatelessWidget {
             // ── Opsi 2: Monitoring Suhu & Kelembapan (Belum Terhubung / Coming Soon)
             _buildDeviceCard(
               context: context,
-              title: 'Monitoring Suhu & Kelembapan',
-              deviceName: 'Stasiun Mikroklimat & Tanah',
+              title: 'Suhu & Kelembapan',
+              deviceName: 'Sensor Iklim & Tanah',
               category: 'Pemantauan Iklim & Tanah',
               description:
                   'Sensor telemetri untuk memantau suhu udara, kelembapan relatif, dan kelembapan tanah untuk irigasi presisi.',

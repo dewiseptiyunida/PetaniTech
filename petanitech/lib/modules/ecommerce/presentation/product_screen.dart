@@ -745,7 +745,7 @@ class _ProductScreenState extends State<ProductScreen> {
           ),
           const SizedBox(height: 10),
           SizedBox(
-            height: 62,
+            height: 76,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: _storePromos.length,

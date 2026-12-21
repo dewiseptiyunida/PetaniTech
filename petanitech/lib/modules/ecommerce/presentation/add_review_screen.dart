@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:petanitech_mobile/data/repositories/user_repository.dart';
+import 'package:petanitech_mobile/utils/client/api_client.dart';
 import '../logic/controllers/order_controller.dart';
 import '../logic/controllers/review_controller.dart';
 import '../logic/models/order_model.dart';
@@ -328,7 +329,27 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
                         color: lightGreen,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(firstItem.icon, color: darkGreen, size: 28),
+                      clipBehavior: Clip.antiAlias,
+                      child:
+                          (firstItem.image != null &&
+                                  firstItem.image!.trim().isNotEmpty)
+                              ? Image.network(
+                                ApiClient.getAsset(firstItem.image!.trim()),
+                                width: 52,
+                                height: 52,
+                                fit: BoxFit.cover,
+                                errorBuilder:
+                                    (_, __, ___) => Icon(
+                                      firstItem.icon,
+                                      color: darkGreen,
+                                      size: 28,
+                                    ),
+                              )
+                              : Icon(
+                                firstItem.icon,
+                                color: darkGreen,
+                                size: 28,
+                              ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(

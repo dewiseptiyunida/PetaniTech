@@ -4,6 +4,7 @@ import "time"
 
 type SellerProduct struct {
 	ID            string    `gorm:"primaryKey;type:varchar(64)" json:"id"`
+	SellerID      string    `gorm:"type:varchar(64);index" json:"seller_id,omitempty"`
 	SellerName    string    `gorm:"type:varchar(255)" json:"seller_name"`
 	StoreName     string    `gorm:"type:varchar(255)" json:"store_name"`
 	SellerContact string    `gorm:"type:varchar(50)" json:"seller_contact"`

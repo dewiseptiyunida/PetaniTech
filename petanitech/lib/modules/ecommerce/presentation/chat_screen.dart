@@ -101,11 +101,27 @@ class _ChatScreenState extends State<ChatScreen> {
             _buyerName = fullName;
           }
           if (user.avatar != null && user.avatar!.trim().isNotEmpty) {
-            _buyerAvatar = ApiClient.getAsset(user.avatar!.trim());
+            final resolved = ApiClient.getAsset(user.avatar!.trim());
+            if (mounted) {
+              setState(() => _buyerAvatar = resolved);
+            } else {
+              _buyerAvatar = resolved;
+            }
           }
         },
       );
     } catch (_) {}
+
+    if ((_buyerAvatar == null || _buyerAvatar!.isEmpty)) {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final cachedAvatar =
+            prefs.getString('user_avatar') ?? prefs.getString('avatar');
+        if (cachedAvatar != null && cachedAvatar.trim().isNotEmpty && mounted) {
+          setState(() => _buyerAvatar = ApiClient.getAsset(cachedAvatar.trim()));
+        }
+      } catch (_) {}
+    }
 
     if (_buyerName.isEmpty) {
       try {
@@ -113,6 +129,17 @@ class _ChatScreenState extends State<ChatScreen> {
         final cachedName = prefs.getString('user_name') ?? prefs.getString('name');
         if (cachedName != null && cachedName.isNotEmpty) {
           _buyerName = cachedName;
+        }
+      } catch (_) {}
+    }
+
+    if ((_buyerAvatar == null || _buyerAvatar!.isEmpty)) {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final cachedAvatar =
+            prefs.getString('user_avatar') ?? prefs.getString('avatar');
+        if (cachedAvatar != null && cachedAvatar.trim().isNotEmpty && mounted) {
+          setState(() => _buyerAvatar = ApiClient.getAsset(cachedAvatar.trim()));
         }
       } catch (_) {}
     }
@@ -1071,7 +1098,9 @@ class _ChatScreenState extends State<ChatScreen> {
                     const SizedBox(width: 8),
                     UserAvatarWidget(
                       avatarUrl: _buyerAvatar,
-                      name: _buyerName.isNotEmpty ? _buyerName : 'Saya',
+                      name: (_buyerAvatar != null && _buyerAvatar!.isNotEmpty)
+                          ? _buyerName
+                          : '',
                       radius: 15,
                       backgroundColor: lightGreen,
                       foregroundColor: darkGreen,

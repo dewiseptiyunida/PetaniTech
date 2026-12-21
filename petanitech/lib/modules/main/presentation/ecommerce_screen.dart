@@ -623,7 +623,7 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
                       ),
                     ),
                     SizedBox(
-                      height: 86,
+                      height: 102,
                       child: ListView.separated(
                         padding: const EdgeInsets.symmetric(horizontal: 18),
                         scrollDirection: Axis.horizontal,
@@ -648,7 +648,10 @@ class _EcommerceScreenState extends State<EcommerceScreen> {
                             borderRadius: BorderRadius.circular(14),
                             child: Container(
                               width: 235,
-                              padding: const EdgeInsets.all(12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(22),
