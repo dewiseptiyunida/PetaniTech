@@ -150,6 +150,14 @@ class ApiClient {
       return path;
     }
     final clean = path.startsWith('/') ? path.substring(1) : path;
+    if (clean.startsWith('uploads/')) {
+      final origin = appUrl.replaceFirst(RegExp(r'/api/v1/?$'), '');
+      return '$origin/$clean';
+    }
+    if (clean.startsWith('api/')) {
+      final origin = appUrl.replaceFirst(RegExp(r'/api/v1/?$'), '');
+      return '$origin/$clean';
+    }
     return '$appUrl/assets/$clean';
   }
 }
