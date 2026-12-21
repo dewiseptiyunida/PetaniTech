@@ -1,8 +1,10 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
+  ActivityIndicator,
   Image,
   Modal,
   Platform,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -51,6 +53,7 @@ import {
   Moon,
   Star,
   CheckCheck,
+  RefreshCw,
 } from 'lucide-react-native';
 
 function formatNotifTime(isoString?: string): string {
@@ -109,6 +112,7 @@ export function DashboardScreen() {
   const [reviews, setReviews] = useState<ProductReviewItem[]>([]);
   const [isNotificationModalOpen, setIsNotificationModalOpen] = useState(false);
   const [isReviewsModalOpen, setIsReviewsModalOpen] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const resolvedSellerAvatar = resolveAvatarUrl(user?.avatar);
 
   const loadReviews = useCallback(async () => {
@@ -122,6 +126,34 @@ export function DashboardScreen() {
       // ignore review fetch errors
     }
   }, [user?.id, user?.storeName]);
+
+  const handleRefresh = useCallback(async () => {
+    if (!user?.id || isRefreshing) return;
+    setIsRefreshing(true);
+    try {
+      await Promise.allSettled([
+        fetchProducts(),
+        fetchOrders(),
+        fetchFinance(),
+        fetchInvoices(),
+        fetchChatRooms(),
+        fetchNotifications(),
+        loadReviews(),
+      ]);
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [
+    user?.id,
+    isRefreshing,
+    fetchProducts,
+    fetchOrders,
+    fetchFinance,
+    fetchInvoices,
+    fetchChatRooms,
+    fetchNotifications,
+    loadReviews,
+  ]);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -300,6 +332,14 @@ export function DashboardScreen() {
         <ScrollView
           contentContainerStyle={[styles.content, { paddingBottom: bottomSpace }]}
           showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefreshing}
+              onRefresh={handleRefresh}
+              tintColor={isDark ? '#D1F5E8' : '#2D6A4F'}
+              colors={['#2D6A4F']}
+            />
+          }
         >
           {/* 1. Header Hero Section: Soft Mint / White Glass Profile Card with Hairline Sheen */}
           <FadeInUp delay={0}>
@@ -392,8 +432,34 @@ export function DashboardScreen() {
                   </Text>
                 </PressableScale>
 
-                {/* Chat, Theme & Notification Controls */}
+                {/* Chat, Theme, Refresh & Notification Controls */}
                 <View style={styles.headerActionRow}>
+                  <PressableScale
+                    onPress={handleRefresh}
+                    disabled={isRefreshing}
+                    style={[
+                      styles.actionCircleBtn,
+                      {
+                        backgroundColor: isDark
+                          ? 'rgba(255, 255, 255, 0.12)'
+                          : '#F0F7F3',
+                        borderColor: isDark
+                          ? 'rgba(255, 255, 255, 0.22)'
+                          : '#E0ECE3',
+                      },
+                    ]}
+                    accessibilityLabel="Segarkan Dashboard"
+                  >
+                    {isRefreshing ? (
+                      <ActivityIndicator
+                        size="small"
+                        color={isDark ? '#D1F5E8' : '#2D6A4F'}
+                      />
+                    ) : (
+                      <RefreshCw size={15} color={isDark ? '#D1F5E8' : '#2D6A4F'} />
+                    )}
+                  </PressableScale>
+
                   <PressableScale
                     onPress={() => navigation.navigate('ChatList')}
                     style={[

@@ -322,14 +322,18 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
                   children: [
                     Row(
                       children: [
-                        Text(
-                          isActive ? 'BLOWER MENYEDOT (AKTIF)' : 'BLOWER STANDBY',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: isActive
-                                ? Colors.orange.shade900
-                                : Colors.green.shade800,
+                        Flexible(
+                          child: Text(
+                            isActive ? 'BLOWER MENYEDOT (AKTIF)' : 'BLOWER STANDBY',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.bold,
+                              color: isActive
+                                  ? Colors.orange.shade900
+                                  : Colors.green.shade800,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -416,36 +420,39 @@ class _InsectTrapScreenState extends State<InsectTrapScreen>
 
     return Column(
       children: [
-        Row(
-          children: [
-            // Card 1: Terdeteksi Sensor LDR (Rekapitulasi Hari Ini)
-            Expanded(
-              child: _buildMetricCard(
-                title: 'Terdeteksi Sensor LDR',
-                subtitle: 'Hari Ini | Pin 27 Corong',
-                count: todayLdr,
-                icon: Icons.sensors_rounded,
-                iconColor: const Color(0xFF1976D2),
-                bgTint: const Color(0xFFE3F2FD),
-                badgeText: 'Reset 24 Jam',
-                footerText: 'Siklus 30 Hari: ${_dashboardData?.cycleSensorDetected ?? allLdr}',
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Card 1: Terdeteksi Sensor LDR (Rekapitulasi Hari Ini)
+              Expanded(
+                child: _buildMetricCard(
+                  title: 'Terdeteksi Sensor LDR',
+                  subtitle: 'Hari Ini | Pin 27 Corong',
+                  count: todayLdr,
+                  icon: Icons.sensors_rounded,
+                  iconColor: const Color(0xFF1976D2),
+                  bgTint: const Color(0xFFE3F2FD),
+                  badgeText: 'Reset 24 Jam',
+                  footerText: 'Siklus 30 Hari: ${_dashboardData?.cycleSensorDetected ?? allLdr}',
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            // Card 2: Hama Mati Tersedot (Validasi AI Decision Tree Hari Ini)
-            Expanded(
-              child: _buildMetricCard(
-                title: 'Hama Mati Tersedot',
-                subtitle: 'Validasi AI Decision Tree',
-                count: todayAi,
-                icon: Icons.psychology_rounded,
-                iconColor: const Color(0xFF396F49),
-                bgTint: const Color(0xFFE8F5E9),
-                badgeText: 'Class 1 (Valid)',
-                footerText: 'Siklus 30 Hari: ${_dashboardData?.cycleAiDead ?? allAi}',
+              const SizedBox(width: 12),
+              // Card 2: Hama Mati Tersedot (Validasi AI Decision Tree Hari Ini)
+              Expanded(
+                child: _buildMetricCard(
+                  title: 'Hama Mati Tersedot',
+                  subtitle: 'Validasi AI Decision Tree',
+                  count: todayAi,
+                  icon: Icons.psychology_rounded,
+                  iconColor: const Color(0xFF396F49),
+                  bgTint: const Color(0xFFE8F5E9),
+                  badgeText: 'Class 1 (Valid)',
+                  footerText: 'Siklus 30 Hari: ${_dashboardData?.cycleAiDead ?? allAi}',
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: 10),
         // Bar Rincian Rekapitulasi Harian
