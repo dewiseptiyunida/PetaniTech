@@ -117,6 +117,7 @@ void loop() {
       }
     }
 
+    // Cek apakah 10 detik sudah selesai
     if (currentMillis - blowerStartTime >= BLOWER_DURATION_MS) {
       // Jika saat waktu habis LDR masih terhalang, tambahkan sisa waktunya
       if (isLdrBlocked) {
