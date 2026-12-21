@@ -11,13 +11,20 @@ import (
 	"backend-petani-tech/models"
 )
 
+func resolveContextUserID(c *gin.Context) string {
+	if id := strings.TrimSpace(c.GetString("user_id")); id != "" {
+		return id
+	}
+	return strings.TrimSpace(c.GetString("userID"))
+}
+
 // resolveUserDeviceIDs returns all device_id values owned by userID, plus whether the user is an admin.
 func resolveUserDeviceIDs(c *gin.Context) (deviceIDs []string, isAdmin bool) {
 	role := strings.ToLower(strings.TrimSpace(c.GetString("role")))
 	if role == "admin" {
 		return nil, true
 	}
-	userID := strings.TrimSpace(c.GetString("userID"))
+	userID := resolveContextUserID(c)
 	if userID == "" {
 		return []string{}, false
 	}
@@ -36,7 +43,7 @@ func resolveUserDeviceIDs(c *gin.Context) (deviceIDs []string, isAdmin bool) {
 
 // GetMyIoTDevices handles GET /api/v1/devices/my
 func GetMyIoTDevices(c *gin.Context) {
-	userID := strings.TrimSpace(c.GetString("userID"))
+	userID := resolveContextUserID(c)
 	if userID == "" {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Autentikasi diperlukan"})
 		return
@@ -54,7 +61,7 @@ func GetMyIoTDevices(c *gin.Context) {
 
 // ClaimIoTDevice handles POST /api/v1/devices/claim
 func ClaimIoTDevice(c *gin.Context) {
-	userID := strings.TrimSpace(c.GetString("userID"))
+	userID := resolveContextUserID(c)
 	if userID == "" {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Autentikasi diperlukan"})
 		return
@@ -137,7 +144,7 @@ func ClaimIoTDevice(c *gin.Context) {
 
 // UnclaimIoTDevice handles DELETE /api/v1/devices/:deviceId
 func UnclaimIoTDevice(c *gin.Context) {
-	userID := strings.TrimSpace(c.GetString("userID"))
+	userID := resolveContextUserID(c)
 	if userID == "" {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Autentikasi diperlukan"})
 		return

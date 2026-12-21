@@ -112,6 +112,9 @@ func isAuthenticatedAppRoute(method, path string) bool {
 		"/api/v1/items/farms",
 		"/api/v1/predictions",
 		"/api/v1/upload",
+		"/api/v1/insects/dashboard",
+		"/api/v1/insects/history",
+		"/api/v1/devices",
 	}) {
 		return true
 	}
