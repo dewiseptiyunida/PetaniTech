@@ -64,6 +64,7 @@ export default function PostsPage() {
   // Modal & Form states
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -159,6 +160,29 @@ export default function PostsPage() {
       );
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleUploadPostImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingImage(true);
+    setSubmitError('');
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await api.post('/upload', fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      const uploadedUrl = res.data?.data?.url || res.data?.url || res.data?.data?.filename;
+      if (uploadedUrl) {
+        setFormData((prev) => ({ ...prev, image_url: uploadedUrl }));
+      }
+    } catch (err: any) {
+      setSubmitError(err.response?.data?.message || err.response?.data?.error || 'Gagal mengunggah gambar artikel');
+    } finally {
+      setIsUploadingImage(false);
+      e.target.value = '';
     }
   };
 
@@ -355,18 +379,30 @@ export default function PostsPage() {
                 />
               </div>
 
-              {/* URL Gambar Artikel + Preset & Live Preview */}
+              {/* URL Gambar Artikel + Upload Lokal, Preset & Live Preview */}
               <div>
                 <label className="block text-xs font-semibold text-[#31572C] mb-1.5 uppercase tracking-wide">
-                  URL Gambar Banner Artikel
+                  Gambar Banner Artikel
                 </label>
-                <input
-                  type="text"
-                  value={formData.image_url}
-                  onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#DDE8E0] bg-[#FAF9F6] focus:bg-white focus:ring-2 focus:ring-[#40916C]/20 focus:border-[#40916C] outline-none text-[#183326] text-sm placeholder-[#A3B4A5] transition"
-                  placeholder="https://images.unsplash.com/... atau path aset /assets/..."
-                />
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    value={formData.image_url}
+                    onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
+                    className="flex-1 px-4 py-2.5 rounded-xl border border-[#DDE8E0] bg-[#FAF9F6] focus:bg-white focus:ring-2 focus:ring-[#40916C]/20 focus:border-[#40916C] outline-none text-[#183326] text-sm placeholder-[#A3B4A5] transition"
+                    placeholder="https://images.unsplash.com/... atau unggah dari perangkat"
+                  />
+                  <label className={`px-4 py-2.5 rounded-xl border border-[#40916C] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition shrink-0 ${isUploadingImage ? 'bg-[#EAF4EE] text-[#64746A] cursor-wait' : 'bg-[#F2FBF5] hover:bg-[#EAF4EE] text-[#2D6A4F]'}`}>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleUploadPostImage}
+                      disabled={isUploadingImage}
+                    />
+                    <span>{isUploadingImage ? 'Mengunggah...' : 'Unggah dari Perangkat'}</span>
+                  </label>
+                </div>
 
                 {/* Preset Cepat */}
                 <div className="mt-2.5 flex flex-wrap gap-2 items-center">
@@ -387,7 +423,7 @@ export default function PostsPage() {
                 {formData.image_url && (
                   <div className="mt-3 p-3 bg-[#F2FBF5] rounded-xl border border-[#DDE8E0] flex items-center gap-3">
                     <img
-                      src={formData.image_url}
+                      src={resolveAssetUrl(formData.image_url) || formData.image_url}
                       alt="Preview"
                       className="w-20 h-14 object-cover rounded-lg border border-[#DDE8E0]"
                       onError={(e) => {
