@@ -1,7 +1,39 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import api, { resolveAssetUrl } from '@/lib/api';
 import { useDialog } from '@/components/DialogProvider';
+
+const TEXT_COLORS = [
+  { label: 'Hitam', hex: '#183326' },
+  { label: 'Hijau PetaniTech', hex: '#2D6A4F' },
+  { label: 'Merah', hex: '#DC2626' },
+  { label: 'Oranye', hex: '#D97706' },
+  { label: 'Biru', hex: '#2563EB' },
+  { label: 'Ungu', hex: '#7C3AED' },
+];
+
+const ICON_CATEGORIES = [
+  {
+    name: 'Pertanian & Tanaman',
+    icons: ['🌱', '🌿', '🌾', '🌽', '🍅', '🥕', '🥬', '🌶️', '🧄', '🧅', '🥔', '🍉', '🍌', '🌳', '🌻', '🪴'],
+  },
+  {
+    name: 'Cuaca, Air & Hama',
+    icons: ['☀️', '🌤️', '⛅', '🌧️', '⛈️', '💨', '💧', '🌊', '🌡️', '🐛', '🦗', '🐜', '🪲', '🦟', '🐝', '🕸️'],
+  },
+  {
+    name: 'Alat, Pupuk & Aksi',
+    icons: ['🚜', '🧑‍🌾', '🧪', '🧴', '🧰', '🪣', '📦', '🚚', '💰', '📈', '📊', '🛒', '📱', '📍', '🕒', '📅'],
+  },
+  {
+    name: 'Status & Simbol',
+    icons: ['✅', '❌', '⚠️', 'ℹ️', '🔥', '⭐', '💡', '📌', '🔔', '👍', '👏', '🙏', '➡️', '✔️', '❓', '❗'],
+  },
+];
+
+function stripHtml(html: string): string {
+  return html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+}
 
 interface User {
   id?: string;
@@ -45,6 +77,8 @@ export default function PostsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [isIconPickerOpen, setIsIconPickerOpen] = useState(false);
+  const [customIconInput, setCustomIconInput] = useState('');
   const [submitError, setSubmitError] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -55,7 +89,33 @@ export default function PostsPage() {
     sort: 0,
     image_url: '',
   };
+  const editorRef = useRef<HTMLDivElement | null>(null);
   const [formData, setFormData] = useState(defaultForm);
+
+  useEffect(() => {
+    if (isModalOpen && editorRef.current) {
+      editorRef.current.innerHTML = formData.content || '';
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isModalOpen, editingId]);
+
+  const syncEditorContent = () => {
+    if (editorRef.current) {
+      setFormData((prev) => ({ ...prev, content: editorRef.current?.innerHTML || '' }));
+    }
+  };
+
+  const applyFormat = (cmd: string, value?: string) => {
+    editorRef.current?.focus();
+    document.execCommand(cmd, false, value);
+    syncEditorContent();
+  };
+
+  const insertArticleIcon = (icon: string) => {
+    editorRef.current?.focus();
+    document.execCommand('insertText', false, `${icon} `);
+    syncEditorContent();
+  };
 
   const fetchPosts = async () => {
     setIsLoading(true);
@@ -103,6 +163,13 @@ export default function PostsPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError('');
+
+    if (!stripHtml(formData.content)) {
+      const msg = 'Isi konten artikel wajib diisi.';
+      setSubmitError(msg);
+      void showAlert(msg, { title: 'Input Tidak Valid', variant: 'warning' });
+      return;
+    }
 
     if (Number(formData.sort) < 0) {
       const msg = 'Urutan prioritas (Sort) tidak boleh bernilai minus (minimal 0).';
@@ -463,19 +530,144 @@ export default function PostsPage() {
                 </div>
               </div>
 
-              {/* Konten Artikel */}
+              {/* Konten Artikel (Rich Text: Bold, Warna, Variasi Ikon) */}
               <div>
                 <label className="block text-xs font-semibold text-[#31572C] mb-1.5 uppercase tracking-wide">
                   Isi Konten Artikel <span className="text-[#B85C5C]">*</span>
                 </label>
-                <textarea
-                  required
-                  rows={6}
-                  value={formData.content}
-                  onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl border border-[#DDE8E0] bg-[#FAF9F6] focus:bg-white focus:ring-2 focus:ring-[#40916C]/20 focus:border-[#40916C] outline-none text-[#183326] text-sm resize-y leading-relaxed transition"
-                  placeholder="Tuliskan isi artikel dan tips pertanian secara lengkap di sini..."
-                />
+
+                <div className="rounded-xl border border-[#DDE8E0] bg-[#FAF9F6] overflow-hidden focus-within:ring-2 focus-within:ring-[#40916C]/20 focus-within:border-[#40916C] transition">
+                  {/* Toolbar Formatting */}
+                  <div className="flex flex-wrap items-center gap-1.5 px-3 py-2 bg-[#F2FBF5] border-b border-[#DDE8E0]">
+                    <button
+                      type="button"
+                      title="Tebal (Bold)"
+                      onMouseDown={(e) => { e.preventDefault(); applyFormat('bold'); }}
+                      className="w-7 h-7 rounded-lg bg-white border border-[#DDE8E0] text-[#183326] font-bold text-xs hover:bg-[#EAF4EE] transition"
+                    >
+                      B
+                    </button>
+                    <button
+                      type="button"
+                      title="Miring (Italic)"
+                      onMouseDown={(e) => { e.preventDefault(); applyFormat('italic'); }}
+                      className="w-7 h-7 rounded-lg bg-white border border-[#DDE8E0] text-[#183326] italic font-serif text-xs hover:bg-[#EAF4EE] transition"
+                    >
+                      I
+                    </button>
+                    <button
+                      type="button"
+                      title="Garis Bawah (Underline)"
+                      onMouseDown={(e) => { e.preventDefault(); applyFormat('underline'); }}
+                      className="w-7 h-7 rounded-lg bg-white border border-[#DDE8E0] text-[#183326] underline text-xs hover:bg-[#EAF4EE] transition"
+                    >
+                      U
+                    </button>
+                    <button
+                      type="button"
+                      title="Daftar Poin (Bullet List)"
+                      onMouseDown={(e) => { e.preventDefault(); applyFormat('insertUnorderedList'); }}
+                      className="w-7 h-7 rounded-lg bg-white border border-[#DDE8E0] text-[#183326] text-xs hover:bg-[#EAF4EE] transition"
+                    >
+                      •
+                    </button>
+
+                    <span className="h-5 w-px bg-[#DDE8E0] mx-1" />
+
+                    {/* Pilihan Warna Teks */}
+                    <div className="flex items-center gap-1" title="Warna Teks">
+                      {TEXT_COLORS.map((c) => (
+                        <button
+                          key={c.hex}
+                          type="button"
+                          title={`Warna ${c.label}`}
+                          onMouseDown={(e) => { e.preventDefault(); applyFormat('foreColor', c.hex); }}
+                          className="w-5 h-5 rounded-full border border-white shadow-xs ring-1 ring-[#CBD5E1] hover:scale-110 transition"
+                          style={{ backgroundColor: c.hex }}
+                        />
+                      ))}
+                    </div>
+
+                    <span className="h-5 w-px bg-[#DDE8E0] mx-1" />
+
+                    {/* Pemilih Ikon Bebas (Banyak Pilihan + Input Custom) */}
+                    <div className="relative">
+                      <button
+                        type="button"
+                        title="Sisipkan Ikon / Emoji"
+                        onClick={() => setIsIconPickerOpen((v) => !v)}
+                        className="h-7 px-2 rounded-lg bg-white border border-[#DDE8E0] text-xs font-medium text-[#31572C] hover:bg-[#EAF4EE] transition flex items-center gap-1"
+                      >
+                        <span>😀</span>
+                        <span className="text-[11px]">Ikon</span>
+                      </button>
+
+                      {isIconPickerOpen && (
+                        <div className="absolute left-0 top-9 z-30 w-72 sm:w-80 rounded-2xl bg-white border border-[#DDE8E0] shadow-xl p-3 space-y-2.5">
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              type="text"
+                              value={customIconInput}
+                              onChange={(e) => setCustomIconInput(e.target.value)}
+                              placeholder="Ketik / paste ikon bebas (Win + .)"
+                              className="flex-1 px-2.5 py-1.5 rounded-lg border border-[#DDE8E0] bg-[#FAF9F6] text-xs text-[#183326] outline-none focus:border-[#40916C]"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const val = customIconInput.trim();
+                                if (val) {
+                                  insertArticleIcon(val);
+                                  setCustomIconInput('');
+                                  setIsIconPickerOpen(false);
+                                }
+                              }}
+                              className="px-2.5 py-1.5 rounded-lg bg-[#2D6A4F] text-white text-[11px] font-semibold hover:bg-[#23533D] transition"
+                            >
+                              Sisip
+                            </button>
+                          </div>
+
+                          <div className="max-h-48 overflow-y-auto space-y-2 pr-1">
+                            {ICON_CATEGORIES.map((cat) => (
+                              <div key={cat.name}>
+                                <div className="text-[10px] font-semibold uppercase tracking-wide text-[#7E9180] mb-1">
+                                  {cat.name}
+                                </div>
+                                <div className="flex flex-wrap gap-1">
+                                  {cat.icons.map((ic) => (
+                                    <button
+                                      key={ic}
+                                      type="button"
+                                      onMouseDown={(e) => {
+                                        e.preventDefault();
+                                        insertArticleIcon(ic);
+                                        setIsIconPickerOpen(false);
+                                      }}
+                                      className="w-7 h-7 rounded-lg hover:bg-[#EAF4EE] text-base flex items-center justify-center transition"
+                                    >
+                                      {ic}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Area Editor Rich Text */}
+                  <div
+                    ref={editorRef}
+                    contentEditable
+                    suppressContentEditableWarning
+                    onInput={syncEditorContent}
+                    className="min-h-[150px] max-h-[280px] overflow-y-auto px-4 py-3 bg-white text-sm text-[#183326] leading-relaxed outline-none [&_ul]:list-disc [&_ul]:pl-5"
+                    data-placeholder="Tuliskan isi artikel dan tips pertanian di sini..."
+                  />
+                </div>
               </div>
 
               {/* Action Buttons */}
@@ -582,7 +774,7 @@ export default function PostsPage() {
                       {post.title}
                     </h3>
                     <p className="text-xs text-[#64746A] line-clamp-3 leading-relaxed">
-                      {post.content}
+                      {stripHtml(post.content || '')}
                     </p>
                   </div>
                 </div>
@@ -673,7 +865,7 @@ export default function PostsPage() {
                       {/* Judul & Cuplikan Konten */}
                       <td className="p-4 max-w-xs md:max-w-md">
                         <div className="font-semibold text-[#183326] line-clamp-1">{post.title}</div>
-                        <div className="text-xs text-[#64746A] line-clamp-1 mt-0.5">{post.content}</div>
+                        <div className="text-xs text-[#64746A] line-clamp-1 mt-0.5">{stripHtml(post.content || '')}</div>
                       </td>
 
                       {/* Penulis */}
