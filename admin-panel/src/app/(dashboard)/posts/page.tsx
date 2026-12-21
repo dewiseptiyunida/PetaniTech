@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import api, { resolveAssetUrl } from '@/lib/api';
+import { useDialog } from '@/components/DialogProvider';
 
 interface User {
   id?: string;
@@ -52,6 +53,7 @@ const IMAGE_PRESETS = [
 ];
 
 export default function PostsPage() {
+  const { showAlert, showConfirm } = useDialog();
   const [posts, setPosts] = useState<Post[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -124,7 +126,7 @@ export default function PostsPage() {
     if (Number(formData.sort) < 0) {
       const msg = 'Urutan prioritas (Sort) tidak boleh bernilai minus (minimal 0).';
       setSubmitError(msg);
-      alert(msg);
+      void showAlert(msg, { title: 'Input Tidak Valid', variant: 'warning' });
       return;
     }
 
@@ -161,14 +163,20 @@ export default function PostsPage() {
   };
 
   const handleDelete = async (id: string, title: string) => {
-    if (window.confirm(`Yakin ingin menghapus artikel "${title}"?`)) {
+    const ok = await showConfirm(`Yakin ingin menghapus artikel "${title}"?`, {
+      title: 'Hapus Artikel',
+      confirmText: 'Ya, Hapus',
+      variant: 'danger',
+    });
+    if (ok) {
       try {
         await api.delete(`/posts/${id}`);
         fetchPosts();
       } catch (err: any) {
-        alert(
+        void showAlert(
           'Gagal menghapus artikel: ' +
-          (err.response?.data?.error || 'Terjadi kesalahan sistem')
+          (err.response?.data?.error || 'Terjadi kesalahan sistem'),
+          { title: 'Gagal Menghapus', variant: 'danger' }
         );
       }
     }
@@ -424,7 +432,7 @@ export default function PostsPage() {
                         e.preventDefault();
                         const msg = 'Urutan prioritas (Sort) tidak boleh bernilai minus (minimal 0).';
                         setSubmitError(msg);
-                        alert(msg);
+                        void showAlert(msg, { title: 'Input Tidak Valid', variant: 'warning' });
                       }
                     }}
                     onChange={(e) => {
@@ -433,7 +441,7 @@ export default function PostsPage() {
                       if (raw.includes('-') || (!Number.isNaN(parsed) && parsed < 0)) {
                         const msg = 'Urutan prioritas (Sort) tidak boleh bernilai minus (minimal 0).';
                         setSubmitError(msg);
-                        alert(msg);
+                        void showAlert(msg, { title: 'Input Tidak Valid', variant: 'warning' });
                         return;
                       }
                       setSubmitError('');

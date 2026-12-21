@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
+import { useDialog } from '@/components/DialogProvider';
 
 interface Farm {
   id: string;
@@ -38,6 +39,7 @@ const FARM_POLYGONS = [
 ];
 
 export default function FarmsPage() {
+  const { showAlert, showConfirm } = useDialog();
   const [farms, setFarms] = useState<Farm[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
@@ -110,7 +112,7 @@ export default function FarmsPage() {
     if (rawArea.includes('-') || Number.isNaN(areaNum) || areaNum < 0) {
       const msg = 'Luas lahan tidak boleh bernilai minus (minimal 0).';
       setSubmitError(msg);
-      alert(msg);
+      void showAlert(msg, { title: 'Input Tidak Valid', variant: 'warning' });
       return;
     }
 
@@ -141,12 +143,20 @@ export default function FarmsPage() {
   };
 
   const handleDelete = async (id: string, name: string) => {
-    if (window.confirm(`Yakin ingin menghapus data lahan "${name}" dari sistem PetaniTech?`)) {
+    const ok = await showConfirm(`Yakin ingin menghapus data lahan "${name}" dari sistem PetaniTech?`, {
+      title: 'Hapus Data Lahan',
+      confirmText: 'Ya, Hapus',
+      variant: 'danger',
+    });
+    if (ok) {
       try {
         await api.delete(`/farms/${id}`);
         fetchFarms();
       } catch (err: any) {
-        alert('Gagal menghapus data: ' + (err.response?.data?.error || 'Unknown error'));
+        void showAlert('Gagal menghapus data: ' + (err.response?.data?.error || 'Unknown error'), {
+          title: 'Gagal Menghapus',
+          variant: 'danger',
+        });
       }
     }
   };
@@ -306,7 +316,7 @@ export default function FarmsPage() {
                           e.preventDefault();
                           const msg = 'Luas lahan tidak boleh bernilai minus (minimal 0).';
                           setSubmitError(msg);
-                          alert(msg);
+                          void showAlert(msg, { title: 'Input Tidak Valid', variant: 'warning' });
                         }
                       }}
                       onChange={(e) => {
@@ -314,7 +324,7 @@ export default function FarmsPage() {
                         if (val.includes('-') || Number(val) < 0) {
                           const msg = 'Luas lahan tidak boleh bernilai minus (minimal 0).';
                           setSubmitError(msg);
-                          alert(msg);
+                          void showAlert(msg, { title: 'Input Tidak Valid', variant: 'warning' });
                           return;
                         }
                         setSubmitError('');

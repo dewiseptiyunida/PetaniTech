@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Sidebar from '@/components/Sidebar';
 import Navbar from '@/components/Navbar';
+import { DialogProvider } from '@/components/DialogProvider';
 import api from '@/lib/api';
 
 export default function DashboardLayout({
@@ -63,16 +64,18 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="min-h-screen pt-seller-ambient text-[#183326] p-0 sm:p-4 lg:p-7 flex justify-center">
-      <div className="w-full max-w-[1360px] bg-white/95 backdrop-blur-sm sm:rounded-[28px] sm:border border-[#DDE8E0] shadow-[0_14px_44px_rgba(45,106,79,0.08)] flex overflow-x-clip min-h-screen sm:min-h-[calc(100vh-2rem)] lg:min-h-[calc(100vh-3.5rem)]">
-        <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
-        <div className="flex-1 flex flex-col min-w-0 bg-[#FAF9F6]/70">
-          <Navbar onMenuClick={() => setIsSidebarOpen(true)} />
-          <main className="flex-1 px-4 sm:px-7 lg:px-10 py-5 sm:py-7 lg:py-8 min-w-0">
-            {children}
-          </main>
+    <DialogProvider>
+      <div className="min-h-screen pt-seller-ambient text-[#183326] p-0 sm:p-4 lg:p-7 flex justify-center">
+        <div className="w-full max-w-[1360px] bg-white/95 backdrop-blur-sm sm:rounded-[28px] sm:border border-[#DDE8E0] shadow-[0_14px_44px_rgba(45,106,79,0.08)] flex overflow-x-clip min-h-screen sm:min-h-[calc(100vh-2rem)] lg:min-h-[calc(100vh-3.5rem)]">
+          <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
+          <div className="flex-1 flex flex-col min-w-0 bg-[#FAF9F6]/70">
+            <Navbar onMenuClick={() => setIsSidebarOpen(true)} />
+            <main className="flex-1 px-4 sm:px-7 lg:px-10 py-5 sm:py-7 lg:py-8 min-w-0">
+              {children}
+            </main>
+          </div>
         </div>
       </div>
-    </div>
+    </DialogProvider>
   );
 }

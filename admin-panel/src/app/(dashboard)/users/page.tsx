@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import api, { resolveAssetUrl } from '@/lib/api';
+import { useDialog } from '@/components/DialogProvider';
 
 interface User {
   id: string;
@@ -16,6 +17,7 @@ interface User {
 }
 
 export default function UsersPage() {
+  const { showAlert, showConfirm } = useDialog();
   const [users, setUsers] = useState<User[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
@@ -50,7 +52,11 @@ export default function UsersPage() {
   const handleChangeRole = async (user: User, nextRole: string) => {
     const currentRole = (user.role || 'user').toLowerCase();
     if (nextRole === currentRole) return;
-    if (!confirm(`Ubah role "${user.first_name || user.email}" menjadi "${nextRole}"?`)) return;
+    const ok = await showConfirm(`Ubah role "${user.first_name || user.email}" menjadi "${nextRole}"?`, {
+      title: 'Ubah Role Pengguna',
+      confirmText: 'Ya, Ubah Role',
+    });
+    if (!ok) return;
 
     setBusyUserId(user.id);
     try {
@@ -60,7 +66,10 @@ export default function UsersPage() {
         setSelectedUser({ ...user, role: nextRole });
       }
     } catch (err: any) {
-      alert(err.response?.data?.error || 'Gagal mengubah role pengguna.');
+      void showAlert(err.response?.data?.error || 'Gagal mengubah role pengguna.', {
+        title: 'Gagal',
+        variant: 'danger',
+      });
     } finally {
       setBusyUserId(null);
     }
@@ -70,7 +79,12 @@ export default function UsersPage() {
     const currentlySuspended = (user.status || '').toLowerCase() === 'suspended';
     const nextStatus = currentlySuspended ? 'active' : 'suspended';
     const label = currentlySuspended ? 'Aktifkan kembali' : 'Blokir / Suspend';
-    if (!confirm(`${label} akun "${user.first_name || user.email}"?`)) return;
+    const ok = await showConfirm(`${label} akun "${user.first_name || user.email}"?`, {
+      title: `${label} Akun`,
+      confirmText: 'Ya, Lanjutkan',
+      variant: currentlySuspended ? 'info' : 'danger',
+    });
+    if (!ok) return;
 
     setBusyUserId(user.id);
     try {
@@ -80,14 +94,25 @@ export default function UsersPage() {
         setSelectedUser({ ...user, status: nextStatus });
       }
     } catch (err: any) {
-      alert(err.response?.data?.error || 'Gagal mengubah status pengguna.');
+      void showAlert(err.response?.data?.error || 'Gagal mengubah status pengguna.', {
+        title: 'Gagal',
+        variant: 'danger',
+      });
     } finally {
       setBusyUserId(null);
     }
   };
 
   const handleDeleteUser = async (user: User) => {
-    if (!confirm(`Hapus permanen akun "${user.first_name || user.email}"? Tindakan ini tidak dapat dibatalkan.`)) return;
+    const ok = await showConfirm(
+      `Hapus permanen akun "${user.first_name || user.email}"? Tindakan ini tidak dapat dibatalkan.`,
+      {
+        title: 'Hapus Akun Pengguna',
+        confirmText: 'Hapus Permanen',
+        variant: 'danger',
+      }
+    );
+    if (!ok) return;
 
     setBusyUserId(user.id);
     try {
@@ -97,7 +122,10 @@ export default function UsersPage() {
       }
       await fetchUsers();
     } catch (err: any) {
-      alert(err.response?.data?.error || 'Gagal menghapus akun pengguna.');
+      void showAlert(err.response?.data?.error || 'Gagal menghapus akun pengguna.', {
+        title: 'Gagal Menghapus',
+        variant: 'danger',
+      });
     } finally {
       setBusyUserId(null);
     }

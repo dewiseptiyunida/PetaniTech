@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useMemo } from 'react';
 import api, { resolveAssetUrl } from '@/lib/api';
+import { useDialog } from '@/components/DialogProvider';
 
 // ── Types ───────────────────────────────────────────────────────────────────
 
@@ -166,6 +167,7 @@ function isOrderPaid(paymentStatus?: string): boolean {
 }
 
 export default function SellerPage() {
+  const { showAlert, showConfirm } = useDialog();
   const [activeTab, setActiveTab] = useState<'stores' | 'products' | 'orders' | 'promotions' | 'reviews'>('stores');
   const [selectedSellerAccountId, setSelectedSellerAccountId] = useState<string>('all');
   const [stats, setStats] = useState<SellerStats>({ totalSellers: 0, totalProducts: 0, totalOrders: 0, totalRevenue: 0 });
@@ -265,7 +267,7 @@ export default function SellerPage() {
   const rejectNegativeAlert = (label: string, setErr?: (msg: string) => void) => {
     const msg = `${label} tidak boleh bernilai minus (minimal 0).`;
     if (setErr) setErr(msg);
-    alert(msg);
+    void showAlert(msg, { title: 'Input Tidak Valid', variant: 'warning' });
   };
 
   const handleNegativeKeyDown = (
@@ -288,13 +290,20 @@ export default function SellerPage() {
   };
 
   const handleDeleteReview = async (rev: ProductReview) => {
-    if (!confirm(`Hapus ulasan dari "${rev.userName || 'Pembeli'}" untuk produk "${rev.productName}"?`)) return;
+    const ok = await showConfirm(
+      `Hapus ulasan dari "${rev.userName || 'Pembeli'}" untuk produk "${rev.productName}"?`,
+      { title: 'Hapus Ulasan', confirmText: 'Ya, Hapus', variant: 'danger' }
+    );
+    if (!ok) return;
     setDeletingReviewId(rev.id);
     try {
       await api.delete(`/admin/reviews/${rev.id}`);
       await Promise.all([fetchReviews(), fetchProducts(), fetchSellers()]);
     } catch (err: any) {
-      alert(err.response?.data?.message || err.response?.data?.error || 'Gagal menghapus ulasan.');
+      void showAlert(err.response?.data?.message || err.response?.data?.error || 'Gagal menghapus ulasan.', {
+        title: 'Gagal Menghapus',
+        variant: 'danger',
+      });
     } finally {
       setDeletingReviewId(null);
     }
@@ -408,7 +417,10 @@ export default function SellerPage() {
       await Promise.all([fetchSellers(), fetchStats()]);
     } catch (err: unknown) {
       const e = err as { response?: { data?: { error?: string } } };
-      alert(e?.response?.data?.error || 'Gagal mengubah status seller');
+      void showAlert(e?.response?.data?.error || 'Gagal mengubah status seller', {
+        title: 'Gagal Memperbarui Status',
+        variant: 'danger',
+      });
     } finally {
       setIsUpdatingSellerStatus(false);
     }
@@ -420,7 +432,12 @@ export default function SellerPage() {
         ? 'Akun Ditangguhkan'
         : 'Seller Terverifikasi';
 
-    if (!confirm(`Ubah status toko seller ini menjadi "${nextStatus}"?`)) return;
+    const ok = await showConfirm(`Ubah status toko seller ini menjadi "${nextStatus}"?`, {
+      title: 'Konfirmasi Status Seller',
+      confirmText: 'Ya, Ubah Status',
+      variant: nextStatus === 'Akun Ditangguhkan' ? 'danger' : 'info',
+    });
+    if (!ok) return;
     await handleApplySellerStatus(sellerId, nextStatus);
   };
 
@@ -547,13 +564,21 @@ export default function SellerPage() {
   };
 
   const handleDeleteProduct = async (id: string, name: string) => {
-    if (!confirm(`Hapus produk "${name}" dari katalog?`)) return;
+    const ok = await showConfirm(`Hapus produk "${name}" dari katalog?`, {
+      title: 'Hapus Produk',
+      confirmText: 'Ya, Hapus',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       await api.delete(`/seller/products/${id}`);
       fetchProducts();
       fetchStats();
     } catch (err: any) {
-      alert(err.response?.data?.error || 'Gagal menghapus produk');
+      void showAlert(err.response?.data?.error || 'Gagal menghapus produk', {
+        title: 'Gagal Menghapus',
+        variant: 'danger',
+      });
     }
   };
 
@@ -577,7 +602,10 @@ export default function SellerPage() {
       fetchOrders();
       fetchStats();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Gagal memperbarui status pesanan');
+      void showAlert(err.response?.data?.message || 'Gagal memperbarui status pesanan', {
+        title: 'Gagal Memperbarui',
+        variant: 'danger',
+      });
     } finally {
       setIsUpdatingOrder(false);
     }
@@ -590,11 +618,17 @@ export default function SellerPage() {
       const data = res.data?.data || res.data || {};
       const paymentStatus = data.paymentStatus || data.payment_status || data.transaction_status || '-';
       const orderStatus = data.status || data.order_status || '-';
-      alert(`[Midtrans Sync API]\nNomor Pesanan: ${orderNumber}\nStatus Pembayaran: ${paymentStatus}\nStatus Pesanan: ${orderStatus}`);
+      void showAlert(
+        `Nomor Pesanan: ${orderNumber}\nStatus Pembayaran: ${paymentStatus}\nStatus Pesanan: ${orderStatus}`,
+        { title: 'Hasil Sinkronisasi Midtrans', variant: 'info' }
+      );
       fetchOrders();
       fetchStats();
     } catch (err: any) {
-      alert('Gagal mengecek status Midtrans: ' + (err.response?.data?.message || err.message));
+      void showAlert('Gagal mengecek status Midtrans: ' + (err.response?.data?.message || err.message), {
+        title: 'Gagal Sinkronisasi',
+        variant: 'danger',
+      });
     } finally {
       setSyncingOrderId(null);
     }
@@ -705,17 +739,28 @@ export default function SellerPage() {
       await api.patch(`/promotions/${promo.id}`, { status: nextStatus });
       fetchPromotions();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Gagal mengubah status promosi');
+      void showAlert(err.response?.data?.message || 'Gagal mengubah status promosi', {
+        title: 'Gagal Memperbarui',
+        variant: 'danger',
+      });
     }
   };
 
   const handleDeletePromo = async (promo: Promotion) => {
-    if (!confirm(`Hapus promosi "${promo.code} - ${promo.name}"?`)) return;
+    const ok = await showConfirm(`Hapus promosi "${promo.code} - ${promo.name}"?`, {
+      title: 'Hapus Promosi',
+      confirmText: 'Ya, Hapus',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       await api.delete(`/promotions/${promo.id}`);
       fetchPromotions();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Gagal menghapus promosi');
+      void showAlert(err.response?.data?.message || 'Gagal menghapus promosi', {
+        title: 'Gagal Menghapus',
+        variant: 'danger',
+      });
     }
   };
 
