@@ -45,6 +45,17 @@ class OrderController extends ChangeNotifier {
     super.dispose();
   }
 
+  /// Reset state in-memory saat logout atau berganti akun.
+  void resetForSessionChange() {
+    _expiryTimer?.cancel();
+    _expiryTimer = null;
+    _orders.clear();
+    _loadFuture = null;
+    _isLoaded = false;
+    _lastError = null;
+    notifyListeners();
+  }
+
   /// Memuat riwayat pesanan dari penyimpanan lokal (SharedPreferences).
   Future<void> loadFromStorage() {
     _loadFuture ??= _doLoad();

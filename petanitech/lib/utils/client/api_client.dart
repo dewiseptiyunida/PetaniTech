@@ -5,6 +5,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 import 'package:petanitech_mobile/core/app_module.dart';
 import 'package:petanitech_mobile/core/config.dart';
 import 'package:petanitech_mobile/modules/auth/auth_module.dart';
+import 'package:petanitech_mobile/modules/ecommerce/logic/controllers/order_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiClient {
@@ -132,6 +133,8 @@ class ApiClient {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('access_token', accessToken);
     await prefs.setString('refresh_token', refreshToken);
+    orderController.resetForSessionChange();
+    unawaited(orderController.loadFromStorage());
   }
 
   static Future<String?> getAccessToken() async {
@@ -143,6 +146,8 @@ class ApiClient {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('access_token');
     await prefs.remove('refresh_token');
+    await prefs.remove('petanitech_orders_history_v1');
+    orderController.resetForSessionChange();
   }
 
   static String getAsset(String path) {

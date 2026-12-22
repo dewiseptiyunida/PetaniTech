@@ -8,9 +8,35 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/order_model.dart';
 
 class OrderStorageService {
-  static const String _storageKey = 'petanitech_orders_history_v1';
+  static const String _legacyStorageKey = 'petanitech_orders_history_v1';
+  static const String _scopedKeyPrefix = 'petanitech_orders_history_v2_';
   final ApiClient _apiClient = ApiClient();
   String? lastMidtransError;
+
+  Future<String?> _resolveCurrentUserStorageKey() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('access_token')?.trim();
+    if (token == null || token.isEmpty) return null;
+
+    try {
+      final parts = token.split('.');
+      if (parts.length >= 2) {
+        final normalized = base64Url.normalize(parts[1]);
+        final payloadJson = utf8.decode(base64Url.decode(normalized));
+        final payload = jsonDecode(payloadJson);
+        if (payload is Map) {
+          final uid =
+              (payload['user_id'] ?? payload['sub'] ?? payload['id'])
+                  ?.toString()
+                  .trim();
+          if (uid != null && uid.isNotEmpty) {
+            return '$_scopedKeyPrefix$uid';
+          }
+        }
+      }
+    } catch (_) {}
+    return '${_scopedKeyPrefix}t_${token.hashCode}';
+  }
 
   String _extractDioError(DioException e, String fallback) {
     final data = e.response?.data;
@@ -26,11 +52,13 @@ class OrderStorageService {
     return fallback;
   }
 
-  /// Memuat riwayat pesanan dari cache lokal (SharedPreferences).
+  /// Memuat riwayat pesanan dari cache lokal (SharedPreferences) per akun.
   Future<List<OrderModel>> loadOrders() async {
     try {
+      final key = await _resolveCurrentUserStorageKey();
+      if (key == null) return [];
       final prefs = await SharedPreferences.getInstance();
-      final jsonString = prefs.getString(_storageKey);
+      final jsonString = prefs.getString(key);
       if (jsonString == null || jsonString.isEmpty) {
         return [];
       }
@@ -273,22 +301,28 @@ class OrderStorageService {
     return null;
   }
 
-  /// Menyimpan daftar pesanan ke SharedPreferences.
+  /// Menyimpan daftar pesanan ke SharedPreferences per akun.
   Future<void> saveOrders(List<OrderModel> orders) async {
     try {
+      final key = await _resolveCurrentUserStorageKey();
+      if (key == null) return;
       final prefs = await SharedPreferences.getInstance();
       final jsonString = jsonEncode(orders.map((o) => o.toJson()).toList());
-      await prefs.setString(_storageKey, jsonString);
+      await prefs.setString(key, jsonString);
     } catch (e) {
       debugPrint('[OrderStorageService] Error saving orders to storage: $e');
     }
   }
 
-  /// Menghapus seluruh riwayat pesanan dari penyimpanan lokal.
+  /// Menghapus seluruh riwayat pesanan dari penyimpanan lokal untuk akun saat ini & cache lama.
   Future<void> clearOrders() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_storageKey, '[]');
+      await prefs.remove(_legacyStorageKey);
+      final key = await _resolveCurrentUserStorageKey();
+      if (key != null) {
+        await prefs.remove(key);
+      }
     } catch (e) {
       debugPrint('[OrderStorageService] Error clearing orders storage: $e');
     }
